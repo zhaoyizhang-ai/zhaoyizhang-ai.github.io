@@ -1,0 +1,754 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <meta name="color-scheme" content="light">
+  <meta name="generator" content="AI 学习 · 本地阅读模板">
+  <link rel="icon" href="data:,">
+  <title>RL 训练笔记：如何阅读训练轨迹 · AI 学习</title>
+  <style>:root {
+  --bg: #ede9e1;
+  --paper: #fcfaf5;
+  --ink: #292a28;
+  --muted: #74756e;
+  --line: #dedbd1;
+  --accent: #923c2b;
+  --link: #316886;
+  --code: #f1eee6;
+  --body-size: 17px;
+  --body: system-ui, -apple-system, "PingFang SC", "Microsoft YaHei", sans-serif;
+  --serif: "Songti SC", "STSong", Georgia, serif;
+  --mono: "SFMono-Regular", Consolas, "Liberation Mono", monospace;
+}
+* { box-sizing: border-box; }
+html { scroll-behavior: smooth; scroll-padding-top: 32px; }
+body { margin: 0; background: var(--bg); color: var(--ink); font: var(--body-size)/1.75 var(--body); -webkit-font-smoothing: antialiased; }
+a { color: var(--link); text-underline-offset: 4px; }
+a:hover { color: var(--accent); }
+button, input { font: inherit; }
+button { cursor: pointer; }
+button, a, input, summary { -webkit-tap-highlight-color: transparent; }
+:focus-visible { outline: 2px solid #8da7af; outline-offset: 4px; }
+::selection { background: #e2dfcb; }
+[hidden] { display: none !important; }
+.sr-only { position: absolute; width: 1px; height: 1px; padding: 0; overflow: hidden; clip: rect(0,0,0,0); white-space: nowrap; }
+.skip-link { position: fixed; top: -100px; left: 20px; z-index: 20; background: var(--paper); padding: 10px; }
+.skip-link:focus { top: 10px; }
+.topbar { max-width: 1280px; margin: auto; padding: 17px 32px 15px; display: flex; align-items: center; justify-content: space-between; gap: 20px; border-bottom: 1px solid #d8d4ca; font-size: 12px; }
+.brand { color: var(--ink); font-weight: 650; letter-spacing: 1px; text-decoration: none; }
+.brand-separator { color: #bab6aa; padding: 0 16px; font-weight: 400; }
+.brand-context, .library-count { color: var(--muted); font-weight: 400; letter-spacing: .5px; }
+.toolbar { display: flex; align-items: center; gap: 24px; }
+.font-controls { display: flex; gap: 13px; }
+.quiet-button { padding: 3px 0; border: 0; background: none; color: var(--muted); font-size: 12px; }
+.quiet-button:hover { color: var(--accent); }
+.layout { display: grid; grid-template-columns: 220px minmax(0,1fr); gap: 28px; max-width: 1280px; margin: auto; padding: 26px 32px 56px; align-items: start; }
+.contents { position: sticky; top: 26px; min-width: 0; max-height: calc(100dvh - 52px); display: flex; flex-direction: column; padding: 8px 0; }
+.contents-heading { font-size: 11px; color: var(--accent); letter-spacing: 2px; display: flex; justify-content: space-between; margin: 0 0 10px; }
+.toc-filter-label { margin: 0 12px 10px 0; }
+input[type="search"] { appearance: none; min-width: 0; border: 0; border-bottom: 1px solid var(--line); background: transparent; color: var(--ink); padding: 6px 0; border-radius: 0; font-size: 12px; }
+input::placeholder { color: #94938a; }
+#toc-filter { width: 100%; }
+.toc-scroll { overflow: auto; min-height: 0; padding: 0 9px 12px 0; scrollbar-width: thin; scrollbar-color: #cbc7ba transparent; overscroll-behavior: contain; }
+.toc-group-label { font-size: 10px; letter-spacing: 1px; color: #878276; margin: 16px 0 6px 11px; }
+.toc-group-label:first-child { margin-top: 0; }
+.toc-list, .toc-children { list-style: none; padding: 0; margin: 0; }
+.toc-row { display: flex; align-items: center; border-left: 1px solid var(--line); }
+.toc-row > a { min-width: 0; flex: 1; display: grid; grid-template-columns: 23px 1fr; gap: 5px; color: var(--muted); text-decoration: none; padding: 5px 0 5px 10px; font-size: 13px; line-height: 1.55; }
+.toc-number { font: 10px/2 var(--mono); color: #a49e90; padding-top: 1px; }
+.toc-row:hover > a, .toc-chapter.is-current > .toc-row > a { color: var(--accent); }
+.toc-chapter.is-current > .toc-row { border-left: 2px solid var(--accent); background: #8f493a05; }
+.toc-chapter.is-current .toc-number { color: var(--accent); }
+.toc-toggle { flex: none; width: 23px; height: 25px; border: none; background: transparent; color: #aaa394; font: 14px/1 var(--body); padding: 0; }
+.toc-toggle[aria-expanded="true"] { transform: rotate(90deg); }
+.toc-children { padding: 2px 0 6px 38px; }
+.toc-children a { display: block; color: var(--muted); padding: 4px 0 4px 8px; border-left: 1px solid #dedbd1; text-decoration: none; font-size: 12px; line-height: 1.5; }
+.toc-children a:hover, .toc-children a[aria-current] { color: var(--accent); border-left-color: var(--accent); }
+.reading-state { padding: 13px 13px 0 10px; color: #999587; font: 10px/1.7 var(--body); }
+.reading-track { height: 1px; background: #dcd7cc; margin-top: 6px; }
+#reading-bar { display: block; height: 1px; width: 0; background: var(--accent); transition: width .12s; }
+.paper { min-width: 0; padding: 36px 50px; background: var(--paper); border: 1px solid #e0dcd2; box-shadow: 0 8px 35px #37332905; }
+.hero { margin-bottom: 26px; }
+.eyebrow { margin: 0 0 13px; color: var(--accent); font-size: 11px; letter-spacing: 1.5px; font-weight: 650; }
+.eyebrow span { color: #b9ab9d; padding: 0 6px; }
+.hero h1 { font: 600 42px/1.32 var(--serif); letter-spacing: -1px; margin: 0; text-wrap: balance; }
+.subtitle { font: 22px/1.6 var(--serif); color: var(--muted); margin: 10px 0 0; }
+.article-byline { margin: 12px 0 0; color: var(--muted); font-size: 13px; }
+.article-body > blockquote:first-child { margin: 0 0 24px; padding: 2px 0 2px 16px; border-left: 3px solid #aaa493; color: #595950; }
+.article-body > blockquote:first-child strong { font-size: .9em; }
+.source-note { margin-top: 15px; font-size: 12px; color: var(--muted); }
+.source-note summary { width: fit-content; cursor: pointer; color: #93877b; }
+.source-note blockquote { margin: 12px 0 0; padding: 2px 0 2px 15px; border-left: 1px solid var(--line); font-size: 13px; }
+.source-note p { margin: 5px 0; }
+.chapter { padding-top: 24px; border-top: 1px solid var(--line); margin-top: 28px; }
+.chapter:first-child { margin-top: 0; }
+.section-head { display: flex; gap: 12px; align-items: baseline; margin-bottom: 12px; }
+.section-number { flex: none; color: var(--accent); font: 500 14px/1.3 var(--mono); white-space: nowrap; }
+.section-head h2 { min-width: 0; font: 600 27px/1.5 var(--serif); letter-spacing: -.4px; margin: 0; text-wrap: pretty; }
+.article-body h3 { font-size: 19px; font-weight: 650; line-height: 1.6; margin: 24px 0 9px; }
+.section-head + h3 { margin-top: 14px; }
+.article-body h4 { font-size: 17px; font-weight: 650; line-height: 1.65; margin: 20px 0 8px; }
+.article-body h5 { font-size: 15px; line-height: 1.65; margin: 18px 0 8px; }
+:is(h1,h2,h3,h4,h5,h6) { scroll-margin-top: 32px; }
+.article-body p { margin: 10px 0; }
+.article-body strong { font-weight: 650; }
+.article-body ul, .article-body ol { padding-left: 24px; margin: 12px 0; }
+.article-body li { margin: 3px 0; padding-left: 2px; }
+.article-body li p { margin: 4px 0; }
+.article-body blockquote { margin: 16px 0; border-left: 2px solid #b9b7a5; padding: 2px 0 2px 16px; color: #4d564f; }
+.article-body blockquote p { margin: 5px 0; }
+.article-body hr { border: 0; border-top: 1px solid var(--line); margin: 22px 0; }
+code { font: .85em/1.65 var(--mono); background: var(--code); padding: 2px 5px; border-radius: 3px; overflow-wrap: anywhere; }
+pre { background: var(--code); border: 1px solid #e5e1d7; margin: 14px 0; padding: 14px 18px; font: 13px/1.7 var(--mono); overflow: auto; tab-size: 4; }
+pre code { padding: 0; background: none; font: inherit; border-radius: 0; overflow-wrap: normal; }
+.table-wrap { overflow-x: auto; max-width: 100%; margin: 18px 0; scrollbar-width: thin; }
+table { border-collapse: collapse; width: 100%; font-size: 13px; line-height: 1.7; }
+th { text-align: left; padding: 9px 10px; background: #f1eee5; font-weight: 600; border-bottom: 1px solid #d0cbbd; white-space: nowrap; }
+td { padding: 9px 10px; border-bottom: 1px solid var(--line); vertical-align: top; min-width: 90px; }
+td code, th code { font-size: 12px; background: none; padding: 0; }
+td:first-child { color: #5c554b; }
+table.wide-table { min-width: 780px; }
+.article-body img { display: block; max-width: 100%; height: auto; margin: 18px auto; }
+.article-body mjx-container[display="true"] { display: block; overflow-x: auto; overflow-y: hidden; padding: 3px 2px; margin: 12px 0 !important; }
+.article-body mjx-container { max-width: 100%; }
+.article-footer { display: flex; justify-content: space-between; border-top: 1px solid var(--line); padding-top: 23px; margin-top: 48px; font-size: 12px; }
+.article-footer a { color: var(--muted); text-decoration: none; }
+.mobile-menu, .close-contents { display: none; }
+.library-layout { padding-top: 30px; }
+.library-paper { min-height: 420px; padding-bottom: 44px; }
+.library-hero { margin-bottom: 32px; }
+.library-hero h1 { font-size: 42px; }
+.library-categories { padding-top: 13px; }
+.category-button { text-align: left; border: 0; border-left: 1px solid var(--line); background: none; padding: 9px 15px; color: var(--muted); font-size: 13px; display: flex; justify-content: space-between; width: 100%; }
+.category-button span { font: 10px/2 var(--mono); color: #a29b8c; }
+.category-button[aria-pressed="true"] { color: var(--accent); border-left-color: var(--accent); }
+.library-list-head { display: flex; justify-content: space-between; gap: 22px; align-items: center; border-bottom: 1px solid var(--line); padding-bottom: 12px; }
+.library-list-head h2 { margin: 0; font-size: 12px; font-weight: 500; letter-spacing: 1px; color: var(--muted); }
+.library-list-head input { border-bottom: 0; width: 160px; }
+.library-entry { display: grid; grid-template-columns: 28px minmax(0,1fr) 86px; gap: 17px; padding: 20px 0; border-bottom: 1px solid var(--line); }
+.entry-number { color: #a59b8b; font: 11px/2 var(--mono); padding-top: 6px; }
+.entry-title { font: 600 24px/1.5 var(--serif); margin: 0; }
+.entry-title a { color: var(--ink); text-decoration: none; }
+.entry-title a:hover { color: var(--accent); }
+.entry-subtitle { font-size: 13px; line-height: 1.7; color: var(--muted); margin: 6px 0 0; }
+.entry-date { color: #918b7f; font: 10px/2 var(--mono); padding-top: 7px; text-align: right; }
+.empty-message { color: var(--muted); font-size: 14px; padding: 25px 0; }
+@media(min-width:1450px) {
+  .layout, .topbar { max-width: 1300px; }
+  .layout { grid-template-columns: 224px minmax(0,1fr); gap: 32px; }
+  .paper { padding: 38px 56px; }
+  .hero h1 { font-size: 44px; }
+}
+@media(max-width:1100px) {
+  .layout { grid-template-columns: 200px minmax(0,1fr); padding: 22px 24px 44px; gap: 22px; }
+  .paper { padding: 30px 32px; }
+  .topbar { padding-right: 24px; padding-left: 24px; }
+  .hero h1 { font-size: 35px; }
+  .toc-row > a { font-size: 12px; }
+  .section-head h2 { font-size: 25px; }
+}
+@media(max-width:820px) {
+  .layout { display: block; padding: 20px 22px 44px; }
+  .paper { padding: 32px; }
+  .contents:not(.library-categories) { display: none; }
+  .toc-open .contents:not(.library-categories) { display: flex; position: fixed; inset: 0 auto 0 0; width: min(320px,85vw); max-height: 100dvh; z-index: 40; background: var(--paper); padding: 26px 20px; }
+  .toc-open { overflow: hidden; }
+  .contents-backdrop { position: fixed; inset: 0; z-index: 35; background: #25271f50; }
+  .close-contents { display: block; }
+  .mobile-menu { display: block; position: fixed; bottom: 20px; right: 20px; z-index: 30; border: 1px solid #c5bcaa; background: var(--paper); color: var(--accent); border-radius: 3px; padding: 9px 17px; font-size: 13px; box-shadow: 0 3px 16px #302a1812; }
+  .library-categories { position: static; flex-direction: row; gap: 18px; margin: 0 0 20px; padding: 0; }
+  .library-categories .contents-heading { display: none; }
+  .category-button { width: auto; border: 0; border-bottom: 1px solid transparent; padding: 3px 0; gap: 10px; }
+  .category-button[aria-pressed="true"] { border-bottom-color: var(--accent); }
+  .library-hero { margin-bottom: 28px; }
+}
+@media(max-width:520px) {
+  :root { --body-size: 16px; }
+  .topbar { padding: 17px 18px 15px; }
+  .toolbar { gap: 15px; }
+  .brand-separator { padding: 0 8px; }
+  .resume-button { display: none; }
+  .layout { padding: 14px 11px 35px; }
+  .paper { padding: 24px 22px; }
+  .hero h1 { font-size: 32px; }
+  .subtitle { font-size: 20px; }
+  .eyebrow { font-size: 10px; margin-bottom: 13px; }
+  .section-head { display: block; }
+  .section-number { display: block; margin-bottom: 6px; }
+  .section-head h2 { font-size: 24px; }
+  .chapter { margin-top: 24px; padding-top: 22px; }
+  .article-body h3 { font-size: 18px; }
+  pre { padding: 12px 14px; font-size: 11px; }
+  table { font-size: 12px; }
+  .article-body mjx-container { font-size: 95% !important; }
+  .library-entry { grid-template-columns: 20px minmax(0,1fr); gap: 11px; }
+  .entry-date { grid-column: 2; padding-top: 0; text-align: left; }
+  .entry-title { font-size: 22px; }
+  .library-list-head input { width: 125px; }
+  .library-categories { margin-left: 8px; }
+}
+@media(prefers-reduced-motion:reduce) { html { scroll-behavior: auto; } * { transition: none !important; } }
+@media print {
+  @page { size: A4; margin: 18mm; }
+  body { background: white; font-size: 11pt; line-height: 1.75; }
+  .topbar, .contents, .mobile-menu, .contents-backdrop, .article-footer, .skip-link { display: none !important; }
+  .layout { display: block; max-width: none; margin: 0; padding: 0; }
+  .paper { padding: 0; border: 0; box-shadow: none; background: white; }
+  .hero h1 { font-size: 29pt; }
+  .subtitle { font-size: 16pt; }
+  .section-head h2 { font-size: 18pt; }
+  .article-body h3 { font-size: 13pt; }
+  .chapter { margin-top: 26pt; padding-top: 20pt; }
+  pre { white-space: pre-wrap; overflow: visible; font-size: 8pt; }
+  p { orphans: 3; widows: 3; }
+  :is(h2,h3,h4) { break-after: avoid; }
+  tr, mjx-container, blockquote { break-inside: avoid; }
+  .table-wrap { overflow: visible; }
+  table, table.wide-table { min-width: 0; font-size: 8.5pt; }
+  td, th { min-width: 0; padding: 6pt; }
+}
+</style>
+</head>
+<body data-page="article" data-article="RL 训练笔记：如何阅读训练轨迹.md">
+  <a class="skip-link" href="#article">跳到正文</a>
+  <header class="topbar">
+    <a class="brand" href="/blog/">中文阅读<span class="brand-separator">/</span><span class="brand-context">LLM 后训练</span></a>
+    <div class="toolbar">
+      <button type="button" class="quiet-button resume-button" id="resume" hidden>继续阅读</button>
+      <div class="font-controls" aria-label="正文字号">
+        <button type="button" class="quiet-button" id="font-smaller" aria-label="缩小正文字号">A−</button>
+        <button type="button" class="quiet-button" id="font-larger" aria-label="增大正文字号">A＋</button>
+      </div>
+      <button type="button" class="quiet-button" id="print">打印</button>
+    </div>
+  </header>
+  <div class="layout">
+    <aside class="contents" id="contents" aria-label="文章目录">
+      <div class="contents-heading"><span>本篇目录</span><button class="quiet-button close-contents" type="button" aria-label="关闭目录">关闭</button></div>
+      <label class="toc-filter-label"><span class="sr-only">筛选章节</span><input id="toc-filter" type="search" placeholder="筛选章节" autocomplete="off"></label>
+      <nav class="toc-scroll" aria-label="章节"><div class="toc-group"><ul class="toc-list"><li class="toc-chapter" data-section="1-背景论文里的-post-training-和工业级-post-training-差多远"><div class="toc-row"><a href="#1-背景论文里的-post-training-和工业级-post-training-差多远" title="1　背景：论文里的 Post-training 和工业级 Post-training 差多远？"><span class="toc-number">·</span><span>背景</span></a></div></li><li class="toc-chapter" data-section="2-为什么-rl-需要看轨迹看指标够不够"><div class="toc-row"><a href="#2-为什么-rl-需要看轨迹看指标够不够" title="2　为什么 RL 需要看轨迹：看指标够不够？"><span class="toc-number">·</span><span>为什么 RL 需要看轨迹</span></a></div></li><li class="toc-chapter" data-section="3-怎么看轨迹先看-metric再看具体的-trajectory"><div class="toc-row"><a href="#3-怎么看轨迹先看-metric再看具体的-trajectory" title="3　怎么看轨迹：先看 Metric，再看具体的 Trajectory"><span class="toc-number">·</span><span>怎么看轨迹</span></a></div></li><li class="toc-chapter" data-section="4-coding-的解题逻辑四个阶段与各自的-bad-patterns"><div class="toc-row"><a href="#4-coding-的解题逻辑四个阶段与各自的-bad-patterns" title="4　Coding 的解题逻辑：四个阶段与各自的 Bad Patterns"><span class="toc-number">·</span><span>Coding 的解题逻辑</span></a><button class="toc-toggle" type="button" aria-label="展开 Coding 的解题逻辑" aria-controls="toc-4-coding-的解题逻辑四个阶段与各自的-bad-patterns" aria-expanded="false">›</button></div><ul class="toc-children" id="toc-4-coding-的解题逻辑四个阶段与各自的-bad-patterns" hidden><li><a href="#41-search-localization探索没有边界">4.1 Search / Localization：探索没有边界</a></li><li><a href="#42-planning高层解决方案不够完整">4.2 Planning：高层解决方案不够完整</a></li><li><a href="#43-execution行动占比失衡">4.3 Execution：行动占比失衡</a></li><li><a href="#44-verification通过不等于真正完成">4.4 Verification：通过不等于真正完成</a></li></ul></li><li class="toc-chapter" data-section="5-bad-pattern-解析loop"><div class="toc-row"><a href="#5-bad-pattern-解析loop" title="5　Bad Pattern 解析：Loop"><span class="toc-number">·</span><span>Bad Pattern 解析</span></a><button class="toc-toggle" type="button" aria-label="展开 Bad Pattern 解析" aria-controls="toc-5-bad-pattern-解析loop" aria-expanded="false">›</button></div><ul class="toc-children" id="toc-5-bad-pattern-解析loop" hidden><li><a href="#51-token-level-loop">5.1 Token-level Loop</a></li><li><a href="#52-tool-level-loop">5.2 Tool-level Loop</a></li><li><a href="#53-为什么-loop-值得关注">5.3 为什么 Loop 值得关注？</a></li></ul></li><li class="toc-chapter" data-section="6-基于轨迹的解决方案"><div class="toc-row"><a href="#6-基于轨迹的解决方案" title="6　基于轨迹的解决方案"><span class="toc-number">·</span><span>基于轨迹的解决方案</span></a><button class="toc-toggle" type="button" aria-label="展开 基于轨迹的解决方案" aria-controls="toc-6-基于轨迹的解决方案" aria-expanded="false">›</button></div><ul class="toc-children" id="toc-6-基于轨迹的解决方案" hidden><li><a href="#61-归因问题到底出在哪里">6.1 归因：问题到底出在哪里？</a></li><li><a href="#62-解法根据归因选择干预方式">6.2 解法：根据归因选择干预方式</a></li></ul></li><li class="toc-chapter" data-section="7-discussionlimitations-与-agent-协作"><div class="toc-row"><a href="#7-discussionlimitations-与-agent-协作" title="7　Discussion：Limitations 与 Agent 协作"><span class="toc-number">·</span><span>Discussion</span></a></div></li></ul></div></nav>
+      <div class="reading-state"><span id="reading-label">开篇</span><div class="reading-track"><span id="reading-bar"></span></div></div>
+    </aside>
+    <main class="paper" id="article">
+      <header class="hero" id="top">
+        <p class="eyebrow">LLM 后训练<span> / </span>收录于 2026.12.04</p>
+        <h1>RL 训练笔记：如何阅读训练轨迹</h1>
+
+        <p class="article-byline">王家琪（Jiaqi Wang） · 作者中文原文。<a href="https://kokolerk.github.io/blog/rl-trajectory-audit/" target="_blank" rel="noopener noreferrer">原文</a></p>
+
+      </header>
+      <div class="article-body"><blockquote>
+<p><strong>导读</strong>　训练时拿到的奖励（reward）一直在涨，模型解题怎么反倒越来越绕？作者拿编程任务举例，沿着模型从搜索文件、制订计划、动手修改到最后验证的整段记录往回看。这段记录就是文中说的“轨迹”（trajectory）。</p>
+</blockquote>
+<p>RL 训练中，一个容易被低估但又非常重要的日常工作，就是阅读训练轨迹（trajectories）。训练指标可以告诉我们模型的表现发生了什么变化，但很难解释这些变化背后的原因。模型为什么不再提升？为什么 reward 突然下降？为什么 reward 持续上涨，模型的实际行为却越来越低效？</p>
+<p>这些问题，往往需要回到 trajectory 中寻找答案。</p>
+<p>本文结合我在基模公司实习期间的 RL post-training 经验，分享一套自己逐渐形成的轨迹分析习惯：从指标监控开始，定位值得关注的异常轨迹，再通过分析模型的具体行为，理解训练中出现的问题，并进一步找到可能的解决方案。最后，也会讨论 agent 如何参与这一过程，让 trajectory analysis 从人工经验逐渐变成可辅助、可复用的工作流程。</p>
+<section class="chapter" data-section="1-背景论文里的-post-training-和工业级-post-training-差多远"><div class="section-head"><h2 id="1-背景论文里的-post-training-和工业级-post-training-差多远">1　背景：论文里的 Post-training 和工业级 Post-training 差多远？</h2>
+</div>
+<p>现在 RL / post-training 方向的论文越来越多，每篇论文似乎都有新的 trick、新的 method 或者新的训练技巧。但把论文中的实验和实际工业级训练放在一起看，会发现两者关注的问题并不完全相同。</p>
+<p>学术研究通常会在相对可控的实验环境中，针对某个具体问题提出算法或方法，再通过 benchmark 和实验结果验证其有效性。而工业级 post-training 面临的则是一个更加复杂的系统：数据质量、环境设计、reward 可靠性、rollout infrastructure，以及模型在训练过程中不断变化的行为，都需要持续关注。</p>
+<p>在实际工作中，算法本身当然重要，但大量时间也花在一些看起来不那么 glamorous 的事情上：构建环境、准备数据、启动训练、检查指标、阅读轨迹、定位问题、调整数据和训练配置，然后再跑一轮。</p>
+<p>以 coding / agentic RL 为例，这类任务具有相对明确的验证方式，也更容易规模化生成训练信号，因此成为当前非常重要的研究方向。但与此同时，它们也带来了新的挑战：模型不仅需要最终完成任务，还需要在有限的 token、runtime 和工具调用预算内，学会有效地与环境交互。</p>
+<p>因此，真正影响训练效果的往往不只是使用了什么算法，还包括我们是否能够及时发现数据、环境和模型行为中的问题。</p>
+<p>这里有一个很重要的观察：<strong>reward 曲线只能告诉我们结果发生了什么变化，却无法完整反映模型在训练过程中究竟做了什么。</strong></p>
+<p>想知道模型为什么不涨、为什么在刷分、为什么突然崩溃，光看指标是不够的。我们需要进一步检查 trajectory。</p>
+<p>这篇文章主要围绕三个问题展开：</p>
+<ul>
+<li>为什么需要看 trajectory？</li>
+<li>应该怎么看 trajectory？</li>
+<li>发现问题之后，如何进行归因并找到解决方案？</li>
+</ul>
+<p>以下内容主要记录我在实际 RL post-training 工作中形成的一些观察和经验。</p>
+</section>
+<section class="chapter" data-section="2-为什么-rl-需要看轨迹看指标够不够"><div class="section-head"><h2 id="2-为什么-rl-需要看轨迹看指标够不够">2　为什么 RL 需要看轨迹：看指标够不够？</h2>
+</div>
+<p>在 RLVR（Reinforcement Learning with Verifiable Rewards）中，reward 往往是比较稀疏的。</p>
+<p>以 coding agent 为例，一条 trajectory 可能包含几百个 step，中间调用几十次工具、阅读大量文件、修改代码并运行测试。最终测试通过，reward 就是 1；测试不通过，reward 就是 0。</p>
+<p>但在这个过程中，模型究竟采取了什么策略，是高效地定位了问题，还是反复搜索、不断试错，reward 本身并不会告诉我们。</p>
+<p>举一个简单的例子：</p>
+<p>一个 agent 用 100 次搜索找到了关键文件，另一个 agent 只用了 10 次就完成了同样的任务。假设最终测试都通过，那么两条 trajectory 获得的 reward 完全相同。</p>
+<p>但显然，第二种行为更加高效。多出来的 90 次搜索并没有带来额外的收益，只是在消耗计算资源和 token budget。</p>
+<p>这也是 reward-only training 容易出现的一个问题：<strong>只要最终结果满足 reward 条件，中间行为的效率和质量就不一定能得到有效约束。</strong></p>
+<p>在实际训练中，我经常会遇到类似的情况。比如模型不断搜索、重复调用工具，甚至在思考过程中反复纠结同一个问题。只看最终 reward，很难判断这些行为是否合理。</p>
+<p>有些异常会在资源耗尽时暴露出来。例如，模型耗尽 max token budget（通常设置为 16k / 32k），或者超过 sandbox 的运行时间，就可能产生 timeout error。但这只能反映部分严重异常，很多低效行为并不会触发明确的错误。</p>
+<p>因此，reward 曲线和 trajectory 提供的是两个不同层面的信息：</p>
+<ul>
+<li>Reward 反映最终结果。</li>
+<li>Trajectory 反映模型实现这个结果的具体过程。</li>
+</ul>
+<p>前者帮助我们发现性能变化，后者帮助我们理解变化背后的行为。</p>
+<p>这也是为什么在 RL training 中，不能只关注 reward 是否上涨。Reward 不涨时，需要看 trajectory 找到瓶颈；Reward 上涨时，同样需要检查模型究竟是通过什么行为取得了提升。</p>
+</section>
+<section class="chapter" data-section="3-怎么看轨迹先看-metric再看具体的-trajectory"><div class="section-head"><h2 id="3-怎么看轨迹先看-metric再看具体的-trajectory">3　怎么看轨迹：先看 Metric，再看具体的 Trajectory</h2>
+</div>
+<p>在实际工作中，我习惯把 trajectory inspection 分成两个层次。</p>
+<p>**第一层是自动化的 metric 检查。**它的主要作用不是直接诊断问题，而是持续监控训练状态，帮助我们判断什么时候需要进一步查看 trajectory。</p>
+<p>我通常会重点关注以下几类指标：</p>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>指标类别</th>
+<th>具体指标</th>
+<th>主要关注点</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Length</td>
+<td>Token length、step 数量、total length</td>
+<td>轨迹长度分布是否异常膨胀</td>
+</tr>
+<tr>
+<td>Reward</td>
+<td>Total reward、format reward 等 performance 指标</td>
+<td>Reward 是持续上涨、进入平台期，还是突然下降</td>
+</tr>
+<tr>
+<td>Error</td>
+<td>Timeout、token budget exceeded、各类运行错误</td>
+<td>异常错误的数量和占比是否增加</td>
+</tr>
+<tr>
+<td>Thinking</td>
+<td>Think token 占比、思考过程中的重复模式</td>
+<td>模型是否存在思考空转等异常行为</td>
+</tr>
+</tbody>
+</table></div>
+<p>例如，平均 token length 突然变长，可能意味着模型开始进行更多探索，也可能意味着出现了重复搜索或无效思考。Reward 进入平台期，则可能意味着模型遇到了能力瓶颈，也可能是数据、环境或训练配置出现了问题。</p>
+<p>这些指标本身并不能直接给出结论，但可以帮助我们缩小排查范围。</p>
+<p><strong>第二层才是真正阅读 trajectory。</strong></p>
+<p>这里有一个很重要的习惯：不要只在 reward 不涨的时候看 trajectory。训练过程中，reward 上涨、平台期和突然下降，都可能对应不同的行为变化。</p>
+<p>例如：</p>
+<ul>
+<li>Reward 上涨：模型是真的学会了新的解题策略，还是通过某种 shortcut 获得了更高的分数？</li>
+<li>Reward 不涨：模型是缺乏有效探索，还是在重复已有行为，无法找到新的解决方案？</li>
+<li>Reward 下降：模型是出现了行为退化，还是环境、数据或基础设施发生了变化？</li>
+</ul>
+<p>我通常不会平均抽样阅读所有轨迹，而是优先关注一些更有可能暴露问题的样本：</p>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>优先检查的轨迹</th>
+<th>主要观察内容</th>
+<th>分析目的</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Error 轨迹</td>
+<td>带有 timeout、token budget exceeded 等错误标记的轨迹</td>
+<td>判断是任务过难、探索过长，还是运行环境出现问题</td>
+</tr>
+<tr>
+<td>异常长轨迹</td>
+<td>Token length 明显超过正常分布的轨迹</td>
+<td>判断额外的 token 消耗来自有效探索还是重复行为</td>
+</tr>
+<tr>
+<td>Reward 平台期的轨迹</td>
+<td>对比 reward 和 trajectory length 的变化</td>
+<td>判断模型是否在消耗更多预算，却没有获得相应的性能提升</td>
+</tr>
+<tr>
+<td>Reward 从 0 变成 1 的轨迹</td>
+<td>对比同一道题在不同 checkpoint 下的解题过程</td>
+<td>判断模型是否真正学到了新的解题策略</td>
+</tr>
+</tbody>
+</table></div>
+<p>特别值得关注的是同一道题在不同 checkpoint 下的变化。</p>
+<p>例如，早期模型无法完成某个任务，后期模型却成功了。这时候，与其只记录 reward 从 0 变成 1，不如进一步看看模型具体发生了什么变化：它是否更快找到了关键文件？是否减少了无效搜索？是否形成了更合理的修改和验证流程？</p>
+<p>当然，在做这种比较时，也需要尽量控制任务分布和采样条件，避免把任务难度或 rollout 配置的变化误认为模型能力的提升。</p>
+<p>归根结底，阅读 trajectory 时，我主要关注两个问题：</p>
+<ol>
+<li><strong>为什么 reward 涨了，或者为什么没有涨？</strong> —— 理解性能变化背后的原因。</li>
+<li><strong>模型在解题过程中是否出现了异常行为？</strong> —— 发现那些无法直接从 aggregate metrics 中观察到的问题。</li>
+</ol>
+<p>指标帮助我们找到值得关注的地方，trajectory 则帮助我们进一步理解模型的行为。</p>
+<p><img loading="lazy" decoding="async" src="/blog/media/85be5f19a0a08716dd.svg" alt="两层审计体系：指标监控触发轨迹审计"></p>
+<p><em>两层审计：指标负责「该不该看」，轨迹负责「看到了什么」。</em></p>
+</section>
+<section class="chapter" data-section="4-coding-的解题逻辑四个阶段与各自的-bad-patterns"><div class="section-head"><h2 id="4-coding-的解题逻辑四个阶段与各自的-bad-patterns">4　Coding 的解题逻辑：四个阶段与各自的 Bad Patterns</h2>
+</div>
+<p>面对一条可能包含几百个 step 的 trajectory，如果从头到尾顺序阅读，往往很难快速抓住重点。</p>
+<p>我的一个习惯是先按照模型的行为，把 coding agent 的解题过程拆成几个主要阶段，再针对每个阶段检查相应的行为模式。</p>
+<p>大致可以分为四类：</p>
+<p><strong>Search / Localization → Planning → Execution → Verification</strong></p>
+<p>需要注意的是，这并不是一个严格的线性流程。模型可能在执行过程中重新搜索，也可能在验证失败后重新规划。这里的四个阶段更多是为了方便我们分析 trajectory，将不同类型的行为进行归类。</p>
+<p><img loading="lazy" decoding="async" src="/blog/media/a40656b9c14aca8391.svg" alt="四阶段轨迹框架与各阶段典型 bad pattern"></p>
+<p><em>一条 agent 轨迹的四个阶段，与每个阶段的典型 bad pattern。</em></p>
+<h3 id="41-search-localization探索没有边界">4.1 Search / Localization：探索没有边界</h3>
+<p>这个阶段的主要任务是定位问题、理解代码库，常见动作包括 grep、read、查看文件结构和 git log 等。</p>
+<p>比较常见的 bad pattern 是搜索没有明确的目标和边界。</p>
+<p>例如：</p>
+<pre><code>step 41: grep -r &quot;parse_config&quot; src/
+         → 12 files matched
+
+step 42: grep -r &quot;parse_config&quot; src/
+         → same 12 files, nothing new
+
+step 43: grep -r &quot;parse_config&quot; .
+         → wider scope, same result
+
+step 44: read src/config/parser.py
+         → finally hits the key file
+
+step 45: grep -r &quot;parse_config&quot; src/config/
+         → identical to step 41
+</code></pre>
+<p>问题并不在于每一次搜索都是错误的，而在于模型没有明确的搜索假设，也没有有效利用前面搜索得到的信息。</p>
+<p>当一次搜索没有带来新的线索时，模型应该根据已有信息调整搜索方向，而不是不断重复相似的操作。</p>
+<p>如果这种行为持续发生，模型就可能在定位阶段消耗大量 token 和 runtime，最终甚至因为预算耗尽而无法完成任务。</p>
+<h3 id="42-planning高层解决方案不够完整">4.2 Planning：高层解决方案不够完整</h3>
+<p>Planning 阶段的核心，是模型在充分理解任务之后，形成一个相对完整的解决方案。它需要判断问题的关键在哪里，拆解需要解决的子问题，提出必要的假设，并规划接下来如何通过推理、工具调用或实验来验证这些假设。</p>
+<p>好的模型通常能够形成比较全面的计划：不仅考虑最直接的解决路径，也会注意潜在的边界条件、依赖关系和可能出现的失败情况。它知道哪些问题还没有解决，也会为后续的验证留出空间。</p>
+<p>但能力较弱的模型，可能从一开始就形成了一个不够完整、甚至存在偏差的方案。例如，它可能过早地锁定某个原因，忽略其他可能性；也可能没有充分考虑任务中的约束和边界条件，导致后续的执行始终围绕一个有缺陷的思路展开。</p>
+<p>对于比较复杂的 coding 或 science 任务，这种问题尤其明显。模型可能遗漏一个关键假设、一个重要的实验条件，或者一个尚未解决的子问题。即使后续的推理和执行看起来都很连贯，也可能始终无法真正解决核心问题。</p>
+<p>例如，面对一个复杂的代码问题，模型可能一开始就认定问题出在 caching，并围绕这个方向设计修改方案，却没有考虑到 cache invalidation、并发访问或状态同步等其他可能性。后续即使不断修改和测试，也可能一直无法触及真正的原因。</p>
+<pre><code>think: &quot;The issue is probably caused by caching.
+       I'll update the cache key and add a test.&quot;
+
+       → modifies the cache key
+       → runs the test, still fails
+
+think: &quot;Maybe the cache key is still incorrect.
+       I'll try another implementation.&quot;
+
+       → modifies the cache key again
+       → runs the same test, still fails
+</code></pre>
+<p>这里的问题不只是模型有没有采取行动，而是它最初形成的解决方案就可能不够全面。后续的执行虽然在推进，但始终没有重新审视最初的假设，也没有把新的证据纳入整体的问题分析。</p>
+<p>因此，分析 Planning 阶段时，我通常会关注几个方面：</p>
+<ul>
+<li>**Problem decomposition：**是否识别并拆解了任务中的关键子问题？</li>
+<li>**Assumptions：**是否明确考虑了必要的假设、约束和边界条件？</li>
+<li>**Solution coverage：**当前方案是否考虑了主要的可能性，是否遗漏了关键因素？</li>
+<li>**Validation strategy：**是否设计了合理的验证方式，并能根据验证结果调整原来的计划？</li>
+</ul>
+<p>对于复杂任务，好的 planning 并不意味着一开始就给出完美答案，而是能够形成一个合理、全面且可验证的初始方案，并在获得新信息后持续修正它。</p>
+<h3 id="43-execution行动占比失衡">4.3 Execution：行动占比失衡</h3>
+<p>Execution 阶段主要涉及实际修改代码、调用工具和执行操作。</p>
+<p>这里有一个值得注意的现象：一条健康的 coding trajectory 并不一定需要大量 edit。模型需要先理解问题、定位代码，再决定如何修改。因此，read、search 和 planning 占据较多 step 并不一定是坏事。</p>
+<p>真正需要警惕的是没有信息增益的重复操作。</p>
+<p>例如：</p>
+<pre><code>edit(file, old=&quot;x=1&quot;)       → fails
+edit(file, old=&quot;x = 1&quot;)     → fails
+edit(file, old=&quot;x= 1&quot;)      → fails
+edit(file, old=&quot;x =1&quot;)      → fails
+</code></pre>
+<p>模型只是不断调整空格和参数，尝试不同的形式，却没有根据前一次失败的反馈调整自己的策略。</p>
+<p>这类行为的问题在于，模型虽然一直在行动，但并没有真正推进任务。</p>
+<p>所以，判断 Execution 阶段是否健康，不能只看 edit 的数量，更重要的是看每次操作是否有明确目的，以及失败之后模型是否能够利用反馈做出有效调整。</p>
+<h3 id="44-verification通过不等于真正完成">4.4 Verification：通过不等于真正完成</h3>
+<p>Verification 阶段主要负责检查修改结果是否满足任务要求。</p>
+<p>这里比较典型的问题是，模型通过了自己构造的 test case，就直接认为任务已经完成。</p>
+<p>但模型自己写的测试可能并没有覆盖真正的问题。</p>
+<p>例如，原始 bug 出现在某个边界条件，而模型只针对正常输入构造了 happy-path test。测试全部通过，并不意味着实现真的正确。</p>
+<p>这也引出了一个重要问题：<strong>模型完成了自己认为正确的验证，并不等于任务在真实环境中已经正确完成。</strong></p>
+<p>因此，在分析这一阶段时，需要关注模型是否验证了关键假设，测试是否覆盖了真正需要解决的问题，以及 verifier 是否能够可靠地区分正确和错误的实现。</p>
+<p>总的来说，这四个阶段帮助我们从不同角度理解 coding agent 的行为。它们不是为了给每个 step 贴标签，而是帮助我们更快地找到 trajectory 中值得关注的部分。</p>
+</section>
+<section class="chapter" data-section="5-bad-pattern-解析loop"><div class="section-head"><h2 id="5-bad-pattern-解析loop">5　Bad Pattern 解析：Loop</h2>
+</div>
+<p>在实际训练中，我观察到过一种比较典型、也比较值得关注的异常行为：模型开始出现大量 loop。</p>
+<p>根据表现形式，大致可以分成两类。</p>
+<h3 id="51-token-level-loop">5.1 Token-level Loop</h3>
+<p>Token-level loop 指模型在文本生成层面反复输出相同的 token、短语或者代码片段。</p>
+<p>例如：</p>
+<pre><code>think: &quot;The bug must be in the parser.
+       The bug must be in the parser.
+       The bug must be in the parser.
+       The bug must be in the parser.
+       Okay, let me actually open parser.py...
+       Wait, parser.py... parser.py...&quot;
+</code></pre>
+<p>这类行为比较容易从文本上观察到，但其背后的机制不一定相同。</p>
+<p>一种可能的解释是，模型在特定上下文中逐渐形成了重复生成模式，局部 token 的生成概率不断集中，从而使重复行为持续发生。</p>
+<p>但需要注意，文本重复并不直接等于 entropy collapse。要进一步判断是否存在熵下降，还需要结合 token-level entropy 和生成分布的变化进行分析。</p>
+<h3 id="52-tool-level-loop">5.2 Tool-level Loop</h3>
+<p>Tool-level loop 则更加隐蔽。</p>
+<p>它不是简单地重复生成相同文本，而是在 agent 层面不断调用相同的工具，执行相似甚至完全相同的操作。</p>
+<p>例如：</p>
+<pre><code>step 52: grep -r &quot;TODO&quot; src/
+         → 3 hits
+
+step 53: grep -r &quot;TODO&quot; src/
+         → same 3 hits, nothing new
+
+step 54: grep -r &quot;todo&quot; src/
+         → try different casing
+
+step 55: grep -rn &quot;TODO&quot; src/
+         → add a flag and retry
+
+step 56: read src/a.py
+         → finished reading, forgot what it was looking for
+</code></pre>
+<p>这样的行为可能持续几十个 step，却始终没有真正推进任务。</p>
+<p>与 token-level loop 相比，tool-level loop 更难通过单个 step 识别。因为单独看每次工具调用，似乎都有一定的合理性；但把整个 trajectory 连起来看，就会发现模型一直在原地打转。</p>
+<h3 id="53-为什么-loop-值得关注">5.3 为什么 Loop 值得关注？</h3>
+<p>Loop 的问题不只是浪费 token 和 runtime，还可能影响 RL training 本身。</p>
+<p>我认为主要有三个方面值得关注：</p>
+<p><strong>第一，中间行为缺乏有效约束。</strong></p>
+<p>在只关注最终结果的 reward setting 下，只要最终结果相同，模型可能无法从 reward 中区分高效和低效的解题过程。</p>
+<p>因此，即使模型不断重复搜索、反复调用工具，也不一定会直接受到惩罚。</p>
+<p><strong>第二，可能导致有效训练信号减少。</strong></p>
+<p>以使用组内 reward normalization 的 GRPO 为例，如果同一个 prompt 下的所有 rollout 都陷入相同的 loop，并且最终获得完全相同的 reward，那么组内 advantage 就可能接近零。</p>
+<p>这意味着这些 rollout 无法提供多少有效的 policy-gradient learning signal。</p>
+<p><strong>第三，重复行为可能逐渐形成自我强化的模式。</strong></p>
+<p>如果模型在训练过程中越来越倾向于重复某些 token 或 tool-call pattern，那么这些行为可能在后续 rollout 中不断出现。</p>
+<p>这是否伴随 entropy collapse，需要结合实际的 entropy 和 repetition statistics 进一步验证。</p>
+<p>不过，这里需要强调：<strong>并不是所有 loop 都意味着模型出现了严重问题。</strong></p>
+<p>在实际训练中，适度的重复尝试可能只是正常探索的一部分。真正值得关注的是 loop 的比例是否随训练持续增加，以及它是否开始明显消耗 token budget、降低有效 rollout 的比例，甚至影响最终任务表现。</p>
+<p>因此，判断 loop 是否有害，不能只看它是否存在，还需要结合其频率、持续时间、信息增益和训练过程中的变化趋势。</p>
+</section>
+<section class="chapter" data-section="6-基于轨迹的解决方案"><div class="section-head"><h2 id="6-基于轨迹的解决方案">6　基于轨迹的解决方案</h2>
+</div>
+<p>阅读 trajectory 的最终目的并不只是发现 bad patterns，而是根据观察到的行为找到问题，并进一步决定如何改进训练。</p>
+<p>我通常把这个过程分成两个步骤：先归因，再寻找解决方案。</p>
+<h3 id="61-归因问题到底出在哪里">6.1 归因：问题到底出在哪里？</h3>
+<p>同样是 reward 不涨，背后的原因可能完全不同。</p>
+<p>例如：</p>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>Trajectory 中观察到的现象</th>
+<th>可能的原因</th>
+<th>主要排查方向</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>思路基本正确，但反复试错，edit 质量较差</td>
+<td>模型能力不足或训练不充分</td>
+<td>Training</td>
+</tr>
+<tr>
+<td>大量 timeout error</td>
+<td>任务过难、探索过长或 runtime 不足</td>
+<td>Data / Infra</td>
+</tr>
+<tr>
+<td>测试通过，但实现实际上存在错误</td>
+<td>Verifier 覆盖不充分</td>
+<td>Environment / Verifier</td>
+</tr>
+<tr>
+<td>搜索模式固定，反复读取相同文件</td>
+<td>搜索策略或工具使用存在问题</td>
+<td>Policy / Prompt / Tool</td>
+</tr>
+<tr>
+<td>思考过程较长，但始终没有有效行动</td>
+<td>Reasoning 与 Action 脱节</td>
+<td>Training / Prompt</td>
+</tr>
+<tr>
+<td>大量轨迹同时出现异常错误</td>
+<td>运行资源不足或 inference infrastructure 出现问题</td>
+<td>Infra</td>
+</tr>
+</tbody>
+</table></div>
+<p>这里有一个需要注意的地方：这些映射更多是排查方向，而不是直接的因果结论。</p>
+<p>例如，大量 timeout 可能来自任务本身过难，也可能是模型在重复探索，还可能是 KV cache、并发配置或 inference engine 出现问题。</p>
+<p>因此，看到某种异常后，还需要结合具体的 trajectory 和运行日志进一步验证。</p>
+<p>模型能力不足和环境问题，有时候在 reward 曲线上看起来完全一样，但它们需要的解决方案却可能截然不同。</p>
+<p>比如，如果模型反复在某类边界条件上失败，可以考虑针对性补充数据，进行 SFT 冷启动或课程学习；如果问题实际上来自 verifier 漏测，那么修复 verifier 后，同样的模型行为就可能得到完全不同的评价。</p>
+<p>所以，归因的意义并不只是给问题贴上标签，而是帮助我们判断下一步应该把资源投入到哪里。</p>
+<h3 id="62-解法根据归因选择干预方式">6.2 解法：根据归因选择干预方式</h3>
+<p>在明确可能的问题之后，就可以根据不同的归因方向选择相应的 intervention。</p>
+<p><strong>如果问题主要来自模型能力：</strong></p>
+<p>可以从训练侧入手，例如调整 learning rate、batch size 或训练算法配置。同时，也可以针对模型薄弱的能力构造补充数据，通过 SFT 冷启动或课程学习，让模型先掌握基本的解决策略，再通过 RL 进一步优化。</p>
+<p><strong>如果问题主要来自数据或环境：</strong></p>
+<p>需要检查任务本身是否合理、reward 和 verifier 是否可靠，以及 prompt 和工具接口是否给模型提供了足够的信息。</p>
+<p>例如，如果发现模型通过某种 shortcut 就能获得 reward，可以修复 verifier，补充必要的测试条件；如果模型总是在搜索阶段进行无效探索，也可以考虑改进 prompt 或工具反馈机制。</p>
+<p><strong>如果问题主要来自 Infrastructure：</strong></p>
+<p>则需要从 rollout 和 inference 系统排查。</p>
+<p>例如，abort request 比例过高，可能与 KV cache 配置、并发请求数量或资源调度有关；sub-agent 数量过多，也可能导致 inference engine 负载过高，使 rollout 阶段出现大量异常。</p>
+<p>这类问题在 trajectory 中可能表现为模型频繁失败或 timeout，但根本原因并不一定在模型本身。</p>
+<p>需要强调的是，找到一个可能的解决方案并不意味着问题已经解决。修改之后，还需要在相同或可比较的任务分布下重新进行 rollout，观察原来的异常行为是否减少，以及 success rate、token consumption 和 error rate 是否得到改善。</p>
+<p>有时候，一个 intervention 虽然减少了重复搜索，却也可能让模型在困难任务上过早停止探索。因此，除了检查目标指标，还需要关注是否引入了新的问题。</p>
+<p>整体来看，trajectory analysis 最终需要形成一个闭环：</p>
+<p><strong>Metric Monitoring → Trajectory Inspection → Diagnosis → Intervention → Verification</strong></p>
+<p>指标帮助我们发现问题，trajectory 帮助我们理解问题，归因帮助我们选择解决方案，而新的 rollout 则帮助我们验证这些解决方案是否真正有效。</p>
+</section>
+<section class="chapter" data-section="7-discussionlimitations-与-agent-协作"><div class="section-head"><h2 id="7-discussionlimitations-与-agent-协作">7　Discussion：Limitations 与 Agent 协作</h2>
+</div>
+<p>当然，人工阅读 trajectory 也有明显的局限。</p>
+<p>首先，人工分析具有一定的主观性。不同的人阅读同一条 trajectory，可能会关注不同的细节，也可能得出不同的判断。</p>
+<p>其次，人工抽样很难覆盖所有长尾问题。即使检查了大量轨迹，也不能保证发现所有异常行为。因此，自动化 metric monitoring 仍然非常重要，它能够帮助我们持续关注整体训练状态，并在出现异常时触发进一步检查。</p>
+<p>最近我也在思考，能不能让 agent 参与 trajectory analysis。（可能这也是一种 RSI 吧）</p>
+<p>一种比较直接的方式，是由人给 agent 提供明确的诊断任务，同时附上相应的 trajectory 文件。例如，可以要求 agent 重点检查：</p>
+<ul>
+<li>是否存在重复的 tool calls；</li>
+<li>Edit 操作是否真正带来了进展；</li>
+<li>思考过程是否存在明显的重复和空转；</li>
+<li>是否存在潜在的 reward hacking；</li>
+<li>不同 checkpoint 之间，模型的行为模式发生了什么变化。</li>
+</ul>
+<p>在这种情况下，agent 可以帮助我们快速浏览大量轨迹，定位可疑的部分，并提供相应的证据。</p>
+<p>不过，这种方式也有一个潜在问题：如果 prompt 中已经包含了明确的先验假设，agent 可能只会寻找我们预期看到的问题，而忽略其他没有被提前指定的异常。</p>
+<p>因此，除了 hypothesis-driven audit，我认为也有必要保留 open-ended audit，让 agent 在没有预设具体 bad pattern 的情况下，主动比较不同 trajectory，寻找值得进一步检查的行为变化。</p>
+<p>在这个过程中，我认为人的作用并没有消失。相反，领域经验仍然非常重要。</p>
+<p>一个有经验的 RL researcher 通常能够根据训练现象快速提出一些值得验证的假设：例如，loop 是否与 reward 设计有关，timeout 是否来自无效探索，测试通过但实现错误是否意味着 verifier 存在漏洞。</p>
+<p>这些经验可以帮助 agent 更有针对性地分析轨迹。但最终的归因仍然需要回到具体证据，而不是直接接受 agent 给出的解释。</p>
+<p>我更倾向于把这种协作理解为：人负责提出问题、判断证据和决定下一步行动，agent 则帮助扩大检查范围、整理信息和发现潜在异常。</p>
+<p>回过头来看，post-training 的挑战不仅在于如何运行 RL，也在于如何理解模型在训练过程中究竟发生了什么。</p>
+<p>Reward 曲线告诉我们模型的表现，而 trajectory 让我们能够进一步观察模型的行为。无论是发现重复探索、定位 reward hacking，还是理解训练过程中的性能退化，这些细节都可能影响最终的训练效果。</p>
+<p>而当模型和 agent 开始参与 trajectory analysis 本身时，我们也许能够进一步改变传统的训练诊断方式：从人工逐条阅读，逐渐走向人和 agent 协作的自动化分析流程。</p>
+<p><strong>会看数据的下一步，是会指挥 agent 看数据。</strong></p>
+<p>这也是我在 on-policy distillation（TCoD）等研究中一直关注的一个问题：数据质量不仅取决于数据本身，也取决于我们如何理解、分析和利用训练过程中产生的数据。</p>
+</section></div>
+      <footer class="article-footer"><a href="/blog/">← 博客目录</a><a href="#top">回到开头 ↑</a></footer>
+    </main>
+  </div>
+  <button type="button" class="mobile-menu" aria-controls="contents" aria-expanded="false">目录</button>
+  <div class="contents-backdrop" hidden></div>
+  <script>(() => {
+  const $ = (selector) => document.querySelector(selector);
+  const read = (key) => { try { return JSON.parse(localStorage.getItem(key)); } catch { return null; } };
+  const save = (key, value) => { try { localStorage.setItem(key, JSON.stringify(value)); } catch {} };
+
+  const chapters = [...document.querySelectorAll('.toc-chapter')];
+  const links = new Map([...document.querySelectorAll('.toc-scroll a')].map(a => [decodeURIComponent(a.hash.slice(1)), a]));
+  const headings = [...document.querySelectorAll('.article-body h2[id], .article-body h3[id]')];
+  const scroller = $('.toc-scroll');
+  const filterInput = $('#toc-filter');
+  let positions = [], activeId = '', activeChapter = '', ticking = false;
+  let fontSize = Number(read('ai-learning-font-size')) || (innerWidth < 520 ? 16 : 17);
+  const progressKey = 'ai-learning-position:' + document.body.dataset.article;
+  const savedPosition = read(progressKey);
+
+  function expand(chapter, open) {
+    const children = chapter.querySelector('.toc-children');
+    if (!children) return;
+    children.hidden = !open;
+    chapter.querySelector('.toc-toggle').setAttribute('aria-expanded', String(open));
+  }
+  function closeMenu() {
+    document.body.classList.remove('toc-open');
+    $('.mobile-menu').setAttribute('aria-expanded', 'false');
+    $('.contents-backdrop').hidden = true;
+  }
+  $('.mobile-menu').addEventListener('click', () => {
+    document.body.classList.add('toc-open');
+    $('.mobile-menu').setAttribute('aria-expanded', 'true');
+    $('.contents-backdrop').hidden = false;
+    filterInput.focus();
+  });
+  $('.close-contents').addEventListener('click', closeMenu);
+  $('.contents-backdrop').addEventListener('click', closeMenu);
+  addEventListener('keydown', event => { if (event.key === 'Escape') closeMenu(); });
+  for (const chapter of chapters) {
+    chapter.querySelector('.toc-toggle')?.addEventListener('click', () => {
+      expand(chapter, chapter.querySelector('.toc-children').hidden);
+    });
+  }
+  scroller.addEventListener('click', event => {
+    if (event.target.closest('a')) closeMenu();
+  });
+
+  function measure() {
+    positions = headings.map(h => ({ id: h.id, y: h.getBoundingClientRect().top + scrollY, chapter: h.closest('.chapter')?.dataset.section }));
+    update();
+  }
+  function ensureVisible(link) {
+    if (!link || innerWidth <= 820) return;
+    const box = link.getBoundingClientRect(), frame = scroller.getBoundingClientRect();
+    if (box.top < frame.top + 8) scroller.scrollTop -= frame.top + 8 - box.top;
+    else if (box.bottom > frame.bottom - 12) scroller.scrollTop += box.bottom - frame.bottom + 12;
+  }
+  function update() {
+    ticking = false;
+    if (innerWidth > 820) {
+      const top = $('#contents').getBoundingClientRect().top;
+      $('#contents').style.maxHeight = Math.max(240, innerHeight - Math.max(26, top) - 24) + 'px';
+    } else {
+      $('#contents').style.removeProperty('max-height');
+    }
+    if (!positions.length) return;
+    let lo = 0, hi = positions.length - 1;
+    while (lo < hi) {
+      const mid = Math.ceil((lo + hi) / 2);
+      if (positions[mid].y <= scrollY + 100) lo = mid; else hi = mid - 1;
+    }
+    const current = positions[lo];
+    if (current.id !== activeId) {
+      links.get(activeId)?.removeAttribute('aria-current');
+      activeId = current.id;
+      links.get(activeId)?.setAttribute('aria-current', 'location');
+    }
+    if (current.chapter !== activeChapter && !filterInput.value) {
+      activeChapter = current.chapter;
+      for (const chapter of chapters) {
+        const isCurrent = chapter.dataset.section === activeChapter;
+        chapter.classList.toggle('is-current', isCurrent);
+        expand(chapter, isCurrent);
+      }
+      ensureVisible(links.get(activeId));
+    }
+    const progress = Math.min(100, Math.round(100 * scrollY / Math.max(1, document.documentElement.scrollHeight - innerHeight)));
+    $('#reading-label').textContent = progress < 1 ? '开篇' : `已读 ${progress}%`;
+    $('#reading-bar').style.width = progress + '%';
+  }
+  filterInput.addEventListener('input', () => {
+    const query = filterInput.value.trim().toLocaleLowerCase();
+    for (const chapter of chapters) {
+      const main = chapter.querySelector('.toc-row a');
+      const mainMatch = main.textContent.toLocaleLowerCase().includes(query);
+      let anyChild = false;
+      for (const child of chapter.querySelectorAll('.toc-children li')) {
+        const match = !query || mainMatch || child.textContent.toLocaleLowerCase().includes(query);
+        child.hidden = !match;
+        anyChild ||= match;
+      }
+      chapter.hidden = !!query && !mainMatch && !anyChild;
+      expand(chapter, !!query || chapter.dataset.section === activeChapter);
+    }
+    for (const group of document.querySelectorAll('.toc-group')) {
+      group.hidden = ![...group.querySelectorAll('.toc-chapter')].some(c => !c.hidden);
+    }
+  });
+
+  function setFont() {
+    fontSize = Math.max(15, Math.min(22, fontSize));
+    document.documentElement.style.setProperty('--body-size', fontSize + 'px');
+    $('#font-smaller').disabled = fontSize === 15;
+    $('#font-larger').disabled = fontSize === 22;
+    save('ai-learning-font-size', fontSize);
+    measure();
+  }
+  $('#font-smaller').addEventListener('click', () => { fontSize--; setFont(); });
+  $('#font-larger').addEventListener('click', () => { fontSize++; setFont(); });
+  setFont();
+  if (savedPosition?.id && savedPosition.progress > 1 && savedPosition.progress < 99 && document.getElementById(savedPosition.id)) {
+    $('#resume').hidden = false;
+    $('#resume').addEventListener('click', () => {
+      location.hash = savedPosition.id;
+      $('#resume').hidden = true;
+    });
+  }
+  function savePosition() {
+    if (!activeId) return;
+    save(progressKey, { id: activeId, progress: Math.round(100 * scrollY / Math.max(1, document.documentElement.scrollHeight - innerHeight)) });
+  }
+  addEventListener('scroll', () => { if (!ticking) { ticking = true; requestAnimationFrame(update); } }, { passive: true });
+  addEventListener('resize', measure);
+  addEventListener('load', measure);
+  addEventListener('pagehide', savePosition);
+  document.addEventListener('visibilitychange', () => { if (document.hidden) savePosition(); });
+  let saveTimer;
+  addEventListener('scroll', () => { clearTimeout(saveTimer); saveTimer = setTimeout(savePosition, 350); }, { passive: true });
+  for (const image of document.images) image.addEventListener('load', measure);
+  for (const details of document.querySelectorAll('details')) details.addEventListener('toggle', measure);
+  $('#print').addEventListener('click', () => window.print());
+  let printDetails = [];
+  addEventListener('beforeprint', () => { printDetails = [...document.querySelectorAll('details:not([open])')]; printDetails.forEach(d => { d.open = true; }); });
+  addEventListener('afterprint', () => { printDetails.forEach(d => { d.open = false; }); measure(); });
+})();
+</script>
+</body>
+</html>

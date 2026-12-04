@@ -1,0 +1,647 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <meta name="color-scheme" content="light">
+  <meta name="generator" content="AI 学习 · 本地阅读模板">
+  <link rel="icon" href="data:,">
+  <title>Claude Code 团队怎样做代码评审 · AI 学习</title>
+  <style>:root {
+  --bg: #ede9e1;
+  --paper: #fcfaf5;
+  --ink: #292a28;
+  --muted: #74756e;
+  --line: #dedbd1;
+  --accent: #923c2b;
+  --link: #316886;
+  --code: #f1eee6;
+  --body-size: 17px;
+  --body: system-ui, -apple-system, "PingFang SC", "Microsoft YaHei", sans-serif;
+  --serif: "Songti SC", "STSong", Georgia, serif;
+  --mono: "SFMono-Regular", Consolas, "Liberation Mono", monospace;
+}
+* { box-sizing: border-box; }
+html { scroll-behavior: smooth; scroll-padding-top: 32px; }
+body { margin: 0; background: var(--bg); color: var(--ink); font: var(--body-size)/1.75 var(--body); -webkit-font-smoothing: antialiased; }
+a { color: var(--link); text-underline-offset: 4px; }
+a:hover { color: var(--accent); }
+button, input { font: inherit; }
+button { cursor: pointer; }
+button, a, input, summary { -webkit-tap-highlight-color: transparent; }
+:focus-visible { outline: 2px solid #8da7af; outline-offset: 4px; }
+::selection { background: #e2dfcb; }
+[hidden] { display: none !important; }
+.sr-only { position: absolute; width: 1px; height: 1px; padding: 0; overflow: hidden; clip: rect(0,0,0,0); white-space: nowrap; }
+.skip-link { position: fixed; top: -100px; left: 20px; z-index: 20; background: var(--paper); padding: 10px; }
+.skip-link:focus { top: 10px; }
+.topbar { max-width: 1280px; margin: auto; padding: 17px 32px 15px; display: flex; align-items: center; justify-content: space-between; gap: 20px; border-bottom: 1px solid #d8d4ca; font-size: 12px; }
+.brand { color: var(--ink); font-weight: 650; letter-spacing: 1px; text-decoration: none; }
+.brand-separator { color: #bab6aa; padding: 0 16px; font-weight: 400; }
+.brand-context, .library-count { color: var(--muted); font-weight: 400; letter-spacing: .5px; }
+.toolbar { display: flex; align-items: center; gap: 24px; }
+.font-controls { display: flex; gap: 13px; }
+.quiet-button { padding: 3px 0; border: 0; background: none; color: var(--muted); font-size: 12px; }
+.quiet-button:hover { color: var(--accent); }
+.layout { display: grid; grid-template-columns: 220px minmax(0,1fr); gap: 28px; max-width: 1280px; margin: auto; padding: 26px 32px 56px; align-items: start; }
+.contents { position: sticky; top: 26px; min-width: 0; max-height: calc(100dvh - 52px); display: flex; flex-direction: column; padding: 8px 0; }
+.contents-heading { font-size: 11px; color: var(--accent); letter-spacing: 2px; display: flex; justify-content: space-between; margin: 0 0 10px; }
+.toc-filter-label { margin: 0 12px 10px 0; }
+input[type="search"] { appearance: none; min-width: 0; border: 0; border-bottom: 1px solid var(--line); background: transparent; color: var(--ink); padding: 6px 0; border-radius: 0; font-size: 12px; }
+input::placeholder { color: #94938a; }
+#toc-filter { width: 100%; }
+.toc-scroll { overflow: auto; min-height: 0; padding: 0 9px 12px 0; scrollbar-width: thin; scrollbar-color: #cbc7ba transparent; overscroll-behavior: contain; }
+.toc-group-label { font-size: 10px; letter-spacing: 1px; color: #878276; margin: 16px 0 6px 11px; }
+.toc-group-label:first-child { margin-top: 0; }
+.toc-list, .toc-children { list-style: none; padding: 0; margin: 0; }
+.toc-row { display: flex; align-items: center; border-left: 1px solid var(--line); }
+.toc-row > a { min-width: 0; flex: 1; display: grid; grid-template-columns: 23px 1fr; gap: 5px; color: var(--muted); text-decoration: none; padding: 5px 0 5px 10px; font-size: 13px; line-height: 1.55; }
+.toc-number { font: 10px/2 var(--mono); color: #a49e90; padding-top: 1px; }
+.toc-row:hover > a, .toc-chapter.is-current > .toc-row > a { color: var(--accent); }
+.toc-chapter.is-current > .toc-row { border-left: 2px solid var(--accent); background: #8f493a05; }
+.toc-chapter.is-current .toc-number { color: var(--accent); }
+.toc-toggle { flex: none; width: 23px; height: 25px; border: none; background: transparent; color: #aaa394; font: 14px/1 var(--body); padding: 0; }
+.toc-toggle[aria-expanded="true"] { transform: rotate(90deg); }
+.toc-children { padding: 2px 0 6px 38px; }
+.toc-children a { display: block; color: var(--muted); padding: 4px 0 4px 8px; border-left: 1px solid #dedbd1; text-decoration: none; font-size: 12px; line-height: 1.5; }
+.toc-children a:hover, .toc-children a[aria-current] { color: var(--accent); border-left-color: var(--accent); }
+.reading-state { padding: 13px 13px 0 10px; color: #999587; font: 10px/1.7 var(--body); }
+.reading-track { height: 1px; background: #dcd7cc; margin-top: 6px; }
+#reading-bar { display: block; height: 1px; width: 0; background: var(--accent); transition: width .12s; }
+.paper { min-width: 0; padding: 36px 50px; background: var(--paper); border: 1px solid #e0dcd2; box-shadow: 0 8px 35px #37332905; }
+.hero { margin-bottom: 26px; }
+.eyebrow { margin: 0 0 13px; color: var(--accent); font-size: 11px; letter-spacing: 1.5px; font-weight: 650; }
+.eyebrow span { color: #b9ab9d; padding: 0 6px; }
+.hero h1 { font: 600 42px/1.32 var(--serif); letter-spacing: -1px; margin: 0; text-wrap: balance; }
+.subtitle { font: 22px/1.6 var(--serif); color: var(--muted); margin: 10px 0 0; }
+.article-byline { margin: 12px 0 0; color: var(--muted); font-size: 13px; }
+.article-body > blockquote:first-child { margin: 0 0 24px; padding: 2px 0 2px 16px; border-left: 3px solid #aaa493; color: #595950; }
+.article-body > blockquote:first-child strong { font-size: .9em; }
+.source-note { margin-top: 15px; font-size: 12px; color: var(--muted); }
+.source-note summary { width: fit-content; cursor: pointer; color: #93877b; }
+.source-note blockquote { margin: 12px 0 0; padding: 2px 0 2px 15px; border-left: 1px solid var(--line); font-size: 13px; }
+.source-note p { margin: 5px 0; }
+.chapter { padding-top: 24px; border-top: 1px solid var(--line); margin-top: 28px; }
+.chapter:first-child { margin-top: 0; }
+.section-head { display: flex; gap: 12px; align-items: baseline; margin-bottom: 12px; }
+.section-number { flex: none; color: var(--accent); font: 500 14px/1.3 var(--mono); white-space: nowrap; }
+.section-head h2 { min-width: 0; font: 600 27px/1.5 var(--serif); letter-spacing: -.4px; margin: 0; text-wrap: pretty; }
+.article-body h3 { font-size: 19px; font-weight: 650; line-height: 1.6; margin: 24px 0 9px; }
+.section-head + h3 { margin-top: 14px; }
+.article-body h4 { font-size: 17px; font-weight: 650; line-height: 1.65; margin: 20px 0 8px; }
+.article-body h5 { font-size: 15px; line-height: 1.65; margin: 18px 0 8px; }
+:is(h1,h2,h3,h4,h5,h6) { scroll-margin-top: 32px; }
+.article-body p { margin: 10px 0; }
+.article-body strong { font-weight: 650; }
+.article-body ul, .article-body ol { padding-left: 24px; margin: 12px 0; }
+.article-body li { margin: 3px 0; padding-left: 2px; }
+.article-body li p { margin: 4px 0; }
+.article-body blockquote { margin: 16px 0; border-left: 2px solid #b9b7a5; padding: 2px 0 2px 16px; color: #4d564f; }
+.article-body blockquote p { margin: 5px 0; }
+.article-body hr { border: 0; border-top: 1px solid var(--line); margin: 22px 0; }
+code { font: .85em/1.65 var(--mono); background: var(--code); padding: 2px 5px; border-radius: 3px; overflow-wrap: anywhere; }
+pre { background: var(--code); border: 1px solid #e5e1d7; margin: 14px 0; padding: 14px 18px; font: 13px/1.7 var(--mono); overflow: auto; tab-size: 4; }
+pre code { padding: 0; background: none; font: inherit; border-radius: 0; overflow-wrap: normal; }
+.table-wrap { overflow-x: auto; max-width: 100%; margin: 18px 0; scrollbar-width: thin; }
+table { border-collapse: collapse; width: 100%; font-size: 13px; line-height: 1.7; }
+th { text-align: left; padding: 9px 10px; background: #f1eee5; font-weight: 600; border-bottom: 1px solid #d0cbbd; white-space: nowrap; }
+td { padding: 9px 10px; border-bottom: 1px solid var(--line); vertical-align: top; min-width: 90px; }
+td code, th code { font-size: 12px; background: none; padding: 0; }
+td:first-child { color: #5c554b; }
+table.wide-table { min-width: 780px; }
+.article-body img { display: block; max-width: 100%; height: auto; margin: 18px auto; }
+.article-body mjx-container[display="true"] { display: block; overflow-x: auto; overflow-y: hidden; padding: 3px 2px; margin: 12px 0 !important; }
+.article-body mjx-container { max-width: 100%; }
+.article-footer { display: flex; justify-content: space-between; border-top: 1px solid var(--line); padding-top: 23px; margin-top: 48px; font-size: 12px; }
+.article-footer a { color: var(--muted); text-decoration: none; }
+.mobile-menu, .close-contents { display: none; }
+.library-layout { padding-top: 30px; }
+.library-paper { min-height: 420px; padding-bottom: 44px; }
+.library-hero { margin-bottom: 32px; }
+.library-hero h1 { font-size: 42px; }
+.library-categories { padding-top: 13px; }
+.category-button { text-align: left; border: 0; border-left: 1px solid var(--line); background: none; padding: 9px 15px; color: var(--muted); font-size: 13px; display: flex; justify-content: space-between; width: 100%; }
+.category-button span { font: 10px/2 var(--mono); color: #a29b8c; }
+.category-button[aria-pressed="true"] { color: var(--accent); border-left-color: var(--accent); }
+.library-list-head { display: flex; justify-content: space-between; gap: 22px; align-items: center; border-bottom: 1px solid var(--line); padding-bottom: 12px; }
+.library-list-head h2 { margin: 0; font-size: 12px; font-weight: 500; letter-spacing: 1px; color: var(--muted); }
+.library-list-head input { border-bottom: 0; width: 160px; }
+.library-entry { display: grid; grid-template-columns: 28px minmax(0,1fr) 86px; gap: 17px; padding: 20px 0; border-bottom: 1px solid var(--line); }
+.entry-number { color: #a59b8b; font: 11px/2 var(--mono); padding-top: 6px; }
+.entry-title { font: 600 24px/1.5 var(--serif); margin: 0; }
+.entry-title a { color: var(--ink); text-decoration: none; }
+.entry-title a:hover { color: var(--accent); }
+.entry-subtitle { font-size: 13px; line-height: 1.7; color: var(--muted); margin: 6px 0 0; }
+.entry-date { color: #918b7f; font: 10px/2 var(--mono); padding-top: 7px; text-align: right; }
+.empty-message { color: var(--muted); font-size: 14px; padding: 25px 0; }
+@media(min-width:1450px) {
+  .layout, .topbar { max-width: 1300px; }
+  .layout { grid-template-columns: 224px minmax(0,1fr); gap: 32px; }
+  .paper { padding: 38px 56px; }
+  .hero h1 { font-size: 44px; }
+}
+@media(max-width:1100px) {
+  .layout { grid-template-columns: 200px minmax(0,1fr); padding: 22px 24px 44px; gap: 22px; }
+  .paper { padding: 30px 32px; }
+  .topbar { padding-right: 24px; padding-left: 24px; }
+  .hero h1 { font-size: 35px; }
+  .toc-row > a { font-size: 12px; }
+  .section-head h2 { font-size: 25px; }
+}
+@media(max-width:820px) {
+  .layout { display: block; padding: 20px 22px 44px; }
+  .paper { padding: 32px; }
+  .contents:not(.library-categories) { display: none; }
+  .toc-open .contents:not(.library-categories) { display: flex; position: fixed; inset: 0 auto 0 0; width: min(320px,85vw); max-height: 100dvh; z-index: 40; background: var(--paper); padding: 26px 20px; }
+  .toc-open { overflow: hidden; }
+  .contents-backdrop { position: fixed; inset: 0; z-index: 35; background: #25271f50; }
+  .close-contents { display: block; }
+  .mobile-menu { display: block; position: fixed; bottom: 20px; right: 20px; z-index: 30; border: 1px solid #c5bcaa; background: var(--paper); color: var(--accent); border-radius: 3px; padding: 9px 17px; font-size: 13px; box-shadow: 0 3px 16px #302a1812; }
+  .library-categories { position: static; flex-direction: row; gap: 18px; margin: 0 0 20px; padding: 0; }
+  .library-categories .contents-heading { display: none; }
+  .category-button { width: auto; border: 0; border-bottom: 1px solid transparent; padding: 3px 0; gap: 10px; }
+  .category-button[aria-pressed="true"] { border-bottom-color: var(--accent); }
+  .library-hero { margin-bottom: 28px; }
+}
+@media(max-width:520px) {
+  :root { --body-size: 16px; }
+  .topbar { padding: 17px 18px 15px; }
+  .toolbar { gap: 15px; }
+  .brand-separator { padding: 0 8px; }
+  .resume-button { display: none; }
+  .layout { padding: 14px 11px 35px; }
+  .paper { padding: 24px 22px; }
+  .hero h1 { font-size: 32px; }
+  .subtitle { font-size: 20px; }
+  .eyebrow { font-size: 10px; margin-bottom: 13px; }
+  .section-head { display: block; }
+  .section-number { display: block; margin-bottom: 6px; }
+  .section-head h2 { font-size: 24px; }
+  .chapter { margin-top: 24px; padding-top: 22px; }
+  .article-body h3 { font-size: 18px; }
+  pre { padding: 12px 14px; font-size: 11px; }
+  table { font-size: 12px; }
+  .article-body mjx-container { font-size: 95% !important; }
+  .library-entry { grid-template-columns: 20px minmax(0,1fr); gap: 11px; }
+  .entry-date { grid-column: 2; padding-top: 0; text-align: left; }
+  .entry-title { font-size: 22px; }
+  .library-list-head input { width: 125px; }
+  .library-categories { margin-left: 8px; }
+}
+@media(prefers-reduced-motion:reduce) { html { scroll-behavior: auto; } * { transition: none !important; } }
+@media print {
+  @page { size: A4; margin: 18mm; }
+  body { background: white; font-size: 11pt; line-height: 1.75; }
+  .topbar, .contents, .mobile-menu, .contents-backdrop, .article-footer, .skip-link { display: none !important; }
+  .layout { display: block; max-width: none; margin: 0; padding: 0; }
+  .paper { padding: 0; border: 0; box-shadow: none; background: white; }
+  .hero h1 { font-size: 29pt; }
+  .subtitle { font-size: 16pt; }
+  .section-head h2 { font-size: 18pt; }
+  .article-body h3 { font-size: 13pt; }
+  .chapter { margin-top: 26pt; padding-top: 20pt; }
+  pre { white-space: pre-wrap; overflow: visible; font-size: 8pt; }
+  p { orphans: 3; widows: 3; }
+  :is(h2,h3,h4) { break-after: avoid; }
+  tr, mjx-container, blockquote { break-inside: avoid; }
+  .table-wrap { overflow: visible; }
+  table, table.wide-table { min-width: 0; font-size: 8.5pt; }
+  td, th { min-width: 0; padding: 6pt; }
+}
+</style>
+</head>
+<body data-page="article" data-article="Addy Osmani/Claude Code 团队怎样做代码评审.md">
+  <a class="skip-link" href="#article">跳到正文</a>
+  <header class="topbar">
+    <a class="brand" href="/blog/">中文阅读<span class="brand-separator">/</span><span class="brand-context">验证与交付</span></a>
+    <div class="toolbar">
+      <button type="button" class="quiet-button resume-button" id="resume" hidden>继续阅读</button>
+      <div class="font-controls" aria-label="正文字号">
+        <button type="button" class="quiet-button" id="font-smaller" aria-label="缩小正文字号">A−</button>
+        <button type="button" class="quiet-button" id="font-larger" aria-label="增大正文字号">A＋</button>
+      </div>
+      <button type="button" class="quiet-button" id="print">打印</button>
+    </div>
+  </header>
+  <div class="layout">
+    <aside class="contents" id="contents" aria-label="文章目录">
+      <div class="contents-heading"><span>本篇目录</span><button class="quiet-button close-contents" type="button" aria-label="关闭目录">关闭</button></div>
+      <label class="toc-filter-label"><span class="sr-only">筛选章节</span><input id="toc-filter" type="search" placeholder="筛选章节" autocomplete="off"></label>
+      <nav class="toc-scroll" aria-label="章节"><div class="toc-group"><ul class="toc-list"><li class="toc-chapter" data-section="代码评审究竟要解决什么问题"><div class="toc-row"><a href="#代码评审究竟要解决什么问题" title="代码评审究竟要解决什么问题"><span class="toc-number">·</span><span>代码评审究竟要解决什么问题</span></a></div></li><li class="toc-chapter" data-section="怎样分配人的时间和注意力"><div class="toc-row"><a href="#怎样分配人的时间和注意力" title="怎样分配人的时间和注意力"><span class="toc-number">·</span><span>怎样分配人的时间和注意力</span></a></div></li><li class="toc-chapter" data-section="一项改动怎样从开发者电脑走到用户手里"><div class="toc-row"><a href="#一项改动怎样从开发者电脑走到用户手里" title="一项改动怎样从开发者电脑走到用户手里"><span class="toc-number">·</span><span>一项改动怎样从开发者电脑走到用户手里</span></a></div></li><li class="toc-chapter" data-section="逐层看各项检查"><div class="toc-row"><a href="#逐层看各项检查" title="逐层看各项检查"><span class="toc-number">·</span><span>逐层看各项检查</span></a><button class="toc-toggle" type="button" aria-label="展开 逐层看各项检查" aria-controls="toc-逐层看各项检查" aria-expanded="false">›</button></div><ul class="toc-children" id="toc-逐层看各项检查" hidden><li><a href="#1-先验证再把改动交给别人">1. 先验证，再把改动交给别人</a></li><li><a href="#2-每个合并请求先由-ai-审一遍">2. 每个合并请求先由 AI 审一遍</a></li><li><a href="#3-安全评审可以阻止合并">3. 安全评审可以阻止合并</a></li><li><a href="#4-常规自动检查也必须通过">4. 常规自动检查也必须通过</a></li><li><a href="#5-风险不同需要的人也不同">5. 风险不同，需要的人也不同</a></li><li><a href="#6-进合并队列再逐步发布">6. 进合并队列，再逐步发布</a></li><li><a href="#7-尽快发现尽快回滚">7. 尽快发现，尽快回滚</a></li></ul></li><li class="toc-chapter" data-section="怎样改进负责评审的智能体"><div class="toc-row"><a href="#怎样改进负责评审的智能体" title="怎样改进负责评审的智能体"><span class="toc-number">·</span><span>怎样改进负责评审的智能体</span></a></div></li><li class="toc-chapter" data-section="哪些事仍然由人决定"><div class="toc-row"><a href="#哪些事仍然由人决定" title="哪些事仍然由人决定"><span class="toc-number">·</span><span>哪些事仍然由人决定</span></a></div></li><li class="toc-chapter" data-section="同事之间怎样跟上彼此的改动"><div class="toc-row"><a href="#同事之间怎样跟上彼此的改动" title="同事之间怎样跟上彼此的改动"><span class="toc-number">·</span><span>同事之间怎样跟上彼此的改动</span></a></div></li><li class="toc-chapter" data-section="谁合入谁负责"><div class="toc-row"><a href="#谁合入谁负责" title="谁合入，谁负责"><span class="toc-number">·</span><span>谁合入，谁负责</span></a></div></li><li class="toc-chapter" data-section="什么时候改主意"><div class="toc-row"><a href="#什么时候改主意" title="什么时候改主意"><span class="toc-number">·</span><span>什么时候改主意</span></a></div></li><li class="toc-chapter" data-section="其他团队可以怎样采用这套做法"><div class="toc-row"><a href="#其他团队可以怎样采用这套做法" title="其他团队可以怎样采用这套做法"><span class="toc-number">·</span><span>其他团队可以怎样采用这套做法</span></a><button class="toc-toggle" type="button" aria-label="展开 其他团队可以怎样采用这套做法" aria-controls="toc-其他团队可以怎样采用这套做法" aria-expanded="false">›</button></div><ul class="toc-children" id="toc-其他团队可以怎样采用这套做法" hidden><li><a href="#提交合并请求前">提交合并请求前</a></li><li><a href="#每次提交合并请求时">每次提交合并请求时</a></li><li><a href="#批准合并时">批准合并时</a></li><li><a href="#合并及上线之后">合并及上线之后</a></li></ul></li><li class="toc-chapter" data-section="接下来评审会怎样变化"><div class="toc-row"><a href="#接下来评审会怎样变化" title="接下来评审会怎样变化"><span class="toc-number">·</span><span>接下来评审会怎样变化</span></a></div></li></ul></div></nav>
+      <div class="reading-state"><span id="reading-label">开篇</span><div class="reading-track"><span id="reading-bar"></span></div></div>
+    </aside>
+    <main class="paper" id="article">
+      <header class="hero" id="top">
+        <p class="eyebrow">验证与交付<span> / </span>2026.10.15</p>
+        <h1>Claude Code 团队怎样做代码评审</h1>
+        <p class="subtitle">智能体写代码的速度越来越快，团队怎么审得过来？我们先把评审的覆盖面和深度做够，再试着减少每次改动占用人的时间，同时盯住回滚和事故有没有变多。</p>
+        <p class="article-byline">Addy Osmani, Morgan Westlee Lunt, and Qing Wang · 2026-10-15 · 中文译文。<a href="https://claude.dev/blog/solving-code-review-at-anthropic/" target="_blank" rel="noopener noreferrer">原文</a> · <a href="https://x.com/addyosmani/status/2114604912520921136" target="_blank" rel="noopener noreferrer">作者的 X 长文版</a></p>
+
+      </header>
+      <div class="article-body"><blockquote>
+<p><strong>导读</strong>　一条 PR 从作者电脑到生产环境，会经过哪些检查？重点看哪些判断交给机器、哪些风险要找人，以及出了错怎样退回。</p>
+</blockquote>
+<p>我们以前提过，<a href="https://claude.com/product/claude-code" target="_blank" rel="noopener noreferrer">Claude Code</a> 自身约九成代码由 Claude 写成。读者接着就会问：这么多代码，你们怎么审？还有人读吗？真出了问题，谁会发现？</p>
+<p>下面是 Claude Code 团队实际采用的流程，以及它一路上改过的地方。从六月到九月，Claude Code 代码库合入的合并请求（PR）翻了一倍多，其中需要撤销的比例却下降了四成以上。</p>
+<p>我们把大量阅读工作交给了机器，让人把注意力花在更值得看的地方。与此同时，我们花了不少功夫，让错误一旦被发现就能迅速撤销。这两件事得一起做。</p>
+<section class="chapter" data-section="代码评审究竟要解决什么问题"><div class="section-head"><h2 id="代码评审究竟要解决什么问题">代码评审究竟要解决什么问题</h2>
+</div>
+<p>智能体开始写代码之后，变更数量很快就上来了。今年五月，Anthropic 的单体仓库每天约有 2,500 项改动合入，到了九月已经超过 30,000 项。 <a href="https://www.anthropic.com/engineering/redesigning-source-control" target="_blank" rel="noopener noreferrer">〔1〕</a></p>
+<p>Claude Code 用的是独立仓库，也面临相似的压力。按这个速度发布，让人逐行审过每一次改动，几乎办不到。</p>
+<p>代码评审有两项职责。</p>
+<ul>
+<li>
+<p>在上线前发现并解决问题。</p>
+</li>
+<li>
+<p>让团队成员共同理解代码库，知道彼此改了什么。</p>
+</li>
+</ul>
+<p>本文先讲第一项，后面再回来谈大家如何跟上代码的变化。</p>
+<p>只问“有人读过这段代码吗”，很难知道风险究竟有没有被管住。我们更想问：这次改动可能在哪儿出错？哪种检查最容易发现它？有时该跑程序，有时该找人来看。</p>
+<p>这样问，评审的时机也变了。以前是写完代码、开 PR，然后等同事来看，评审在最后一道关口。</p>
+<p>现在它更像写字时随手就有的拼写检查。多数改动在交到人手里以前，Claude 已经审过、改过至少一轮。常见的小错先解决掉，团队就有余力细看更难的问题。</p>
+</section>
+<section class="chapter" data-section="怎样分配人的时间和注意力"><div class="section-head"><h2 id="怎样分配人的时间和注意力">怎样分配人的时间和注意力</h2>
+</div>
+<p>我们希望自动检查接得住常规问题，把人的注意力留给确实需要判断的地方。按现在的变化速度，需要人做的事仍然很多。团队几乎每天都会碰到头一回见的难题。</p>
+<p>算评审的成本，要把两笔工时都算进去：一笔是今天花在评审上的时间，另一笔是坏代码上线后收拾残局的时间。前面省了一小时，后面多花一小时，这一小时就没省下来。</p>
+<p>我们的目标是，在 Claude Code 的命令行、桌面端、网页端和移动端仓库里，大部分 PR 最多由一个人参与就能合并，这个人可以是作者本人。前提是撤销变更和线上事故都不增加。我们记录每个 PR 需要几次人工批准（看中位数和第 95 百分位数）、人留下多少条意见，以及 PR 花了多久等人。回滚率和事故率一旦上升，说明省下的时间很可能挪到了后面。</p>
+</section>
+<section class="chapter" data-section="一项改动怎样从开发者电脑走到用户手里"><div class="section-head"><h2 id="一项改动怎样从开发者电脑走到用户手里">一项改动怎样从开发者电脑走到用户手里</h2>
+</div>
+<p>典型的改动可能始于工程师的笔记本，也可能始于 Slack 里的一段 Claude 对话。接下来，它要经过多层检查。</p>
+<p><img loading="lazy" decoding="async" src="/blog/media/b13083fd2d5d298c11.svg" alt="一项改动的发布流程"></p>
+<p><em>图 A　提交前由 Claude 自测，开 PR 后跑持续集成、代码评审和安全检查，再按风险分配人工批准。合并队列重测后，先在内部试用，最后分批发布。</em></p>
+</section>
+<section class="chapter" data-section="逐层看各项检查"><div class="section-head"><h2 id="逐层看各项检查">逐层看各项检查</h2>
+</div>
+<p><img loading="lazy" decoding="async" src="/blog/media/fc351b892d11bbc9d7.svg" alt="多层检查各有分工"></p>
+<p><em>图 B　从上到下依次是事先验证、必过的 CI、AI 评审、安全评审、人工批准、合并队列与功能开关。少数穿过六层检查的问题，由快速回滚兜底。</em></p>
+<h3 id="1-先验证再把改动交给别人">1. 先验证，再把改动交给别人</h3>
+<p>如今，大部分评审在开 PR 之前就开始了。我们给 Claude 可以实际运行的检查，让它跑测试、做构建，或截一张图和设计稿比一比。请它把结果拿出来，再开一个没有前文包袱的子智能体独立读一遍补丁。这两个习惯都写在团队的最佳实践指南里。 <a href="https://code.claude.com/docs/en/best-practices" target="_blank" rel="noopener noreferrer">〔2〕</a></p>
+<p>开 PR 前，许多人还会用上几项团队内部的技能：一个专门找缺陷，一个设法简化改动，一个从头到尾验证实际行为。如果改了界面，还要对照设计规范再看一次。 <a href="https://claude.dev/blog/lessons-from-building-claude-code-how-we-use-skills/" target="_blank" rel="noopener noreferrer">〔3〕</a></p>
+<p>Claude Code 的创建者鲍里斯·切尔尼认为，要用好 Claude，最重要的一步也许就是给它验证自己工作的办法。按他的估计，这能让最终效果好上两到三倍。至于怎么验证，各领域都不同，有时跑一条 Bash 命令就够了，有时要跑测试套件，或者在浏览器、手机模拟器里真把应用用一遍。 <a href="https://x.com/bcherny/status/2007179861115511237" target="_blank" rel="noopener noreferrer">〔4〕</a></p>
+<p>如果评审工具总是指出同一种问题，我们就往更早的环节改：更新技能，写一条静态检查规则，或者把要求写进下面这两个文件。</p>
+<ul>
+<li>
+<p><code>CLAUDE.md</code> 交代项目用什么技术、遵循哪些约定、要实现什么，以及哪些事不在范围内。每次评审都会加载它，所以在大仓库里我们尽量写短，详细内容链接到别处。评审工具既会指出违反约定的代码，也会提醒你：这次改动让文件里的哪句话过时了。</p>
+</li>
+<li>
+<p><code>REVIEW.md</code> 由各模块负责人写，告诉评审者这部分代码最怕什么，我们还会单独检验工具是否真的照做。写得好的通常很短，直接点明失败意味着什么：文档写错了事实，配置把请求发错了地方。文件里也会限制琐碎意见的数量，列出可跳过的路径，要求每个问题给出文件和行号，再规定摘要先报问题数。没发现要修的地方，就直说。</p>
+</li>
+</ul>
+<h3 id="2-每个合并请求先由-ai-审一遍">2. 每个合并请求先由 AI 审一遍</h3>
+<p>每个 PR 在交到人手里前，Claude 都会先看。它把改动放回整个仓库里，再对照作者写下的意图：问题解决了吗？这个做法和原系统合得来吗？会不会弄坏别的地方？</p>
+<p>遇到缺陷修复，它还会追根因。文章发表时，对外提供的 <a href="https://code.claude.com/docs/en/code-review" target="_blank" rel="noopener noreferrer">Code Review for Claude Code</a> 已向 Team 和 Enterprise 用户开放。本地命令 <code>/code-review</code> 可以运行一个较轻量的版本。</p>
+<p>研究预览推出后，内部 PR 收到实质性评审意见的比例从 16% 增到 54%。超过一千行的 PR 多数能查出问题，小 PR 则多数查不出问题。管理员可以为每个仓库选快速、标准或深度评审。如果漏掉一个缺陷的代价超过多等那一会儿，就值得用深度模式。 <a href="https://claude.com/resources/articles/code-review" target="_blank" rel="noopener noreferrer">〔5〕</a></p>
+<p>人看到一条意见之前，其他智能体已经复核过。几个智能体并行找问题，再由另一组逐条投票，有足够多成员认可，才会发到 PR 上。单纯涉及风格、诊断提示或清理的意见会被过滤。这些筛选规则，我们先在自己的 PR 上做过对照测试。留下的问题按严重程度列在相应代码行旁，标为“重要”“小问题”或“原本就存在”。这样不会把旧问题错算到这次提交的人头上。</p>
+<p>每一条发现都得有回应。可以直接修，也可以写明理由，结束这条讨论。常常是智能体夜里接手修复，第二天作者回来时，PR 已经又审过一轮了。 <a href="https://claude.dev/blog/the-work-after-you-open-a-pr/" target="_blank" rel="noopener noreferrer">〔6〕</a></p>
+<h3 id="3-安全评审可以阻止合并">3. 安全评审可以阻止合并</h3>
+<p>安全问题有独立的自动评审。缺陷评审或安全评审只要还有一条未处理，PR 就不能合并。确实是问题，就修；属于误报，就简短说明理由并关闭讨论。</p>
+<p>如果后续提交已经修好问题，相应的待办会自动消除。团队也可以用开源的安全评审 GitHub Action 或 <code>/security-review</code> 配出类似流程，具体设置见 Claude Code 的自动安全评审文档。 <a href="https://support.claude.com/en/articles/11932705-automated-security-reviews-in-claude-code" target="_blank" rel="noopener noreferrer">〔7〕</a></p>
+<h3 id="4-常规自动检查也必须通过">4. 常规自动检查也必须通过</h3>
+<p>主要是静态检查、类型检查、各平台的测试以及构建。我们另写过一篇文章，介绍如何扩展 CI 来承受这种规模。一个普通的命令行项目 PR，在人打开它之前，可能已经跑了几十项检查。PR 模板要写清改动怎么测、出了错怎么撤销。Claude 可以代填，由发起改动的人确认。 <a href="https://claude.com/resources/articles/agentic-coding-is-straining-ci-heres-how-we-scaled-test-impact-analysis-at-anthropic" target="_blank" rel="noopener noreferrer">〔8〕</a></p>
+<h3 id="5-风险不同需要的人也不同">5. 风险不同，需要的人也不同</h3>
+<p>改一处文档和改自动更新程序，出问题的后果相差很远，不能用同一套批准标准。</p>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>风险</th>
+<th>例子</th>
+<th>需要几个人批准</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>低</td>
+<td>文档、文案、内部功能、放在功能开关后的新增改动</td>
+<td>自动评审与安全检查都通过后，无须人工批准</td>
+</tr>
+<tr>
+<td>中</td>
+<td>常规产品改动，或缓存、自动更新程序、系统提示词等敏感区域的改动</td>
+<td>一人</td>
+</tr>
+<tr>
+<td>高</td>
+<td>风险最高的代码，以及少数始终要求两个人检查的路径</td>
+<td>两人</td>
+</tr>
+</tbody>
+</table></div>
+<p>风险等级取决于改了什么。一个分类器先读改动、判断风险，另一个再看这次有没有特殊之处，即便按等级可以免审，也可能需要多一个人来把关。负责人列为敏感的路径，以及所有 CI 工作流文件，始终需要人审。</p>
+<p>只有仓库信任名单上的作者才能走较轻的流程，其中大多是直接维护这个仓库的人。其他作者都要请第二个人批准。低风险改动可以凭自动检查通过，但凡规则写明需要一个人，智能体的批准就不能占这个名额。</p>
+<p>谁让智能体做这次改动，谁就对它负责。即使代码全由智能体写，发指令的人仍算所需评审者中的一人，跟亲手写下代码一样。</p>
+<p>一次批准只对应一个具体提交。后来如果又有系统无法直接担保的提交，比如智能体推送了新修改，或有人手工解决合并冲突，就得重新批准。</p>
+<h3 id="6-进合并队列再逐步发布">6. 进合并队列，再逐步发布</h3>
+<p>合并队列把改动应用到主分支的最新状态，再跑一遍所有检查。否则两个 PR 分别通过，合在一起却可能坏掉。新行为通常放在功能开关后面，先给 Anthropic 员工使用；内部用得多，常常能在外部用户遇到问题前发现回归。公开发布时，先到 latest 渠道，再到 stable 渠道。</p>
+<h3 id="7-尽快发现尽快回滚">7. 尽快发现，尽快回滚</h3>
+<p>总有问题会穿过检查，所以最后一道功夫是尽快发现它。功能开关无需重新部署即可关闭。Claude Code 的值班工程师每周轮换，事故复盘时会回头问：本应在哪一层发现它？</p>
+<p>目前要发现一次错误合并，仍要靠作者、值班人员和监控回滚及事故的面板。数字恶化时，系统还不会自动收紧批准条件。团队工程师希望先补上这个机制，再扩大无需人工批准的合并范围。</p>
+<p>有位同事说，整体放慢速度确实能减少错误，但那往往只是因为什么都做少了。我们宁愿把发现和修复问题的速度提上去。</p>
+</section>
+<section class="chapter" data-section="怎样改进负责评审的智能体"><div class="section-head"><h2 id="怎样改进负责评审的智能体">怎样改进负责评审的智能体</h2>
+</div>
+<p>团队会用实际发生过的事，反过来检验评审流程。</p>
+<p>每次事故都变成一道评测题。我们找出过去引发事故的 PR，收集后续修复或回滚的提交，请熟悉那块代码的工程师确认缺陷和位置。评审工具每天都在这批案例上跑一遍。</p>
+<p><img loading="lazy" decoding="async" src="/blog/media/381008b3b9a3e1664a.svg" alt="用真实事故考评审工具"></p>
+<p><em>图 C　从真实事故或回滚出发，请熟悉模块的人确认缺陷，加入案例库。每次修改提示词、工具或模型，重新跑完整题库，比较得分，再决定是否采用。</em></p>
+<p>只顾多抓缺陷，最简单的办法是把没问题的东西也全报一遍。所以我们也跟踪误报。每条意见都按作者的反应分类：修好了、判断错了、这是有意设计的，或即使有问题也无关紧要。对于已知干净的 PR，我们还会数工具有几次提出了可能引人改坏代码的建议。优先级写得很清楚：先抓到真问题，再减少来回评审的轮数。</p>
+<p>作者也是智能体时，一条琐碎意见的成本会变高。人只要几秒就能说“这不用改”。智能体常常真的去改，于是又多一次提交、一轮评审。</p>
+<p>评审总得停下来。写代码的智能体和审代码的智能体，可以一直给对方找活干。有个命令行项目的 PR，一夜之间来回审改五十多轮，最后还是作者亲自叫停。</p>
+<p>我们用 <code>git blame</code> 追查评审工具反复指出的代码。大约 59% 在它第一次审的时候就已经存在。多数时候它只是在每一轮多找出几个旧问题。</p>
+<p>团队也助长了这种做法。大家习惯默认多跑几轮，毕竟每轮都能再挑出点东西。风险大的改动值得这样做，普通 PR 就未必。现在团队同时看两个数：真问题找回了多少，以及要经过几轮才能放行。复审规则也跟着变了。</p>
+<ul>
+<li>
+<p>轮数设上限。三轮之后，评审工具会请作者退一步，重新考虑整个做法。</p>
+</li>
+<li>
+<p>前几轮过后，只复审新改动的部分。</p>
+</li>
+<li>
+<p>指出问题属于哪一类，让作者把同类问题一并修掉。</p>
+</li>
+<li>
+<p>已经发过的意见不重复提。</p>
+</li>
+</ul>
+<p>我们也让评审智能体每晚检查已有代码，尽量在旧问题引发别的故障之前找出来。</p>
+<p><img loading="lazy" decoding="async" src="/blog/media/2a7583004ecde4aeb8.svg" alt="让评审及时收尾"></p>
+<p><em>图 D　调整复审规则后，一轮审改就通过的 PR 从 65% 增至 78%，需要至少五轮的从 8.9% 降至 1.5%。平均轮数从 2.08 降至 1.32。</em></p>
+</section>
+<section class="chapter" data-section="哪些事仍然由人决定"><div class="section-head"><h2 id="哪些事仍然由人决定">哪些事仍然由人决定</h2>
+</div>
+<p>让一位资深工程师从需要专注的工作里抽身，只为找一个常见小错，成本远高于一次自动评审。我们把人的精力留给下面这些事。</p>
+<ul>
+<li>
+<p>决定值不值得做。方向、取舍、范围要有人拿主意。有个团队宣布评审不再是瓶颈，仍然保留了对外部提交的人工评审，因为需要有人问一句：“我们真的该做这件事吗？”</p>
+</li>
+<li>
+<p>审高风险代码，例如计费、自动更新程序和 CI 工作流。</p>
+</li>
+<li>
+<p>审以后会被其他人照着写的架构设计。</p>
+</li>
+<li>
+<p>读验证结果。测试输出、命令及其返回值、截图、评审工具的发现，都值得看。要是说不清现有检查会漏掉什么，就请人认真审一遍。</p>
+</li>
+<li>
+<p>对结果负责。谁写下代码都可以，但每一项交到用户手里的改动，都要有人负责。</p>
+</li>
+</ul>
+</section>
+<section class="chapter" data-section="同事之间怎样跟上彼此的改动"><div class="section-head"><h2 id="同事之间怎样跟上彼此的改动">同事之间怎样跟上彼此的改动</h2>
+</div>
+<p>评审还有第二项职责。你过去会读同事交来的补丁，从中知道哪儿变了、各个部分怎么连起来。现在大部分阅读都由机器完成，人又从哪儿熟悉代码？</p>
+<p>团队对此没有一套正式流程。没人能在脑子里装下整个 Claude Code，我们也觉得没这个必要。需要了解哪一块，就请 Claude 针对那一块写一份说明。几分钟就能拿到，而且讲的是今天这版代码。</p>
+<p><img loading="lazy" decoding="async" src="/blog/media/8296f45c72a7fa6180.webp" alt="机器承担大部分逐行阅读后，团队仍需解释设计决定，并让其他人理解代码怎样运作。"></p>
+<p>有些人还会让 Claude 做一个小演示，把这块代码的运行过程画出来，按自己习惯的方式学。 <a href="https://claude.dev/blog/using-claude-code-the-unreasonable-effectiveness-of-html/" target="_blank" rel="noopener noreferrer">〔9〕</a></p>
+<p>如果目的是把注意力花得值，读这种说明往往胜过逐行看琐碎改动。改一句界面文案，你学不到多少；弄懂自己接下来要改的模块，收获就大得多。团队也习惯在公开的 Slack 频道里工作，别人做着什么，你随时能看到。</p>
+</section>
+<section class="chapter" data-section="谁合入谁负责"><div class="section-head"><h2 id="谁合入谁负责">谁合入，谁负责</h2>
+</div>
+<p>一项中小改动合入后出了问题，通常由合入它的人来修。让这条约定行得通，需要几个条件。</p>
+<ul>
+<li>
+<p>改动足够小，容易审、容易调试，也容易撤销。</p>
+</li>
+<li>
+<p>有办法逆转。借助功能开关、回滚和分阶段发布，多数错误几分钟内就能撤回。</p>
+</li>
+<li>
+<p>影响范围决定评审标准。出错代价高的代码，要多几项检查，也多找几个人看。</p>
+</li>
+<li>
+<p>借助运行监控和内部试用，尽快发现行为退化。</p>
+</li>
+<li>
+<p>修复责任由最熟悉背景的人承担。事故复盘着眼于系统出了什么问题。</p>
+</li>
+</ul>
+<p>责任也由团队共同承担。许多人在公开频道工作，其他人随时能看见进展、加入讨论，或让 Claude 帮忙补上一处空缺。维护者之外的人也会给反馈。正因为信息是通的，我们不用逐行设关，也能守住质量。 <a href="https://claude.com/product/tag" target="_blank" rel="noopener noreferrer">〔10〕</a></p>
+</section>
+<section class="chapter" data-section="什么时候改主意"><div class="section-head"><h2 id="什么时候改主意">什么时候改主意</h2>
+</div>
+<p>智能体让开工变得便宜，于是有些写出来的东西根本不该合并。通常是频道里有人问了一句为什么要这么做，翻出以前的决定，或给出一条更简单的路。作者听过后，就会关闭 PR 或调整做法。</p>
+<p>代码写得快，关掉它也就没那么可惜。最好在讨论刚开始时提出另一个方向，免得作者全做完了，才在评审里看到一条阻止合并的意见。</p>
+</section>
+<section class="chapter" data-section="其他团队可以怎样采用这套做法"><div class="section-head"><h2 id="其他团队可以怎样采用这套做法">其他团队可以怎样采用这套做法</h2>
+</div>
+<p>大部分环节已经有现成工具，可以逐步接进自己的团队。</p>
+<h3 id="提交合并请求前">提交合并请求前</h3>
+<ul>
+<li>
+<p>把智能体能亲自运行的检查列在一份简短的 <code>CLAUDE.md</code> 里，再用钩子自动运行格式化和静态检查工具。 <a href="https://claude.dev/blog/how-the-claude-code-team-thinks-about-verification/" target="_blank" rel="noopener noreferrer">〔11〕</a></p>
+</li>
+<li>
+<p>本地运行 <code>/code-review</code> 与 <code>/security-review</code>，或者让一个从新上下文开始的子智能体独立审查。</p>
+</li>
+<li>
+<p>添加 <code>REVIEW.md</code>，把反复出现的评审意见写进去。</p>
+</li>
+</ul>
+<h3 id="每次提交合并请求时">每次提交合并请求时</h3>
+<ul>
+<li>
+<p>把 CI 设为必过项。PR 模板里留出“怎样测试”“风险在哪里”“如何撤销”三栏。</p>
+</li>
+<li>
+<p>先选一个仓库接入 AI 评审，可以用 Code Review for Claude Code 或 Claude Code GitHub Action。用几周调整 <code>REVIEW.md</code>，再推到其他仓库。</p>
+</li>
+<li>
+<p>接入自动安全评审，要求所有讨论都处理完才能合并。</p>
+</li>
+<li>
+<p>按风险分配评审精力。常规改动快速过一遍，漏错代价高的地方用深度评审。工具提供快速、标准、深度三档。</p>
+</li>
+<li>
+<p>限制评审轮数，前几轮以后只看新改动的部分。</p>
+</li>
+</ul>
+<h3 id="批准合并时">批准合并时</h3>
+<ul>
+<li>
+<p>写清风险分级的依据。按改动本身定级，先设得严格一点，再根据实际结果逐步放宽。</p>
+</li>
+<li>
+<p>较轻的批准流程只向受信任的作者开放。</p>
+</li>
+<li>
+<p>用 <code>CODEOWNERS</code> 和分支保护，确保认证、计费、CI、发布流程和安装程序始终有人审。</p>
+</li>
+<li>
+<p>规则要求的人工批准不能用机器人的批准替代；新增提交后，原有批准要作废。</p>
+</li>
+</ul>
+<h3 id="合并及上线之后">合并及上线之后</h3>
+<ul>
+<li>
+<p>使用合并队列与功能开关，先在内部试用，再分阶段发布，并准备好一步回滚。</p>
+</li>
+<li>
+<p>把事故和回滚做成评测集。评审工具只要改了提示词、工具或模型，就重新跑一遍评分。</p>
+</li>
+<li>
+<p>统计人的实际投入，同时盯住回滚率和事故率。</p>
+</li>
+</ul>
+</section>
+<section class="chapter" data-section="接下来评审会怎样变化"><div class="section-head"><h2 id="接下来评审会怎样变化">接下来评审会怎样变化</h2>
+</div>
+<p>Code Review 对外发布时写明，产品负责提出发现，批准合并仍然由人决定。团队内部走得更远一些：仓库负责人可以决定哪些低风险改动只要自动检查通过就能合入。这条边界也还在变。 <a href="https://claude.com/resources/articles/code-review" target="_blank" rel="noopener noreferrer">〔5〕</a></p>
+<p>评审漏掉问题后，我们会问，模型当时缺了什么信息？然后把改进落实到 <code>CLAUDE.md</code>、一项技能或一条新检查里。目标始终是让每次改动少占一些人的时间，同时把撤销变更的比例控制住。</p>
+<p>如果你们团队也让智能体提交 PR，我们想听听你们把哪些检查交给了机器，哪些地方还要人来，以及你觉得我们在哪些事上想错了。</p>
+<p>感谢 Emma Webb、Michael Segner 和 Amie Rotherham 审阅本文。</p>
+<p><a href="/blog/addy-osmani/">回到 Addy Osmani 中文阅读目录</a></p>
+</section></div>
+      <footer class="article-footer"><a href="/blog/">← 博客目录</a><a href="#top">回到开头 ↑</a></footer>
+    </main>
+  </div>
+  <button type="button" class="mobile-menu" aria-controls="contents" aria-expanded="false">目录</button>
+  <div class="contents-backdrop" hidden></div>
+  <script>(() => {
+  const $ = (selector) => document.querySelector(selector);
+  const read = (key) => { try { return JSON.parse(localStorage.getItem(key)); } catch { return null; } };
+  const save = (key, value) => { try { localStorage.setItem(key, JSON.stringify(value)); } catch {} };
+
+  const chapters = [...document.querySelectorAll('.toc-chapter')];
+  const links = new Map([...document.querySelectorAll('.toc-scroll a')].map(a => [decodeURIComponent(a.hash.slice(1)), a]));
+  const headings = [...document.querySelectorAll('.article-body h2[id], .article-body h3[id]')];
+  const scroller = $('.toc-scroll');
+  const filterInput = $('#toc-filter');
+  let positions = [], activeId = '', activeChapter = '', ticking = false;
+  let fontSize = Number(read('ai-learning-font-size')) || (innerWidth < 520 ? 16 : 17);
+  const progressKey = 'ai-learning-position:' + document.body.dataset.article;
+  const savedPosition = read(progressKey);
+
+  function expand(chapter, open) {
+    const children = chapter.querySelector('.toc-children');
+    if (!children) return;
+    children.hidden = !open;
+    chapter.querySelector('.toc-toggle').setAttribute('aria-expanded', String(open));
+  }
+  function closeMenu() {
+    document.body.classList.remove('toc-open');
+    $('.mobile-menu').setAttribute('aria-expanded', 'false');
+    $('.contents-backdrop').hidden = true;
+  }
+  $('.mobile-menu').addEventListener('click', () => {
+    document.body.classList.add('toc-open');
+    $('.mobile-menu').setAttribute('aria-expanded', 'true');
+    $('.contents-backdrop').hidden = false;
+    filterInput.focus();
+  });
+  $('.close-contents').addEventListener('click', closeMenu);
+  $('.contents-backdrop').addEventListener('click', closeMenu);
+  addEventListener('keydown', event => { if (event.key === 'Escape') closeMenu(); });
+  for (const chapter of chapters) {
+    chapter.querySelector('.toc-toggle')?.addEventListener('click', () => {
+      expand(chapter, chapter.querySelector('.toc-children').hidden);
+    });
+  }
+  scroller.addEventListener('click', event => {
+    if (event.target.closest('a')) closeMenu();
+  });
+
+  function measure() {
+    positions = headings.map(h => ({ id: h.id, y: h.getBoundingClientRect().top + scrollY, chapter: h.closest('.chapter')?.dataset.section }));
+    update();
+  }
+  function ensureVisible(link) {
+    if (!link || innerWidth <= 820) return;
+    const box = link.getBoundingClientRect(), frame = scroller.getBoundingClientRect();
+    if (box.top < frame.top + 8) scroller.scrollTop -= frame.top + 8 - box.top;
+    else if (box.bottom > frame.bottom - 12) scroller.scrollTop += box.bottom - frame.bottom + 12;
+  }
+  function update() {
+    ticking = false;
+    if (innerWidth > 820) {
+      const top = $('#contents').getBoundingClientRect().top;
+      $('#contents').style.maxHeight = Math.max(240, innerHeight - Math.max(26, top) - 24) + 'px';
+    } else {
+      $('#contents').style.removeProperty('max-height');
+    }
+    if (!positions.length) return;
+    let lo = 0, hi = positions.length - 1;
+    while (lo < hi) {
+      const mid = Math.ceil((lo + hi) / 2);
+      if (positions[mid].y <= scrollY + 100) lo = mid; else hi = mid - 1;
+    }
+    const current = positions[lo];
+    if (current.id !== activeId) {
+      links.get(activeId)?.removeAttribute('aria-current');
+      activeId = current.id;
+      links.get(activeId)?.setAttribute('aria-current', 'location');
+    }
+    if (current.chapter !== activeChapter && !filterInput.value) {
+      activeChapter = current.chapter;
+      for (const chapter of chapters) {
+        const isCurrent = chapter.dataset.section === activeChapter;
+        chapter.classList.toggle('is-current', isCurrent);
+        expand(chapter, isCurrent);
+      }
+      ensureVisible(links.get(activeId));
+    }
+    const progress = Math.min(100, Math.round(100 * scrollY / Math.max(1, document.documentElement.scrollHeight - innerHeight)));
+    $('#reading-label').textContent = progress < 1 ? '开篇' : `已读 ${progress}%`;
+    $('#reading-bar').style.width = progress + '%';
+  }
+  filterInput.addEventListener('input', () => {
+    const query = filterInput.value.trim().toLocaleLowerCase();
+    for (const chapter of chapters) {
+      const main = chapter.querySelector('.toc-row a');
+      const mainMatch = main.textContent.toLocaleLowerCase().includes(query);
+      let anyChild = false;
+      for (const child of chapter.querySelectorAll('.toc-children li')) {
+        const match = !query || mainMatch || child.textContent.toLocaleLowerCase().includes(query);
+        child.hidden = !match;
+        anyChild ||= match;
+      }
+      chapter.hidden = !!query && !mainMatch && !anyChild;
+      expand(chapter, !!query || chapter.dataset.section === activeChapter);
+    }
+    for (const group of document.querySelectorAll('.toc-group')) {
+      group.hidden = ![...group.querySelectorAll('.toc-chapter')].some(c => !c.hidden);
+    }
+  });
+
+  function setFont() {
+    fontSize = Math.max(15, Math.min(22, fontSize));
+    document.documentElement.style.setProperty('--body-size', fontSize + 'px');
+    $('#font-smaller').disabled = fontSize === 15;
+    $('#font-larger').disabled = fontSize === 22;
+    save('ai-learning-font-size', fontSize);
+    measure();
+  }
+  $('#font-smaller').addEventListener('click', () => { fontSize--; setFont(); });
+  $('#font-larger').addEventListener('click', () => { fontSize++; setFont(); });
+  setFont();
+  if (savedPosition?.id && savedPosition.progress > 1 && savedPosition.progress < 99 && document.getElementById(savedPosition.id)) {
+    $('#resume').hidden = false;
+    $('#resume').addEventListener('click', () => {
+      location.hash = savedPosition.id;
+      $('#resume').hidden = true;
+    });
+  }
+  function savePosition() {
+    if (!activeId) return;
+    save(progressKey, { id: activeId, progress: Math.round(100 * scrollY / Math.max(1, document.documentElement.scrollHeight - innerHeight)) });
+  }
+  addEventListener('scroll', () => { if (!ticking) { ticking = true; requestAnimationFrame(update); } }, { passive: true });
+  addEventListener('resize', measure);
+  addEventListener('load', measure);
+  addEventListener('pagehide', savePosition);
+  document.addEventListener('visibilitychange', () => { if (document.hidden) savePosition(); });
+  let saveTimer;
+  addEventListener('scroll', () => { clearTimeout(saveTimer); saveTimer = setTimeout(savePosition, 350); }, { passive: true });
+  for (const image of document.images) image.addEventListener('load', measure);
+  for (const details of document.querySelectorAll('details')) details.addEventListener('toggle', measure);
+  $('#print').addEventListener('click', () => window.print());
+  let printDetails = [];
+  addEventListener('beforeprint', () => { printDetails = [...document.querySelectorAll('details:not([open])')]; printDetails.forEach(d => { d.open = true; }); });
+  addEventListener('afterprint', () => { printDetails.forEach(d => { d.open = false; }); measure(); });
+})();
+</script>
+</body>
+</html>

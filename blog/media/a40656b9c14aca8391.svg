@@ -1,0 +1,61 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 720 360" font-family="-apple-system, 'PingFang SC', 'Microsoft YaHei', sans-serif">
+  <rect width="720" height="360" rx="14" fill="#ffffff"/>
+  <text x="360" y="32" text-anchor="middle" font-size="16.5" font-weight="700" fill="#1b1d1e">Coding agent 的解题轨迹：四个阶段与各自的 bad pattern（非线性流程）</text>
+
+  <g>
+    <rect x="30" y="70" width="155" height="64" rx="10" fill="#e4f3f0" stroke="#0f7d72" stroke-width="1.5"/>
+    <text x="107" y="94" text-anchor="middle" font-size="14" font-weight="700" fill="#1b1d1e">① Search</text>
+    <text x="107" y="116" text-anchor="middle" font-size="10" fill="#69747d">localization · grep · read</text>
+
+    <rect x="205" y="70" width="155" height="64" rx="10" fill="#e4f3f0" stroke="#0f7d72" stroke-width="1.5"/>
+    <text x="282" y="94" text-anchor="middle" font-size="14" font-weight="700" fill="#1b1d1e">② Planning</text>
+    <text x="282" y="116" text-anchor="middle" font-size="10" fill="#69747d">decompose · hypothesize</text>
+
+    <rect x="380" y="70" width="155" height="64" rx="10" fill="#e4f3f0" stroke="#0f7d72" stroke-width="1.5"/>
+    <text x="457" y="94" text-anchor="middle" font-size="14" font-weight="700" fill="#1b1d1e">③ Execution</text>
+    <text x="457" y="116" text-anchor="middle" font-size="10" fill="#69747d">edit · tool calls · run</text>
+
+    <rect x="555" y="70" width="135" height="64" rx="10" fill="#e4f3f0" stroke="#0f7d72" stroke-width="1.5"/>
+    <text x="622" y="94" text-anchor="middle" font-size="14" font-weight="700" fill="#1b1d1e">④ Verification</text>
+    <text x="622" y="116" text-anchor="middle" font-size="10" fill="#69747d">run tests · self-check</text>
+  </g>
+  <path d="M185 102 L203 102" stroke="#9aa6ad" stroke-width="1.8"/>
+  <path d="M360 102 L378 102" stroke="#9aa6ad" stroke-width="1.8"/>
+  <path d="M535 102 L553 102" stroke="#9aa6ad" stroke-width="1.8"/>
+  <path d="M507 134 Q507 152 430 152 L332 152 Q255 152 255 134" fill="none" stroke="#9aa6ad" stroke-width="1.5" stroke-dasharray="4 3"/>
+  <path d="M262 140 L255 134 L262 128" fill="none" stroke="#9aa6ad" stroke-width="1.5"/>
+
+  <text x="360" y="176" text-anchor="middle" font-size="13" font-weight="700" fill="#c9742a">每个阶段的典型 bad pattern</text>
+
+  <g font-size="12" fill="#1b1d1e">
+    <rect x="30" y="192" width="155" height="118" rx="10" fill="#f6f8f8" stroke="#d8dedd" stroke-width="1.2"/>
+    <text x="42" y="214">· 搜索没有明确目标</text>
+    <text x="42" y="234">· 不利用已有信息</text>
+    <text x="42" y="254">· 重复相似搜索</text>
+    <text x="42" y="274" fill="#c9742a">→ 耗尽 token/runtime</text>
+    <text x="42" y="294" fill="#c9742a">→ timeout error</text>
+
+    <rect x="205" y="192" width="155" height="118" rx="10" fill="#f6f8f8" stroke="#d8dedd" stroke-width="1.2"/>
+    <text x="217" y="214">· 锁定单一假设</text>
+    <text x="217" y="234">· 遗漏边界条件</text>
+    <text x="217" y="254">· 不审视初始方案</text>
+    <text x="217" y="274" fill="#c9742a">→ 围绕缺陷方案推进</text>
+    <text x="217" y="294" fill="#c9742a">→ 从未触及根因</text>
+
+    <rect x="380" y="192" width="155" height="118" rx="10" fill="#f6f8f8" stroke="#d8dedd" stroke-width="1.2"/>
+    <text x="392" y="214">· 有效 edit 极少</text>
+    <text x="392" y="234">· 参数来回试错</text>
+    <text x="392" y="254">· 失败后不调整策略</text>
+    <text x="392" y="274" fill="#c9742a">→ 行动多但无进展</text>
+    <text x="392" y="294" fill="#c9742a">→ 信息增益 ≈ 0</text>
+
+    <rect x="555" y="192" width="135" height="118" rx="10" fill="#f6f8f8" stroke="#d8dedd" stroke-width="1.2"/>
+    <text x="567" y="214">· 自写测试覆盖不全</text>
+    <text x="567" y="234">· 只测 happy path</text>
+    <text x="567" y="254">· 通过 ≠ 任务完成</text>
+    <text x="567" y="274" fill="#c9742a">→ reward 与真实</text>
+    <text x="567" y="294" fill="#c9742a">能力脱钩</text>
+  </g>
+
+  <text x="360" y="344" text-anchor="middle" font-size="12.5" fill="#9aa6ad">非线性：验证失败 → 回到执行 / 重新规划；timeout 会带 error 标记，是轨迹审计里最硬的信号</text>
+</svg>

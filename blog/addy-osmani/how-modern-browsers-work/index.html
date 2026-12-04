@@ -1,0 +1,637 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <meta name="color-scheme" content="light">
+  <meta name="generator" content="AI 学习 · 本地阅读模板">
+  <link rel="icon" href="data:,">
+  <title>现代浏览器如何工作 · AI 学习</title>
+  <style>:root {
+  --bg: #ede9e1;
+  --paper: #fcfaf5;
+  --ink: #292a28;
+  --muted: #74756e;
+  --line: #dedbd1;
+  --accent: #923c2b;
+  --link: #316886;
+  --code: #f1eee6;
+  --body-size: 17px;
+  --body: system-ui, -apple-system, "PingFang SC", "Microsoft YaHei", sans-serif;
+  --serif: "Songti SC", "STSong", Georgia, serif;
+  --mono: "SFMono-Regular", Consolas, "Liberation Mono", monospace;
+}
+* { box-sizing: border-box; }
+html { scroll-behavior: smooth; scroll-padding-top: 32px; }
+body { margin: 0; background: var(--bg); color: var(--ink); font: var(--body-size)/1.75 var(--body); -webkit-font-smoothing: antialiased; }
+a { color: var(--link); text-underline-offset: 4px; }
+a:hover { color: var(--accent); }
+button, input { font: inherit; }
+button { cursor: pointer; }
+button, a, input, summary { -webkit-tap-highlight-color: transparent; }
+:focus-visible { outline: 2px solid #8da7af; outline-offset: 4px; }
+::selection { background: #e2dfcb; }
+[hidden] { display: none !important; }
+.sr-only { position: absolute; width: 1px; height: 1px; padding: 0; overflow: hidden; clip: rect(0,0,0,0); white-space: nowrap; }
+.skip-link { position: fixed; top: -100px; left: 20px; z-index: 20; background: var(--paper); padding: 10px; }
+.skip-link:focus { top: 10px; }
+.topbar { max-width: 1280px; margin: auto; padding: 17px 32px 15px; display: flex; align-items: center; justify-content: space-between; gap: 20px; border-bottom: 1px solid #d8d4ca; font-size: 12px; }
+.brand { color: var(--ink); font-weight: 650; letter-spacing: 1px; text-decoration: none; }
+.brand-separator { color: #bab6aa; padding: 0 16px; font-weight: 400; }
+.brand-context, .library-count { color: var(--muted); font-weight: 400; letter-spacing: .5px; }
+.toolbar { display: flex; align-items: center; gap: 24px; }
+.font-controls { display: flex; gap: 13px; }
+.quiet-button { padding: 3px 0; border: 0; background: none; color: var(--muted); font-size: 12px; }
+.quiet-button:hover { color: var(--accent); }
+.layout { display: grid; grid-template-columns: 220px minmax(0,1fr); gap: 28px; max-width: 1280px; margin: auto; padding: 26px 32px 56px; align-items: start; }
+.contents { position: sticky; top: 26px; min-width: 0; max-height: calc(100dvh - 52px); display: flex; flex-direction: column; padding: 8px 0; }
+.contents-heading { font-size: 11px; color: var(--accent); letter-spacing: 2px; display: flex; justify-content: space-between; margin: 0 0 10px; }
+.toc-filter-label { margin: 0 12px 10px 0; }
+input[type="search"] { appearance: none; min-width: 0; border: 0; border-bottom: 1px solid var(--line); background: transparent; color: var(--ink); padding: 6px 0; border-radius: 0; font-size: 12px; }
+input::placeholder { color: #94938a; }
+#toc-filter { width: 100%; }
+.toc-scroll { overflow: auto; min-height: 0; padding: 0 9px 12px 0; scrollbar-width: thin; scrollbar-color: #cbc7ba transparent; overscroll-behavior: contain; }
+.toc-group-label { font-size: 10px; letter-spacing: 1px; color: #878276; margin: 16px 0 6px 11px; }
+.toc-group-label:first-child { margin-top: 0; }
+.toc-list, .toc-children { list-style: none; padding: 0; margin: 0; }
+.toc-row { display: flex; align-items: center; border-left: 1px solid var(--line); }
+.toc-row > a { min-width: 0; flex: 1; display: grid; grid-template-columns: 23px 1fr; gap: 5px; color: var(--muted); text-decoration: none; padding: 5px 0 5px 10px; font-size: 13px; line-height: 1.55; }
+.toc-number { font: 10px/2 var(--mono); color: #a49e90; padding-top: 1px; }
+.toc-row:hover > a, .toc-chapter.is-current > .toc-row > a { color: var(--accent); }
+.toc-chapter.is-current > .toc-row { border-left: 2px solid var(--accent); background: #8f493a05; }
+.toc-chapter.is-current .toc-number { color: var(--accent); }
+.toc-toggle { flex: none; width: 23px; height: 25px; border: none; background: transparent; color: #aaa394; font: 14px/1 var(--body); padding: 0; }
+.toc-toggle[aria-expanded="true"] { transform: rotate(90deg); }
+.toc-children { padding: 2px 0 6px 38px; }
+.toc-children a { display: block; color: var(--muted); padding: 4px 0 4px 8px; border-left: 1px solid #dedbd1; text-decoration: none; font-size: 12px; line-height: 1.5; }
+.toc-children a:hover, .toc-children a[aria-current] { color: var(--accent); border-left-color: var(--accent); }
+.reading-state { padding: 13px 13px 0 10px; color: #999587; font: 10px/1.7 var(--body); }
+.reading-track { height: 1px; background: #dcd7cc; margin-top: 6px; }
+#reading-bar { display: block; height: 1px; width: 0; background: var(--accent); transition: width .12s; }
+.paper { min-width: 0; padding: 36px 50px; background: var(--paper); border: 1px solid #e0dcd2; box-shadow: 0 8px 35px #37332905; }
+.hero { margin-bottom: 26px; }
+.eyebrow { margin: 0 0 13px; color: var(--accent); font-size: 11px; letter-spacing: 1.5px; font-weight: 650; }
+.eyebrow span { color: #b9ab9d; padding: 0 6px; }
+.hero h1 { font: 600 42px/1.32 var(--serif); letter-spacing: -1px; margin: 0; text-wrap: balance; }
+.subtitle { font: 22px/1.6 var(--serif); color: var(--muted); margin: 10px 0 0; }
+.article-byline { margin: 12px 0 0; color: var(--muted); font-size: 13px; }
+.article-body > blockquote:first-child { margin: 0 0 24px; padding: 2px 0 2px 16px; border-left: 3px solid #aaa493; color: #595950; }
+.article-body > blockquote:first-child strong { font-size: .9em; }
+.source-note { margin-top: 15px; font-size: 12px; color: var(--muted); }
+.source-note summary { width: fit-content; cursor: pointer; color: #93877b; }
+.source-note blockquote { margin: 12px 0 0; padding: 2px 0 2px 15px; border-left: 1px solid var(--line); font-size: 13px; }
+.source-note p { margin: 5px 0; }
+.chapter { padding-top: 24px; border-top: 1px solid var(--line); margin-top: 28px; }
+.chapter:first-child { margin-top: 0; }
+.section-head { display: flex; gap: 12px; align-items: baseline; margin-bottom: 12px; }
+.section-number { flex: none; color: var(--accent); font: 500 14px/1.3 var(--mono); white-space: nowrap; }
+.section-head h2 { min-width: 0; font: 600 27px/1.5 var(--serif); letter-spacing: -.4px; margin: 0; text-wrap: pretty; }
+.article-body h3 { font-size: 19px; font-weight: 650; line-height: 1.6; margin: 24px 0 9px; }
+.section-head + h3 { margin-top: 14px; }
+.article-body h4 { font-size: 17px; font-weight: 650; line-height: 1.65; margin: 20px 0 8px; }
+.article-body h5 { font-size: 15px; line-height: 1.65; margin: 18px 0 8px; }
+:is(h1,h2,h3,h4,h5,h6) { scroll-margin-top: 32px; }
+.article-body p { margin: 10px 0; }
+.article-body strong { font-weight: 650; }
+.article-body ul, .article-body ol { padding-left: 24px; margin: 12px 0; }
+.article-body li { margin: 3px 0; padding-left: 2px; }
+.article-body li p { margin: 4px 0; }
+.article-body blockquote { margin: 16px 0; border-left: 2px solid #b9b7a5; padding: 2px 0 2px 16px; color: #4d564f; }
+.article-body blockquote p { margin: 5px 0; }
+.article-body hr { border: 0; border-top: 1px solid var(--line); margin: 22px 0; }
+code { font: .85em/1.65 var(--mono); background: var(--code); padding: 2px 5px; border-radius: 3px; overflow-wrap: anywhere; }
+pre { background: var(--code); border: 1px solid #e5e1d7; margin: 14px 0; padding: 14px 18px; font: 13px/1.7 var(--mono); overflow: auto; tab-size: 4; }
+pre code { padding: 0; background: none; font: inherit; border-radius: 0; overflow-wrap: normal; }
+.table-wrap { overflow-x: auto; max-width: 100%; margin: 18px 0; scrollbar-width: thin; }
+table { border-collapse: collapse; width: 100%; font-size: 13px; line-height: 1.7; }
+th { text-align: left; padding: 9px 10px; background: #f1eee5; font-weight: 600; border-bottom: 1px solid #d0cbbd; white-space: nowrap; }
+td { padding: 9px 10px; border-bottom: 1px solid var(--line); vertical-align: top; min-width: 90px; }
+td code, th code { font-size: 12px; background: none; padding: 0; }
+td:first-child { color: #5c554b; }
+table.wide-table { min-width: 780px; }
+.article-body img { display: block; max-width: 100%; height: auto; margin: 18px auto; }
+.article-body mjx-container[display="true"] { display: block; overflow-x: auto; overflow-y: hidden; padding: 3px 2px; margin: 12px 0 !important; }
+.article-body mjx-container { max-width: 100%; }
+.article-footer { display: flex; justify-content: space-between; border-top: 1px solid var(--line); padding-top: 23px; margin-top: 48px; font-size: 12px; }
+.article-footer a { color: var(--muted); text-decoration: none; }
+.mobile-menu, .close-contents { display: none; }
+.library-layout { padding-top: 30px; }
+.library-paper { min-height: 420px; padding-bottom: 44px; }
+.library-hero { margin-bottom: 32px; }
+.library-hero h1 { font-size: 42px; }
+.library-categories { padding-top: 13px; }
+.category-button { text-align: left; border: 0; border-left: 1px solid var(--line); background: none; padding: 9px 15px; color: var(--muted); font-size: 13px; display: flex; justify-content: space-between; width: 100%; }
+.category-button span { font: 10px/2 var(--mono); color: #a29b8c; }
+.category-button[aria-pressed="true"] { color: var(--accent); border-left-color: var(--accent); }
+.library-list-head { display: flex; justify-content: space-between; gap: 22px; align-items: center; border-bottom: 1px solid var(--line); padding-bottom: 12px; }
+.library-list-head h2 { margin: 0; font-size: 12px; font-weight: 500; letter-spacing: 1px; color: var(--muted); }
+.library-list-head input { border-bottom: 0; width: 160px; }
+.library-entry { display: grid; grid-template-columns: 28px minmax(0,1fr) 86px; gap: 17px; padding: 20px 0; border-bottom: 1px solid var(--line); }
+.entry-number { color: #a59b8b; font: 11px/2 var(--mono); padding-top: 6px; }
+.entry-title { font: 600 24px/1.5 var(--serif); margin: 0; }
+.entry-title a { color: var(--ink); text-decoration: none; }
+.entry-title a:hover { color: var(--accent); }
+.entry-subtitle { font-size: 13px; line-height: 1.7; color: var(--muted); margin: 6px 0 0; }
+.entry-date { color: #918b7f; font: 10px/2 var(--mono); padding-top: 7px; text-align: right; }
+.empty-message { color: var(--muted); font-size: 14px; padding: 25px 0; }
+@media(min-width:1450px) {
+  .layout, .topbar { max-width: 1300px; }
+  .layout { grid-template-columns: 224px minmax(0,1fr); gap: 32px; }
+  .paper { padding: 38px 56px; }
+  .hero h1 { font-size: 44px; }
+}
+@media(max-width:1100px) {
+  .layout { grid-template-columns: 200px minmax(0,1fr); padding: 22px 24px 44px; gap: 22px; }
+  .paper { padding: 30px 32px; }
+  .topbar { padding-right: 24px; padding-left: 24px; }
+  .hero h1 { font-size: 35px; }
+  .toc-row > a { font-size: 12px; }
+  .section-head h2 { font-size: 25px; }
+}
+@media(max-width:820px) {
+  .layout { display: block; padding: 20px 22px 44px; }
+  .paper { padding: 32px; }
+  .contents:not(.library-categories) { display: none; }
+  .toc-open .contents:not(.library-categories) { display: flex; position: fixed; inset: 0 auto 0 0; width: min(320px,85vw); max-height: 100dvh; z-index: 40; background: var(--paper); padding: 26px 20px; }
+  .toc-open { overflow: hidden; }
+  .contents-backdrop { position: fixed; inset: 0; z-index: 35; background: #25271f50; }
+  .close-contents { display: block; }
+  .mobile-menu { display: block; position: fixed; bottom: 20px; right: 20px; z-index: 30; border: 1px solid #c5bcaa; background: var(--paper); color: var(--accent); border-radius: 3px; padding: 9px 17px; font-size: 13px; box-shadow: 0 3px 16px #302a1812; }
+  .library-categories { position: static; flex-direction: row; gap: 18px; margin: 0 0 20px; padding: 0; }
+  .library-categories .contents-heading { display: none; }
+  .category-button { width: auto; border: 0; border-bottom: 1px solid transparent; padding: 3px 0; gap: 10px; }
+  .category-button[aria-pressed="true"] { border-bottom-color: var(--accent); }
+  .library-hero { margin-bottom: 28px; }
+}
+@media(max-width:520px) {
+  :root { --body-size: 16px; }
+  .topbar { padding: 17px 18px 15px; }
+  .toolbar { gap: 15px; }
+  .brand-separator { padding: 0 8px; }
+  .resume-button { display: none; }
+  .layout { padding: 14px 11px 35px; }
+  .paper { padding: 24px 22px; }
+  .hero h1 { font-size: 32px; }
+  .subtitle { font-size: 20px; }
+  .eyebrow { font-size: 10px; margin-bottom: 13px; }
+  .section-head { display: block; }
+  .section-number { display: block; margin-bottom: 6px; }
+  .section-head h2 { font-size: 24px; }
+  .chapter { margin-top: 24px; padding-top: 22px; }
+  .article-body h3 { font-size: 18px; }
+  pre { padding: 12px 14px; font-size: 11px; }
+  table { font-size: 12px; }
+  .article-body mjx-container { font-size: 95% !important; }
+  .library-entry { grid-template-columns: 20px minmax(0,1fr); gap: 11px; }
+  .entry-date { grid-column: 2; padding-top: 0; text-align: left; }
+  .entry-title { font-size: 22px; }
+  .library-list-head input { width: 125px; }
+  .library-categories { margin-left: 8px; }
+}
+@media(prefers-reduced-motion:reduce) { html { scroll-behavior: auto; } * { transition: none !important; } }
+@media print {
+  @page { size: A4; margin: 18mm; }
+  body { background: white; font-size: 11pt; line-height: 1.75; }
+  .topbar, .contents, .mobile-menu, .contents-backdrop, .article-footer, .skip-link { display: none !important; }
+  .layout { display: block; max-width: none; margin: 0; padding: 0; }
+  .paper { padding: 0; border: 0; box-shadow: none; background: white; }
+  .hero h1 { font-size: 29pt; }
+  .subtitle { font-size: 16pt; }
+  .section-head h2 { font-size: 18pt; }
+  .article-body h3 { font-size: 13pt; }
+  .chapter { margin-top: 26pt; padding-top: 20pt; }
+  pre { white-space: pre-wrap; overflow: visible; font-size: 8pt; }
+  p { orphans: 3; widows: 3; }
+  :is(h2,h3,h4) { break-after: avoid; }
+  tr, mjx-container, blockquote { break-inside: avoid; }
+  .table-wrap { overflow: visible; }
+  table, table.wide-table { min-width: 0; font-size: 8.5pt; }
+  td, th { min-width: 0; padding: 6pt; }
+}
+</style>
+</head>
+<body data-page="article" data-article="Addy Osmani/现代浏览器如何工作.md">
+  <a class="skip-link" href="#article">跳到正文</a>
+  <header class="topbar">
+    <a class="brand" href="/blog/">中文阅读<span class="brand-separator">/</span><span class="brand-context">浏览器与性能</span></a>
+    <div class="toolbar">
+      <button type="button" class="quiet-button resume-button" id="resume" hidden>继续阅读</button>
+      <div class="font-controls" aria-label="正文字号">
+        <button type="button" class="quiet-button" id="font-smaller" aria-label="缩小正文字号">A−</button>
+        <button type="button" class="quiet-button" id="font-larger" aria-label="增大正文字号">A＋</button>
+      </div>
+      <button type="button" class="quiet-button" id="print">打印</button>
+    </div>
+  </header>
+  <div class="layout">
+    <aside class="contents" id="contents" aria-label="文章目录">
+      <div class="contents-heading"><span>本篇目录</span><button class="quiet-button close-contents" type="button" aria-label="关闭目录">关闭</button></div>
+      <label class="toc-filter-label"><span class="sr-only">筛选章节</span><input id="toc-filter" type="search" placeholder="筛选章节" autocomplete="off"></label>
+      <nav class="toc-scroll" aria-label="章节"><div class="toc-group"><ul class="toc-list"><li class="toc-chapter" data-section="网络请求与资源加载"><div class="toc-row"><a href="#网络请求与资源加载" title="网络请求与资源加载"><span class="toc-number">·</span><span>网络请求与资源加载</span></a><button class="toc-toggle" type="button" aria-label="展开 网络请求与资源加载" aria-controls="toc-网络请求与资源加载" aria-expanded="false">›</button></div><ul class="toc-children" id="toc-网络请求与资源加载" hidden><li><a href="#推测性加载和资源优化">推测性加载和资源优化</a></li></ul></li><li class="toc-chapter" data-section="解析-htmlcss-和-javascript"><div class="toc-row"><a href="#解析-htmlcss-和-javascript" title="解析 HTML、CSS 和 JavaScript"><span class="toc-number">·</span><span>解析 HTML、CSS 和 JavaScript</span></a></div></li><li class="toc-chapter" data-section="样式计算与布局"><div class="toc-row"><a href="#样式计算与布局" title="样式计算与布局"><span class="toc-number">·</span><span>样式计算与布局</span></a></div></li><li class="toc-chapter" data-section="绘制合成与-gpu-渲染"><div class="toc-row"><a href="#绘制合成与-gpu-渲染" title="绘制、合成与 GPU 渲染"><span class="toc-number">·</span><span>绘制、合成与 GPU 渲染</span></a></div></li><li class="toc-chapter" data-section="走进-javascript-引擎-v8"><div class="toc-row"><a href="#走进-javascript-引擎-v8" title="走进 JavaScript 引擎 V8"><span class="toc-number">·</span><span>走进 JavaScript 引擎 V8</span></a><button class="toc-toggle" type="button" aria-label="展开 走进 JavaScript 引擎 V8" aria-controls="toc-走进-javascript-引擎-v8" aria-expanded="false">›</button></div><ul class="toc-children" id="toc-走进-javascript-引擎-v8" hidden><li><a href="#现代-v8-解析和编译管道">现代 V8 解析和编译管道</a></li><li><a href="#jit-编译层">JIT 编译层</a></li><li><a href="#字节码刷新和内存管理">字节码刷新和内存管理</a></li></ul></li><li class="toc-chapter" data-section="模块加载与导入映射"><div class="toc-row"><a href="#模块加载与导入映射" title="模块加载与导入映射"><span class="toc-number">·</span><span>模块加载与导入映射</span></a></div></li><li class="toc-chapter" data-section="浏览器的多进程架构"><div class="toc-row"><a href="#浏览器的多进程架构" title="浏览器的多进程架构"><span class="toc-number">·</span><span>浏览器的多进程架构</span></a></div></li><li class="toc-chapter" data-section="站点隔离与沙箱"><div class="toc-row"><a href="#站点隔离与沙箱" title="站点隔离与沙箱"><span class="toc-number">·</span><span>站点隔离与沙箱</span></a></div></li><li class="toc-chapter" data-section="比较-chromiumgecko-与-webkit"><div class="toc-row"><a href="#比较-chromiumgecko-与-webkit" title="比较 Chromium、Gecko 与 WebKit"><span class="toc-number">·</span><span>比较 Chromium、Gecko 与 WebKit</span></a><button class="toc-toggle" type="button" aria-label="展开 比较 Chromium、Gecko 与 WebKit" aria-controls="toc-比较-chromiumgecko-与-webkit" aria-expanded="false">›</button></div><ul class="toc-children" id="toc-比较-chromiumgecko-与-webkit" hidden><li><a href="#css样式系统的差异">CSS/样式系统的差异</a></li><li><a href="#布局和图形">布局和图形</a></li><li><a href="#javascript-引擎">JavaScript 引擎</a></li><li><a href="#多进程模型差异">多进程模型差异</a></li><li><a href="#功能实现差异">功能实现差异</a></li><li><a href="#性能权衡">性能权衡</a></li></ul></li><li class="toc-chapter" data-section="结语与延伸阅读"><div class="toc-row"><a href="#结语与延伸阅读" title="结语与延伸阅读"><span class="toc-number">·</span><span>结语与延伸阅读</span></a><button class="toc-toggle" type="button" aria-label="展开 结语与延伸阅读" aria-controls="toc-结语与延伸阅读" aria-expanded="false">›</button></div><ul class="toc-children" id="toc-结语与延伸阅读" hidden><li><a href="#进一步阅读">进一步阅读</a></li></ul></li></ul></div></nav>
+      <div class="reading-state"><span id="reading-label">开篇</span><div class="reading-track"><span id="reading-bar"></span></div></div>
+    </aside>
+    <main class="paper" id="article">
+      <header class="hero" id="top">
+        <p class="eyebrow">浏览器与性能<span> / </span>2025.09.13</p>
+        <h1>现代浏览器如何工作</h1>
+        <p class="subtitle">从请求网页到屏幕显示，写给 Web 开发者的浏览器指南</p>
+        <p class="article-byline">Addy Osmani · 2025-09-13 · 机器辅助中文译文。<a href="https://addyo.substack.com/p/how-modern-browsers-work" target="_blank" rel="noopener noreferrer">原文</a></p>
+
+      </header>
+      <div class="article-body"><blockquote>
+<p><strong>导读</strong>　沿一次页面加载依次看网络、解析、布局、脚本执行、绘制和浏览器进程。时序图适合停下来逐张读。</p>
+</blockquote>
+<p>这篇文章带你走一遍浏览器的工作流程。想自己动手把里面的机制弄明白，可以读 Pavel Panchekha 和 Chris Harrelson 的《浏览器工程》（Browser Engineering）。 <a href="https://browser.engineering/" target="_blank" rel="noopener noreferrer">〔1〕</a></p>
+<p>我们把 HTML、CSS、JavaScript 交给浏览器，屏幕上就出现了能点能用的网页。中间发生了什么？Chrome、Firefox 和 Safari 各有自己的引擎，要发网络请求，解析并执行代码，借助 GPU 绘出图像，还要用沙箱把不同来源的内容隔开。 <a href="https://www.chromium.org/chromium-projects/" target="_blank" rel="noopener noreferrer">〔2〕</a><a href="https://firefox-source-docs.mozilla.org/overview/gecko.html" target="_blank" rel="noopener noreferrer">〔3〕</a><a href="https://webkit.org/" target="_blank" rel="noopener noreferrer">〔4〕</a></p>
+<p>下面主要沿 Chromium 这条线往下看：从网络栈、解析、<a href="https://www.chromium.org/blink/" target="_blank" rel="noopener noreferrer">Blink</a> 渲染，到 V8 执行 JavaScript、加载模块，再到多进程、沙箱和开发者工具。遇到不同引擎做法不一样的地方，再停下来比较。 <a href="http://v8.dev" target="_blank" rel="noopener noreferrer">〔5〕</a></p>
+<p><img loading="lazy" decoding="async" src="/blog/media/bbec5dbf81fe2a0c3f.webp" alt="每一帧是页面加载过程中的一次观察，用来比较用户什么时候第一次看到有效内容。"></p>
+<p><em>每一帧是页面加载过程中的一次观察，用来比较用户什么时候第一次看到有效内容。</em></p>
+<p>让我们开始了解浏览器的内部结构。</p>
+<section class="chapter" data-section="网络请求与资源加载"><div class="section-head"><h2 id="网络请求与资源加载">网络请求与资源加载</h2>
+</div>
+<p><img loading="lazy" decoding="async" src="/blog/media/83f57db432c529f307.webp" alt="把网络活动和主线程工作放到同一根时间轴上，就能看出下载、解析与显示的先后关系。"></p>
+<p><em>把网络活动和主线程工作放到同一根时间轴上，就能看出下载、解析与显示的先后关系。</em></p>
+<p>每个页面加载都从浏览器的网络堆栈从网络获取资源开始。当你输入 URL 或单击链接时，浏览器的 UI 线程（在“浏览器进程”中运行）会启动导航请求。 <a href="https://www.chromium.org/developers/design-documents/multi-process-architecture/" target="_blank" rel="noopener noreferrer">〔6〕</a></p>
+<p>浏览器进程是主要的控制进程，管理所有其他进程和浏览器的用户界面。在特定网页选项卡之外发生的所有事情都由浏览器进程控制。</p>
+<p>步骤包括：</p>
+<p>URL解析和安全检查：浏览器解析URL以确定方案（http、https等）和目标域。它还决定输入是搜索查询还是 URL（例如，在 Chrome 的多功能框中）。可以在此处检查阻止列表等安全功能，以避免网络钓鱼站点。</p>
+<p>DNS 查找：网络堆栈将域名解析为 IP 地址（除非已缓存）。这可能涉及联系 DNS 服务器。现代浏览器可能会使用操作系统 DNS 服务，甚至使用 HTTPS 上的 DNS (DoH)（如果已配置），但最终它们会获得主机的 IP。</p>
+<p>建立连接：如果不存在与服务器的开放连接，浏览器将打开一个连接。对于 HTTPS URL，这包括用于安全交换密钥和验证证书的 TLS 握手。浏览器的网络线程透明地处理 TCP/TLS 设置等协议。</p>
+<p>发送 HTTP 请求：连接后，将发送针对资源的 HTTP GET 请求（或其他方法）。如今，如果服务器支持，浏览器默认使用 HTTP/2 或 HTTP/3，这允许通过一个连接复用多个资源请求。这通过避免每个主机约 6 个并行连接的旧限制 (HTTP/1.1) 来提高性能。例如，使用 HTTP/2，HTML、CSS、JS、图像都可以在一个 TCP/TLS 链接上同时获取，而使用 HTTP/3（通过 QUIC UDP）设置延迟会进一步减少。</p>
+<p>接收响应：服务器使用 HTTP 状态和标头进行响应，然后是响应正文（HTML 内容、JSON 数据等）。浏览器读取响应流。如果 Content-Type 标头丢失或不正确，它可能需要嗅探 MIME 类型，以决定如何处理内容。例如，如果响应看起来像 HTML，但没有这样标记，则浏览器仍会尝试将其视为 HTML（根据宽松的 Web 标准）。这里也有安全措施：网络层检查内容类型，并可能阻止可疑的 MIME 不匹配或不允许的跨源数据（Chrome 的 CORB - 跨源读取阻止 - 就是一种这样的机制）。浏览器还会咨询安全浏览或类似服务来阻止已知的恶意负载。</p>
+<p>重定向和后续步骤：如果响应是 HTTP 重定向（例如带有 Location 标头的 301 或 302），网络代码将遵循重定向（在通知 UI 线程之后）并重复对新 URL 的请求。只有获得包含实际内容的最终响应后，浏览器才会继续处理该内容。</p>
+<p>所有这些步骤都发生在网络堆栈中，在 Chromium 中，网络堆栈在专用网络服务中运行（现在通常是一个单独的进程，作为 Chrome“服务化”工作的一部分）。浏览器进程的网络线程在底层使用操作系统网络 API 来协调套接字通信的低级工作。重要的是，这种设计意味着渲染器（将执行页面的代码）不会直接访问网络 - 它要求浏览器进程获取它需要的内容，这是安全的胜利。 <a href="https://www.chromium.org/servicification/" target="_blank" rel="noopener noreferrer">〔7〕</a></p>
+<h3 id="推测性加载和资源优化">推测性加载和资源优化</h3>
+<p>现代浏览器在网络阶段实现了复杂的性能优化。当你将鼠标悬停在链接上或开始输入 URL（使用预测器或预连接机制）时，Chrome 将主动执行 DNS 预取或打开 TCP 连接，这样，如果你单击，则已经消除了一些延迟。还有 HTTP 缓存：如果资源已缓存并且是最新的，网络堆栈可以满足来自浏览器缓存的请求，从而避免网络传输。</p>
+<p>预加载扫描器操作：Chromium 实现了一个复杂的预加载扫描器，可以在主解析器之前标记 HTML 标记。当主 HTML 解析器被 CSS 或同步 JavaScript 阻止时，预加载扫描器会继续检查原始标记，以识别可以并行获取的资源，例如图像、脚本和样式表。该机制是现代浏览器性能的基础，并且无需开发人员干预即可自动运行。预加载扫描器无法发现通过 JavaScript 注入的资源，因此这些资源可能会连续加载，而不是同时加载。 <a href="https://web.dev/articles/preload-scanner" target="_blank" rel="noopener noreferrer">〔8〕</a></p>
+<p>早期提示 (HTTP 103)：早期提示允许服务器使用 HTTP 103 状态代码在生成主响应时发送资源提示。这使得预连接和预加载提示能够在服务器思考时间内发送，从而可能将最大内容绘制提高数百毫秒。早期提示仅适用于导航请求，并支持预连接和预加载指令，但不支持预取。 <a href="https://developer.chrome.com/docs/web-platform/early-hints" target="_blank" rel="noopener noreferrer">〔9〕</a></p>
+<p>推测规则 API：推测规则 API 是最新的 Web 标准，允许定义规则以根据用户交互模式动态预取和预呈现 URL。与传统的链接预取不同，该 API 可以预渲染整个页面，包括 JavaScript 执行，从而实现近乎即时的加载时间。 API 在脚本元素或 HTTP 标头中使用 JSON 语法来指定应推测加载哪些 URL。 Chrome 具有防止过度使用的限制，根据紧急程度设置不同的容量。 <a href="https://developer.chrome.com/docs/web-platform/implementing-speculation-rules" target="_blank" rel="noopener noreferrer">〔10〕</a></p>
+<p>HTTP/2 和 <a href="https://alexandrehtrb.github.io/posts/2024/03/http2-and-http3-explained/" target="_blank" rel="noopener noreferrer">HTTP/3</a>：大多数基于 Chromium 的浏览器和 Firefox 完全支持 HTTP/2，并且 HTTP/3（基于 QUIC）也得到广泛支持（Chrome 默认启用它以支持站点）。这些协议通过允许并发传输和减少握手开销来改善页面加载。从开发人员的角度来看，这意味着你可能不再需要精灵表或域分片技巧 - 浏览器可以在一个连接上高效地并行获取许多小文件。</p>
+<p>资源优先级：浏览器还会优先考虑某些资源。通常，HTML 和 CSS 具有高优先级（因为它们会阻止渲染），脚本可能是中等优先级（如果适当地标记为延迟/异步，则为高优先级），而图像可能较低。 Chromium 的网络堆栈分配权重，甚至可以取消或推迟请求，以优先考虑初始渲染所需的内容。开发人员可以使用 <a href="https://web.dev/articles/preload-critical-assets" target="_blank" rel="noopener noreferrer">link rel=preload</a> 和 Fetch Priority 来影响资源优先级。 <a href="https://web.dev/articles/fetch-priority" target="_blank" rel="noopener noreferrer">〔11〕</a></p>
+<p>在网络阶段结束时，浏览器具有页面的初始 HTML（假设它是 HTML 导航）。此时，Chrome的浏览器进程会选择一个渲染器进程来处理内容。 Chrome 通常会与网络请求并行启动一个新的渲染器进程（推测），以便在数据到达时做好准备。该渲染器进程是隔离的（稍后将详细介绍多进程架构），并将接管解析和渲染页面。</p>
+<p>一旦响应被完全接收（或当它流入），浏览器进程就会提交导航：它向渲染器进程发出信号以获取字节流并开始处理页面。此时，地址栏会更新，并且会显示新站点的安全指示器（HTTPS 锁定等）。现在操作转移到渲染器进程：解析 HTML、加载子资源、执行脚本和绘制页面。</p>
+</section>
+<section class="chapter" data-section="解析-htmlcss-和-javascript"><div class="section-head"><h2 id="解析-htmlcss-和-javascript">解析 HTML、CSS 和 JavaScript</h2>
+</div>
+<p>当渲染器进程接收到HTML内容时，其主线程开始根据HTML规范对其进行解析。解析 HTML 的结果是 DOM（文档对象模型）——表示页面结构的对象树。解析是增量式的，可以与网络读取交错（浏览器以流方式解析 HTML，因此甚至可以在下载整个 HTML 文件之前就开始构建 DOM）。</p>
+<p><img loading="lazy" decoding="async" src="/blog/media/fa0296e25e9a9f7612.webp" alt="从 HTML 到样式、布局和绘制，每段彩条代表不同的主线程工作。"></p>
+<p><em>从 HTML 到样式、布局和绘制，每段彩条代表不同的主线程工作。</em></p>
+<p>HTML 解析和 DOM 构建：HTML 标准将 HTML 解析定义为一个容错过程，无论标记的格式多么错误，都会生成 DOM。这意味着即使你忘记了结束 &lt;/p&gt; 标记或错误地嵌套了标记，解析器也会隐式修复或调整 DOM 树以使其有效。例如，&lt;p&gt;Hello &lt;div&gt;World&lt;/div&gt; 会自动结束 DOM 结构中 &lt;div&gt; 之前的 &lt;p&gt;。解析器为 HTML 中的每个标签或文本创建 DOM 元素和文本节点。每个元素都放置在反映源中嵌套的树中。</p>
+<p>一个重要的方面是 HTML 解析器可能会遇到要获取的资源：例如，遇到 &lt;link rel=&quot;stylesheet&quot; href=&quot;...&quot;&gt; 将提示浏览器请求 CSS 文件（在网络线程上），遇到 &lt;img src=&quot;...&quot;&gt; 将触发图像请求。这些与解析并行发生。当这些加载发生时，解析器可以继续运行，但有一个很大的例外：脚本。</p>
+<p>处理 &lt;script&gt; 标签：如果 HTML 解析器遇到 &lt;script&gt; 标签，它会暂停解析，并且必须在继续之前执行脚本（默认情况下）。这是因为脚本可以使用 document.write() 或其他 DOM 操作来更改页面结构或仍在输入的内容。通过在此时立即执行，浏览器可以保留相对于 HTML 的正确操作顺序。因此，解析器将脚本交给 JavaScript 引擎执行，只有当脚本完成（并且应用它所做的任何 DOM 更改）时，HTML 解析才能恢复。这种脚本执行阻塞行为就是为什么在头部包含大型 &lt;script&gt; 文件会减慢页面渲染速度 - HTML 解析在脚本下载并运行之前无法继续。</p>
+<p>但是，开发人员可以使用属性修改此行为：将 defer 或 async 添加到 &lt;script&gt; 标记（或使用现代 ES 模块脚本）会改变浏览器处理它的方式。使用异步，脚本文件会并行获取并在准备好后立即执行，而不会暂停 HTML 解析（解析不会等待，并且脚本不保证相对于其他异步脚本按原始顺序执行）。使用 defer，脚本会并行获取，但执行会被推迟，直到 HTML 解析完成（稍后将按原始顺序执行）。在这两种情况下，解析器都不会阻塞等待脚本，这通常会提高性能。 ES6 模块（使用 &lt;script type=&quot;module&quot;&gt;）也会自动延迟（它们也可以使用 import 语句 - 我们将单独介绍模块加载）。通过使用这些技术，浏览器可以继续构建 DOM，而无需长时间暂停，从而使页面加载速度更快。 <a href="https://web.dev/articles/efficiently-load-third-party-javascript" target="_blank" rel="noopener noreferrer">〔12〕</a></p>
+<p>CSS 解析和 <a href="https://web.dev/articles/critical-rendering-path/constructing-the-object-model" target="_blank" rel="noopener noreferrer">CSSOM</a>：除了 HTML 之外，CSS 文本还必须解析为浏览器可以使用的结构 - 通常称为 CSSOM（CSS 对象模型）。 CSSOM 本质上是适用于文档的所有样式（规则、选择器、属性）的表示。浏览器的 CSS 解析器读取 CSS 文件（或 &lt;style&gt; 块）并将它们转换为 CSS 规则列表（以及大量布隆过滤器等以加速样式解析）。然后，在构建 DOM 时（或者一旦 DOM 和 CSSOM 都准备就绪），浏览器将计算每个 DOM 节点的样式。此步骤通常称为样式解析或样式计算。浏览器结合 DOM 和 CSSOM 来确定每个元素应用哪些 CSS 规则以及最终计算的样式是什么（在应用级联、继承和默认样式之后）。输出通常被概念化为每个 DOM 节点与计算样式（该元素的已解析的最终 CSS 属性，例如元素的颜色、字体、大小等）的关联。</p>
+<p>值得注意的是，即使没有任何作者 CSS，每个元素都有默认的浏览器样式（用户智能体样式表）。例如，&lt;h1&gt; 在几乎所有浏览器中都有默认的字体大小和边距。浏览器的内置样式规则以最低优先级应用，并且它们确保一些合理的默认呈现。开发人员可以在 DevTools 中查看计算样式，以准确了解元素最终具有哪些 CSS 属性。样式计算步骤使用所有适用的样式（用户智能体、用户样式、作者样式）来最终确定每个元素的样式。</p>
+<p>渲染阻塞行为：虽然 HTML 解析可以在 CSS 完全加载的情况下继续进行，但存在渲染阻塞关系：浏览器通常会等到 CSS 加载后才执行第一次渲染（对于 &lt;head&gt; 中的 CSS）。这是因为应用不完整的样式表可能会闪烁无样式的内容。实际上，如果 HTML 中未标记为 async/defer 的 &lt;script&gt; 出现在 CSS &lt;link&gt; 之前，它还会在执行脚本之前等待 CSS 加载（因为脚本可能会通过 DOM API 查询样式信息）。根据经验，将样式表链接放在头部（它们会阻止渲染，但需要尽早使用），并将非关键或大型脚本放在 defer/async 或底部，这样它们就不会延迟 DOM 解析。 <a href="https://web.dev/learn/performance/understanding-the-critical-path" target="_blank" rel="noopener noreferrer">〔13〕</a></p>
+<p>现在浏览器具有 (1) 从 HTML 构造的 DOM，(2) 解析的 CSS 规则 (CSSOM)，以及 (3) 每个 DOM 节点的计算样式。这些共同构成了下一阶段的基础：布局。但在继续之前，我们应该更详细地考虑 JavaScript 方面 - 特别是 JS 引擎（Chrome 中的 V8）如何执行代码。我们谈到了脚本阻塞，但是当 JS 运行时会发生什么呢？我们将在后面的部分专门介绍 V8 和 JS 执行的内部结构。现在，假设脚本运行时，它们可能会修改 DOM 或 CSSOM（例如，调用 document.createElement 或设置元素样式）。浏览器可能必须根据需要重新计算样式或布局来响应这些更改（如果重复执行，可能会产生性能成本）。解析过程中脚本的初始运行通常包括设置事件处理程序或操作 DOM（例如模板）等内容。之后，页面通常被完全解析，我们进入布局和渲染。</p>
+</section>
+<section class="chapter" data-section="样式计算与布局"><div class="section-head"><h2 id="样式计算与布局">样式计算与布局</h2>
+</div>
+<p>在此阶段，浏览器的渲染器进程知道 DOM 的结构以及每个元素的计算样式。下一个问题是：所有这些元素在屏幕上的哪里？它们有多大？这就是布局（也称为“回流”或“布局计算”）的工作。在此阶段，浏览器根据 CSS 规则（流、盒模型、Flexbox 或网格等）和 DOM 层次结构计算每个元素的几何形状 - 它们的大小和位置。</p>
+<p><img loading="lazy" decoding="async" src="/blog/media/b62a0c853b7f5182be.webp" alt="先根据页面元素建立布局树，再计算各个框的几何位置。"></p>
+<p><em>先根据页面元素建立布局树，再计算各个框的几何位置。</em></p>
+<p>布局树构建：浏览器遍历 DOM 树并生成布局树（有时称为渲染树或帧树）。布局树在结构上类似于 DOM 树，但它省略了非可视元素（例如脚本或元标记不生成框），并且如果需要可以将某些元素拆分为多个框（例如，跨多行流动的单个 HTML 元素可能对应于多个布局框）。布局树中的每个节点都保存该元素的计算样式，并具有节点内容（文本或图像）等信息以及影响布局的计算属性（如宽度、高度、填充等）。</p>
+<p>在布局期间，浏览器计算每个元素框的确切位置（x、y 坐标）和大小（宽度、高度）。这涉及CSS规范定义的算法：例如，在正常的文档流中，块级元素从上到下堆叠，默认情况下每个元素都采用全宽度，而内联元素在行内流动并根据需要导致换行。现代布局模式（例如 Flexbox 或网格）有自己的算法。引擎必须考虑字体规格来换行（因此文本布局涉及测量文本运行），并且必须处理边距、填充、边框等。存在许多边缘情况（例如边距折叠规则、浮动、从流中删除的绝对定位元素等），使得布局成为一个极其复杂的过程。即使是“简单”的从上到下布局也必须计算出文本中的换行符，这取决于可用的宽度和字体大小。浏览器引擎拥有专门的团队和多年的开发，可以准确有效地处理布局。 <a href="https://web.dev/learn/css/flexbox" target="_blank" rel="noopener noreferrer">〔14〕</a><a href="https://web.dev/learn/css/grid" target="_blank" rel="noopener noreferrer">〔15〕</a></p>
+<p>有关布局树的一些详细信息：</p>
+<p>具有 display:none 的元素从布局树中完全省略（它们不产生任何框）。相反，那些根本不可见的元素（例如，visibility:hidden）确实会获得一个布局框（占用空间），只是稍后不会绘制。</p>
+<p>像 ::before 或 ::after 生成内容的伪元素包含在布局树中（因为它们确实有可视框）。</p>
+<p>布局树节点知道它们的几何形状。例如， &lt;p&gt; 元素的布局节点将知道其相对于视口的位置及其尺寸，并且其中的每行或内联框都有子节点。</p>
+<p>布局计算：布局通常是一个递归过程。从根（&lt;html&gt; 元素）开始，浏览器计算视口（对于 &lt;html&gt;/&lt;body&gt;）的大小，然后在其中布置子元素，依此类推。许多元素的大小取决于其子元素或父元素（例如，容器可能会扩展以适合子元素，或者子元素可能是其父元素宽度的 50%）。布局算法通常必须对浮动等事物或某些复杂的交互进行多次传递，但通常它会朝一个方向（自上而下）进行，如果需要，可能会回溯。</p>
+<p>到此阶段结束时，页面上每个元素的位置和大小都是已知的。我们现在可以从概念上将页面视为一堆盒子（里面有文本或图像）。但我们实际上还没有在屏幕上绘制任何内容 - 这是下一步，绘画。</p>
+<p>然而，有一个关键概念：布局可能是一项昂贵的操作，尤其是重复进行时。如果 JavaScript 稍后更改元素的大小或添加内容，它可以强制重新布局部分或全部页面。开发人员经常听到有关避免布局抖动的建议（例如在修改 DOM 后立即读取 JS 中的布局信息，这可能会强制同步重新计算）。浏览器尝试通过记录布局树的哪些部分是“脏的”并仅重新计算这些部分来进行优化。但最坏的情况是，DOM 高层的更改可能需要重新计算大页面的整个布局。这就是为什么应尽量减少昂贵的样式/布局操作以获得更好的性能。</p>
+<p>样式和布局回顾：总而言之，浏览器根据 HTML 和 CSS 构建：</p>
+<p>DOM 树 - 结构和内容</p>
+<p>CSSOM - 解析的 CSS 规则</p>
+<p>计算样式 - CSS 规则与每个 DOM 节点匹配的结果</p>
+<p>布局树 - 过滤为可视元素的 DOM 树，每个节点都有几何图形</p>
+<p>每个阶段都建立在最后一个阶段的基础上。如果任何阶段发生变化（例如，如果脚本更改了 DOM 或修改了 CSS 属性），则后续阶段可能需要更新。例如，如果你更改某个元素上的 CSS 类，浏览器可能会重新计算该元素的样式（如果继承发生更改，则还会重新计算子元素），如果该样式更改影响几何图形（例如显示或大小），则可能必须重做布局，然后必须重新绘制。这个链条意味着布局和绘画取决于最新的风格，等等。我们将在开发工具部分讨论此问题的性能影响（因为浏览器提供了工具来查看这些步骤何时发生以及需要多长时间）。</p>
+<p>布局完成后，我们进入下一个主要阶段：绘画。</p>
+</section>
+<section class="chapter" data-section="绘制合成与-gpu-渲染"><div class="section-head"><h2 id="绘制合成与-gpu-渲染">绘制、合成与 GPU 渲染</h2>
+</div>
+<p>绘画是获取结构化布局信息并在屏幕上实际产生像素的过程。用传统术语来说，浏览器将遍历布局树并为每个节点发出绘图命令（“在这些坐标处绘制背景、绘制文本、绘制图像”）。现代浏览器在概念上仍然这样做，但它们经常将工作分成多个阶段并利用 GPU 来提高效率。</p>
+<p><img loading="lazy" decoding="async" src="/blog/media/a1f5e018cff6a64815.webp" alt="图片下载完成以后，还需要解码、调整尺寸并绘制到页面上。"></p>
+<p><em>图片下载完成以后，还需要解码、调整尺寸并绘制到页面上。</em></p>
+<p>绘制/光栅化：在渲染器的主线程上，布局后，Chrome 通过遍历布局树来生成绘制记录（或显示列表）。这基本上是一个绘图操作及其坐标的列表，很像艺术家计划如何绘制场景：例如“在 (x,y) 处绘制宽度为 W、高度为 H 的矩形并填充蓝色，然后在 (x2,y2) 处使用字体 XYZ 绘制文本“Hello”，然后在...处绘制图像”等等。该列表采用正确的 z 索引顺序（以便重叠元素正确绘制）。例如，如果某个元素具有较高的 z-index，则其绘制命令将稍后出现（位于较低 z-index 内容的顶部）。浏览器必须考虑堆叠上下文、透明度等以获得正确的顺序。</p>
+<p>在过去，浏览器可能只是按顺序将每个元素直接绘制到屏幕上。但如果页面的某些部分发生变化（你必须重新绘制所有内容），这种方法可能效率低下。现代浏览器通常会记录这些绘图命令，然后使用合成步骤来组合最终图像，尤其是在使用 GPU 加速时。</p>
+<p>分层和合成：合成是一种优化，将页面分为多个可以独立处理的层。例如，具有 CSS 变换或动画的定位元素可能会获得自己的图层。图层就像单独的“草稿画布” - 浏览器可以单独光栅化（绘制）每个图层，然后合成器可以在屏幕上将它们混合在一起，通常使用 GPU。</p>
+<p>在 Chromium 的管道中，生成绘制记录后，有一个步骤来构建图层树（这对应于哪些元素位于哪个图层上）。某些图层是自动创建的（例如视频元素、画布或具有某些 CSS 的元素将提升为图层），开发人员可以通过使用 will-change 或 CSS 属性（如 Transform）来提示以获取图层。图层有用的原因是可以合成图层上的移动或不透明度更改（即仅重新渲染或移动该图层），而无需重新绘制整个页面。然而，太多的层可能会占用大量内存并增加开销，因此浏览器要谨慎选择。</p>
+<p>确定图层后，Chrome 的主线程将其交给合成器线程。合成器线程在渲染器进程中运行，但与主线程分离（因此即使主 JS 线程繁忙，它也可以继续工作，这对于平滑滚动和动画非常有用）。合成器线程的工作是获取图层，将它们光栅化（将绘图转换为实际的像素位图），并将它们合成为帧。</p>
+<p>使用 GPU 辅助进行光栅化：光栅工作也可以分布式。在 Chrome 中，合成器线程将图层分解为更小的图块（想想 256x256 或 512x512 像素块，当 GPU 光栅打开时，这些块通常会更大，几乎总是如此）。然后，它将它们分派给多个光栅工作线程（甚至可以跨多个 CPU 核心运行）以进行并发光栅化。每个光栅工作人员都会获取一个图块（本质上是图层该区域的绘图命令列表）并生成位图（像素数据）。重要的是，Skia（Chrome 的图形库）可以使用 CPU 或 GPU 进行光栅化；就 Chrome 而言，这些光栅线程通常使用 CPU 渲染像素，然后将它们上传到 GPU 内存。 Firefox 的较新 WebRender 采用了不同的方法，我们稍后会提到。光栅化图块作为纹理存储在 GPU 内存中。一旦绘制了所有需要的图块，合成器线程基本上就准备好了一组纹理层。</p>
+<p>然后，合成器组装一个合成器框架 - 基本上是一条发送给浏览器进程的消息，其中包括构成屏幕的所有四边形（层的图块）及其位置等。该合成器框架通过 IPC 提交回浏览器进程，最终浏览器的 GPU 进程（Chrome 中用于访问 GPU 的单独进程）将获取这些内容并显示它们。浏览器进程自己的 UI（如选项卡栏）也是通过合成器框架绘制的，并且它们都在最后一步中混合。 GPU 进程接收帧，并使用 GPU（通过 OpenGL/DirectX/Metal 等）来合成它们 - 基本上在屏幕上的正确位置绘制每个纹理，应用变换等，速度非常快。结果是你看到的最终图像。</p>
+<p>当你滚动或制作动画时，此管道的优势显而易见。例如，滚动页面主要只是更改较大页面纹理上的视口。合成器只需移动图层位置并要求 GPU 重新绘制进入视图的新部分，而无需主线程重新绘制所有内容。如果动画只是一种变换（例如移动属于其自身层的元素），则合成器线程可以在每帧更新该元素的位置并生成新帧，而无需涉及主线程或重新运行样式和布局。这就是为什么建议使用“仅合成”动画（更改变换或不透明度，不会触发布局）以获得更好的性能 - 即使主线程繁忙，它们也可以以 60 FPS 流畅运行。相反，对高度或背景颜色等进行动画处理可能会强制重新布局或重新绘制每个帧，如果主线程无法跟上，就会出现卡顿。</p>
+<p>简单来说，Chrome的渲染管线是：DOM→样式→布局→paint（记录显示项）→layerize→raster（图块）→composite（GPU）。 Firefox 的管道在概念上类似于显示列表阶段，但使用 WebRender，它会跳过显式层构造，而是将显示列表发送到 GPU 进程，然后 GPU 进程使用 GPU 着色器处理几乎所有绘图（在比较部分中详细介绍）。 WebKit (Safari) 还通过 macOS 上的“CALayers”使用多线程合成器和 GPU 渲染。因此，所有现代引擎都利用 GPU 进行渲染，尤其是合成和光栅化图形密集型部分，以实现高帧速率并减轻 CPU 的工作负担。</p>
+<p>在继续之前，让我们更详细地讨论 GPU 的作用。在 Chromium 中，GPU 进程是一个单独的进程，其工作是与图形硬件交互。它从所有渲染器合成器以及浏览器 UI 接收绘图命令（主要是高级命令，例如“在这些坐标处绘制这些纹理”）。然后它将其转换为实际的 GPU API 调用。通过将其隔离在一个进程中，崩溃的有缺陷的 GPU 驱动程序不会导致整个浏览器崩溃 - 只有 GPU 进程可以重新启动。此外，它还提供了沙箱边界（因为 GPU 处理可能不受信任的内容，如画布绘图、WebGL 等。驱动程序中存在安全错误 - 在进程外运行它们可以降低风险）。</p>
+<p>合成的结果最终发送到显示器（操作系统窗口或浏览器运行的上下文）。对于每个动画帧（目标为每帧 60fps 或 16.7ms，以获得平滑的结果），合成器旨在生成一个帧。如果主线程繁忙（例如 JavaScript 花费了很长时间），合成器可能会跳帧或无法更新，从而导致明显的卡顿。开发人员工具可以在性能时间线中显示丢帧。 requestAnimationFrame 等技术将 JS 更新与帧边界对齐，以帮助平滑渲染。</p>
+<p>总之，浏览器的渲染引擎仔细地将页面内容和样式分解为一组几何（布局）和绘图指令，然后使用图层和 GPU 合成将其有效地转换为你看到的像素。这种复杂的管道使得网络上丰富的图形和动画能够以交互式帧速率运行。接下来，我们将深入了解 JavaScript 引擎，了解浏览器如何执行脚本（到目前为止我们将其视为黑匣子）。</p>
+</section>
+<section class="chapter" data-section="走进-javascript-引擎-v8"><div class="section-head"><h2 id="走进-javascript-引擎-v8">走进 JavaScript 引擎 V8</h2>
+</div>
+<p>JavaScript 驱动网页的交互行为。在 Chromium 浏览器中，V8 引擎执行 JavaScript（和 WebAssembly）。了解 V8 的工作原理可以帮助开发人员编写高性能的 JS。虽然详尽的深入探讨可能需要一本书的篇幅，但我们将重点关注 JS 执行管道的关键阶段：解析/编译代码、执行代码以及管理内存（垃圾收集）。我们还将注意到 V8 如何处理现代功能，例如即时 (JIT) 编译层和 ES 模块。</p>
+<p><img loading="lazy" decoding="async" src="/blog/media/7d806e25946865960f.webp" alt="JavaScript 启动成本还包括解析、编译和执行；网络传输结束后仍有工作。"></p>
+<p><em>JavaScript 启动成本还包括解析、编译和执行；网络传输结束后仍有工作。</em></p>
+<h3 id="现代-v8-解析和编译管道">现代 V8 解析和编译管道</h3>
+<p><img loading="lazy" decoding="async" src="/blog/media/b6c321390051c9e567.jpg" alt="作者用几幅小图说明解析、后台编译、惰性编译与字节码的关系。"></p>
+<p><em>作者用几幅小图说明解析、后台编译、惰性编译与字节码的关系。</em></p>
+<p>后台编译：从 Chrome 66 开始，V8 在后台线程上编译 JavaScript 源代码，在典型网站上将主线程上的编译时间减少了 5% 到 20%。从版本 41 开始，Chrome 支持通过 V8 的 StreamedSource API 在后台线程上解析 JavaScript 源文件。从网络下载第一个块后，V8 就可以开始解析 JavaScript 源代码，并在流式传输文件的同时继续并行解析。几乎所有脚本编译都发生在后台线程上，只有简短的 AST 内化和字节码最终化步骤发生在脚本执行之前的主线程上。目前，顶级脚本代码和立即调用的函数表达式是在后台线程上编译的，而内部函数在首次执行时仍然在主线程上延迟编译。</p>
+<p>解析和字节码：当遇到 &lt;script&gt; 时（无论是在 HTML 解析期间还是稍后加载），V8 首先解析 JavaScript 源代码。这会生成代码的抽象语法树 (AST) 表示形式。预解析器是解析器的副本，它执行跳过函数所需的最低限度的操作。它验证函数在语法上是否有效，并生成正确编译外部函数所需的所有信息。当稍后调用准备好的函数时，它会根据需要进行完全解析和编译。</p>
+<p>V8 没有直接从 AST 进行解释，而是使用名为 Ignition 的字节码解释器（于 2016 年推出）。 Ignition 将 JavaScript 编译为紧凑的字节码格式，本质上是虚拟机的指令序列。这个初始编译速度相当快，字节码相当低级（Ignition 是一个基于寄存器的虚拟机）。目标是以最小的前期成本快速开始执行代码（对于页面加载时间很重要）。</p>
+<p>AST 内部化过程：AST 内部化涉及在 V8 堆上分配文字对象（字符串、数字、对象文字样板）以供生成的字节码使用。为了启用后台编译，此过程在字节码编译之后被移至编译管道中，需要进行修改以访问嵌入在 AST 中的原始文字值，而不是内部化的堆上值。</p>
+<p>显式编译提示：V8 引入了一项名为“显式编译提示”的新功能，该功能允许开发人员通过急切编译指示 V8 在加载时立即解析和编译代码。具有此提示的文件在后台线程上编译，而延迟编译发生在主线程上。对流行网页的实验表明，20 个案例中有 17 个案例的性能得到了提高，前台解析和编译时间平均减少了 630 毫秒。开发人员可以使用特殊注释向 JavaScript 文件添加显式编译提示，以便在关键代码路径的后台线程上启用急切编译。 <a href="https://v8.dev/blog/explicit-compile-hints" target="_blank" rel="noopener noreferrer">〔16〕</a></p>
+<p>扫描器和解析器优化：V8 的扫描器得到了显著优化，带来了全面的改进：单标记扫描提高了大约 1.4 倍，字符串扫描提高了 1.3 倍，多行注释扫描提高了 2.1 倍，标识符扫描提高了 1.2-1.5 倍，具体取决于标识符长度。</p>
+<p>当脚本运行时，Ignition 解释字节码并执行程序。解释通常比优化的机器代码慢，但它允许引擎开始运行并收集有关代码行为的分析信息。当代码运行时，V8 会收集有关其使用方式的数据：变量类型、哪些函数被频繁调用等。这些信息将用于使代码在后续步骤中运行得更快。</p>
+<h3 id="jit-编译层">JIT 编译层</h3>
+<p>V8 并不止于解释。它采用多层即时编译器来加速热代码。这个想法是在运行次数较多的代码上花费更多的编译工作，以使其更快，同时不浪费时间优化仅运行一次的代码。</p>
+<p>点火（解释字节码）。</p>
+<p>Sparkplug：V8 的基线 JIT 称为 Sparkplug（于 2021 年左右推出）。 Sparkplug 获取字节码并将其快速编译为机器代码，无需进行大量优化。这生成的本机代码比解释器更快，但 Sparkplug 不进行深入分析 - 它的意思是几乎与解释器启动一样快，但生成的代码运行得更快一些。</p>
+<p>Maglev：2023 年，V8 引入了 Maglev，这是一种现已积极部署的中层优化编译器。 Maglev 生成代码的速度比 Sparkplug 慢近 20 倍，但比 TurboFan 快 10 到 100 倍，有效地弥补了中等热度但热度不足以进行 TurboFan 优化的函数之间的差距。 Maglev 会在一些比较热门但对于 TurboFan 来说不够热的函数中发挥作用，或者当 TurboFan 的编译成本太高时。从 Chrome M117 开始，Maglev 可以处理许多情况，通过弥合基线和最高层 JIT 之间的差距，从而使花时间在“热”代码（不是冷，不是超热）的 Web 应用程序更快地启动。</p>
+<p>TurboFan：当函数或循环执行多次时，V8 将使用其最强大的优化编译器。 TurboFan 获取代码并使用收集的类型反馈来生成高度优化的机器代码，应用高级优化（内联函数、消除边界检查等）。如果假设成立，这个优化的代码可以运行得更快。</p>
+<p>因此，V8 现在实际上有四个执行层：Ignition 解释器、Sparkplug 基线 JIT、Maglev 优化 JIT 和 TurboFan 优化 JIT。这类似于 Java 的 HotSpot VM 具有多个 JIT 级别（C1 和 C2）。引擎可以根据执行配置文件动态决定优化哪些功能以及何时优化。如果一个函数突然被调用一百万次，它很可能最终会进行 TurboFan 优化以获得最大速度。</p>
+<p>英特尔还开发了 <a href="https://community.intel.com/t5/Blogs/Tech-Innovation/Client/Profile-Guided-Tiering-in-the-V8-JavaScript-Engine/post/1679340" target="_blank" rel="noopener noreferrer">Profile-Guided Tiering</a>，可提高 V8 的效率，从而使 Speedometer 3 基准提高约 5%。最近的 V8 更新包括静态根优化，可以在编译时准确预测常用对象的内存地址，从而显著提高访问速度。</p>
+<p>JIT 优化面临的一项挑战是 JavaScript 是动态类型的。 V8 可能会在某些假设下优化代码（例如，该变量始终是整数）。如果稍后的调用违反了这些假设（例如变量变成字符串），则优化后的代码无效。然后，V8 执行去优化：它回退到优化程度较低的版本（或使用新假设重新生成代码）。该机制依赖于“内联缓存”和类型反馈来快速适应。 deopt 的存在意味着，如果你的代码具有不可预测的类型，有时无法维持峰值性能，但通常 V8 会尝试处理典型模式（例如始终向函数传递相同类型的对象）。</p>
+<h3 id="字节码刷新和内存管理">字节码刷新和内存管理</h3>
+<p>V8 实现了字节码刷新，如果一个函数在多次垃圾回收后仍未使用，则其字节码将被回收。当再次执行时，解析器使用先前存储的结果更快地重新生成字节码。这种机制对于内存管理至关重要，但可能会导致边缘情况下的解析不一致。</p>
+<p>内存管理（垃圾收集）：V8 使用垃圾收集器自动管理 JS 对象的内存。多年来，V8 的 GC 已经发展成为所谓的 Orinoco GC，这是一种分代、增量、并发的垃圾收集器。要点：</p>
+<p>分代：V8 按年龄分隔对象。新对象在年轻代（或“托儿所”）中分配。这些是通过非常快速的清理算法频繁收集的（将活动对象复制到新空间并回收其余对象）。存活足够周期的对象将被提升到老一代。</p>
+<p>标记和清除/压缩：对于老一代，V8 使用具有压缩功能的标记和清除收集器。这意味着它偶尔会停止世界（短暂停止 JS 执行），标记所有可到达的对象（像全局对象一样从根开始跟踪），然后扫描以从未引用的对象中回收内存。它还可以压缩内存（移动对象以减少碎片）。然而，Orinoco 已将大部分标记设为并发 - 它可以在 JS 仍在运行时在后台线程上执行大量标记，以最大程度地减少暂停时间。</p>
+<p>增量GC：V8 在小片段中执行垃圾收集，而不是在可能的情况下进行一次大暂停。这种增量方法可以分散工作量以避免卡顿。例如，它可以利用空闲时间在脚本执行之间交错一些标记工作。</p>
+<p>并行 GC：在多核机器上，V8 也可以在并行线程中执行部分 GC（例如标记或清除）。</p>
+<p>最终效果是，多年来，V8 团队成功地大幅减少了 GC 暂停时间，使得即使在大型应用程序中，垃圾收集也几乎不会被注意到。次要 GC（新对象清理）通常发生得非常快。主要 GC（旧一代）现在很少见并且大多是并发的。如果你打开 Chrome 的任务管理器或 DevTools 内存面板，你可能会看到 V8 的堆分为“年轻空间”和“旧空间”，反映了这种分代设计。</p>
+<p>对于开发人员来说，这意味着不需要手动内存管理，但你仍然应该注意：例如避免在紧密循环中创建大量短期对象（尽管 V8 非常擅长处理短期对象），并注意保留大型数据结构会将它们保留在内存中。 DevTools 等工具可以强制进行垃圾收集或记录内存配置文件以查看哪些内容正在使用内存。</p>
+<p>V8 和 Web API：值得一提的是，V8 涵盖了核心 JavaScript 语言和运行时（执行、标准 JS 对象等），但许多“浏览器 API”（如 DOM 方法、alert()、网络 XHR/fetch 等）并不是 V8 本身的一部分。这些由浏览器提供并通过绑定暴露给 JS。例如，当你调用 document.querySelector 时，它会在后台输入引擎与 C++ DOM 实现的绑定。 V8 处理对 C++ 的调用并返回结果，并且有很多机制可以使这个边界变得更快（Chrome 使用 IDL 来生成有效的绑定）。</p>
+<p>介绍了浏览器如何获取资源、解析 HTML/CSS、计算布局、使用 GPU 绘制以及运行 JS，现在我们已经了解了加载和渲染页面的整个过程。但还有更多值得探索的地方：ES 模块是如何处理的（因为模块涉及它们自己的加载机制）、浏览器的多进程架构是如何组织的，以及沙箱和站点隔离等安全功能是如何工作的。</p>
+</section>
+<section class="chapter" data-section="模块加载与导入映射"><div class="section-head"><h2 id="模块加载与导入映射">模块加载与导入映射</h2>
+</div>
+<p>与经典的 &lt;script&gt; 标签相比，JavaScript 模块（ES6 模块）引入了不同的加载和执行模型。模块不是可能创建全局变量的大脚本文件，而是显式导入/导出值的文件。让我们看看浏览器（特别是 Chrome 中的 V8）如何加载模块以及动态 import() 和导入映射等功能如何发挥作用。 <a href="https://v8.dev/features/modules" target="_blank" rel="noopener noreferrer">〔17〕</a></p>
+<p>静态模块导入：当浏览器遇到 &lt;script type=&quot;module&quot; src=&quot;main.js&quot;&gt; 时，它将 main.js 视为模块入口点。加载过程如下：浏览器将获取main.js，然后将其解析为ES模块。在解析过程中，它将找到任何导入语句（例如 import { foo } from './utils.js';）。浏览器不是立即执行代码，而是构建模块依赖图。它将启动提取任何导入的模块（在本例中为 utils.js），并递归地解析每个模块的导入、提取等。这是异步发生的。只有获取并解析整个模块图后，浏览器才能评估模块。模块脚本本质上是延迟的 - 浏览器在所有依赖项准备就绪之前不会执行模块代码。然后它按依赖顺序执行它们（确保如果模块 A 导入 B，则 B 首先运行）。</p>
+<p>这种静态导入过程就是为什么 ES 模块在某些情况下无法从 file:// 加载（除非允许）的原因，也是为什么它们默认需要 CORS 来实现跨源脚本 - 浏览器正在主动链接和加载多个文件，而不仅仅是将 &lt;script&gt; 放入页面中。</p>
+<p><strong>按需导入模块。</strong> 除了写在文件开头的静态 <code>import</code>，ES2020 还允许把 <code>import(moduleSpecifier)</code> 当作表达式，在需要时才加载模块。比如用户点开统计面板时，再执行 <code>const module = await import('./analytics.js')</code>。浏览器负责获取并解析这个模块，以及尚未加载的依赖；V8 在准备好后编译并执行。调用返回一个 Promise，完成时得到模块的命名空间对象。普通脚本也可以这样动态导入，因此页面无需一开始就把所有 JavaScript 都载入。</p>
+<p>导入映射：浏览器中 ES 模块面临的一项挑战是模块说明符。在 Node 或捆绑器中，你通常通过包名称导入（例如 import {compile } from 'react'）。在网络上，如果没有捆绑程序，“react”不是有效的 URL - 浏览器会将其视为相对路径（这会失败）。这就是导入映射的用武之地。导入映射是一种 JSON 配置，告诉浏览器如何将模块说明符解析为真实的 URL。它是通过 HTML 中的 &lt;script type=&quot;importmap&quot;&gt; 标签提供的。例如，导入映射可能会说说明符“react”映射到“<a href="https://cdn.example.com/react@19.0.0/index.js" target="_blank" rel="noopener noreferrer">https://cdn.example.com/react@19.0.0/index.js</a>”（实际脚本的一些完整 URL）。然后，当任何模块导入“react”时，浏览器会使用映射来查找 URL 并加载它。本质上，导入映射允许“裸”说明符（如包名称）通过将它们映射到 CDN URL 或本地路径来在网络上工作。</p>
+<p>导入映射（import map）让你不用打包工具也能组织模块。截至 2023 年，三大引擎都已支持，版本分别为 Chrome 89、Firefox 108 和 Safari 16.4 起。做本地开发，或给简单应用写模块时，这很方便。大型应用在生产环境仍常把文件打包，以便少发几次请求。不过，随着浏览器和 HTTP/2、HTTP/3 的改进，直接提供多个小模块也越来越可行。</p>
+<p>因此，浏览器中的模块加载器包括：模块映射（跟踪已加载的内容），可能是导入映射（用于自定义解析）以及获取/解析逻辑。一旦获取并编译，模块代码将以严格模式执行并具有其自己的顶级作用域（除非显式附加，否则不会泄漏到窗口）。导出会被缓存，因此如果另一个模块稍后导入相同的模块，它不会重新运行它（它会重用已评估的模块记录）。</p>
+<p>还要提到的一个方面是，ES 模块与脚本不同，会延迟执行，并且还会按给定图的顺序执行。如果 main.js 导入 util.js 并且 util.js 导入 dep.js，则评估顺序将是：先 dep.js，然后 util.js，然后 main.js（深度优先，后序）。这种确定性的顺序可以避免在某些情况下需要诸如 DOMContentLoaded 之类的东西，因为当主模块运行时，它的所有导入都已加载并执行。</p>
+<p>从 V8 的角度来看，模块由相同的编译管道处理，但它们创建单独的 ModuleRecords。引擎确保模块的顶级代码仅在所有依赖项准备就绪后运行。 V8 还必须处理循环模块导入（这是允许的，并且可能导致部分初始化的导出）。详细信息按照规范 - 但本质上，引擎将创建所有模块实例，然后通过为它们提供占位符来解析循环，然后按照尊重依赖性的顺序执行（规范算法是模块图的“DAG”拓扑排序）。</p>
+<p>总之，浏览器中的模块加载是网络（获取模块文件）、模块解析器（使用导入映射或标准 URL 解析）和 JS 引擎（以正确的顺序编译和评估模块）之间的协调活动。它比旧的 &lt;script&gt; 加载更复杂，但会产生更加模块化和可维护的代码结构。对于开发人员来说，关键要点是：使用模块来组织代码，如果你想要裸导入，请使用导入映射，并知道你可以在需要时通过 import() 动态加载模块。浏览器将处理繁重的工作，确保一切都按正确的顺序执行。</p>
+<p>现在我们已经介绍了单个页面的内部结构是如何工作的，让我们缩小并检查允许多个页面、选项卡和 Web 应用程序同时运行而不会相互干扰的浏览器体系结构。这给我们带来了多进程模型。</p>
+</section>
+<section class="chapter" data-section="浏览器的多进程架构"><div class="section-head"><h2 id="浏览器的多进程架构">浏览器的多进程架构</h2>
+</div>
+<p>现代浏览器（Chrome、Firefox、Safari、Edge 等）都使用多进程架构来实现稳定性、安全性和性能隔离。浏览器的不同方面在不同的进程中运行，而不是将整个浏览器作为一个巨大的进程来运行（这是早期浏览器的工作方式）。 Chrome 是 2008 年这种方法的先驱，其他公司也以各种形式效仿。让我们关注 Chromium 的架构并注意 Firefox 和 Safari 中的差异。</p>
+<p>在 Chromium（Chrome、Edge、Brave 等）中，有一个处于中心位置的浏览器进程。该浏览器进程负责 UI（地址栏、书签、菜单 - 所有浏览器镶边）并协调资源加载和导航等高级任务。当你打开 Chrome 并在操作系统任务管理器中看到一项时，这就是浏览器进程。它也是产生其他进程的父进程。</p>
+<p>然后，对于每个选项卡（有时是选项卡中的每个站点），Chrome 都会创建一个渲染器进程。渲染器进程为该选项卡的内容运行 Blink 渲染引擎和 V8 JS 引擎。一般来说，每个选项卡至少有一个渲染器进程。</p>
+<p><img loading="lazy" decoding="async" src="/blog/media/618c8f9dcb7507a4f5.webp" alt="浏览器主进程与渲染、GPU、网络进程各自承担不同职责。"></p>
+<p><em>浏览器主进程与渲染、GPU、网络进程各自承担不同职责。</em></p>
+<p>如果你打开了多个不相关的站点，它们将位于不同的进程中（站点 A 在一个进程中，站点 B 在另一个进程中，等等）。 Chrome 甚至将跨源 iframe 隔离到单独的进程中（更多信息请参见站点隔离）。渲染器进程是沙盒的，无法直接任意访问你的文件系统或网络 - 它必须通过浏览器进程才能进行这些特权操作。</p>
+<p>Chrome 中的其他关键进程包括：</p>
+<p>GPU进程：专用于与GPU通信的进程（如前所述）。来自渲染器的所有渲染和合成请求都会进入 GPU 进程，该进程实际上发出图形 API 调用。此过程是沙盒化且独立的，因此 GPU 崩溃不会导致渲染器崩溃。</p>
+<p>网络进程：（在旧版 Chrome 中，网络是浏览器进程中的一个线程，但现在它通常是通过“服务化”的单独进程）。该进程处理网络请求、DNS 等，可以单独沙箱处理。</p>
+<p>实用程序进程：这些进程用于 Chrome 可能卸载的各种服务（例如音频播放、图像解码等）。</p>
+<p>插件进程：在Flash和NPAPI插件时代，插件运行在自己的进程中。 Flash 现在已被弃用，因此这不太相关，但架构仍然准备好让插件不在主浏览器进程中运行。</p>
+<p>扩展进程：Chrome 扩展程序（本质上是可以在网页或浏览器上运行的脚本）也在单独的进程中运行，为了安全起见，与网站隔离。</p>
+<p>一种简化的视图是：一个浏览器进程协调多个渲染器进程（每个选项卡或每个站点实例一个），加上一个 GPU 进程和其他几个用于服务的进程。 Chrome 的任务管理器（Windows 上的 Shift+Esc 或通过更多工具 &gt; 任务管理器）实际上会列出每个进程类型及其内存使用情况。</p>
+<p>多进程的好处：主要好处是：</p>
+<p>稳定性：如果网页（渲染器进程）崩溃或泄漏内存，它不会使整个浏览器崩溃 - 你可以关闭该选项卡，其余选项卡保持活动状态。在单进程浏览器中，一个错误的脚本可能会破坏所有内容。当某个选项卡的进程终止时，Chrome 可以显示“哇，啪”错误，并且你可以独立重新加载它。</p>
+<p>安全性（沙盒）：通过在受限制的进程中运行网页内容，浏览器可以限制该代码在你的系统上可以执行的操作。即使攻击者发现渲染引擎中的漏洞，他们也会被困在沙箱中 - 渲染器进程通常无法读取你的文件或任意打开网络连接或启动程序。它必须请求浏览器进程进行文件访问等操作，可以验证或拒绝这些操作。该沙箱在操作系统级别强制执行（使用作业对象、seccomp 过滤器等，具体取决于平台）。</p>
+<p>性能隔离：一个选项卡中的密集工作（重型 Web 应用程序或无限循环）主要局限于该选项卡的渲染器进程。其他选项卡（不同的进程）可以保持响应，因为它们的进程没有被阻止。此外，操作系统可以在不同的 CPU 核心上调度进程 - 因此两个大页面可以在多核系统上并行运行，比它们是一个进程的线程更好。</p>
+<p>内存分段：每个进程都有自己的地址空间，因此内存不共享。这可以防止一个站点窥探另一个站点的数据，并且还意味着当关闭选项卡时，操作系统可以有效地从该进程回收所有内存。缺点是由于重复的资源和进程（每个渲染器加载自己的 JS 引擎副本等）而产生一些开销。</p>
+<p>站点隔离：最初，Chrome 的模型是每个选项卡一个进程。随着时间的推移，他们将其发展为每个站点一个进程（特别是在 Spectre 之后 - 请参阅下一节有关安全性的内容）。截至 2024 年，99% 的桌面平台 Chrome 用户默认启用站点隔离，并且 Android 支持不断完善。这意味着，如果你有两个选项卡都打开到 example.com，Chrome 可能会决定对这两个选项卡使用一个进程（以节省内存，因为它们是同一网站，因此放在一起的风险较小）。但是，带有 example.com 的选项卡和邪恶.com 的 iframe 会默认将邪恶.com 的 iframe 置于与父页面不同的进程中（以保护 example.com 数据）。这种强制措施就是 Chrome 所谓的“严格站点隔离”（默认在 Chrome 67 左右启动）。由于进程创建的增加，站点隔离导致 Chrome 使用的系统资源增加了 10-13%，但提供了至关重要的安全优势。</p>
+<p>Firefox 的架构称为 Electrolysis (e10s)，历史上是所有选项卡的一个内容进程（多年来 Firefox 都是单进程，仅在 2017 年左右启用了少数内容进程）。截至 2021 年，Firefox 使用多个内容进程（默认情况下，Web 内容为 8 个）。通过 <a href="https://blog.mozilla.org/security/2021/05/18/introducing-site-isolation-in-firefox/" target="_blank" rel="noopener noreferrer">Project Fission</a>（站点隔离），Firefox 正在朝着类似的方式隔离站点 - 它可以为跨站点 iframe 启动新进程，并且在 Firefox 108+ 中，它们默认启用站点隔离，将进程数量增加到可能每个站点一个，就像 Chrome 一样。 Firefox 还有一个 GPU 进程（用于 WebRender 和合成）和一个单独的网络进程，类似于 Chrome 的拆分。所以在实践中，Firefox 现在有一个非常像 Chrome 的模型：一个父进程、一个 GPU 进程、一个网络进程、一些内容（渲染器）进程和一些实用程序进程（用于扩展、媒体解码等 - 例如媒体插件可以独立运行）。 <a href="https://blog.mozilla.org/addons/2016/04/11/the-why-of-electrolysis/" target="_blank" rel="noopener noreferrer">〔18〕</a></p>
+<p>Safari (WebKit) 同样迁移到多进程模型 (WebKit2)，其中每个选项卡的内容位于单独的 WebContent 进程中，并由中央 UI 进程控制它们。 Safari 的 WebContent 进程也是沙箱化的，不经过 UI 进程就无法直接访问设备或文件。 Safari 还有一个共享的网络进程（可能还有其他帮助程序）。因此，虽然实现不同，但概念是一致的：将每个网页的代码隔离在其自己的沙盒环境中。</p>
+<p>重要的一点是进程间通信（IPC）：这些进程如何相互通信？浏览器使用 IPC 机制（在 Windows 上，通常是命名管道或其他操作系统 IPC；在 Linux 上，可能是 Unix 域套接字或共享内存；Chrome 有自己的 IPC 库 Mojo）。例如，当网络响应到达Network进程时，需要将其传递到正确的Renderer进程（通过Browser进程协调）。类似地，当你执行 DOM fetch() 时，JS 引擎将调用网络 API，该 API 向网络进程发送请求，依此类推。 IPC 增加了复杂性，但浏览器进行了大量优化（例如，使用共享内存有效传输图像等大数据，并发布异步消息以避免阻塞）。</p>
+<p>进程分配策略：Chrome 并不总是为每个选项卡创建一个全新的进程 - 存在限制（特别是在内存较低的设备上，它可能会重用同一站点选项卡的进程）。如果你打开同一站点的另一个选项卡，Chrome 将重用现有渲染器，以节省内存（这就是为什么有时同一站点的两个选项卡共享进程的原因）。它还对总进程有限制（可以根据 RAM 进行扩展）。当达到限制时，它可能会开始将多个不相关的站点放入一个进程中，但如果启用了站点隔离，它会尽力避免混合站点。在 Android 上，由于内存限制，Chrome 使用较少的进程（通常最多使用 5-6 个进程来处理内容）。</p>
+<p>Chromium 中的另一个概念是服务化：将浏览器组件拆分为可以在单独进程中运行的服务。例如，网络服务被制成一个可以在进程外运行的单独模块。这一想法是模块化——强大的系统可以在自己的进程中运行每项服务，而受限的设备可能会将某些服务整合回一个进程以节省开销。 Chrome 可以在运行时或构建时决定如何部署这些服务。正如代码片段中所指出的，在高端，它可能会拆分所有内容（UI、网络、GPU 等全部分开），而在低端（Android）上，它可能会将浏览器和网络合并在一个进程中，以减少开销。</p>
+<p>结论：Chromium 的架构旨在在不同的沙箱中运行浏览器 UI 和每个站点，并使用进程作为隔离边界。 Firefox 和 Safari 都采用了类似的设计。这种架构极大地提高了安全性和可靠性，但代价是更多的内存使用。 Web 内容进程被视为不受信任，这就是站点隔离（下一节）发挥作用的地方，甚至可以在单独的进程中将不同的来源彼此隔离。</p>
+</section>
+<section class="chapter" data-section="站点隔离与沙箱"><div class="section-head"><h2 id="站点隔离与沙箱">站点隔离与沙箱</h2>
+</div>
+<p>站点隔离和沙箱是建立在多进程基础上的安全功能。他们的目标是确保即使恶意代码在浏览器中运行，也无法轻易窃取其他站点的数据或访问你的系统。</p>
+<p>站点隔离：我们已经谈到了这一点 - 这意味着不同的网站（更严格地说是不同的站点）在不同的渲染器进程中运行。 2018 年 Spectre 漏洞曝光后，Chrome 的站点隔离得到了加强。Spectre 表明恶意 JavaScript 可能会读取不应读取的内存（通过利用 CPU 推测执行）。如果两个站点位于同一进程中，则恶意站点可能会使用 Spectre 来窥探敏感站点（例如你的银行站点）的内存。唯一可靠的解决方案是根本不让他们共享流程。因此，Chrome 将站点隔离设置为默认设置：每个站点都有自己的进程，包括跨源 iframe。 Firefox 紧随其后推出了 Project Fission（在最新版本中默认启用），其目标也是相同的 - 他们引用在自己的流程中隔离每个站点以确保安全。与过去相比，这是一个重大变化，如果你有一个父页面和来自不同域的多个 iframe，它们可能都存在于一个进程中（特别是如果它们位于一个选项卡中）。现在，这些 iframe 将被分割，以便例如良好网站页面上的 &lt;iframe src=&quot;<a href="https://evil.com" target="_blank" rel="noopener noreferrer">https://evil.com</a>&quot;&gt; 会被强制进入不同的进程，以防止低级别的攻击在它们之间泄露信息。 <a href="https://developer.chrome.com/blog/meltdown-spectre" target="_blank" rel="noopener noreferrer">〔19〕</a></p>
+<p>从开发人员的角度来看，站点隔离基本上是透明的。一个暗示是嵌入式 iframe 与其父级之间的通信现在可能会跨越进程边界，因此它们之间的 postMessage 之类的事情是通过 IPC 在底层实现的。但浏览器使这一切变得无缝；作为开发人员，你只需照常使用 API 即可。</p>
+<p>沙箱：每个渲染器进程（和其他辅助进程）都在具有受限权限的沙箱中运行。例如，在 Windows 上，Chrome 使用作业对象并放弃权限，因此渲染器无法调用访问系统的大多数 Win32 API。在 Linux 上，它使用命名空间和 seccomp 过滤器来限制系统调用。渲染器基本上可以计算和渲染内容，但如果它尝试打开文件或相机或麦克风，它将被阻止（除非通过浏览器进程请求用户许可的适当渠道）。 WebKit 的文档明确指出，WebContent 进程无法直接访问文件系统、剪贴板、设备等 - 它们必须通过中介的 UI 进程进行请求。这就是为什么，例如，当某个网站尝试使用你的麦克风时，浏览器 UI（浏览器进程）会显示权限提示，如果允许，实际录制将在受控进程中完成。沙箱是至关重要的防线。即使攻击者发现在渲染器中运行本机代码的错误，他们也会面临沙箱屏障 - 他们需要一个单独的漏洞（“逃逸”）来突破系统。这种分层方法（称为站点隔离 + 沙箱）对于浏览器安全而言是最先进的。</p>
+<p>Firefox 的沙箱现在也相当严格（在 e10 年代早期比较弱，但他们加强了）。 Firefox 内容进程也不能直接访问太多内容； Firefox 还对 GPU 进程进行沙箱处理，以处理图形驱动程序问题。</p>
+<p>进程外 iframe (<a href="https://www.chromium.org/developers/design-documents/oop-iframes/" target="_blank" rel="noopener noreferrer">OOPIF</a>)：在 Chrome 的站点隔离实现中，他们发明了术语 OOPIF 来表示进程外 iframe。从用户的角度来看，没有任何变化，但在 Chrome 的内部架构中，页面的每个框架都可能由不同的渲染器进程支持。顶层框架和同站框架共用一个进程；跨站点框架使用不同的进程。所有这些进程“协作”以呈现单个选项卡的内容，并由浏览器进程协调。这相当复杂，但 Chrome 有一个可以跨进程的框架树。这意味着你的一个选项卡可能正在运行 N 个进程（一个用于主文档，其他用于每个跨站点子文档）。它们通过 IPC 进行通信，例如跨越边界的 DOM 事件或涉及跨上下文的某些 JavaScript 调用。在 Spectre 之后，Web 平台（通过 COOP/COEP、SharedArrayBuffer 等规范）正在随着这些限制而不断发展。 <a href="https://web.dev/articles/coop-coep" target="_blank" rel="noopener noreferrer">〔20〕</a><a href="https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/SharedArrayBuffer" target="_blank" rel="noopener noreferrer">〔21〕</a></p>
+<p>内存和性能成本：站点隔离确实会增加内存使用量，因为使用了更多进程。 Chrome 开发人员指出，在某些情况下可能会产生 10-20% 的内存开销。他们通过针对同一站点的“尽力而为进程整合”以及限制可以生成的进程数量（我们之前提到过）来缓解一些问题。由于内存问题，Firefox 最初并未隔离每个站点，但在 Spectre 之后，他们找到了通过 8 个特权进程限制和按需进程创建来更有效地做到这一点的方法。 Safari 历史上有一个强大的进程模型，但我不确定它是否隔离跨站点 iframe； WebKit2 当然隔离了顶级页面。 Apple 的重点通常也是隐私（智能跟踪预防将对 cookie 进行分区等），但这是一个不同的层面。 <a href="https://www.thurrott.com/mobile/chrome-os/162980/spectre-mitigation-increases-chrome-memory-usage-google-says" target="_blank" rel="noopener noreferrer">〔22〕</a></p>
+<p>出于隐私原因，跨站点预取受到限制，目前仅在用户没有为目标站点设置 cookie 的情况下才起作用，从而防止站点通过可能永远不会访问的预取页面跟踪用户活动。</p>
+<p>总而言之，站点隔离确保应用最小权限原则：来自源 A 的代码无法访问来自源 B 的数据，除非通过明确同意的 Web API（例如 postMessage 或分区存储）。并且沙箱确保即使代码是流氓，它也无法直接触及你的系统。这些措施使浏览器漏洞利用变得更加困难 - 攻击者现在通常需要多个链漏洞利用（一个破坏渲染器，一个逃离沙箱）来造成严重损害，这大大提高了门槛。</p>
+<p>作为一名 Web 开发人员，你可能不会直接感受到站点隔离，但你可以通过更安全的 Web 从中受益。需要注意的一件事是，跨源交互可能会产生稍多的开销（由于 IPC），并且某些优化（例如进程内脚本共享）不可能跨源进行。但浏览器正在不断优化进程之间的消息传递，以尽量减少对性能的影响。</p>
+<p>现在，在介绍了安全性之后，让我们转向工具和性能检测 - 本质上，我们开发人员如何查看此管道并对其进行测量或调试。</p>
+</section>
+<section class="chapter" data-section="比较-chromiumgecko-与-webkit"><div class="section-head"><h2 id="比较-chromiumgecko-与-webkit">比较 Chromium、Gecko 与 WebKit</h2>
+</div>
+<p>我们主要描述了 Chrome/Chromium 的行为（用于 HTML/CSS 的 Blink 引擎、用于 JS 的 V8、通过 Aura/Chromium 基础设施的多进程）。其他主要引擎 - Mozilla 的 Gecko（用于 Firefox）和 Apple 的 WebKit（用于 Safari） - 具有相同的基本目标和大致相似的管道，但存在值得注意的差异和历史分歧。</p>
+<p>共享概念：所有引擎将 HTML 解析为 DOM，将 CSS 解析为样式数据、计算布局和绘制/合成。它们都具有带有 JIT 和垃圾收集功能的 JS 引擎。所有现代的都是多进程的（或者至少是多线程的），以实现并行性和安全性。</p>
+<h3 id="css样式系统的差异">CSS/样式系统的差异</h3>
+<p>一个有趣的区别是渲染引擎如何实现 CSS 样式计算：</p>
+<p>Blink (Chromium)：使用 C++ 中的单线程样式引擎（历史上基于 WebKit）。它按顺序计算 DOM 树的样式。它具有增量样式失效优化，但总的来说，它是一个线程在完成这项工作（除了动画中的一些小的并行化之外）。</p>
+<p>Gecko (Firefox)：在 Quantum 项目（2017）中，Firefox 集成了 Stylo，这是一个用 Rust 编写的新 CSS 引擎，它是多线程的。 Firefox 可以使用所有 CPU 核心并行计算不同 DOM 子树的样式。这是 Gecko 中 CSS 的重大性能改进。因此，Firefox 中的样式重新计算可能会使用 4 个核心来完成 Blink 在 1 个核心上所做的工作。这是 Gecko 方法的优势之一（以复杂性为代价）。</p>
+<p>WebKit (Safari)：WebKit 的样式引擎与 Blink 一样是单线程的（自从 Blink 于 2013 年从 WebKit 分叉以来，到目前为止它们共享架构）。 WebKit 做了一些有趣的事情，比如用于 CSS 选择器匹配的字节码 JIT。它可以将 CSS 选择器转换为字节码，并 JIT 编译匹配器以提高速度。 Blink 没有采用这一点（它使用迭代匹配）。</p>
+<p>因此，在 CSS 中，Gecko 通过 Rust 进行并行样式计算而脱颖而出。 Blink 和 WebKit 依赖于优化的 C++ 以及一些 JIT 技巧（在 WebKit 的情况下）。</p>
+<h3 id="布局和图形">布局和图形</h3>
+<p>所有三个引擎都实现了 CSS 盒模型和布局算法。特定功能可能会先于其他功能出现（例如，WebKit 一度在 CSS 网格支持方面领先，然后 Blink 迎头赶上——它们通常通过标准机构共享代码）。</p>
+<p>Firefox (Gecko) 做出了巨大的改变，引入了 WebRender 作为其合成器/光栅器。 WebRender 现在是 Firefox 中的默认渲染引擎，并为显著的性能改进做出了贡献，特别是对于图形密集型 Web 内容。 WebRender（也称为 Rust）基本上获取显示列表并将其直接渲染在 GPU 上，使用 GPU 处理曲面细分形状、文本等内容。这就像将更多的绘画工作转移到 GPU 上。在 Chrome 的管道中，光栅化仍然在 CPU 上完成（对于大多数内容），然后作为位图发送到 GPU。 WebRender 尝试避免为整个图层制作位图，而是在 GPU 上绘制矢量（除了它缓存为图集纹理的文本字形）。这意味着 Firefox 可以以高性能制作更多内容的动画，因为如果只有一小部分发生变化，它不需要重新光栅化所有内容 - 它可以通过 GPU 非常快速地重新绘制。这类似于游戏引擎如何使用 GPU 调用重新绘制每一帧的场景。缺点是实现和调整很复杂，并且会给 GPU 带来更大的压力。但随着 GPU 能力的增强，这种方法具有前瞻性。 Chrome 的团队考虑了类似的方法（“SKIA GPU”路径），但尚未进行完整的 WebRender 风格大修。</p>
+<p>Safari (WebKit) 使用的方法与旧版 Chrome 更相似：它有一个使用图层转换合成器（称为 CALayer，因为在 Mac 和 iOS 上它使用核心动画图层）。 Safari 很早就转向 GPU 合成（2009 年的 iPhone OS 和 Safari 4 为某些 CSS（如转换）提供了硬件加速合成）。 Safari 和 Chrome 有所不同，但从概念上讲，两者都进行平铺和合成。 Safari 还向 GPU 卸载了很多负载（并使用平铺，尤其是在 iOS 上，平铺绘制对于平滑滚动至关重要）。</p>
+<p>移动优化：每个引擎都有针对移动的特殊情况。例如，WebKit 具有用于滚动的平铺覆盖的概念（历史上在 iOS 的 UIWebView 中使用过）。 Android 上的 Chrome 使用“平铺”并尝试将光栅任务保持在最低限度以达到帧速率。 Firefox 的 WebRender 来自移动优先 Servo 项目。</p>
+<h3 id="javascript-引擎">JavaScript 引擎</h3>
+<p>我们描述的 V8（Chromium）：截至 2023 年的 Ignition、Sparkplug、TurboFan、Maglev。</p>
+<p>SpiderMonkey (Firefox)：它历史上有一个解释器，然后是基线 JIT 和优化 JIT (IonMonkey)。最近的工作（Warp）改变了 JIT 层的工作方式，可能简化了 Ion 并使其更像 TurboFan 使用缓存字节码和类型信息的方法。 SpiderMonkey 也有不同的 GC（也是分代的，自 2012 年起称为增量 GC，现在主要是增量/并发）。</p>
+<p>JavaScriptCore (Safari)：如上所述，它有 4 层（LLInt、Baseline、DFG、FTL）。它使用不同的 GC（WebKit 的 GC 是一种分代标记清除，历史上称为 Butterfly 或 Boehm 变体，现在称为 bmalloc 等）。 JSC 的 FTL 使用 LLVM 进行优化，这是独一无二的（V8 和 SM 有自己的编译器，JSC 利用 LLVM 进行一层）。这可以产生非常快的代码，但编译工作很繁重。 JSC 倾向于优先考虑某些基准测试的峰值性能（它通常在某些基准测试中表现出色，但 V8 往往会迎头赶上；它们会实现跨越）。</p>
+<p>就 ES 功能而言，由于 test262 和彼此的竞争，所有三个引擎都几乎符合最新标准。</p>
+<h3 id="多进程模型差异">多进程模型差异</h3>
+<p>Chrome：每个选项卡通常是独立的，在源级别进行站点隔离，有很多进程（可以是数十个）。</p>
+<p>Firefox：默认情况下进程较少（处理所有选项卡的 8 个内容进程，如果需要使用 Fission 进行跨站点 iframe，还可添加更多进程）。因此，它不一定是每个选项卡一个进程；而是每个选项卡都有一个进程。选项卡共享池中的内容进程。这意味着 Firefox 在多选项卡场景下可能具有较低的内存使用量，但这也意味着一次内容进程崩溃可能会导致多个选项卡失效（尽管它尝试按站点进行分组，因此可能是一个进程中的所有 Facebook 选项卡等）。</p>
+<p>Safari：可能每个选项卡（或几个选项卡）一个进程 - 在 iOS 上，WKWebView 绝对隔离每个 Web 视图。 Safari 桌面历来也将每个选项卡分开。不确定他们是否隔离了跨域 iframe - Apple 没有过多谈论 Spectre 缓解措施，但 Safari 至少在顶级域上有进程。</p>
+<p>进程间协调：所有引擎都必须解决类似的问题，例如如何在多进程环境中实现alert()（它会阻止 JS）——通常是浏览器进程显示警报 UI 并暂停该脚本上下文。或者如何处理提示/确认，如何进行模态对话框等。存在细微的差异（例如，Chrome 并没有真正阻止警报线程 - 它在渲染器中旋转嵌套的运行循环等，而 Firefox 可能仍然冻结该选项卡的进程）。</p>
+<p>崩溃处理：Chrome 和 Firefox 都有崩溃报告器，可以重新启动崩溃的内容进程并在选项卡中显示错误。 Safari 的 Web 内容进程崩溃通常会在内容区域显示更简单的错误消息。</p>
+<h3 id="功能实现差异">功能实现差异</h3>
+<p>一些 Web 平台功能是特定于引擎的：例如Chrome 有一个用于无缝 DOM 转换的实验性 document.transition API，它依赖于 Blink 的架构。 Firefox 可能会以不同的方式或稍后实现某些内容。但最终，标准会融合功能。</p>
+<p>开发者工具：Chrome 的 DevTools 非常先进。 Firefox 的 DevTools 也非常好（具有一些独特的功能，例如早期的 CSS 网格突出显示、形状编辑器）。 Safari 的 Web Inspector 很好，但在某些方面功能不够齐全。这些差异对于开发人员在每个浏览器中进行调试可能很重要。</p>
+<h3 id="性能权衡">性能权衡</h3>
+<p>从历史上看，Chrome 因其多进程和 V8 的更快的 JS 和整体性能而受到称赞。带有 Quantum 的 Firefox 缩小了很多差距，有时在图形方面超越了 Chrome（对于复杂页面，WebRender 可以非常快）。 Safari 在 Apple 硬件上的图形和低功耗方面通常表现出色（它们对功耗进行了很多优化）。</p>
+<p>内存：Chrome 因内存使用率高（所有这些进程）而闻名。 Firefox 试图变得更加保守。出于必要（有限的 RAM），Safari 在 iOS 上的内存效率非常高，并且他们在 WebKit 中做了很多内存优化。</p>
+<p>外部贡献者：有趣的说明 - 这些引擎的许多改进来自 Igalia 等外部团队（例如在 WebKit 和 Blink 中实现 CSS Grid）。所以有时功能会大致同时登陆。</p>
+<p>从 Web 开发人员的角度来看，差异通常表现为：</p>
+<p>需要在所有引擎上进行测试，因为 CSS 功能或 API 的实现可能存在细微的差异或错误。</p>
+<p>性能可能会有所不同（例如，由于 JIT 启发法，特定的 JS 工作负载在一个引擎中可能比另一个引擎更快）。</p>
+<p>某些 API 可能无法在其中使用（Safari 通常最后才实现一些新的 API，例如 WebRTC 或 IndexedDB 版本等，尽管它们最终实现了）。</p>
+<p>但我们讨论的核心概念（网络 -&gt; 解析 -&gt; 布局 -&gt; 绘制 -&gt; 复合 -&gt; JS 执行）适用于所有概念，只是内部方法或名称不同：</p>
+<p>在 Gecko 中：解析 -&gt; 帧树 -&gt; 显示列表 -&gt; WebRender 场景或图层树（如果 WebRender 禁用） -&gt; 复合。</p>
+<p>在 WebKit 中：解析 -&gt; 渲染树 -&gt; 图形层 -&gt; 复合（通过 CoreAnimation）。</p>
+<p>所有这些都有类似的子系统（DOM、样式、布局、图形、JS 引擎、网络、进程/线程）。</p>
+<p>了解这些有助于调试：例如如果某些内容在 Safari 中出现卡顿，但在 Chrome 中却没有，则可能是 WebKit 的绘制方式不同。或者，如果 CSS 在 Firefox 中运行缓慢，则可能是它遇到了 Stylo 未并行化的路径（尽管这种情况很少见）。</p>
+<p>总而言之，虽然 Chromium、Gecko 和 WebKit 有不同的实现，甚至有一些不同的创新（Gecko 中的并行 CSS、WebRender GPU 等），但它们越来越多地实现相同的 Web 标准，甚至在许多标准上进行协作。引擎的选择对于平台供应商和开放网络多样性来说更重要，但作为开发人员，你最关心的是你的网站是否可以在任何地方运行。在幕后，每个引擎的独特架构可能会导致不同的性能配置文件或错误，这就是为什么在每个引擎中测试和使用性能诊断（例如 Firefox 的性能工具与 Chrome 的性能工具）可以是富有洞察力的。列出所有差异超出了我们的范围，但希望这能够提供一个总体思路：它们在高层设计（多流程、类似管道）中趋同，但在具体技术解决方案中却有所不同。</p>
+</section>
+<section class="chapter" data-section="结语与延伸阅读"><div class="section-head"><h2 id="结语与延伸阅读">结语与延伸阅读</h2>
+</div>
+<p>我们已经经历了现代浏览器中网页的生命周期 - 从输入 URL 的那一刻起，通过网络和导航、HTML 解析、样式、布局、绘画和 JavaScript 执行，一直到 GPU 将像素显示在屏幕上。我们已经看到，浏览器本质上是迷你操作系统：管理进程、线程、内存和大量复杂的子系统，以确保 Web 内容快速加载并安全运行。对于 Web 开发人员来说，了解这些内部原理可以揭开为什么某些最佳实践（例如最小化回流或使用异步脚本）对性能很重要，或者为什么存在某些安全策略（例如不在 iframe 中混合来源）的神秘面纱。</p>
+<p>开发人员的一些关键要点：</p>
+<p>优化网络使用：更少的往返和更小的文件 = 更快的启动渲染。浏览器可以做很多事情（HTTP/2、缓存、推测加载），但你仍然应该利用资源提示和高效缓存等技术。网络堆栈具有高性能，但延迟始终是一个杀手。</p>
+<p>构建 HTML/CSS 以提高效率：结构良好的 DOM 和精简的 CSS（避免非常深的树或过于复杂的选择器）可以帮助解析和样式系统。了解 CSS 和 DOM 构建计算样式，然后布局计算几何 - 大量 DOM 操作或样式更改可能会触发这些重新计算。</p>
+<p>批量 DOM 更新：避免重复的样式/布局混乱。使用 DevTools 性能面板来捕获脚本何时导致许多布局或绘制。</p>
+<p>使用适合合成的 CSS 来制作动画：变换或不透明度的动画远离主线程并位于合成器上，从而产生流畅的动画。如果可能，请避免对布局绑定属性进行动画处理。</p>
+<p>注意 JS 执行：虽然 JS 引擎非常快，但长任务会阻塞主线程。分解长时间的操作（以便页面保持响应），并且在某些情况下考虑使用 Web Workers 来执行后台任务。另外，请记住，大量 JS 可能会导致 GC 暂停（现在很少会长时间暂停，但如果内存膨胀，则可能会发生）。</p>
+<p>安全功能：拥抱它们 - 例如在适当的时候使用 iframe 沙箱或 rel=noopener，因为你现在知道浏览器无论如何都会隔离它们；与它合作是好的。</p>
+<p>DevTools 是你的朋友：性能和网络面板尤其是准确了解浏览器正在做什么的金矿。如果出现缓慢或卡顿的情况，工具通常会指出原因（较长的布局、缓慢的绘制等）。</p>
+<p>对于那些渴望更深入研究的人来说，Pavel Panchekha 和 Chris Harrelson 的《浏览器工程》是一个很好的资源（可从 <a href="http://browser.engineering" target="_blank" rel="noopener noreferrer">browser.engineering</a> 获取）。</p>
+<p>它本质上是一本免费的在线书籍，指导你构建一个简单的 Web 浏览器，以易于理解的方式涵盖网络、HTML/CSS 解析、布局等内容。它可以作为我们讨论的所有内容的更深入的伴侣，通过示例巩固知识。此外，Chrome 团队的多部分系列“深入了解现代网络浏览器”提供了带有图表的可读概述。 V8 博客 (<a href="http://v8.dev" target="_blank" rel="noopener noreferrer">v8.dev</a>) 和 Mozilla 的 Hacks 博客非常适合了解引擎的进步（例如新的 JIT 编译器层或 WebRender 内部结构）。 <a href="https://developer.chrome.com/blog/inside-browser-part1" target="_blank" rel="noopener noreferrer">〔23〕</a><a href="https://hacks.mozilla.org/" target="_blank" rel="noopener noreferrer">〔24〕</a></p>
+<p>总之，现代浏览器是软件工程的奇迹。他们成功地抽象了所有这些复杂性，因此作为开发人员，我们大多只编写 HTML/CSS/JS 并信任浏览器来处理它。然而，通过深入研究，我们获得了一些见解，可以帮助我们编写性能更高、更健壮的应用程序。我们理解为什么某些技术可以改善用户体验（例如避免阻塞主线程，或减少不必要的 DOM 复杂性），因为我们看到了浏览器如何在幕后工作。下次当你调试网页或想知道 Chrome 或 Firefox 为何以某种方式运行时，你将获得浏览器内部结构的心理模型来指导你。</p>
+<p>快乐构建，请记住，网络平台的深度会奖励那些探索它的人 - 总是有更多东西需要学习，并且有工具可以帮助你学习它。</p>
+<h3 id="进一步阅读">进一步阅读</h3>
+<p>Web 浏览器工程 - 浏览器如何工作的深入书籍 <a href="https://browser.engineering/" target="_blank" rel="noopener noreferrer">〔1〕</a></p>
+<p><a href="https://www.youtube.com/playlist?list=PL9ioqAuyl6ULp1f36EEjIN1vSBEfsb-0a" target="_blank" rel="noopener noreferrer">Chromium University</a> - 免费系列深入探讨 Chromium 工作原理的视频，包括精彩的 Life of a Pixel 演讲 <a href="https://www.youtube.com/watch?v=K2QHdgAKP-s&amp;list=PL9ioqAuyl6ULp1f36EEjIN1vSBEfsb-0a&amp;index=3&amp;pp=iAQB" target="_blank" rel="noopener noreferrer">〔25〕</a></p>
+<p>浏览器内部（Chrome 开发者博客系列）- 第 1-4 部分涵盖架构、导航流程、渲染管道和输入/控制器线程。 <a href="https://developer.chrome.com/blog/inside-browser-part1" target="_blank" rel="noopener noreferrer">〔23〕</a></p>
+<p>Google Chrome 17 周年 - 我们浏览器的历史 <a href="https://addyosmani.com/blog/chrome-17th/" target="_blank" rel="noopener noreferrer">〔26〕</a></p>
+<p>本作品中的插图是由 Susie Lu 委托绘制的。</p>
+<p><img loading="lazy" decoding="async" src="/blog/media/f61f67b70dc5438707.webp" alt="《现代浏览器如何工作》封面"></p>
+<p><a href="/blog/addy-osmani/">回到 Addy Osmani 中文阅读目录</a></p>
+</section></div>
+      <footer class="article-footer"><a href="/blog/">← 博客目录</a><a href="#top">回到开头 ↑</a></footer>
+    </main>
+  </div>
+  <button type="button" class="mobile-menu" aria-controls="contents" aria-expanded="false">目录</button>
+  <div class="contents-backdrop" hidden></div>
+  <script>(() => {
+  const $ = (selector) => document.querySelector(selector);
+  const read = (key) => { try { return JSON.parse(localStorage.getItem(key)); } catch { return null; } };
+  const save = (key, value) => { try { localStorage.setItem(key, JSON.stringify(value)); } catch {} };
+
+  const chapters = [...document.querySelectorAll('.toc-chapter')];
+  const links = new Map([...document.querySelectorAll('.toc-scroll a')].map(a => [decodeURIComponent(a.hash.slice(1)), a]));
+  const headings = [...document.querySelectorAll('.article-body h2[id], .article-body h3[id]')];
+  const scroller = $('.toc-scroll');
+  const filterInput = $('#toc-filter');
+  let positions = [], activeId = '', activeChapter = '', ticking = false;
+  let fontSize = Number(read('ai-learning-font-size')) || (innerWidth < 520 ? 16 : 17);
+  const progressKey = 'ai-learning-position:' + document.body.dataset.article;
+  const savedPosition = read(progressKey);
+
+  function expand(chapter, open) {
+    const children = chapter.querySelector('.toc-children');
+    if (!children) return;
+    children.hidden = !open;
+    chapter.querySelector('.toc-toggle').setAttribute('aria-expanded', String(open));
+  }
+  function closeMenu() {
+    document.body.classList.remove('toc-open');
+    $('.mobile-menu').setAttribute('aria-expanded', 'false');
+    $('.contents-backdrop').hidden = true;
+  }
+  $('.mobile-menu').addEventListener('click', () => {
+    document.body.classList.add('toc-open');
+    $('.mobile-menu').setAttribute('aria-expanded', 'true');
+    $('.contents-backdrop').hidden = false;
+    filterInput.focus();
+  });
+  $('.close-contents').addEventListener('click', closeMenu);
+  $('.contents-backdrop').addEventListener('click', closeMenu);
+  addEventListener('keydown', event => { if (event.key === 'Escape') closeMenu(); });
+  for (const chapter of chapters) {
+    chapter.querySelector('.toc-toggle')?.addEventListener('click', () => {
+      expand(chapter, chapter.querySelector('.toc-children').hidden);
+    });
+  }
+  scroller.addEventListener('click', event => {
+    if (event.target.closest('a')) closeMenu();
+  });
+
+  function measure() {
+    positions = headings.map(h => ({ id: h.id, y: h.getBoundingClientRect().top + scrollY, chapter: h.closest('.chapter')?.dataset.section }));
+    update();
+  }
+  function ensureVisible(link) {
+    if (!link || innerWidth <= 820) return;
+    const box = link.getBoundingClientRect(), frame = scroller.getBoundingClientRect();
+    if (box.top < frame.top + 8) scroller.scrollTop -= frame.top + 8 - box.top;
+    else if (box.bottom > frame.bottom - 12) scroller.scrollTop += box.bottom - frame.bottom + 12;
+  }
+  function update() {
+    ticking = false;
+    if (innerWidth > 820) {
+      const top = $('#contents').getBoundingClientRect().top;
+      $('#contents').style.maxHeight = Math.max(240, innerHeight - Math.max(26, top) - 24) + 'px';
+    } else {
+      $('#contents').style.removeProperty('max-height');
+    }
+    if (!positions.length) return;
+    let lo = 0, hi = positions.length - 1;
+    while (lo < hi) {
+      const mid = Math.ceil((lo + hi) / 2);
+      if (positions[mid].y <= scrollY + 100) lo = mid; else hi = mid - 1;
+    }
+    const current = positions[lo];
+    if (current.id !== activeId) {
+      links.get(activeId)?.removeAttribute('aria-current');
+      activeId = current.id;
+      links.get(activeId)?.setAttribute('aria-current', 'location');
+    }
+    if (current.chapter !== activeChapter && !filterInput.value) {
+      activeChapter = current.chapter;
+      for (const chapter of chapters) {
+        const isCurrent = chapter.dataset.section === activeChapter;
+        chapter.classList.toggle('is-current', isCurrent);
+        expand(chapter, isCurrent);
+      }
+      ensureVisible(links.get(activeId));
+    }
+    const progress = Math.min(100, Math.round(100 * scrollY / Math.max(1, document.documentElement.scrollHeight - innerHeight)));
+    $('#reading-label').textContent = progress < 1 ? '开篇' : `已读 ${progress}%`;
+    $('#reading-bar').style.width = progress + '%';
+  }
+  filterInput.addEventListener('input', () => {
+    const query = filterInput.value.trim().toLocaleLowerCase();
+    for (const chapter of chapters) {
+      const main = chapter.querySelector('.toc-row a');
+      const mainMatch = main.textContent.toLocaleLowerCase().includes(query);
+      let anyChild = false;
+      for (const child of chapter.querySelectorAll('.toc-children li')) {
+        const match = !query || mainMatch || child.textContent.toLocaleLowerCase().includes(query);
+        child.hidden = !match;
+        anyChild ||= match;
+      }
+      chapter.hidden = !!query && !mainMatch && !anyChild;
+      expand(chapter, !!query || chapter.dataset.section === activeChapter);
+    }
+    for (const group of document.querySelectorAll('.toc-group')) {
+      group.hidden = ![...group.querySelectorAll('.toc-chapter')].some(c => !c.hidden);
+    }
+  });
+
+  function setFont() {
+    fontSize = Math.max(15, Math.min(22, fontSize));
+    document.documentElement.style.setProperty('--body-size', fontSize + 'px');
+    $('#font-smaller').disabled = fontSize === 15;
+    $('#font-larger').disabled = fontSize === 22;
+    save('ai-learning-font-size', fontSize);
+    measure();
+  }
+  $('#font-smaller').addEventListener('click', () => { fontSize--; setFont(); });
+  $('#font-larger').addEventListener('click', () => { fontSize++; setFont(); });
+  setFont();
+  if (savedPosition?.id && savedPosition.progress > 1 && savedPosition.progress < 99 && document.getElementById(savedPosition.id)) {
+    $('#resume').hidden = false;
+    $('#resume').addEventListener('click', () => {
+      location.hash = savedPosition.id;
+      $('#resume').hidden = true;
+    });
+  }
+  function savePosition() {
+    if (!activeId) return;
+    save(progressKey, { id: activeId, progress: Math.round(100 * scrollY / Math.max(1, document.documentElement.scrollHeight - innerHeight)) });
+  }
+  addEventListener('scroll', () => { if (!ticking) { ticking = true; requestAnimationFrame(update); } }, { passive: true });
+  addEventListener('resize', measure);
+  addEventListener('load', measure);
+  addEventListener('pagehide', savePosition);
+  document.addEventListener('visibilitychange', () => { if (document.hidden) savePosition(); });
+  let saveTimer;
+  addEventListener('scroll', () => { clearTimeout(saveTimer); saveTimer = setTimeout(savePosition, 350); }, { passive: true });
+  for (const image of document.images) image.addEventListener('load', measure);
+  for (const details of document.querySelectorAll('details')) details.addEventListener('toggle', measure);
+  $('#print').addEventListener('click', () => window.print());
+  let printDetails = [];
+  addEventListener('beforeprint', () => { printDetails = [...document.querySelectorAll('details:not([open])')]; printDetails.forEach(d => { d.open = true; }); });
+  addEventListener('afterprint', () => { printDetails.forEach(d => { d.open = false; }); measure(); });
+})();
+</script>
+</body>
+</html>

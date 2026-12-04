@@ -1,0 +1,564 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <meta name="color-scheme" content="light">
+  <meta name="generator" content="AI 学习 · 本地阅读模板">
+  <link rel="icon" href="data:,">
+  <title>怎样给 AI 智能体写一份好规格 · AI 学习</title>
+  <style>:root {
+  --bg: #ede9e1;
+  --paper: #fcfaf5;
+  --ink: #292a28;
+  --muted: #74756e;
+  --line: #dedbd1;
+  --accent: #923c2b;
+  --link: #316886;
+  --code: #f1eee6;
+  --body-size: 17px;
+  --body: system-ui, -apple-system, "PingFang SC", "Microsoft YaHei", sans-serif;
+  --serif: "Songti SC", "STSong", Georgia, serif;
+  --mono: "SFMono-Regular", Consolas, "Liberation Mono", monospace;
+}
+* { box-sizing: border-box; }
+html { scroll-behavior: smooth; scroll-padding-top: 32px; }
+body { margin: 0; background: var(--bg); color: var(--ink); font: var(--body-size)/1.75 var(--body); -webkit-font-smoothing: antialiased; }
+a { color: var(--link); text-underline-offset: 4px; }
+a:hover { color: var(--accent); }
+button, input { font: inherit; }
+button { cursor: pointer; }
+button, a, input, summary { -webkit-tap-highlight-color: transparent; }
+:focus-visible { outline: 2px solid #8da7af; outline-offset: 4px; }
+::selection { background: #e2dfcb; }
+[hidden] { display: none !important; }
+.sr-only { position: absolute; width: 1px; height: 1px; padding: 0; overflow: hidden; clip: rect(0,0,0,0); white-space: nowrap; }
+.skip-link { position: fixed; top: -100px; left: 20px; z-index: 20; background: var(--paper); padding: 10px; }
+.skip-link:focus { top: 10px; }
+.topbar { max-width: 1280px; margin: auto; padding: 17px 32px 15px; display: flex; align-items: center; justify-content: space-between; gap: 20px; border-bottom: 1px solid #d8d4ca; font-size: 12px; }
+.brand { color: var(--ink); font-weight: 650; letter-spacing: 1px; text-decoration: none; }
+.brand-separator { color: #bab6aa; padding: 0 16px; font-weight: 400; }
+.brand-context, .library-count { color: var(--muted); font-weight: 400; letter-spacing: .5px; }
+.toolbar { display: flex; align-items: center; gap: 24px; }
+.font-controls { display: flex; gap: 13px; }
+.quiet-button { padding: 3px 0; border: 0; background: none; color: var(--muted); font-size: 12px; }
+.quiet-button:hover { color: var(--accent); }
+.layout { display: grid; grid-template-columns: 220px minmax(0,1fr); gap: 28px; max-width: 1280px; margin: auto; padding: 26px 32px 56px; align-items: start; }
+.contents { position: sticky; top: 26px; min-width: 0; max-height: calc(100dvh - 52px); display: flex; flex-direction: column; padding: 8px 0; }
+.contents-heading { font-size: 11px; color: var(--accent); letter-spacing: 2px; display: flex; justify-content: space-between; margin: 0 0 10px; }
+.toc-filter-label { margin: 0 12px 10px 0; }
+input[type="search"] { appearance: none; min-width: 0; border: 0; border-bottom: 1px solid var(--line); background: transparent; color: var(--ink); padding: 6px 0; border-radius: 0; font-size: 12px; }
+input::placeholder { color: #94938a; }
+#toc-filter { width: 100%; }
+.toc-scroll { overflow: auto; min-height: 0; padding: 0 9px 12px 0; scrollbar-width: thin; scrollbar-color: #cbc7ba transparent; overscroll-behavior: contain; }
+.toc-group-label { font-size: 10px; letter-spacing: 1px; color: #878276; margin: 16px 0 6px 11px; }
+.toc-group-label:first-child { margin-top: 0; }
+.toc-list, .toc-children { list-style: none; padding: 0; margin: 0; }
+.toc-row { display: flex; align-items: center; border-left: 1px solid var(--line); }
+.toc-row > a { min-width: 0; flex: 1; display: grid; grid-template-columns: 23px 1fr; gap: 5px; color: var(--muted); text-decoration: none; padding: 5px 0 5px 10px; font-size: 13px; line-height: 1.55; }
+.toc-number { font: 10px/2 var(--mono); color: #a49e90; padding-top: 1px; }
+.toc-row:hover > a, .toc-chapter.is-current > .toc-row > a { color: var(--accent); }
+.toc-chapter.is-current > .toc-row { border-left: 2px solid var(--accent); background: #8f493a05; }
+.toc-chapter.is-current .toc-number { color: var(--accent); }
+.toc-toggle { flex: none; width: 23px; height: 25px; border: none; background: transparent; color: #aaa394; font: 14px/1 var(--body); padding: 0; }
+.toc-toggle[aria-expanded="true"] { transform: rotate(90deg); }
+.toc-children { padding: 2px 0 6px 38px; }
+.toc-children a { display: block; color: var(--muted); padding: 4px 0 4px 8px; border-left: 1px solid #dedbd1; text-decoration: none; font-size: 12px; line-height: 1.5; }
+.toc-children a:hover, .toc-children a[aria-current] { color: var(--accent); border-left-color: var(--accent); }
+.reading-state { padding: 13px 13px 0 10px; color: #999587; font: 10px/1.7 var(--body); }
+.reading-track { height: 1px; background: #dcd7cc; margin-top: 6px; }
+#reading-bar { display: block; height: 1px; width: 0; background: var(--accent); transition: width .12s; }
+.paper { min-width: 0; padding: 36px 50px; background: var(--paper); border: 1px solid #e0dcd2; box-shadow: 0 8px 35px #37332905; }
+.hero { margin-bottom: 26px; }
+.eyebrow { margin: 0 0 13px; color: var(--accent); font-size: 11px; letter-spacing: 1.5px; font-weight: 650; }
+.eyebrow span { color: #b9ab9d; padding: 0 6px; }
+.hero h1 { font: 600 42px/1.32 var(--serif); letter-spacing: -1px; margin: 0; text-wrap: balance; }
+.subtitle { font: 22px/1.6 var(--serif); color: var(--muted); margin: 10px 0 0; }
+.article-byline { margin: 12px 0 0; color: var(--muted); font-size: 13px; }
+.article-body > blockquote:first-child { margin: 0 0 24px; padding: 2px 0 2px 16px; border-left: 3px solid #aaa493; color: #595950; }
+.article-body > blockquote:first-child strong { font-size: .9em; }
+.source-note { margin-top: 15px; font-size: 12px; color: var(--muted); }
+.source-note summary { width: fit-content; cursor: pointer; color: #93877b; }
+.source-note blockquote { margin: 12px 0 0; padding: 2px 0 2px 15px; border-left: 1px solid var(--line); font-size: 13px; }
+.source-note p { margin: 5px 0; }
+.chapter { padding-top: 24px; border-top: 1px solid var(--line); margin-top: 28px; }
+.chapter:first-child { margin-top: 0; }
+.section-head { display: flex; gap: 12px; align-items: baseline; margin-bottom: 12px; }
+.section-number { flex: none; color: var(--accent); font: 500 14px/1.3 var(--mono); white-space: nowrap; }
+.section-head h2 { min-width: 0; font: 600 27px/1.5 var(--serif); letter-spacing: -.4px; margin: 0; text-wrap: pretty; }
+.article-body h3 { font-size: 19px; font-weight: 650; line-height: 1.6; margin: 24px 0 9px; }
+.section-head + h3 { margin-top: 14px; }
+.article-body h4 { font-size: 17px; font-weight: 650; line-height: 1.65; margin: 20px 0 8px; }
+.article-body h5 { font-size: 15px; line-height: 1.65; margin: 18px 0 8px; }
+:is(h1,h2,h3,h4,h5,h6) { scroll-margin-top: 32px; }
+.article-body p { margin: 10px 0; }
+.article-body strong { font-weight: 650; }
+.article-body ul, .article-body ol { padding-left: 24px; margin: 12px 0; }
+.article-body li { margin: 3px 0; padding-left: 2px; }
+.article-body li p { margin: 4px 0; }
+.article-body blockquote { margin: 16px 0; border-left: 2px solid #b9b7a5; padding: 2px 0 2px 16px; color: #4d564f; }
+.article-body blockquote p { margin: 5px 0; }
+.article-body hr { border: 0; border-top: 1px solid var(--line); margin: 22px 0; }
+code { font: .85em/1.65 var(--mono); background: var(--code); padding: 2px 5px; border-radius: 3px; overflow-wrap: anywhere; }
+pre { background: var(--code); border: 1px solid #e5e1d7; margin: 14px 0; padding: 14px 18px; font: 13px/1.7 var(--mono); overflow: auto; tab-size: 4; }
+pre code { padding: 0; background: none; font: inherit; border-radius: 0; overflow-wrap: normal; }
+.table-wrap { overflow-x: auto; max-width: 100%; margin: 18px 0; scrollbar-width: thin; }
+table { border-collapse: collapse; width: 100%; font-size: 13px; line-height: 1.7; }
+th { text-align: left; padding: 9px 10px; background: #f1eee5; font-weight: 600; border-bottom: 1px solid #d0cbbd; white-space: nowrap; }
+td { padding: 9px 10px; border-bottom: 1px solid var(--line); vertical-align: top; min-width: 90px; }
+td code, th code { font-size: 12px; background: none; padding: 0; }
+td:first-child { color: #5c554b; }
+table.wide-table { min-width: 780px; }
+.article-body img { display: block; max-width: 100%; height: auto; margin: 18px auto; }
+.article-body mjx-container[display="true"] { display: block; overflow-x: auto; overflow-y: hidden; padding: 3px 2px; margin: 12px 0 !important; }
+.article-body mjx-container { max-width: 100%; }
+.article-footer { display: flex; justify-content: space-between; border-top: 1px solid var(--line); padding-top: 23px; margin-top: 48px; font-size: 12px; }
+.article-footer a { color: var(--muted); text-decoration: none; }
+.mobile-menu, .close-contents { display: none; }
+.library-layout { padding-top: 30px; }
+.library-paper { min-height: 420px; padding-bottom: 44px; }
+.library-hero { margin-bottom: 32px; }
+.library-hero h1 { font-size: 42px; }
+.library-categories { padding-top: 13px; }
+.category-button { text-align: left; border: 0; border-left: 1px solid var(--line); background: none; padding: 9px 15px; color: var(--muted); font-size: 13px; display: flex; justify-content: space-between; width: 100%; }
+.category-button span { font: 10px/2 var(--mono); color: #a29b8c; }
+.category-button[aria-pressed="true"] { color: var(--accent); border-left-color: var(--accent); }
+.library-list-head { display: flex; justify-content: space-between; gap: 22px; align-items: center; border-bottom: 1px solid var(--line); padding-bottom: 12px; }
+.library-list-head h2 { margin: 0; font-size: 12px; font-weight: 500; letter-spacing: 1px; color: var(--muted); }
+.library-list-head input { border-bottom: 0; width: 160px; }
+.library-entry { display: grid; grid-template-columns: 28px minmax(0,1fr) 86px; gap: 17px; padding: 20px 0; border-bottom: 1px solid var(--line); }
+.entry-number { color: #a59b8b; font: 11px/2 var(--mono); padding-top: 6px; }
+.entry-title { font: 600 24px/1.5 var(--serif); margin: 0; }
+.entry-title a { color: var(--ink); text-decoration: none; }
+.entry-title a:hover { color: var(--accent); }
+.entry-subtitle { font-size: 13px; line-height: 1.7; color: var(--muted); margin: 6px 0 0; }
+.entry-date { color: #918b7f; font: 10px/2 var(--mono); padding-top: 7px; text-align: right; }
+.empty-message { color: var(--muted); font-size: 14px; padding: 25px 0; }
+@media(min-width:1450px) {
+  .layout, .topbar { max-width: 1300px; }
+  .layout { grid-template-columns: 224px minmax(0,1fr); gap: 32px; }
+  .paper { padding: 38px 56px; }
+  .hero h1 { font-size: 44px; }
+}
+@media(max-width:1100px) {
+  .layout { grid-template-columns: 200px minmax(0,1fr); padding: 22px 24px 44px; gap: 22px; }
+  .paper { padding: 30px 32px; }
+  .topbar { padding-right: 24px; padding-left: 24px; }
+  .hero h1 { font-size: 35px; }
+  .toc-row > a { font-size: 12px; }
+  .section-head h2 { font-size: 25px; }
+}
+@media(max-width:820px) {
+  .layout { display: block; padding: 20px 22px 44px; }
+  .paper { padding: 32px; }
+  .contents:not(.library-categories) { display: none; }
+  .toc-open .contents:not(.library-categories) { display: flex; position: fixed; inset: 0 auto 0 0; width: min(320px,85vw); max-height: 100dvh; z-index: 40; background: var(--paper); padding: 26px 20px; }
+  .toc-open { overflow: hidden; }
+  .contents-backdrop { position: fixed; inset: 0; z-index: 35; background: #25271f50; }
+  .close-contents { display: block; }
+  .mobile-menu { display: block; position: fixed; bottom: 20px; right: 20px; z-index: 30; border: 1px solid #c5bcaa; background: var(--paper); color: var(--accent); border-radius: 3px; padding: 9px 17px; font-size: 13px; box-shadow: 0 3px 16px #302a1812; }
+  .library-categories { position: static; flex-direction: row; gap: 18px; margin: 0 0 20px; padding: 0; }
+  .library-categories .contents-heading { display: none; }
+  .category-button { width: auto; border: 0; border-bottom: 1px solid transparent; padding: 3px 0; gap: 10px; }
+  .category-button[aria-pressed="true"] { border-bottom-color: var(--accent); }
+  .library-hero { margin-bottom: 28px; }
+}
+@media(max-width:520px) {
+  :root { --body-size: 16px; }
+  .topbar { padding: 17px 18px 15px; }
+  .toolbar { gap: 15px; }
+  .brand-separator { padding: 0 8px; }
+  .resume-button { display: none; }
+  .layout { padding: 14px 11px 35px; }
+  .paper { padding: 24px 22px; }
+  .hero h1 { font-size: 32px; }
+  .subtitle { font-size: 20px; }
+  .eyebrow { font-size: 10px; margin-bottom: 13px; }
+  .section-head { display: block; }
+  .section-number { display: block; margin-bottom: 6px; }
+  .section-head h2 { font-size: 24px; }
+  .chapter { margin-top: 24px; padding-top: 22px; }
+  .article-body h3 { font-size: 18px; }
+  pre { padding: 12px 14px; font-size: 11px; }
+  table { font-size: 12px; }
+  .article-body mjx-container { font-size: 95% !important; }
+  .library-entry { grid-template-columns: 20px minmax(0,1fr); gap: 11px; }
+  .entry-date { grid-column: 2; padding-top: 0; text-align: left; }
+  .entry-title { font-size: 22px; }
+  .library-list-head input { width: 125px; }
+  .library-categories { margin-left: 8px; }
+}
+@media(prefers-reduced-motion:reduce) { html { scroll-behavior: auto; } * { transition: none !important; } }
+@media print {
+  @page { size: A4; margin: 18mm; }
+  body { background: white; font-size: 11pt; line-height: 1.75; }
+  .topbar, .contents, .mobile-menu, .contents-backdrop, .article-footer, .skip-link { display: none !important; }
+  .layout { display: block; max-width: none; margin: 0; padding: 0; }
+  .paper { padding: 0; border: 0; box-shadow: none; background: white; }
+  .hero h1 { font-size: 29pt; }
+  .subtitle { font-size: 16pt; }
+  .section-head h2 { font-size: 18pt; }
+  .article-body h3 { font-size: 13pt; }
+  .chapter { margin-top: 26pt; padding-top: 20pt; }
+  pre { white-space: pre-wrap; overflow: visible; font-size: 8pt; }
+  p { orphans: 3; widows: 3; }
+  :is(h2,h3,h4) { break-after: avoid; }
+  tr, mjx-container, blockquote { break-inside: avoid; }
+  .table-wrap { overflow: visible; }
+  table, table.wide-table { min-width: 0; font-size: 8.5pt; }
+  td, th { min-width: 0; padding: 6pt; }
+}
+</style>
+</head>
+<body data-page="article" data-article="Addy Osmani/怎样给 AI 智能体写一份好规格.md">
+  <a class="skip-link" href="#article">跳到正文</a>
+  <header class="topbar">
+    <a class="brand" href="/blog/">中文阅读<span class="brand-separator">/</span><span class="brand-context">规格、上下文与智能体</span></a>
+    <div class="toolbar">
+      <button type="button" class="quiet-button resume-button" id="resume" hidden>继续阅读</button>
+      <div class="font-controls" aria-label="正文字号">
+        <button type="button" class="quiet-button" id="font-smaller" aria-label="缩小正文字号">A−</button>
+        <button type="button" class="quiet-button" id="font-larger" aria-label="增大正文字号">A＋</button>
+      </div>
+      <button type="button" class="quiet-button" id="print">打印</button>
+    </div>
+  </header>
+  <div class="layout">
+    <aside class="contents" id="contents" aria-label="文章目录">
+      <div class="contents-heading"><span>本篇目录</span><button class="quiet-button close-contents" type="button" aria-label="关闭目录">关闭</button></div>
+      <label class="toc-filter-label"><span class="sr-only">筛选章节</span><input id="toc-filter" type="search" placeholder="筛选章节" autocomplete="off"></label>
+      <nav class="toc-scroll" aria-label="章节"><div class="toc-group"><ul class="toc-list"><li class="toc-chapter" data-section="1-从高层次的愿景开始让人工智能起草细节"><div class="toc-row"><a href="#1-从高层次的愿景开始让人工智能起草细节" title="1. 从高层次的愿景开始，让人工智能起草细节"><span class="toc-number">01</span><span>从高层次的愿景开始，让人工智能起草细节</span></a></div></li><li class="toc-chapter" data-section="2-像专业的-prd或-srs一样构建规范"><div class="toc-row"><a href="#2-像专业的-prd或-srs一样构建规范" title="2. 像专业的 PRD（或 SRS）一样构建规范"><span class="toc-number">02</span><span>像专业的 PRD（或 SRS）一样构建规范</span></a></div></li><li class="toc-chapter" data-section="3-将任务分解为模块化提示和上下文而不是一个大提示"><div class="toc-row"><a href="#3-将任务分解为模块化提示和上下文而不是一个大提示" title="3. 将任务分解为模块化提示和上下文，而不是一个大提示"><span class="toc-number">03</span><span>将任务分解为模块化提示和上下文，而不是一个大提示</span></a></div></li><li class="toc-chapter" data-section="4-建立自我检查约束和人类专业知识"><div class="toc-row"><a href="#4-建立自我检查约束和人类专业知识" title="4. 建立自我检查、约束和人类专业知识"><span class="toc-number">04</span><span>建立自我检查、约束和人类专业知识</span></a></div></li><li class="toc-chapter" data-section="5-测试迭代和改进规范并使用正确的工具"><div class="toc-row"><a href="#5-测试迭代和改进规范并使用正确的工具" title="5. 测试、迭代和改进规范（并使用正确的工具）"><span class="toc-number">05</span><span>测试、迭代和改进规范（并使用正确的工具）</span></a></div></li><li class="toc-chapter" data-section="避免常见的陷阱"><div class="toc-row"><a href="#避免常见的陷阱" title="避免常见的陷阱"><span class="toc-number">·</span><span>避免常见的陷阱</span></a></div></li><li class="toc-chapter" data-section="结论"><div class="toc-row"><a href="#结论" title="结论"><span class="toc-number">·</span><span>结论</span></a></div></li></ul></div></nav>
+      <div class="reading-state"><span id="reading-label">开篇</span><div class="reading-track"><span id="reading-bar"></span></div></div>
+    </aside>
+    <main class="paper" id="article">
+      <header class="hero" id="top">
+        <p class="eyebrow">规格、上下文与智能体<span> / </span>2026.01.19</p>
+        <h1>怎样给 AI 智能体写一份好规格</h1>
+        <p class="subtitle">给编程智能体定范围、做计划，再逐步修改</p>
+        <p class="article-byline">Addy Osmani · 2026-01-19 · 机器辅助中文译文。<a href="https://addyo.substack.com/p/how-to-write-a-good-spec-for-ai-agents" target="_blank" rel="noopener noreferrer">原文</a></p>
+
+      </header>
+      <div class="article-body"><blockquote>
+<p><strong>导读</strong>　把含混的需求拆成目标、边界和可跑的检查。尤其值得看“总是允许、先询问、禁止”这张图。</p>
+</blockquote>
+<p>一份好规格要具体到能指导实现，比如写清项目结构、代码风格、怎样测试、哪里不能动。可如果什么都挤进一条提示，智能体也容易抓不住重点。我的做法是先拆小任务，让它用只读模式拟计划，确认方向以后再动手，一步步检查和改进。</p>
+<p>“我听说过很多关于为AI 智能体编写良好规范的事情，但还没有找到一个可靠的框架。我可以编写一个与 RFC 相媲美的规范，但在某些时候，上下文太大，模型就会崩溃。”</p>
+<p>许多开发人员也有同样的挫败感。简单地向AI 智能体扔一个巨大的规格是行不通的——上下文窗口限制和模型的“注意力预算”会阻碍。关键是编写智能规范：明确指导智能体、保持在实际上下文范围内并随项目发展的文档。本指南将我使用编程智能体（包括 Claude Code 和 Gemini CLI）的最佳实践提炼成一个规范编写框架，使你的 AI 智能体保持专注和高效。</p>
+<p>我们将介绍优秀AI 智能体规范的五个原则，每个原则都以大胆的要点开始。</p>
+<section class="chapter" data-section="1-从高层次的愿景开始让人工智能起草细节"><div class="section-head"><span class="section-number">01</span><h2 id="1-从高层次的愿景开始让人工智能起草细节">从高层次的愿景开始，让人工智能起草细节</h2>
+</div>
+<p>以简洁的高级规范开始你的项目，然后让人工智能将其扩展为详细的计划。</p>
+<p>不要预先进行过度设计，而是从明确的目标声明和一些核心要求开始。将其视为“产品简介”，并让智能体从中生成更详细的规格。这可以利用人工智能的精细化能力，同时让你保持对方向的控制。除非你已经觉得自己有从一开始就必须满足的非常具体的技术要求，否则这种方法很有效。</p>
+<p>为什么这样做有效：大语言模型的智能体在收到可靠的高层指示时擅长充实细节，但他们需要一个明确的使命以避免偏离轨道。通过提供简短的大纲或客观描述并要求人工智能生成完整的规范（例如spec.md），你可以为智能体创建持久的参考。对于智能体来说，提前计划更重要 - 你可以首先迭代计划，然后将其交给智能体来编写代码。该规范成为你和人工智能共同构建的第一个工件。</p>
+<p>实用方法：通过提示开始新的编码会话：</p>
+<p>“你是一名人工智能软件工程师。为[项目 X] 起草一份详细规范，涵盖目标、功能、约束和分步计划。”</p>
+<p>保持你最初的提示是高水平的——例如“构建一个 Web 应用程序，用户可以在其中跟踪任务（待办事项列表），并使用用户帐户、数据库和简单的 UI”。</p>
+<p>智能体可能会以结构化草案规范进行响应：概述、功能列表、技术堆栈建议、数据模型等。然后，该规范将成为你和智能体都可以参考的“事实来源”。 GitHub 的 AI 团队提倡规范驱动的开发，其中“规范成为共享的事实来源……随项目一起发展的活生生的、可执行的工件”。在编写任何代码之前，请检查并完善人工智能的规范。确保它符合你的愿景并纠正任何幻觉或偏离目标的细节。 <a href="https://github.blog/ai-and-ml/generative-ai/spec-driven-development-with-ai-get-started-with-a-new-open-source-toolkit/" target="_blank" rel="noopener noreferrer">〔1〕</a></p>
+<p>使用计划模式强制执行计划优先：Claude Code 等工具提供了计划模式，将智能体限制为只读操作 - 它可以分析你的代码库并创建详细的计划，但在你准备好之前不会编写任何代码。这非常适合规划阶段：以规划模式（Claude Code 中的 Shift+Tab）开始，描述你想要构建的内容，并让智能体在探索现有代码的同时起草规范。要求它通过向你询问该计划来澄清歧义。让其审查架构计划、最佳实践、安全风险和测试策略。目标是完善计划，直到不存在任何误解。只有这样你才能退出计划模式并让智能体执行。此工作流程可以防止在规范确定之前直接跳到代码生成的常见陷阱。 <a href="https://code.claude.com/docs/en/common-workflows" target="_blank" rel="noopener noreferrer">〔2〕</a></p>
+<p>使用规范作为上下文：获得批准后，保存此规范（例如作为 SPEC.md）并根据需要将相关部分提供给智能体。许多使用强大模型的开发人员正是这样做的——规范文件在会话之间持续存在，每当项目工作恢复时就锚定人工智能。这可以减轻当对话历史记录太长或必须重新启动智能体时可能发生的健忘。这类似于在团队中使用产品需求文档 (PRD) 的方式：每个人（人类或人工智能）都可以参考它以保持正轨。正如一位工程师所观察到的那样，有经验的人通常“首先编写良好的文档，模型可能能够仅根据该输入构建匹配的实现”。规范就是该文档。 <a href="https://simonwillison.net/2025/Oct/7/vibe-engineering/" target="_blank" rel="noopener noreferrer">〔3〕</a></p>
+<p>保持目标导向：AI 智能体的高级规范应该关注什么和为什么，而不是具体的方式（至少在最初）。将其视为用户故事和接受标准：用户是谁？他们需要什么？成功是什么样的？ （例如“用户可以添加、编辑、完成任务；数据持久保存；应用程序响应灵敏且安全”）。这使得人工智能的详细规范立足于用户需求和结果，而不仅仅是技术待办事项。正如 GitHub Spec Kit 文档所说，提供你正在构建的内容和原因的高级描述，并让编程智能体生成专注于用户体验和成功标准的详细规范。从这个宏观愿景开始，可以防止智能体在稍后进入编码时只见树木不见森林。 <a href="https://github.blog/ai-and-ml/generative-ai/spec-driven-development-with-ai-get-started-with-a-new-open-source-toolkit/" target="_blank" rel="noopener noreferrer">〔1〕</a></p>
+</section>
+<section class="chapter" data-section="2-像专业的-prd或-srs一样构建规范"><div class="section-head"><span class="section-number">02</span><h2 id="2-像专业的-prd或-srs一样构建规范">像专业的 PRD（或 SRS）一样构建规范</h2>
+</div>
+<p>将你的 AI 规范视为具有清晰章节的结构化文档 (PRD)，而不是一堆松散的注释。</p>
+<p>许多开发人员将智能体规范视为传统的产品需求文档 (PRD) 或系统设计文档 - 全面、组织良好，并且易于“字面意思”人工智能解析。这种正式的方法为智能体提供了可遵循的蓝图并减少了歧义。</p>
+<p>六个核心领域：GitHub 对 2,500 多个智能体配置文件的分析揭示了一个清晰的模式：最有效的规范涵盖六个领域。将此用作完整性检查表： <a href="https://github.blog/ai-and-ml/github-copilot/how-to-write-a-great-agents-md-lessons-from-over-2500-repositories/" target="_blank" rel="noopener noreferrer">〔4〕</a></p>
+<ol>
+<li>
+<p>命令：尽早放置可执行命令 - 不仅仅是工具名称，而是带有标志的完整命令：npm test、pytest -v、npm run build。智能体将不断参考这些。</p>
+</li>
+<li>
+<p>测试：如何运行测试、使用什么框架、测试文件所在的位置以及预期的覆盖范围。</p>
+</li>
+<li>
+<p>项目结构：源代码在哪里，测试在哪里，文档在哪里。明确：“src/ 用于应用程序代码，tests/ 用于单元测试，docs/ 用于文档。”</p>
+</li>
+<li>
+<p>代码风格：一段真实的代码片段展示你的风格胜过三段描述它。包括命名约定、格式规则和良好输出的示例。</p>
+</li>
+<li>
+<p>Git工作流程：分支命名、提交消息格式、PR要求。如果你将其拼写出来，智能体可以遵循这些内容。</p>
+</li>
+<li>
+<p>边界：智能体永远不应该触及的内容 - 秘密、供应商目录、生产配置、特定文件夹。 “永远不要泄露秘密”是 GitHub 研究中最常见的有用限制。</p>
+</li>
+</ol>
+<p>具体说明你的堆栈：说“带有 TypeScript、Vite 和 Tailwind CSS 的 React 18”，而不是“React 项目”。包括版本和关键依赖项。模糊的规范会产生模糊的代码。</p>
+<p>使用一致的格式：清晰度为王。许多开发人员在规范中使用 Markdown 标题甚至类似 XML 的标签来描述各个部分，因为 AI 模型比自由格式的散文更好地处理结构良好的文本。例如，你可以将规范构造为：</p>
+<pre><code># Project Spec: My team's tasks app
+
+## Objective
+- Build a web app for small teams to manage tasks...
+
+## Tech Stack
+- React 18+, TypeScript, Vite, Tailwind CSS
+- Node.js/Express backend, PostgreSQL, Prisma ORM
+
+## Commands
+- Build: `npm run build` (compiles TypeScript, outputs to dist/)
+- Test: `npm test` (runs Jest, must pass before commits)
+- Lint: `npm run lint --fix` (auto-fixes ESLint errors)
+
+## Project Structure
+- `src/` – Application source code
+- `tests/` – Unit and integration tests
+- `docs/` – Documentation
+
+## Boundaries
+- ✅ Always: Run tests before commits, follow naming conventions
+- ⚠️ Ask first: Database schema changes, adding dependencies
+- 🚫 Never: Commit secrets, edit node_modules/, modify CI config
+
+</code></pre>
+<p>这种级别的组织不仅可以帮助你清晰思考，还可以帮助人工智能查找信息。人类工程师建议将提示组织到不同的部分（如 &lt;background&gt;、&lt;instructions&gt;、&lt;tools&gt;、&lt;output_format&gt; 等），正是出于这个原因 - 它为模型提供了关于哪个信息是哪个信息的强烈提示。请记住，“最小并不一定意味着简短”——如果重要的话，不要回避规范中的细节，但要保持重点。 <a href="https://www.anthropic.com/engineering/effective-context-engineering-for-ai-agents" target="_blank" rel="noopener noreferrer">〔5〕</a></p>
+<p>将规范集成到你的工具链中：将规范视为与版本控制和 CI/CD 相关的“可执行工件”。 GitHub 规范套件使用四阶段、门控工作流程，使你的规范成为工程流程的中心。规范不是编写规范并将其放在一边，而是驱动实施、清单和任务分解。你的主要角色是掌舵；编程智能体完成大部分写入工作。每个阶段都有一项特定的工作，在当前任务完全验证之前你不会进入下一个阶段： <a href="https://github.blog/ai-and-ml/generative-ai/spec-driven-development-with-ai-get-started-with-a-new-open-source-toolkit/" target="_blank" rel="noopener noreferrer">〔1〕</a></p>
+<p><img loading="lazy" decoding="async" src="/blog/media/93bbb5020aef956371.webp" alt="从规格到计划、任务和实现，每一步下面都有一次验证。"></p>
+<p><em>从规格到计划、任务和实现，每一步下面都有一次验证。</em></p>
+<ol>
+<li>
+<p>指定：你提供对正在构建的内容及其原因的高级描述，编程智能体会生成详细的规范。这与技术堆栈或应用程序设计无关，而是与用户旅程、体验以及成功的样子有关。谁会使用这个？它解决什么问题？他们将如何与之互动？将其视为映射你想要创建的用户体验，并让编程智能体充实细节。这将成为一个活生生的神器，随着你了解的更多而不断发展。</p>
+</li>
+<li>
+<p>计划：现在你开始了解技术了。你提供所需的堆栈、架构和约束，编程智能体会生成全面的技术计划。如果你的公司对某些技术进行了标准化，那么你可以在此处这么说。如果你正在与遗留系统集成或有合规性要求，所有这些都在这里。你可以要求提供多个计划变体来比较方法。如果你提供内部文档，智能体可以将你的架构模式直接集成到计划中。</p>
+</li>
+<li>
+<p>任务：编程智能体获取规范和计划，并将其分解为实际工作——可审查的小块，每个块解决难题的特定部分。每个任务都应该是你可以单独实施和测试的任务，就像 AI 智能体的测试驱动开发一样。你得到的不是“构建身份验证”，而是“创建验证电子邮件格式的用户注册端点”等具体任务。</p>
+</li>
+<li>
+<p>实施：你的编程智能体一项一项（或并行）地处理任务。你无需查看数千行代码转储，而是查看解决特定问题的重点更改。智能体知道要构建什么（规范）、如何构建（计划）以及要做什么（任务）。至关重要的是，你的角色是在每个阶段进行验证：规范是否涵盖了你想要的内容？该计划是否考虑了限制因素？人工智能是否遗漏了一些边缘情况？该过程建立了检查点，供你在继续前进之前进行批评、发现差距并纠正路线。</p>
+</li>
+</ol>
+<p>这种封闭的工作流程可以防止威利森所说的“纸牌屋代码”——脆弱的人工智能输出在审查下会崩溃。 Anthropic 的技能系统提供了类似的模式，让你可以定义智能体调用的可重用的基于 Markdown 的行为。通过将规范嵌入到这些工作流程中，你可以确保智能体在规范得到验证之前无法继续，并且更改会自动传播到任务分解和测试。</p>
+<p>考虑使用agents.md作为专门的角色：对于像GitHub Copilot这样的工具，你可以创建定义专门的智能体角色的agents.md文件 - 用于技术写作的@docs-agent，用于QA的@test-agent，用于代码审查的@security-agent。每个文件都充当该角色的行为、命令和边界的集中规范。当你需要不同的智能体来完成不同的任务而不是一个通用助手时，这一点特别有用。 <a href="https://github.blog/ai-and-ml/github-copilot/how-to-write-a-great-agents-md-lessons-from-over-2500-repositories/" target="_blank" rel="noopener noreferrer">〔4〕</a></p>
+<p>为智能体体验 (AX) 设计：正如我们为开发人员体验 (DX) 设计 API 一样，请考虑为“智能体体验”设计规范。这意味着干净、可解析的格式：智能体将使用的任何 API 的 OpenAPI 架构、总结 LLM 使用文档的 llms.txt 文件以及显式类型定义。 Agentic AI 基金会 (AAIF) 正在标准化用于工具集成的 MCP（模型上下文协议）等协议 - 遵循这些模式的规范更容易让智能体更轻松地使用和可靠地执行操作。</p>
+<p>PRD 与 SRS 思维方式：它有助于借鉴已建立的文档实践。对于 AI 智能体规范，你通常会将它们混合到一份文档中（如上图所示），但涵盖这两个角度对你很有帮助。像 PRD 一样编写它可以确保你包含以用户为中心的上下文（“每个功能背后的原因”），这样人工智能就不会针对错误的事情进行优化。像 SRS 一样扩展它可以确保你确定 AI 实际生成正确代码所需的细节（例如要使用的数据库或 API）。开发人员发现，这种额外的前期努力会得到回报，可以大大减少以后与智能体的沟通不畅。</p>
+<p>让规范成为“动态文档”：不要写完就忘记了。当你和智能体做出决策或发现新信息时更新规范。如果人工智能必须更改数据模型或者你决定删除某个功能，请在规范中反映这一点，以便它仍然是事实。将其视为版本控制的文档。在规范驱动的工作流程中，规范驱动实施、测试和任务分解，并且在规范得到验证之前你不会开始编码。这种习惯可以保持项目的连贯性，尤其是当你或智能体离开并稍后再回来时。请记住，该规范不仅仅适用于人工智能 - 它可以帮助开发人员保持监督并确保人工智能的工作满足实际要求。 <a href="https://github.blog/ai-and-ml/generative-ai/spec-driven-development-with-ai-get-started-with-a-new-open-source-toolkit/" target="_blank" rel="noopener noreferrer">〔1〕</a></p>
+</section>
+<section class="chapter" data-section="3-将任务分解为模块化提示和上下文而不是一个大提示"><div class="section-head"><span class="section-number">03</span><h2 id="3-将任务分解为模块化提示和上下文而不是一个大提示">将任务分解为模块化提示和上下文，而不是一个大提示</h2>
+</div>
+<p>分而治之：一次给人工智能一个集中的任务，而不是一次性提示所有事情。</p>
+<p>经验丰富的人工智能工程师已经了解到，尝试将整个项目（所有要求、所有代码、所有指令）塞进单个提示或智能体消息中会导致混乱。你不仅面临达到 token 限制的风险，还面临模型因“指令诅咒”而失去焦点的风险 - 太多的指令导致它无法很好地遵循其中的任何一个。解决方案是以模块化方式设计规范和工作流程，一次处理一个部分，并仅引入该部分所需的上下文。 <a href="https://maxpool.dev/research-papers/curse_of_instructions_report.html" target="_blank" rel="noopener noreferrer">〔6〕</a></p>
+<p><img loading="lazy" decoding="async" src="/blog/media/c5a1900358a53de1df.webp" alt="左边把所有要求塞进一条提示；右边把需求拆成模块，每项任务只获得相关上下文。"></p>
+<p><em>左边把所有要求塞进一条提示；右边把需求拆成模块，每项任务只获得相关上下文。</em></p>
+<p>过多上下文/指令的诅咒：研究证实了许多开发人员的轶事：当你在提示中添加更多指令或数据时，模型在遵守每一项指令或数据方面的性能会显著下降。一项研究将此称为“指令的诅咒”，表明即使是 GPT-4 和 Claude，在被要求同时满足许多要求时也会遇到困难。实际上，如果你提出 10 个详细规则要点，人工智能可能会遵循前几个规则并开始忽略其他规则。更好的策略是迭代焦点。行业指南建议将复杂的需求分解为连续的、简单的指令作为最佳实践。让人工智能一次专注于一个子问题，完成它，然后继续。这可以保持高质量并且可以控制错误。 <a href="https://openreview.net/pdf/848f1332e941771aa491f036f6350af2effe0513.pdf" target="_blank" rel="noopener noreferrer">〔7〕</a><a href="https://maxpool.dev/research-papers/curse_of_instructions_report.html" target="_blank" rel="noopener noreferrer">〔6〕</a></p>
+<p>将规范分为阶段或组件：如果你的规范文档很长或涵盖很多内容，请考虑将其拆分为多个部分（物理上独立的文件或明显独立的部分）。例如，你可能有一个“后端 API 规范”部分和另一个“前端 UI 规范”部分。当人工智能在后端工作时，你不需要总是将前端规范提供给人工智能，反之亦然。许多使用多智能体设置的开发人员甚至为每个部分创建单独的智能体或子流程 - 例如一个智能体处理数据库/模式，另一个智能体处理 API 逻辑，另一个智能体处理前端 - 每个智能体都有规范的相关部分。即使你使用单个智能体，你也可以通过仅将相关规范部分复制到该任务的提示中来模拟这一点。避免上下文过载：正如 DigitalOcean AI 指南所警告的那样，不要将身份验证任务与数据库架构更改一次性混合在一起。让每个提示都紧密围绕当前目标。 <a href="https://docs.digitalocean.com/products/gradient-ai-platform/concepts/context-management/" target="_blank" rel="noopener noreferrer">〔8〕</a></p>
+<p>大型规范的扩展目录/摘要：一种巧妙的技术是让智能体构建一个包含规范摘要的扩展目录。这本质上是一个“规范摘要”，将每个部分浓缩为几个关键点或关键字，以及可以找到详细信息的参考资料。例如，如果你的完整规范中有一个关于“安全要求”的部分，跨越 500 个单词，你可能会让智能体将其总结为：“安全性：使用 HTTPS、保护 API 密钥、实施输入验证（请参阅完整规范§4.2）”。通过在规划阶段创建分层摘要，你可以获得可以保留在提示中的鸟瞰图，而除非需要，否则精细的细节将被保留。这个扩展的目录充当索引：智能体可以查阅它并说“啊哈，有一个我应该查看的安全部分”，然后你可以根据需要提供该部分。这类似于人类开发人员在处理特定部分时浏览大纲，然后翻转到规范文档的相关页面。</p>
+<p>要实现这一点，你可以在编写规范后提示智能体：“将上面的规范总结为非常简洁的大纲，其中包含每个部分的要点和参考标签。”结果可能是带有一两句话摘要的部分列表。该摘要可以保留在系统或助理消息中，以引导智能体的注意力，而不会消耗太多 token。众所周知，这种分层总结方法可以通过关注高层结构来帮助大语言模型维持长期背景。该智能体携带有规范的“心理地图”。 <a href="https://addyo.substack.com/p/context-engineering-bringing-engineering" target="_blank" rel="noopener noreferrer">〔9〕</a></p>
+<p>对不同规格部分使用子智能体或“技能”：另一种高级方法是使用多个专用智能体（Anthropic 称之为子智能体或你可能称之为“技能”）。每个子智能体都针对特定的专业领域进行配置，并给出与该领域相关的规范部分。例如，你可能有一个仅了解规范的数据模型部分的数据库设计器子智能体，以及一个了解 API 端点规范的 API 编码器子智能体。主智能体（或协调器）可以自动将任务路由到适当的子智能体。好处是每个智能体都有更小的上下文窗口来处理和更集中的角色，这可以提高准确性并允许独立任务的并行工作。 Anthropic 的 Claude Code 通过让你使用自己的系统提示和工具定义子智能体来支持这一点。正如他们的文档所描述的那样，“每个子智能体都有特定的目的和专业领域，使用与主对话分开的自己的上下文窗口，并有一个自定义系统提示来指导其行为”。当出现与子智能体域匹配的任务时，Claude可以将该任务委托给它，子智能体独立返回结果。 <a href="https://10xdevelopers.dev/structured/claude-code-with-subagents/" target="_blank" rel="noopener noreferrer">〔10〕</a></p>
+<p>提高吞吐量的并行智能体：同时运行多个智能体正在成为提高开发人员生产力的“下一件大事”。你可以启动并行智能体来执行非重叠工作，而不是等待一个智能体完成后再开始另一项任务。威利森将其描述为“拥抱并行编程智能体”，并指出它“令人惊讶地有效，尽管让人精神疲惫”。关键是确定任务范围，以便智能体不会互相干扰 - 一个智能体编写功能，而另一个智能体编写测试，或者同时构建单独的组件。 LangGraph 或 OpenAI Swarm 等编排框架可以帮助协调这些智能体，并且通过向量数据库（如 Chroma）共享内存使它们可以访问公共上下文，而无需多余的提示。 <a href="https://simonwillison.net/2025/Oct/7/vibe-engineering/" target="_blank" rel="noopener noreferrer">〔3〕</a></p>
+<p>单智能体与多智能体：何时使用每个智能体</p>
+<p>方面单智能体并行/多智能体优点更简单的设置；较低的开销；更容易调试和遵循更高的吞吐量；处理复杂的相互依赖关系；每个领域的专家挑战大型项目的上下文超载；迭代速度较慢；单点故障协调开销；潜在的冲突；需要共享内存（例如向量 DB）最适合隔离模块；中小型项目；早期原型设计大型代码库；一份代码+一份测试+一份评论；独立功能提示使用规范摘要；刷新每个任务的上下文；经常开始新的会话最初限制为 2-3 个智能体；使用MCP进行工具共享；定义清晰的界限</p>
+<p>在实践中，使用子智能体或特定于技能的提示可能看起来像：你维护多个规范文件（或提示模板） - 例如SPEC_backend.md、SPEC_frontend.md - 然后你告诉 AI，“对于后端任务，请参阅 SPEC_backend；对于前端任务，请参阅 SPEC_frontend。”或者在像 Cursor/Claude 这样的工具中，你实际上为每个工具启动一个子智能体。这当然比单智能体循环更复杂，但它模仿了人类开发人员的做法 - 我们在心里将一个大规范划分为相关的块（你不会立即将整个 50 页规范保留在你的脑海中；你会回忆起手头任务所需的部分，并对整体架构有一个总体了解）。如前所述，挑战在于管理相互依赖性：子智能体仍然必须协调（前端需要从后端规范了解 API 契约等）。中央概述（或“架构师”智能体）可以通过引用子规范并确保一致性来提供帮助。</p>
+<p>将每个提示集中在一个任务/部分：即使没有花哨的多智能体设置，你也可以手动强制执行模块化。例如，在编写规范后，你的下一步可能是：“第 1 步：实施数据库架构。”你只需向智能体提供规范的数据库部分，以及规范中的任何全局约束（例如技术堆栈）。智能体致力于此。然后，对于第 2 步“现在实现身份验证功能”，你提供规范的身份验证部分，如果需要，还可能提供架构的相关部分。通过刷新每个主要任务的上下文，你可以确保模型不会携带大量可能分散注意力的过时或不相关的信息。正如一本指南所建议的：“重新开始：在主要功能之间切换时开始新的会话以清除上下文”。你始终可以每次提醒智能体关键的全局规则（来自规范的约束部分），但如果不需要全部规范，则不要将整个规范推入其中。 <a href="https://docs.digitalocean.com/products/gradient-ai-platform/concepts/context-management/" target="_blank" rel="noopener noreferrer">〔8〕</a></p>
+<p>使用内联指令和代码 TODO：另一个模块化技巧是使用代码或规范作为对话的活跃部分。例如，使用 // TODO 注释来构建代码，描述需要完成的操作，然后让智能体将它们一一填写。每个 TODO 本质上都是一个小任务的迷你规范。这使 AI 保持专注（“根据此规范片段实现此特定功能”），并且你可以在紧密的循环中进行迭代。这类似于给人工智能一个需要完成的清单项目，而不是一次性提供整个清单。</p>
+<p>底线：小的、集中的上下文胜过一个巨大的提示。这提高了质量，并防止人工智能一次被太多东西“淹没”。正如一组最佳实践所总结的那样，为模型提供“一个任务焦点”和“仅相关信息”，并避免到处倾倒所有内容。通过将工作构建为模块 - 并使用规范摘要或子规范智能体等策略 - 你将绕过上下文大小限制和人工智能的短期记忆上限。请记住，一个营养丰富的人工智能就像一个营养丰富的函数：只为其提供手头工作所需的输入。 <a href="https://addyo.substack.com/p/context-engineering-bringing-engineering" target="_blank" rel="noopener noreferrer">〔9〕</a></p>
+</section>
+<section class="chapter" data-section="4-建立自我检查约束和人类专业知识"><div class="section-head"><span class="section-number">04</span><h2 id="4-建立自我检查约束和人类专业知识">建立自我检查、约束和人类专业知识</h2>
+</div>
+<p>让你的规范不仅仅是智能体的待办事项清单，而且还是质量控制指南 - 并且不要害怕注入你自己的专业知识。</p>
+<p>AI 智能体的良好规范可以预测人工智能可能出错的地方并设置护栏。它还利用你所知道的知识（领域知识、边缘情况、“陷阱”），因此人工智能不会在真空中运行。将规范视为人工智能的教练和裁判：它应该鼓励正确的方法并吹罚犯规。</p>
+<p>使用三层边界：GitHub 对 2,500 多个智能体文件的分析发现，最有效的规范使用三层边界系统，而不是简单的禁止事项列表。这为智能体提供了关于何时继续、何时暂停和何时停止的更清晰指导： <a href="https://github.blog/ai-and-ml/github-copilot/how-to-write-a-great-agents-md-lessons-from-over-2500-repositories/" target="_blank" rel="noopener noreferrer">〔4〕</a></p>
+<p><img loading="lazy" decoding="async" src="/blog/media/6762ce12d0a75aca1b.webp" alt="三层边界：可以直接执行、先经人同意、严格禁止。例子包括跑测试、加依赖、提交密钥。"></p>
+<p><em>三层边界：可以直接执行、先经人同意、严格禁止。例子包括跑测试、加依赖、提交密钥。</em></p>
+<p>✅ 始终执行：智能体无需询问就应该采取的行动。 “始终在提交之前运行测试。” “始终遵循样式指南中的命名约定。” “始终将错误记录到监控服务。”</p>
+<p>⚠️ 先问：需要人类批准的操作。 “修改数据库模式之前先询问。” “添加新依赖项之前先询问。” “更改 CI/CD 配置之前先询问。”这一层捕获高影响力的更改，这些更改可能没问题，但需要人工检查。</p>
+<p>🚫 永远不要这样做：硬停下来。 “永远不要提交秘密或 API 密钥。” “永远不要编辑node_modules/或vendor/。” “未经明确批准，切勿删除失败的测试。” “永远不要泄露秘密”是该研究中最常见的有用限制。</p>
+<p>这种三层方法比简单的规则列表更加细致。它承认有些行为始终是安全的，有些行为需要监督，有些行为是绝对禁止的。智能体可以自信地处理“始终”项目，标记“先询问”项目以供审查，并强制停止“从不”项目。</p>
+<p>鼓励自我验证：一种强大的模式是让智能体根据规范自动验证其工作。如果你的工具允许，你可以集成单元测试或 linting 等检查，以便 AI 在生成代码后运行。但即使在规范/提示级别，你也可以指示人工智能进行双重检查：例如“实施后，将结果与规范进行比较，并确认满足所有要求。列出所有未解决的规范项目。”这促使大语言模型反思其相对于规范的输出，发现遗漏。这是流程中内置的一种自我审核形式。</p>
+<p>例如，你可以附加一个提示：“（编写函数后，检查上述要求列表并确保每个要求都得到满足，标记任何缺失的要求）。”然后，模型将（理想情况下）输出代码，后跟一个简短的清单，指示它是否满足每个要求。这减少了它在运行测试之前忘记某些内容的可能性。这并非万无一失，但有帮助。</p>
+<p>用于主观检查的 LLM-as-a-Judge：对于难以自动测试的标准 - 代码风格、可读性、对架构模式的遵守 - 考虑使用“LLM-as-a-Judge”。这意味着让第二个智能体（或单独的提示）根据规范的质量指南审查第一个智能体的输出。 Anthropic 和其他人发现这对于主观评估是有效的。你可能会提示：“检查此代码是否符合我们的风格指南。标记任何违规行为。”法官智能体返回反馈，该反馈要么被合并，要么触发修订。这在语法检查之外添加了一层语义评估。</p>
+<p>一致性测试：Willison 提倡构建一致性套件 - 任何实现都必须通过的与语言无关的测试（通常基于 YAML）。这些充当合同：如果你正在构建 API，一致性套件会指定预期的输入/输出，并且智能体的代码必须满足所有情况。这比临时单元测试更严格，因为它直接源自规范，并且可以跨实现重用。在规范的成功部分中包含一致性标准（例如，“必须通过conformance/api-tests.yaml 中的所有案例”）。</p>
+<p>在规范中利用测试：如果可能，在规范和提示流程中纳入测试计划甚至实际测试。在传统开发中，我们使用 TDD 或编写测试用例来阐明需求 - 你可以使用 AI 做同样的事情。例如，在规范的成功标准中，你可能会说“这些示例输入应该产生这些输出……”或“以下单元测试应该通过”。可以提示智能体在其头脑中运行这些案例，或者如果它有这种能力的话，可以实际执行它们。 Simon Willison 指出，拥有强大的测试套件就像赋予智能体超能力——当测试失败时，他们可以快速验证和迭代。在人工智能编码环境中，为规范中的测试或预期结果编写一些伪代码可以指导智能体的实现。此外，你可以在子智能体设置中使用专用的“测试智能体”，该子智能体设置采用规范的标准并持续验证“代码智能体”的输出。 <a href="https://simonwillison.net/2025/Oct/7/vibe-engineering/" target="_blank" rel="noopener noreferrer">〔3〕</a><a href="https://10xdevelopers.dev/structured/claude-code-with-subagents/" target="_blank" rel="noopener noreferrer">〔10〕</a></p>
+<p>带上你的领域知识：你的规范应该反映只有经验丰富的开发人员或有相关背景的人才能知道的见解。例如，如果你正在构建一个电子商务智能体，并且你知道“产品”和“类别”具有多对多关系，请清楚地说明这一点（不要假设人工智能会推断出来 - 它可能不会）。如果某个库出了名的棘手，请提及要避免的陷阱。本质上，将你的指导融入到规范中。该规范可以包含诸如“如果使用库 X，请注意版本 Y 中的内存泄漏问题（应用解决方法 Z）”之类的建议。这种详细程度可以将平均人工智能输出变成真正强大的解决方案，因为你已经引导人工智能远离常见陷阱。</p>
+<p>另外，如果你有偏好或风格指南（例如，“在 React 中使用函数组件而不是类组件”），请在规范中对其进行编码。然后人工智能会模仿你的风格。许多工程师甚至在规范中包含一些小示例，例如“所有 API 响应都应该是 JSON。例如 {“error”: “message”} 表示错误。”通过给出一个简单的示例，你可以将 AI 锚定为你想要的确切格式。</p>
+<p>简单任务的极简主义：虽然我们提倡全面的规范，但专业知识的一部分是知道何时保持简单。对于相对简单、孤立的任务，过高的规范实际上可能会带来更多混乱，而不是帮助。如果你要求智能体做一些简单的事情（例如“在页面上居中放置一个 div”），你可能只是说，“确保解决方案保持简洁，并且不要添加无关的标记或样式。”那里不需要完整的 PRD。相反，对于复杂的任务（例如“通过令牌刷新和错误处理实现 OAuth 流程”），你需要制定详细的规范。一个好的经验法则：根据任务复杂性调整规范细节。不要低估一个难题（智能体会连忙或偏离轨道），但也不要过度指定一个微不足道的问题（智能体可能会陷入困境或在不必要的指令上耗尽上下文）。</p>
+<p>如果需要，维护人工智能的“角色”：有时，规范的一部分是定义智能体应如何行为或响应，特别是在智能体与用户交互时。例如，如果建立客户支持智能体，你的规范可能包括“使用友好和专业的语气”、“如果你不知道答案，请要求澄清或主动跟进，而不是猜测”等准则。此类规则（通常包含在系统提示中）有助于保持人工智能的输出与预期一致。它们本质上是人工智能行为的规范项目。保持它们的一致性，并在长时间会话中需要时提醒模型（如果不加以约束，大语言模型可能会随着时间的推移而“漂移”风格）。</p>
+<p>你仍然是循环中的执行者：规范赋予智能体权力，但你仍然是最终的质量过滤器。如果智能体生产的产品在技术上符合规范但感觉不合适，请相信你的判断。要么完善规格，要么直接调整输出。AI 智能体的伟大之处在于他们不会被冒犯——如果他们提供的设计不合格，你可以说，“实际上，这不是我的本意，让我们澄清一下规范并重做。”该规范是与人工智能合作的活生生的工件，而不是无法更改的一次性合同。</p>
+<p>西蒙·威利森（Simon Willison）幽默地将与AI 智能体的合作比作“一种非常奇怪的管理形式”，甚至“从编程智能体那里获得良好的结果感觉与管理人类实习生非常接近”。你需要提供清晰的说明（规范），确保它们具有必要的上下文（规范和相关数据），并提供可操作的反馈。规范奠定了基础，但执行过程中的监控和反馈是关键。如果人工智能是一个“奇怪的数字实习生，如果你给他们一个机会，他绝对会作弊”，那么你编写的规范和约束就是如何防止作弊并让他们继续执行任务。 <a href="https://simonwillison.net/2025/Oct/7/vibe-engineering/" target="_blank" rel="noopener noreferrer">〔3〕</a></p>
+<p>回报是这样的：一个好的规范不仅告诉人工智能要构建什么，还可以帮助它自我纠正并保持在安全范围内。通过融入验证步骤、约束条件和来之不易的知识，你可以大大增加智能体输出在第一次尝试时正确（或至少更接近正确）的可能性。这减少了迭代和那些“到底为什么要这么做？”的问题。时刻。</p>
+</section>
+<section class="chapter" data-section="5-测试迭代和改进规范并使用正确的工具"><div class="section-head"><span class="section-number">05</span><h2 id="5-测试迭代和改进规范并使用正确的工具">测试、迭代和改进规范（并使用正确的工具）</h2>
+</div>
+<p>将规范编写和智能体构建视为一个迭代循环：尽早测试、收集反馈、完善规范并利用工具来自动检查。</p>
+<p>最初的规范并不是结束——而是一个周期的开始。当你根据规范不断验证智能体的工作并进行相应调整时，就会得到最好的结果。此外，现代人工智能开发人员使用各种工具来支持此过程（从 CI 管道到上下文管理实用程序）。</p>
+<p><img loading="lazy" decoding="async" src="/blog/media/fd23af9e5efc8b0630.webp" alt="规格指导生成，测试失败返回实现，测试通过后才结束。"></p>
+<p><em>规格指导生成，测试失败返回实现，测试通过后才结束。</em></p>
+<p>持续测试：不要等到最后才看智能体是否符合规范。在每个主要里程碑甚至每个功能之后，运行测试或至少进行快速手动检查。如果出现问题，请在继续之前更新规范或提示。例如，如果规范规定“密码必须使用 bcrypt 进行哈希处理”，并且你看到智能体的代码存储纯文本 - 停止并更正它（并提醒规范或提示有关规则）。自动化测试在这里大放异彩：如果你提供了测试（或边写边写），让智能体运行它们。在许多编程智能体设置中，你可以让智能体在完成任务后运行 npm test 或类似的操作。然后，结果（失败）可以反馈到下一个提示中，有效地告诉智能体“你的输出不符合 X、Y、Z 的规范 - 修复它。”这种智能体循环（代码 -&gt; 测试 -&gt; 修复 -&gt; 重复）非常强大，也是 Claude Code 或 Copilot Labs 等工具不断发展以处理更大任务的方式。始终定义“完成”的含义（通过测试或标准）并检查它。</p>
+<p>迭代规范本身：如果你发现规范不完整或不清楚（可能是智能体误解了某些内容，或者你意识到自己错过了某个要求），请更新规范文档。然后显式地将智能体与新规范重新同步：“我已按如下方式更新了规范......根据更新的规范，相应地调整计划或重构代码。”这样，规范仍然是唯一的事实来源。这类似于我们在正常开发中处理不断变化的需求的方式 - 但在这种情况下，你也是AI 智能体的产品经理。如果可能的话，保留版本历史记录（即使只是通过提交消息或注释），以便你知道更改的内容和原因。</p>
+<p>利用上下文管理和内存工具：有越来越多的工具生态系统可以帮助管理AI 智能体上下文和知识。例如，检索增强生成（RAG）是一种模式，智能体可以动态地从知识库（如矢量数据库）中提取相关数据块。如果你的规范很大，你可以嵌入其中的各个部分，并让智能体在需要时检索最相关的部分，而不是总是提供整个内容。还有一些实现模型上下文协议（MCP）的框架，它可以根据当前任务自动向模型提供正确的上下文。 <a href="https://docs.digitalocean.com/products/gradient-ai-platform/concepts/context-management/" target="_blank" rel="noopener noreferrer">Context7</a> (context7.com) 就是一个例子，它可以根据你正在处理的内容自动从文档中获取相关上下文片段。实际上，这可能意味着智能体注意到你正在处理“付款处理”，并将你的规范或文档的“付款”部分拉入提示中。考虑利用此类工具或设置一个基本版本（甚至在规范文档中进行简单搜索）。</p>
+<p>小心并行：一些开发人员在不同的任务上并行运行多个智能体实例（如前面提到的子智能体）。这可以加快开发速度 - 例如，一个智能体生成代码，而另一个智能体同时编写测试，或者同时构建两个功能。如果你走这条路，请确保任务真正独立或明确分开，以避免冲突（规范应注明任何依赖性）。例如，不要让两个智能体同时写入同一个文件。一种工作流程是让一个智能体生成代码，另一个智能体并行审查它，或者构建单独的组件以便稍后集成。这是高级用法，管理起来可能会很费脑力（正如 Willison 承认的那样，运行多个智能体非常有效，尽管会让人精疲力尽！）。一开始最多有 2-3 个智能体，以使事情易于管理。 <a href="https://simonwillison.net/2025/Oct/7/vibe-engineering/" target="_blank" rel="noopener noreferrer">〔3〕</a></p>
+<p>版本控制和规范锁定：使用 Git 或你选择的版本控制来跟踪智能体的行为。良好的版本控制习惯在人工智能的帮助下更加重要。将规范文件本身提交到仓库。这不仅保留了历史记录，而且智能体甚至可以使用 git diff 或blame 来理解更改（LLM 非常有能力读取差异）。一些高级智能体设置允许智能体查询 VCS 历史记录，以查看何时引入某些内容 - 令人惊讶的是，模型可以“在 Git 上表现出色”。通过将你的规范保留在仓库中，你和人工智能都可以跟踪进化。有一些工具（如前面提到的 GitHub Spec Kit）可以将规范驱动的开发集成到 git 工作流程中 - 例如，控制更新规范的合并或从规范项生成清单。虽然你不需要这些工具来取得成功，但要点是将规范视为代码 - 勤奋维护它。 <a href="https://simonwillison.net/2025/Oct/7/vibe-engineering/" target="_blank" rel="noopener noreferrer">〔3〕</a></p>
+<p>成本和速度考虑因素：使用大型模型和长上下文可能会很慢且昂贵。一个实用的技巧是巧妙地使用模型选择和批处理。也许使用更便宜/更快的模型进行初始草稿或重复，并为最终输出或复杂推理保留最有能力（和最昂贵）的模型。一些开发人员使用 GPT-4 或 Claude 进行规划和关键步骤，但将更简单的扩展或重构卸载到本地模型或更小的 API 模型。如果使用多个智能体，也许不需要全部都是顶级智能体；测试运行智能体或 linter 智能体可能是较小的模型。还要考虑限制上下文大小：如果 5k 就可以，就不要提供 20k token。正如我们所讨论的，更多的 token 可能意味着收益递减。 <a href="https://www.anthropic.com/engineering/effective-context-engineering-for-ai-agents" target="_blank" rel="noopener noreferrer">〔5〕</a></p>
+<p>监控并记录一切：在复杂的智能体工作流程中，记录智能体的操作和输出至关重要。检查日志以查看智能体是否偏离或遇到错误。许多框架提供跟踪日志或允许打印智能体的思维链（特别是如果你提示它逐步思考）。查看这些日志可以突出显示规范或说明可能被误解的地方。这与调试程序没有什么不同 - 只不过“程序”是对话/提示链。如果发生奇怪的事情，请返回规范/说明以查看是否存在歧义。</p>
+<p>学习和改进：最后，将每个项目视为一个学习机会，以提高你的规范编写技能。也许你会发现某些措辞一直让人工智能感到困惑，或者以某种方式组织规范部分会产生更好的遵守性。将这些经验教训纳入下一个规范中。AI 智能体领域正在快速发展，因此新的最佳实践（和工具）不断出现。通过博客（如 Simon Willison、Andrej Karpathy 等的博客）随时了解最新动态，并毫不犹豫地进行实验。</p>
+<p>AI 智能体的规范并不是“编写一次，完成”。这是指导、验证和完善的连续循环的一部分。这种努力的回报是巨大的：通过尽早发现问题并保持智能体的一致性，你可以避免日后代价高昂的重写或失败。正如一位人工智能工程师调侃的那样，使用这些实践感觉就像有“一群实习生”为你工作，但你必须很好地管理它们。持续维护的良好规范是你的管理工具。</p>
+</section>
+<section class="chapter" data-section="避免常见的陷阱"><div class="section-head"><h2 id="避免常见的陷阱">避免常见的陷阱</h2>
+</div>
+<p>在结束之前，有必要指出一些反模式，这些模式甚至可能会破坏善意的规范驱动的工作流程。 GitHub 对 2,500 多个智能体文件的研究揭示了一个明显的分歧：“大多数智能体文件失败是因为它们太模糊了。”以下是要避免的错误： <a href="https://github.blog/ai-and-ml/github-copilot/how-to-write-a-great-agents-md-lessons-from-over-2500-repositories/" target="_blank" rel="noopener noreferrer">〔4〕</a></p>
+<p>模糊的提示：“为我打造一些很酷的东西”或“让它工作得更好”让智能体没有任何依据。正如 Baptiste Studer 所说：“模糊的提示意味着错误的结果。”具体说明输入、输出和约束。 “你是一个有用的编程助手”是行不通的。 “你是一名测试工程师，为 React 组件编写测试，遵循这些示例，并且从不修改源代码”。</p>
+<p>没有摘要的超长上下文：将 50 页的文档转储到提示中并希望模型能够计算出来，这种情况很少起作用。使用分层摘要（如原则 3 中所述）或 RAG 来仅显示相关内容。上下文长度不能替代上下文质量。</p>
+<p>跳过人工审查：威利森有一条个人规则：“我不会提交无法向其他人解释的代码。”仅仅因为智能体生成的东西通过了测试并不意味着它是正确的、安全的或可维护的。始终检查关键代码路径。 “纸牌屋”的比喻适用：人工智能生成的代码可能看起来很可靠，但在你没有测试的边缘情况下会崩溃。</p>
+<p>将凭感觉编程与生产工程相结合：人工智能快速原型制作（“凭感觉编程”）非常适合探索和一次性项目。但在没有严格的规范、测试和审查的情况下将代码投入生产是自找麻烦。我将“vibe 编码”与“AI 辅助工程”区分开来——后者需要本指南描述的规则。知道你处于哪种模式。</p>
+<p>忽略“致命的三连胜”：威利森警告说，AI 智能体的三个特性会带来危险：速度（它们的工作速度比你想象的要快）、不确定性（相同的输入，不同的输出）和成本（鼓励在验证时偷工减料）。你的规范和审查过程必须考虑到这三者。不要让速度超过你的验证能力。</p>
+<p>缺少六个核心领域：如果你的规范未涵盖命令、测试、项目结构、代码样式、git 工作流程和边界，那么你可能会缺少智能体所需的东西。在交给智能体之前，使用第 2 节中的六区域清单作为健全性检查。</p>
+</section>
+<section class="chapter" data-section="结论"><div class="section-head"><h2 id="结论">结论</h2>
+</div>
+<p>为人工智能编程智能体编写有效的规范需要扎实的软件工程原理并结合大语言模型的怪癖。从明确的目标开始，让人工智能帮助扩展计划。像严肃的设计文档一样构建规范 - 涵盖六个核心领域并将其集成到你的工具链中，使其成为可执行的工件，而不仅仅是散文。通过一次向智能体提供一块拼图来保持其注意力集中（并考虑巧妙的策略，如摘要 TOC、子智能体或并行编排来处理大规格）。通过包含三层边界（始终/先询问/从不）、自我检查和一致性测试来预测陷阱 - 本质上是教人工智能如何不失败。并将整个过程视为迭代：使用测试和反馈来不断完善规范和代码。</p>
+<p>遵循这些准则，你的AI 智能体在大环境下“崩溃”或陷入无意义的可能性将大大降低。</p>
+<p>快乐规范编写！</p>
+<p>我很高兴与大家分享我与 O’Reilly 合作发布了一本新的AI 辅助工程书籍。如果有兴趣，本书网站上有许多免费提示。 <a href="https://beyond.addy.ie/" target="_blank" rel="noopener noreferrer">〔11〕</a></p>
+<p><img loading="lazy" decoding="async" src="/blog/media/646f494e7263693a58.webp" alt="《怎样给 AI 智能体写一份好规格》封面"></p>
+<p><a href="/blog/addy-osmani/">回到 Addy Osmani 中文阅读目录</a></p>
+</section></div>
+      <footer class="article-footer"><a href="/blog/">← 博客目录</a><a href="#top">回到开头 ↑</a></footer>
+    </main>
+  </div>
+  <button type="button" class="mobile-menu" aria-controls="contents" aria-expanded="false">目录</button>
+  <div class="contents-backdrop" hidden></div>
+  <script>(() => {
+  const $ = (selector) => document.querySelector(selector);
+  const read = (key) => { try { return JSON.parse(localStorage.getItem(key)); } catch { return null; } };
+  const save = (key, value) => { try { localStorage.setItem(key, JSON.stringify(value)); } catch {} };
+
+  const chapters = [...document.querySelectorAll('.toc-chapter')];
+  const links = new Map([...document.querySelectorAll('.toc-scroll a')].map(a => [decodeURIComponent(a.hash.slice(1)), a]));
+  const headings = [...document.querySelectorAll('.article-body h2[id], .article-body h3[id]')];
+  const scroller = $('.toc-scroll');
+  const filterInput = $('#toc-filter');
+  let positions = [], activeId = '', activeChapter = '', ticking = false;
+  let fontSize = Number(read('ai-learning-font-size')) || (innerWidth < 520 ? 16 : 17);
+  const progressKey = 'ai-learning-position:' + document.body.dataset.article;
+  const savedPosition = read(progressKey);
+
+  function expand(chapter, open) {
+    const children = chapter.querySelector('.toc-children');
+    if (!children) return;
+    children.hidden = !open;
+    chapter.querySelector('.toc-toggle').setAttribute('aria-expanded', String(open));
+  }
+  function closeMenu() {
+    document.body.classList.remove('toc-open');
+    $('.mobile-menu').setAttribute('aria-expanded', 'false');
+    $('.contents-backdrop').hidden = true;
+  }
+  $('.mobile-menu').addEventListener('click', () => {
+    document.body.classList.add('toc-open');
+    $('.mobile-menu').setAttribute('aria-expanded', 'true');
+    $('.contents-backdrop').hidden = false;
+    filterInput.focus();
+  });
+  $('.close-contents').addEventListener('click', closeMenu);
+  $('.contents-backdrop').addEventListener('click', closeMenu);
+  addEventListener('keydown', event => { if (event.key === 'Escape') closeMenu(); });
+  for (const chapter of chapters) {
+    chapter.querySelector('.toc-toggle')?.addEventListener('click', () => {
+      expand(chapter, chapter.querySelector('.toc-children').hidden);
+    });
+  }
+  scroller.addEventListener('click', event => {
+    if (event.target.closest('a')) closeMenu();
+  });
+
+  function measure() {
+    positions = headings.map(h => ({ id: h.id, y: h.getBoundingClientRect().top + scrollY, chapter: h.closest('.chapter')?.dataset.section }));
+    update();
+  }
+  function ensureVisible(link) {
+    if (!link || innerWidth <= 820) return;
+    const box = link.getBoundingClientRect(), frame = scroller.getBoundingClientRect();
+    if (box.top < frame.top + 8) scroller.scrollTop -= frame.top + 8 - box.top;
+    else if (box.bottom > frame.bottom - 12) scroller.scrollTop += box.bottom - frame.bottom + 12;
+  }
+  function update() {
+    ticking = false;
+    if (innerWidth > 820) {
+      const top = $('#contents').getBoundingClientRect().top;
+      $('#contents').style.maxHeight = Math.max(240, innerHeight - Math.max(26, top) - 24) + 'px';
+    } else {
+      $('#contents').style.removeProperty('max-height');
+    }
+    if (!positions.length) return;
+    let lo = 0, hi = positions.length - 1;
+    while (lo < hi) {
+      const mid = Math.ceil((lo + hi) / 2);
+      if (positions[mid].y <= scrollY + 100) lo = mid; else hi = mid - 1;
+    }
+    const current = positions[lo];
+    if (current.id !== activeId) {
+      links.get(activeId)?.removeAttribute('aria-current');
+      activeId = current.id;
+      links.get(activeId)?.setAttribute('aria-current', 'location');
+    }
+    if (current.chapter !== activeChapter && !filterInput.value) {
+      activeChapter = current.chapter;
+      for (const chapter of chapters) {
+        const isCurrent = chapter.dataset.section === activeChapter;
+        chapter.classList.toggle('is-current', isCurrent);
+        expand(chapter, isCurrent);
+      }
+      ensureVisible(links.get(activeId));
+    }
+    const progress = Math.min(100, Math.round(100 * scrollY / Math.max(1, document.documentElement.scrollHeight - innerHeight)));
+    $('#reading-label').textContent = progress < 1 ? '开篇' : `已读 ${progress}%`;
+    $('#reading-bar').style.width = progress + '%';
+  }
+  filterInput.addEventListener('input', () => {
+    const query = filterInput.value.trim().toLocaleLowerCase();
+    for (const chapter of chapters) {
+      const main = chapter.querySelector('.toc-row a');
+      const mainMatch = main.textContent.toLocaleLowerCase().includes(query);
+      let anyChild = false;
+      for (const child of chapter.querySelectorAll('.toc-children li')) {
+        const match = !query || mainMatch || child.textContent.toLocaleLowerCase().includes(query);
+        child.hidden = !match;
+        anyChild ||= match;
+      }
+      chapter.hidden = !!query && !mainMatch && !anyChild;
+      expand(chapter, !!query || chapter.dataset.section === activeChapter);
+    }
+    for (const group of document.querySelectorAll('.toc-group')) {
+      group.hidden = ![...group.querySelectorAll('.toc-chapter')].some(c => !c.hidden);
+    }
+  });
+
+  function setFont() {
+    fontSize = Math.max(15, Math.min(22, fontSize));
+    document.documentElement.style.setProperty('--body-size', fontSize + 'px');
+    $('#font-smaller').disabled = fontSize === 15;
+    $('#font-larger').disabled = fontSize === 22;
+    save('ai-learning-font-size', fontSize);
+    measure();
+  }
+  $('#font-smaller').addEventListener('click', () => { fontSize--; setFont(); });
+  $('#font-larger').addEventListener('click', () => { fontSize++; setFont(); });
+  setFont();
+  if (savedPosition?.id && savedPosition.progress > 1 && savedPosition.progress < 99 && document.getElementById(savedPosition.id)) {
+    $('#resume').hidden = false;
+    $('#resume').addEventListener('click', () => {
+      location.hash = savedPosition.id;
+      $('#resume').hidden = true;
+    });
+  }
+  function savePosition() {
+    if (!activeId) return;
+    save(progressKey, { id: activeId, progress: Math.round(100 * scrollY / Math.max(1, document.documentElement.scrollHeight - innerHeight)) });
+  }
+  addEventListener('scroll', () => { if (!ticking) { ticking = true; requestAnimationFrame(update); } }, { passive: true });
+  addEventListener('resize', measure);
+  addEventListener('load', measure);
+  addEventListener('pagehide', savePosition);
+  document.addEventListener('visibilitychange', () => { if (document.hidden) savePosition(); });
+  let saveTimer;
+  addEventListener('scroll', () => { clearTimeout(saveTimer); saveTimer = setTimeout(savePosition, 350); }, { passive: true });
+  for (const image of document.images) image.addEventListener('load', measure);
+  for (const details of document.querySelectorAll('details')) details.addEventListener('toggle', measure);
+  $('#print').addEventListener('click', () => window.print());
+  let printDetails = [];
+  addEventListener('beforeprint', () => { printDetails = [...document.querySelectorAll('details:not([open])')]; printDetails.forEach(d => { d.open = true; }); });
+  addEventListener('afterprint', () => { printDetails.forEach(d => { d.open = false; }); measure(); });
+})();
+</script>
+</body>
+</html>

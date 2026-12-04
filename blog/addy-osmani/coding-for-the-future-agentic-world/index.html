@@ -1,0 +1,603 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <meta name="color-scheme" content="light">
+  <meta name="generator" content="AI 学习 · 本地阅读模板">
+  <link rel="icon" href="data:,">
+  <title>为智能体参与的开发环境写代码 · AI 学习</title>
+  <style>:root {
+  --bg: #ede9e1;
+  --paper: #fcfaf5;
+  --ink: #292a28;
+  --muted: #74756e;
+  --line: #dedbd1;
+  --accent: #923c2b;
+  --link: #316886;
+  --code: #f1eee6;
+  --body-size: 17px;
+  --body: system-ui, -apple-system, "PingFang SC", "Microsoft YaHei", sans-serif;
+  --serif: "Songti SC", "STSong", Georgia, serif;
+  --mono: "SFMono-Regular", Consolas, "Liberation Mono", monospace;
+}
+* { box-sizing: border-box; }
+html { scroll-behavior: smooth; scroll-padding-top: 32px; }
+body { margin: 0; background: var(--bg); color: var(--ink); font: var(--body-size)/1.75 var(--body); -webkit-font-smoothing: antialiased; }
+a { color: var(--link); text-underline-offset: 4px; }
+a:hover { color: var(--accent); }
+button, input { font: inherit; }
+button { cursor: pointer; }
+button, a, input, summary { -webkit-tap-highlight-color: transparent; }
+:focus-visible { outline: 2px solid #8da7af; outline-offset: 4px; }
+::selection { background: #e2dfcb; }
+[hidden] { display: none !important; }
+.sr-only { position: absolute; width: 1px; height: 1px; padding: 0; overflow: hidden; clip: rect(0,0,0,0); white-space: nowrap; }
+.skip-link { position: fixed; top: -100px; left: 20px; z-index: 20; background: var(--paper); padding: 10px; }
+.skip-link:focus { top: 10px; }
+.topbar { max-width: 1280px; margin: auto; padding: 17px 32px 15px; display: flex; align-items: center; justify-content: space-between; gap: 20px; border-bottom: 1px solid #d8d4ca; font-size: 12px; }
+.brand { color: var(--ink); font-weight: 650; letter-spacing: 1px; text-decoration: none; }
+.brand-separator { color: #bab6aa; padding: 0 16px; font-weight: 400; }
+.brand-context, .library-count { color: var(--muted); font-weight: 400; letter-spacing: .5px; }
+.toolbar { display: flex; align-items: center; gap: 24px; }
+.font-controls { display: flex; gap: 13px; }
+.quiet-button { padding: 3px 0; border: 0; background: none; color: var(--muted); font-size: 12px; }
+.quiet-button:hover { color: var(--accent); }
+.layout { display: grid; grid-template-columns: 220px minmax(0,1fr); gap: 28px; max-width: 1280px; margin: auto; padding: 26px 32px 56px; align-items: start; }
+.contents { position: sticky; top: 26px; min-width: 0; max-height: calc(100dvh - 52px); display: flex; flex-direction: column; padding: 8px 0; }
+.contents-heading { font-size: 11px; color: var(--accent); letter-spacing: 2px; display: flex; justify-content: space-between; margin: 0 0 10px; }
+.toc-filter-label { margin: 0 12px 10px 0; }
+input[type="search"] { appearance: none; min-width: 0; border: 0; border-bottom: 1px solid var(--line); background: transparent; color: var(--ink); padding: 6px 0; border-radius: 0; font-size: 12px; }
+input::placeholder { color: #94938a; }
+#toc-filter { width: 100%; }
+.toc-scroll { overflow: auto; min-height: 0; padding: 0 9px 12px 0; scrollbar-width: thin; scrollbar-color: #cbc7ba transparent; overscroll-behavior: contain; }
+.toc-group-label { font-size: 10px; letter-spacing: 1px; color: #878276; margin: 16px 0 6px 11px; }
+.toc-group-label:first-child { margin-top: 0; }
+.toc-list, .toc-children { list-style: none; padding: 0; margin: 0; }
+.toc-row { display: flex; align-items: center; border-left: 1px solid var(--line); }
+.toc-row > a { min-width: 0; flex: 1; display: grid; grid-template-columns: 23px 1fr; gap: 5px; color: var(--muted); text-decoration: none; padding: 5px 0 5px 10px; font-size: 13px; line-height: 1.55; }
+.toc-number { font: 10px/2 var(--mono); color: #a49e90; padding-top: 1px; }
+.toc-row:hover > a, .toc-chapter.is-current > .toc-row > a { color: var(--accent); }
+.toc-chapter.is-current > .toc-row { border-left: 2px solid var(--accent); background: #8f493a05; }
+.toc-chapter.is-current .toc-number { color: var(--accent); }
+.toc-toggle { flex: none; width: 23px; height: 25px; border: none; background: transparent; color: #aaa394; font: 14px/1 var(--body); padding: 0; }
+.toc-toggle[aria-expanded="true"] { transform: rotate(90deg); }
+.toc-children { padding: 2px 0 6px 38px; }
+.toc-children a { display: block; color: var(--muted); padding: 4px 0 4px 8px; border-left: 1px solid #dedbd1; text-decoration: none; font-size: 12px; line-height: 1.5; }
+.toc-children a:hover, .toc-children a[aria-current] { color: var(--accent); border-left-color: var(--accent); }
+.reading-state { padding: 13px 13px 0 10px; color: #999587; font: 10px/1.7 var(--body); }
+.reading-track { height: 1px; background: #dcd7cc; margin-top: 6px; }
+#reading-bar { display: block; height: 1px; width: 0; background: var(--accent); transition: width .12s; }
+.paper { min-width: 0; padding: 36px 50px; background: var(--paper); border: 1px solid #e0dcd2; box-shadow: 0 8px 35px #37332905; }
+.hero { margin-bottom: 26px; }
+.eyebrow { margin: 0 0 13px; color: var(--accent); font-size: 11px; letter-spacing: 1.5px; font-weight: 650; }
+.eyebrow span { color: #b9ab9d; padding: 0 6px; }
+.hero h1 { font: 600 42px/1.32 var(--serif); letter-spacing: -1px; margin: 0; text-wrap: balance; }
+.subtitle { font: 22px/1.6 var(--serif); color: var(--muted); margin: 10px 0 0; }
+.article-byline { margin: 12px 0 0; color: var(--muted); font-size: 13px; }
+.article-body > blockquote:first-child { margin: 0 0 24px; padding: 2px 0 2px 16px; border-left: 3px solid #aaa493; color: #595950; }
+.article-body > blockquote:first-child strong { font-size: .9em; }
+.source-note { margin-top: 15px; font-size: 12px; color: var(--muted); }
+.source-note summary { width: fit-content; cursor: pointer; color: #93877b; }
+.source-note blockquote { margin: 12px 0 0; padding: 2px 0 2px 15px; border-left: 1px solid var(--line); font-size: 13px; }
+.source-note p { margin: 5px 0; }
+.chapter { padding-top: 24px; border-top: 1px solid var(--line); margin-top: 28px; }
+.chapter:first-child { margin-top: 0; }
+.section-head { display: flex; gap: 12px; align-items: baseline; margin-bottom: 12px; }
+.section-number { flex: none; color: var(--accent); font: 500 14px/1.3 var(--mono); white-space: nowrap; }
+.section-head h2 { min-width: 0; font: 600 27px/1.5 var(--serif); letter-spacing: -.4px; margin: 0; text-wrap: pretty; }
+.article-body h3 { font-size: 19px; font-weight: 650; line-height: 1.6; margin: 24px 0 9px; }
+.section-head + h3 { margin-top: 14px; }
+.article-body h4 { font-size: 17px; font-weight: 650; line-height: 1.65; margin: 20px 0 8px; }
+.article-body h5 { font-size: 15px; line-height: 1.65; margin: 18px 0 8px; }
+:is(h1,h2,h3,h4,h5,h6) { scroll-margin-top: 32px; }
+.article-body p { margin: 10px 0; }
+.article-body strong { font-weight: 650; }
+.article-body ul, .article-body ol { padding-left: 24px; margin: 12px 0; }
+.article-body li { margin: 3px 0; padding-left: 2px; }
+.article-body li p { margin: 4px 0; }
+.article-body blockquote { margin: 16px 0; border-left: 2px solid #b9b7a5; padding: 2px 0 2px 16px; color: #4d564f; }
+.article-body blockquote p { margin: 5px 0; }
+.article-body hr { border: 0; border-top: 1px solid var(--line); margin: 22px 0; }
+code { font: .85em/1.65 var(--mono); background: var(--code); padding: 2px 5px; border-radius: 3px; overflow-wrap: anywhere; }
+pre { background: var(--code); border: 1px solid #e5e1d7; margin: 14px 0; padding: 14px 18px; font: 13px/1.7 var(--mono); overflow: auto; tab-size: 4; }
+pre code { padding: 0; background: none; font: inherit; border-radius: 0; overflow-wrap: normal; }
+.table-wrap { overflow-x: auto; max-width: 100%; margin: 18px 0; scrollbar-width: thin; }
+table { border-collapse: collapse; width: 100%; font-size: 13px; line-height: 1.7; }
+th { text-align: left; padding: 9px 10px; background: #f1eee5; font-weight: 600; border-bottom: 1px solid #d0cbbd; white-space: nowrap; }
+td { padding: 9px 10px; border-bottom: 1px solid var(--line); vertical-align: top; min-width: 90px; }
+td code, th code { font-size: 12px; background: none; padding: 0; }
+td:first-child { color: #5c554b; }
+table.wide-table { min-width: 780px; }
+.article-body img { display: block; max-width: 100%; height: auto; margin: 18px auto; }
+.article-body mjx-container[display="true"] { display: block; overflow-x: auto; overflow-y: hidden; padding: 3px 2px; margin: 12px 0 !important; }
+.article-body mjx-container { max-width: 100%; }
+.article-footer { display: flex; justify-content: space-between; border-top: 1px solid var(--line); padding-top: 23px; margin-top: 48px; font-size: 12px; }
+.article-footer a { color: var(--muted); text-decoration: none; }
+.mobile-menu, .close-contents { display: none; }
+.library-layout { padding-top: 30px; }
+.library-paper { min-height: 420px; padding-bottom: 44px; }
+.library-hero { margin-bottom: 32px; }
+.library-hero h1 { font-size: 42px; }
+.library-categories { padding-top: 13px; }
+.category-button { text-align: left; border: 0; border-left: 1px solid var(--line); background: none; padding: 9px 15px; color: var(--muted); font-size: 13px; display: flex; justify-content: space-between; width: 100%; }
+.category-button span { font: 10px/2 var(--mono); color: #a29b8c; }
+.category-button[aria-pressed="true"] { color: var(--accent); border-left-color: var(--accent); }
+.library-list-head { display: flex; justify-content: space-between; gap: 22px; align-items: center; border-bottom: 1px solid var(--line); padding-bottom: 12px; }
+.library-list-head h2 { margin: 0; font-size: 12px; font-weight: 500; letter-spacing: 1px; color: var(--muted); }
+.library-list-head input { border-bottom: 0; width: 160px; }
+.library-entry { display: grid; grid-template-columns: 28px minmax(0,1fr) 86px; gap: 17px; padding: 20px 0; border-bottom: 1px solid var(--line); }
+.entry-number { color: #a59b8b; font: 11px/2 var(--mono); padding-top: 6px; }
+.entry-title { font: 600 24px/1.5 var(--serif); margin: 0; }
+.entry-title a { color: var(--ink); text-decoration: none; }
+.entry-title a:hover { color: var(--accent); }
+.entry-subtitle { font-size: 13px; line-height: 1.7; color: var(--muted); margin: 6px 0 0; }
+.entry-date { color: #918b7f; font: 10px/2 var(--mono); padding-top: 7px; text-align: right; }
+.empty-message { color: var(--muted); font-size: 14px; padding: 25px 0; }
+@media(min-width:1450px) {
+  .layout, .topbar { max-width: 1300px; }
+  .layout { grid-template-columns: 224px minmax(0,1fr); gap: 32px; }
+  .paper { padding: 38px 56px; }
+  .hero h1 { font-size: 44px; }
+}
+@media(max-width:1100px) {
+  .layout { grid-template-columns: 200px minmax(0,1fr); padding: 22px 24px 44px; gap: 22px; }
+  .paper { padding: 30px 32px; }
+  .topbar { padding-right: 24px; padding-left: 24px; }
+  .hero h1 { font-size: 35px; }
+  .toc-row > a { font-size: 12px; }
+  .section-head h2 { font-size: 25px; }
+}
+@media(max-width:820px) {
+  .layout { display: block; padding: 20px 22px 44px; }
+  .paper { padding: 32px; }
+  .contents:not(.library-categories) { display: none; }
+  .toc-open .contents:not(.library-categories) { display: flex; position: fixed; inset: 0 auto 0 0; width: min(320px,85vw); max-height: 100dvh; z-index: 40; background: var(--paper); padding: 26px 20px; }
+  .toc-open { overflow: hidden; }
+  .contents-backdrop { position: fixed; inset: 0; z-index: 35; background: #25271f50; }
+  .close-contents { display: block; }
+  .mobile-menu { display: block; position: fixed; bottom: 20px; right: 20px; z-index: 30; border: 1px solid #c5bcaa; background: var(--paper); color: var(--accent); border-radius: 3px; padding: 9px 17px; font-size: 13px; box-shadow: 0 3px 16px #302a1812; }
+  .library-categories { position: static; flex-direction: row; gap: 18px; margin: 0 0 20px; padding: 0; }
+  .library-categories .contents-heading { display: none; }
+  .category-button { width: auto; border: 0; border-bottom: 1px solid transparent; padding: 3px 0; gap: 10px; }
+  .category-button[aria-pressed="true"] { border-bottom-color: var(--accent); }
+  .library-hero { margin-bottom: 28px; }
+}
+@media(max-width:520px) {
+  :root { --body-size: 16px; }
+  .topbar { padding: 17px 18px 15px; }
+  .toolbar { gap: 15px; }
+  .brand-separator { padding: 0 8px; }
+  .resume-button { display: none; }
+  .layout { padding: 14px 11px 35px; }
+  .paper { padding: 24px 22px; }
+  .hero h1 { font-size: 32px; }
+  .subtitle { font-size: 20px; }
+  .eyebrow { font-size: 10px; margin-bottom: 13px; }
+  .section-head { display: block; }
+  .section-number { display: block; margin-bottom: 6px; }
+  .section-head h2 { font-size: 24px; }
+  .chapter { margin-top: 24px; padding-top: 22px; }
+  .article-body h3 { font-size: 18px; }
+  pre { padding: 12px 14px; font-size: 11px; }
+  table { font-size: 12px; }
+  .article-body mjx-container { font-size: 95% !important; }
+  .library-entry { grid-template-columns: 20px minmax(0,1fr); gap: 11px; }
+  .entry-date { grid-column: 2; padding-top: 0; text-align: left; }
+  .entry-title { font-size: 22px; }
+  .library-list-head input { width: 125px; }
+  .library-categories { margin-left: 8px; }
+}
+@media(prefers-reduced-motion:reduce) { html { scroll-behavior: auto; } * { transition: none !important; } }
+@media print {
+  @page { size: A4; margin: 18mm; }
+  body { background: white; font-size: 11pt; line-height: 1.75; }
+  .topbar, .contents, .mobile-menu, .contents-backdrop, .article-footer, .skip-link { display: none !important; }
+  .layout { display: block; max-width: none; margin: 0; padding: 0; }
+  .paper { padding: 0; border: 0; box-shadow: none; background: white; }
+  .hero h1 { font-size: 29pt; }
+  .subtitle { font-size: 16pt; }
+  .section-head h2 { font-size: 18pt; }
+  .article-body h3 { font-size: 13pt; }
+  .chapter { margin-top: 26pt; padding-top: 20pt; }
+  pre { white-space: pre-wrap; overflow: visible; font-size: 8pt; }
+  p { orphans: 3; widows: 3; }
+  :is(h2,h3,h4) { break-after: avoid; }
+  tr, mjx-container, blockquote { break-inside: avoid; }
+  .table-wrap { overflow: visible; }
+  table, table.wide-table { min-width: 0; font-size: 8.5pt; }
+  td, th { min-width: 0; padding: 6pt; }
+}
+</style>
+</head>
+<body data-page="article" data-article="Addy Osmani/为智能体参与的开发环境写代码.md">
+  <a class="skip-link" href="#article">跳到正文</a>
+  <header class="topbar">
+    <a class="brand" href="/blog/">中文阅读<span class="brand-separator">/</span><span class="brand-context">AI 编程与工程判断</span></a>
+    <div class="toolbar">
+      <button type="button" class="quiet-button resume-button" id="resume" hidden>继续阅读</button>
+      <div class="font-controls" aria-label="正文字号">
+        <button type="button" class="quiet-button" id="font-smaller" aria-label="缩小正文字号">A−</button>
+        <button type="button" class="quiet-button" id="font-larger" aria-label="增大正文字号">A＋</button>
+      </div>
+      <button type="button" class="quiet-button" id="print">打印</button>
+    </div>
+  </header>
+  <div class="layout">
+    <aside class="contents" id="contents" aria-label="文章目录">
+      <div class="contents-heading"><span>本篇目录</span><button class="quiet-button close-contents" type="button" aria-label="关闭目录">关闭</button></div>
+      <label class="toc-filter-label"><span class="sr-only">筛选章节</span><input id="toc-filter" type="search" placeholder="筛选章节" autocomplete="off"></label>
+      <nav class="toc-scroll" aria-label="章节"><div class="toc-group"><ul class="toc-list"><li class="toc-chapter" data-section="编码剂的兴起"><div class="toc-row"><a href="#编码剂的兴起" title="编码剂的兴起"><span class="toc-number">·</span><span>编码剂的兴起</span></a></div></li><li class="toc-chapter" data-section="使用-cli-智能体进行编码终端中的-ai"><div class="toc-row"><a href="#使用-cli-智能体进行编码终端中的-ai" title="使用 CLI 智能体进行编码：终端中的 AI"><span class="toc-number">·</span><span>使用 CLI 智能体进行编码</span></a></div></li><li class="toc-chapter" data-section="蟾蜍"><div class="toc-row"><a href="#蟾蜍" title="蟾蜍"><span class="toc-number">·</span><span>蟾蜍</span></a></div></li><li class="toc-chapter" data-section="从单独智能体到-ai-团队编排多个编程智能体"><div class="toc-row"><a href="#从单独智能体到-ai-团队编排多个编程智能体" title="从单独智能体到 AI 团队：编排多个编程智能体"><span class="toc-number">·</span><span>从单独智能体到 AI 团队</span></a></div></li><li class="toc-chapter" data-section="异步后台编码员在你不观看时进行编码的智能体"><div class="toc-row"><a href="#异步后台编码员在你不观看时进行编码的智能体" title="异步后台编码员：在你不观看时进行编码的智能体"><span class="toc-number">·</span><span>异步后台编码员</span></a></div></li><li class="toc-chapter" data-section="当多种能力汇聚时"><div class="toc-row"><a href="#当多种能力汇聚时" title="当多种能力汇聚时"><span class="toc-number">·</span><span>当多种能力汇聚时</span></a></div></li><li class="toc-chapter" data-section="自愈代码库测试调试和-cicd-中的-ai"><div class="toc-row"><a href="#自愈代码库测试调试和-cicd-中的-ai" title="自愈代码库？测试、调试和 CI/CD 中的 AI"><span class="toc-number">·</span><span>自愈代码库？测试、调试和 CI/CD 中的 AI</span></a></div></li><li class="toc-chapter" data-section="挑战局限性和人性化"><div class="toc-row"><a href="#挑战局限性和人性化" title="挑战、局限性和人性化"><span class="toc-number">·</span><span>挑战、局限性和人性化</span></a></div></li><li class="toc-chapter" data-section="结论"><div class="toc-row"><a href="#结论" title="结论"><span class="toc-number">·</span><span>结论</span></a></div></li></ul></div></nav>
+      <div class="reading-state"><span id="reading-label">开篇</span><div class="reading-track"><span id="reading-bar"></span></div></div>
+    </aside>
+    <main class="paper" id="article">
+      <header class="hero" id="top">
+        <p class="eyebrow">AI 编程与工程判断<span> / </span>2025.07.29</p>
+        <h1>为智能体参与的开发环境写代码</h1>
+        <p class="subtitle">2025 年的编程智能体，哪些已经能用，哪些还只是设想</p>
+        <p class="article-byline">Addy Osmani · 2025-07-29 · 机器辅助中文译文。<a href="https://addyo.substack.com/p/coding-for-the-future-agentic-world" target="_blank" rel="noopener noreferrer">原文</a></p>
+
+      </header>
+      <div class="article-body"><blockquote>
+<p><strong>导读</strong>　按作者写作时的工具现场，看终端智能体、并行候选和规格驱动开发分别改变了哪些工作习惯。</p>
+</blockquote>
+<p>一部分开发工作已经能交给自主运行的智能体，人只在需要判断的环节介入。这会怎样改变写程序的方式？我想从几类已经能用的工具谈起：终端里的编程智能体、负责协调多个会话的工具，以及在后台自己运行的任务。Claude Code、AmpCode 都在这张图里。</p>
+<section class="chapter" data-section="编码剂的兴起"><div class="section-head"><h2 id="编码剂的兴起">编码剂的兴起</h2>
+</div>
+<p>它有助于确定我们来自哪里。在过去的几年里，我们看到人工智能在编码方面的帮助从简单的自动完成（例如早期的 Copilot）到更具交互性的结对编程。这些工具声称可以极大地提高个人生产力——微软最近报告称，该公司超过 30% 的新代码现在是人工智能生成的，Meta 和谷歌的数字也类似。这不仅仅发生在沙盒项目中；这种情况发生在数十亿人使用的系统中运行的生产代码上。很明显，我们已经达到了一个拐点。 <a href="https://simple.ai/p/coding-agents-are-having-their-chatgpt-moment#:~:text=But%20now%2C%20the%20transformation%20is,faster%20than%20most%20people%20realize" target="_blank" rel="noopener noreferrer">〔1〕</a><a href="https://9to5google.com/2025/06/30/google-engineers-ai-code/#:~:text=Google%20issues%20company%2Dwide%20AI%20coding%20guidance%20to%20software%20engineers&amp;text=Back%20in%20April%2C%20Sundar%20Pichai,for%20coding%20and%20their%20work." target="_blank" rel="noopener noreferrer">〔2〕</a></p>
+<p>提示：要改进人工智能编码，不要在没有计划的情况下直接跳入任务。首先进行规划会产生很大的影响，包括足够的背景也是如此。你甚至可以为你的迷你 PRD 的具体编写方式设置自定义规则。 <a href="https://addyo.substack.com/p/context-engineering-bringing-engineering" target="_blank" rel="noopener noreferrer">〔3〕</a><a href="https://www.youtube.com/watch?v=fD4ktSkNCw4" target="_blank" rel="noopener noreferrer">〔4〕</a></p>
+<p>下一个飞跃是自主编程智能体。这些智能体不仅可以提供建议或单个文件编辑，还可以执行高级任务：例如“向我的应用程序添加黑暗模式”或“修复所有失败的测试并更新过时的依赖项”。他们将规划工作、修改多个文件、运行测试或命令，甚至生成合并请求 - 所有这些都只需最少的人为干预即可获得批准。换句话说，我们正在从“人工智能作为编程助手”转向“人工智能作为自主编码员”。</p>
+<p>在短短几个月内，各大人工智能实验室和科技公司都推出了他们的自主编程智能体。 Anthropic 推出了 Claude Code，Google 推出了 Gemini CLI 和名为 Jules 的异步智能体，OpenAI 推出了新 Codex 智能体的研究预览，Microsoft/GitHub 宣布了 Copilot“自主智能体”模式。社交媒体一直在热议人工智能编码平台即将“快速发展”。这让人想起 ChatGPT 的突破时刻——编程智能体突然无处不在，开发人员也注意到了这一点。</p>
+<p>许多人一致认为，开发人员将从“编码员”演变为“指挥员”。我们将花更少的时间打磨样板或寻找错误，而花更多的时间编排AI 智能体、提供高级指导并验证结果。换句话说，软件工程的下一个抽象层次就在这里。正如我们从汇编转向高级语言，从本地服务器转向云一样，我们现在正在进入一个可以“编排智能体舰队，让人工智能处理实施”的世界。最好的开发人员将是那些能够有效地向人工智能传达目标、审查和改进人工智能生成的代码、并知道人类洞察力何时必须凌驾人工智能输出的人。</p>
+<p>提示：让 AI 首先编写测试（例如 TDD 风格），然后使用最少量的代码使测试通过，可以最大限度地减少偏离轨道的情况。</p>
+<p>那么，这种智能体式的未来在实践中是什么样子的呢？让我们探讨一些正在出现的关键工具和模式类别：</p>
+<p>终端中的 AI 编程智能体（CLI 智能体）——交互式命令行工具（Claude Code、Google 的 Gemini CLI、OpenCode 等），充当终端中的 AI 工程师。他们可以了解你的整个代码库并通过对话界面执行多步骤编码任务。</p>
+<p>并行编排多个智能体——可让你在不同任务或项目的不同部分上同时运行多个 AI 智能体的工具。可以将其视为拥有一支可供你使用的 AI 结对编程团队，通过单一界面（Claude Squad、Conductor、Agent Farm、Magnet 等）进行管理。</p>
+<p>异步后台编码器 – 在云端或后台运行的智能体（例如 Google 的 Jules 或 OpenAI 的 Codex 智能体），你可以向其分配任务。他们自主工作并返回代码更改或合并请求，而你则继续其他工作。</p>
+<p>AI 辅助测试和 CI – 将智能体 AI 应用到开发的相邻阶段：编写单元测试、检测和修复构建故障以及自动化代码审查。这包括自动纠正失败测试的“自我修复”CI 管道，以及可以通过 PR 提出修复建议的机器人。</p>
+<p>集成的人工智能优先开发环境——从头开始围绕人工智能构建的新 IDE 和平台（例如 Cursor、Windsurf、Replit Ghostwriter 等），模糊了编写代码和提示智能体之间的界限。这些通常将上述类别的各个方面结合成统一的体验。</p>
+<p>项目编排和管理——AI 智能体连接到我们的项目管理工具（问题、票据、文档）以形成闭环。例如，从 GitHub 或 Linear 问题开始，让 AI 智能体实现所需的代码更改并更新票证。</p>
+<p>在此过程中，我还将谈到挑战和悬而未决的问题——比如我们如何维护代码质量、处理人工智能错误、控制成本以及确保开发人员随时了解情况。让我们从 CLI 智能体革命开始，因为这是最受关注的发展之一。</p>
+</section>
+<section class="chapter" data-section="使用-cli-智能体进行编码终端中的-ai"><div class="section-head"><h2 id="使用-cli-智能体进行编码终端中的-ai">使用 CLI 智能体进行编码：终端中的 AI</h2>
+</div>
+<p>终端是新的 IDE - CLI 智能体将你的 shell 转变为面向操作的界面，其中提示会转换为多文件提交和测试，从而打破了传统编辑器的界限。</p>
+<p>一个引人注目的趋势是命令行界面的复兴，作为强大的开发工具的场所——现在已经有了人工智能的支持。从历史上看，许多开发人员更喜欢使用 IDE 的 GUI 来进行严肃的编码，但新一代的 AI 编程智能体正在使终端的生产力变得惊人。多亏了这些工具，我个人发现自己更多地生活在终端中。</p>
+<p>Anthropic 的<a href="https://docs.anthropic.com/en/docs/claude-code/overview#:~:text=Claude%20Code%20overview" target="_blank" rel="noopener noreferrer">Claude Code</a>就是一个很好的例子。它是一种“存在于终端中的智能体编码工具，有助于更快地将想法转化为代码”。从本质上讲，Claude Code 本质上是 Anthropic 的 Claude AI（一种大语言模型，如 ChatGPT），增强了对文件系统进行操作和执行命令的能力。</p>
+<p><img loading="lazy" decoding="async" src="/blog/media/997be12f17b9cda381.webp" alt="Claude Code 的终端启动界面"></p>
+<p>你可以通过 npm 安装它（npm install -g @anthropic-ai/claude-code），导航到项目目录，然后运行 claude。这会将你带入交互式 CLI，你可以在其中与 Claude 就你的代码库进行对话。但与浏览器中的聊天不同，该智能体可以直接编辑文件、运行测试、git 提交更改等。</p>
+<p><a href="https://www.youtube-nocookie.com/embed/U_vwfQBhVSY?rel=0&amp;autoplay=0&amp;showinfo=0&amp;enablejsapi=0" target="_blank" rel="noopener noreferrer">原文嵌入内容（联网打开）</a></p>
+<p>上面有一个关于 Claude Code 的优秀初学者指南。</p>
+<p>Claude Code能为你做什么？相当多：</p>
+<p>根据描述构建功能 – 你可以用简单的英语逐字地告诉 Claude Code 你想要构建什么。它将任务分解为多个步骤，跨多个文件编写或修改代码，并确保其运行。本质上，它处理规范的实现。</p>
+<p>调试和修复问题 – 如果你描述错误或粘贴错误，Claude Code 将分析代码库以定位问题，然后自动实施修复。这不仅仅是建议修复；而是建议。它可以应用它。</p>
+<p><strong>在代码库里找答案。</strong> Claude Code 会为整个项目建立索引，还能通过 Anthropic 的模型上下文协议（<a href="https://addyo.substack.com/p/mcp-what-it-is-and-why-it-matters" target="_blank" rel="noopener noreferrer">MCP</a>）接入外部信息。你可以问“用户认证逻辑写在哪儿？”或“这个错误放在我们的代码里是什么意思？”，它能指着项目里的实际代码来回答。</p>
+<p>自动执行繁琐的任务——需要进行无聊的重构或清理吗？例如，“删除所有已弃用的 API 调用并将其更新到新接口”——智能体可以处理该问题。修复 lint 问题、解决合并冲突、生成发行说明等等。</p>
+<p>以下是 <a href="https://x.com/jasonzhou1993" target="_blank" rel="noopener noreferrer">Jason Zhou</a> 提供的一些很棒的 Claude Code 专业技巧： <a href="https://x.com/jasonzhou1993/status/1948334295120314793" target="_blank" rel="noopener noreferrer">〔5〕</a></p>
+<p>Claude Code 除了陪你讨论，还能动手做事。Anthropic 特意让它遵循 Unix 的工具组合方式，可以在脚本和管道里直接调用。比如文档里用 <code>tail -f app.log | claude -p &quot;Slack me if you see any anomalies&quot;</code> 持续查看日志，请它发现异常就发 Slack 消息。也可以把它接进持续集成，出现需要翻译的新字符串时自动提一个合并请求。这样一来，它既能写代码，也能监听开发流程里的事件并采取行动。</p>
+<p>提示：使用 CLI 编程智能体时，规范驱动的开发变得越来越普遍。这是为了当你需要一种更加结构化的方法来详细说明任务分解而不是仅仅通过简单的提示来营造氛围时。 <a href="https://frontendatscale.com/issues/49" target="_blank" rel="noopener noreferrer">〔6〕</a></p>
+<p><img loading="lazy" decoding="async" src="/blog/media/fa1a55a3222cf9d881.webp" alt="作者认为大量日常工作位于自由试做与严格规格驱动之间。"></p>
+<p><em>作者认为大量日常工作位于自由试做与严格规格驱动之间。</em></p>
+<p>CLI 智能体最近不断发展，Claude Code 刚刚获得了一个新功能：自定义子智能体。子智能体可以创建自定义智能体“团队”，每个团队都旨在处理专门的任务。其中包括架构师、评审员和测试员。每个智能体都有自己的上下文和对话历史记录。输入 <code>/agents</code> 开始： <a href="https://docs.anthropic.com/en/docs/claude-code/sub-agents" target="_blank" rel="noopener noreferrer">〔7〕</a></p>
+<p>Anthropic 的方法尤其引起了喜爱终端的高级开发人员的共鸣。无需学习新的编辑 - 智能体会在你已经工作的地方与你会面。如果你是 vim + CLI 人员，Claude Code 不会强迫你使用 GUI。如果你确实更喜欢 IDE，他们可以轻松地将 Claude Code 连接到流行的编辑器（通过 IDE 可以与之通信的本地服务器）。</p>
+<p>我自己喜欢命令行带来的专注感。在项目里运行 <code>claude</code>，终端里就只有一个主要窗口，智能体也从编辑器边上的小侧栏来到了正中间。有位使用者形容得很贴切：“终端这一个窗口用起来更顺手。既然智能体已经接手这么多事，我真的还需要把文件编辑器一直放在正中间吗？”它在几个文件之间来回修改时，我也常有这种感觉。</p>
+<p>做终端智能体的还有 Google。它在 2025 年 6 月推出了免费开源的 Gemini CLI，把当时的旗舰模型 Gemini 2.5 Pro 带进终端。按发布时的介绍，个人用户登录 Google 账号就能获得相当宽裕的免费额度，Gemini 2.5 Pro 的上下文窗口可容纳一百万个 token。 <a href="https://blog.google/technology/developers/introducing-gemini-cli-open-source-ai-agent/#:~:text=does%20the%20demand%20for%20integrated,AI%20assistance" target="_blank" rel="noopener noreferrer">〔8〕</a></p>
+<p><img loading="lazy" decoding="async" src="/blog/media/9ba58dffb0bdd7dcf6.webp" alt="Gemini CLI 的终端启动界面"></p>
+<p>这个窗口大到什么程度？理论上，智能体回答问题时，可以把整个代码库或大段文档都考虑进去。我和团队在工作中用 Gemini CLI，做自己的项目时也爱用。</p>
+<p><a href="https://www.youtube-nocookie.com/embed/eyYmFAFxiJ4?start=2s&amp;rel=0&amp;autoplay=0&amp;showinfo=0&amp;enablejsapi=0" target="_blank" rel="noopener noreferrer">原文嵌入内容（联网打开）</a></p>
+<p>Gemini CLI 和 Claude Code 都远不止补全代码。你可以在终端里让它写东西、分析问题、安排任务，也能直接编辑代码、回答问题、执行命令。Google 还把它接进了自己的开发工具：在 VS Code 里用 Gemini Code Assist 的人，可以在编辑器和命令行之间来回切换。看来 Google 是把 CLI 当作长期要做的开发入口。</p>
+<p>来自创建者 <a href="https://x.com/ntaylormullen" target="_blank" rel="noopener noreferrer">N. Taylor Mullen</a> 的一些 Gemini CLI 安全专业提示：</p>
+<p>gemini --sandbox 是你的安全游乐场（macOS Seatbelt、Docker 和 Podman 支持）</p>
+<p>gemini --checkpointing = 带有 /restore 的即时“撤消”按钮</p>
+<p><a href="https://x.com/_philschmid/status/1950206886071992667" target="_blank" rel="noopener noreferrer">Philipp Schmid</a> 整理过一份 Gemini CLI 速查表，其中包括怎样用斜杠命令，让模型根据需求和现有代码库拟定方案。 <a href="https://www.philschmid.de/gemini-cli-cheatsheet" target="_blank" rel="noopener noreferrer">〔9〕</a></p>
+<p>开源项目里，SST 团队做的 <a href="https://github.com/opencode-ai/opencode" target="_blank" rel="noopener noreferrer">OpenCode CLI</a> 也值得看。它不限定模型，可以接 OpenAI 或 Anthropic 的服务，也可以用 Ollama 在本地跑模型，同一套终端操作都能用。 <a href="https://www.youtube.com/watch?v=hJm_iVhQD6Y#:~:text=ClaudeCode%21%20www,CLI%2C%20AI%20coding%20agent" target="_blank" rel="noopener noreferrer">〔10〕</a></p>
+<p><img loading="lazy" decoding="async" src="/blog/media/a5c97163c01a7edbb2.webp" alt="OpenCode 的终端启动界面"></p>
+<p>OpenCode 的理念是相似的：你导航到你的项目并启动 opencode 以在该上下文中启动 AI 会话。它甚至支持非交互模式（opencode 运行“你的提示”），以便快速回答或编写脚本使用。作为开源，开发人员可以检查代码并扩展它，从而建立信任。而且由于它不依赖于单一模型，因此你可以自由使用最适合你（或最具成本效益）的 AI 后端。 <a href="https://dev.opencode.ai/docs/cli/#:~:text=Running%20the%20opencode%20CLI%20starts,it%20for%20the%20current%20directory" target="_blank" rel="noopener noreferrer">〔11〕</a></p>
+<p>用命令行智能体结对编程，是什么感觉？比如我说：“用 Express 加一个上传头像的接口，把图片存到 Cloud Storage。”它通常会先列个计划：新建路由，写处理上传的中间件，更新用户模型，再补一项测试。接下来才逐步动手，遇到可能破坏数据的命令或较大的改动，会先问我。比如 Claude Code 可以在应用补丁或运行测试套件前请我确认。具体的活交给它，决定权还在我手里。</p>
+<p>有效地使用这些 CLI 智能体还需要提示技巧和信任自动化的意愿。前几次我观看智能体重构代码时，我很紧张 - 它更改代码的速度比我完全解析的速度还要快。仔细检查差异非常重要（这些工具通过在终端中显示彩色差异并总结更改使这变得更容易）。随着时间的推移，我变得越来越舒服，特别是当我发现如果需要时我总是可以回滚提交。 CLI 上下文实际上鼓励按更改提交工作流程，这很好（Claude Code 通常会在更改过程中使用描述性消息提交更改，因此你可以了解 AI 所做的操作的历史记录）。</p>
+<p>提示：为了节省成本，你可以要求 Claude Code 或其他 CLI 智能体使用 Gemini CLI 制定计划供 Claude 采取行动。这对于研究代码库等的 1M 上下文窗口和免费计划（在非交互模式下）非常有用。 <a href="https://x.com/iannuttall/status/1938695506013601802" target="_blank" rel="noopener noreferrer">〔12〕</a></p>
+<p>最后，成本是一个考虑因素。某些 CLI 智能体是免费的或允许你使用自己的 API 密钥。当广泛使用这些时，令牌的使用量可能会增加。我预计我们会看到更多的定价选择和竞争来降低成本。目前，我对待重型智能体就像对待运行云开发虚拟机一样——非常强大，但请记住在不需要时将其关闭或考虑使用更具成本效益的模型。</p>
+<p>底线：基于 CLI 的 AI 编程智能体已经出现，并且非常有效。他们将简陋的终端转变为智能的、面向行动的 IDE。对于许多任务，我发现自己更喜欢使用 CLI 智能体，而不是在编辑器中单击。这是一种不同的工作方式——更具对话性和更高层次。随着这些工具的改进（更大的上下文、网络搜索的集成等），“描述你想要的内容”和“获取工作代码”之间的差距正在快速缩小。</p>
+</section>
+<section class="chapter" data-section="蟾蜍"><div class="section-head"><h2 id="蟾蜍">蟾蜍</h2>
+</div>
+<p>正如 Will McGugan 的 <a href="https://willmcgugan.github.io/announcing-toad/" target="_blank" rel="noopener noreferrer">Toad</a> 项目所强调的那样，基于终端的智能体的技术实施还有改进的空间。 Textualize 前首席执行官兼 Textual 框架的创建者 McGugan 发现了现有 CLI 智能体中的基本用户体验问题，包括视觉闪烁、文本选择不佳以及终端大小调整期间的界面降级。这些问题源于当前智能体如何通过删除和重写整个部分而不是执行有针对性的更新来更新终端内容。 <a href="https://willmcgugan.github.io/announcing-toad/" target="_blank" rel="noopener noreferrer">〔13〕</a></p>
+<p>Toad 演示了一种替代架构方法，该方法通过基于 stdin/stdout 的基于 JSON 的协议将用户界面层与 AI 交互逻辑分开。这种分离可实现无闪烁更新、适当的文本选择功能和平滑滚动，同时保持开发人员期望从终端应用程序获得的轻量级、键盘驱动的体验。该架构还允许与语言无关的后端实现，这意味着人工智能处理可以用任何语言编写，同时界面保持一致。</p>
+<p>虽然 Toad 仍处于早期开发阶段并可供 GitHub 赞助商使用，但 Toad 代表了基于终端的开发工具的未来的一个重要考虑因素：即使底层 AI 功能非常复杂，用户界面实现的质量也会显著影响开发人员的生产力和采用率。 <a href="https://willmcgugan.github.io/announcing-toad/" target="_blank" rel="noopener noreferrer">〔13〕</a></p>
+<p>在我让一个智能体处理所有事情之前，值得注意的是另一个发展：当你可以使用多个智能体时，为什么要使用一个智能体？这将我们引向协调者。</p>
+</section>
+<section class="chapter" data-section="从单独智能体到-ai-团队编排多个编程智能体"><div class="section-head"><h2 id="从单独智能体到-ai-团队编排多个编程智能体">从单独智能体到 AI 团队：编排多个编程智能体</h2>
+</div>
+<p>并行智能体编排将单个助手转变为人工智能“团队”。你分配边界，通过分支进行隔离，并在人工监督下水平监督群体扩展开发。</p>
+<p>如果一个AI 编程助手可以让你的工作效率提高一倍，那么五个或十个并行工作能做什么呢？这个问题导致了智能体协调器的兴起，这些工具可以让你启动多个人工智能编程智能体以在一个项目上同时工作。这就像拥有一支人工智能开发人员大军，每个人负责一项工作，而你作为经理来监督他们。这种模式很快在日常开发机器上变得可行。</p>
+<p>这里的先驱之一是一个名为 <a href="https://github.com/smtg-ai/claude-squad#:~:text=GitHub%20github,in%20separate%20workspaces" target="_blank" rel="noopener noreferrer">Claude Squad</a> 的开源项目（由 @smtg-ai 开发）。 Claude Squad 是一款终端应用程序，可并行管理多个 Claude Code（甚至 OpenAI Codex 或 Aider 等其他智能体）会话。这个想法很简单：每个智能体都有自己独立的 Git 工作区（例如，使用 git worktree 或分支），因此它们不会互相干扰，并且你可以为每个智能体分配不同的任务。该工具提供了统一的 TUI（文本 UI），你可以在其中同时监控所有智能体。为什么要这样做？因为某些大任务是可以分解的。 <a href="https://smtg-ai.github.io/claude-squad/#:~:text=Claude%20Squad%20,%C2%B7%20Review%20work%20before%20shipping" target="_blank" rel="noopener noreferrer">〔14〕</a></p>
+<p><img loading="lazy" decoding="async" src="/blog/media/75f88768adc9ad42da.webp" alt="终端工具里的任务列表与代码变更视图"></p>
+<p>例如，如果你有一个大型遗留代码库需要现代化，你可以运行一个智能体来升级前端框架，另一个智能体来重构数据库层，另一个智能体来添加测试——所有这些都是并行的。 Claude Squad 让你可以在一个界面中监督和协调这一过程，重要的是，它会隔离更改，直到你选择合并它们，从而防止冲突。早期用户报告生产力大幅提升，基本上将他们的产出乘以 N 个智能体。</p>
+<p>类似的商业工具是 <a href="https://conductor.build/#:~:text=URL%3A%20https%3A%2F%2Fconductor,of%20Claude%20Codes%20in%20parallel" target="_blank" rel="noopener noreferrer">Conductor</a>（目前仅适用于 Mac）。 Conductor 的口号实际上是“并行运行一堆Claude Code”。它提供了一个桌面应用程序，你可以在其中连接仓库，并且可以同时部署多个 Claude Code 智能体 - 每个智能体都有自己的工作区（Conductor 在幕后使用 git 工作树，正如其常见问题解答中所确认的那样）。 <a href="https://conductor.build/#:~:text=Does%20Conductor%20use%20worktrees%3F" target="_blank" rel="noopener noreferrer">〔15〕</a></p>
+<p>UI 显示智能体列表及其状态：你可以看到谁正在处理什么、谁可能正在等待输入，以及重要的是，每个工作区中哪些文件已更改。你充当指挥（因此得名）：分配任务、监控进度并审查代码更改。一旦满意，你可以将更改合并回来。截至目前，Conductor 支持 Claude Code 作为 AI 后端，但他们暗示很快就会添加其他后端。事实上，这是一个用户友好的应用程序（具有漂亮的 GUI），这表明编排多个智能体不仅仅是黑客的实验 - 它正在走向主流开发人员工作流程。</p>
+<p><img loading="lazy" decoding="async" src="/blog/media/57b5142a74d80fc43d.webp" alt="在浏览器里查看后台编程任务"></p>
+<p>Conductor 应用程序在一个项目上编排多个 Claude Code 智能体（每个智能体在一个独立的 git 分支中运行）。 UI 显示智能体状态，并允许在合并之前检查其代码更改。</p>
+<p>另一个令人兴奋的开源项目是 Jeffrey Emanuel (@doodlestein) 的 <a href="https://github.com/Dicklesworthstone/claude_code_agent_farm#:~:text=Claude%20Code%20Agent%20Farm%20is,scale%20code%20improvements" target="_blank" rel="noopener noreferrer">Claude Code Agent Farm</a>。它的名字让人想起“耕种”一整批Claude智能体，它传递了这种形象。 Agent Farm 被描述为一个编排框架，用于“并行运行多个 Claude Code 会话，以系统地改进你的代码库”。它支持同时运行 20 个或更多智能体（最多可配置 50 个！）。</p>
+<p>这让我有点震惊——50 个 AI 实例同时攻击一个代码库。当然，为了管理这一点，该框架包括一些复杂的协调功能：一个基于锁的系统来防止冲突，因此智能体不会覆盖彼此对同一文件的更改。</p>
+<p>它还具有高度可配置性，支持 34 种开箱即用的不同技术堆栈，并为每个技术堆栈提供自定义工作流程脚本。这意味着你可以释放一群智能体来跨多语言单一仓库应用一组最佳实践 - 一个智能体可能会处理更新 React 组件，另一个智能体修复 Python lint 问题，另一个更新 CI 配置等，所有这些都由提供的框架指导。 Agent Farm 还提供实时仪表板，其中包含心跳和上下文使用警告、智能体崩溃时的自动恢复，以及生成智能体所做的所有操作的 HTML 报告等简洁功能。本质上，它将“代码模型”（大规模重构）的想法转变为人工智能驱动的、可并行的过程。</p>
+<p>虽然在本地运行数十个智能体可能会给某些机器带来压力（并且肯定会增加 API 使用成本），但这个概念很引人注目。它让我想起构建系统如何从单线程转变为大规模并行——为什么不对人工智能编码任务做同样的事情呢？许多独立的（或可以按区域划分）的小变化非常适合并行化。当然，人类无法一次有效地编写或审查 10 个更改，但协调器 + 智能体可以。人类（你）只需要监督结果即可。</p>
+<p>提示：像 Qwen3 这样的开源模型已经变得足够强大，开发人员正在认真评估它们的这些用例。请记住，自托管使用的成本可能会快速增加，特别是在异步运行多个智能体的情况下。 <a href="https://x.com/StochasticGhost/status/1947945075230539881" target="_blank" rel="noopener noreferrer">〔16〕</a></p>
+<p>除了以 Claude 为中心的工具之外，我们还有 <a href="http://magnet.run" target="_blank" rel="noopener noreferrer">Magnet</a>（由 Nicolae Rusan 和团队开发），它将自己定位为“智能体编码的 AI 工作区”。 Magnet 有点像 IDE + 协调器 + 项目管理的混合体。它允许由问题跟踪器触发异步人工智能工作流程。</p>
+<p>例如，你可以直接从 Magnet 内的 Linear 或 GitHub 问题启动 AI 任务。 Magnet 会自动提取相关上下文（例如，根据问题描述与该问题相关的文件），甚至在继续之前提出澄清问题。它旨在为你提供端到端的功能或错误修复指导。 <a href="https://www.linkedin.com/posts/nicolaerusan_magnet-magnetrun-now-offers-linear-github-activity-7095193885928214528-XQMe?trk=public_profile_like_view#:~:text=Magnet%20%28magnet,the%20codebase%20but%20also%20asks" target="_blank" rel="noopener noreferrer">〔17〕</a></p>
+<p>我喜欢的一件事是 Magnet 不只是喷出代码——它经常在工作时向你建议考虑因素或替代方法，就像一个深思熟虑的初级工程师一样。 Nicolae 分享了一个发布新功能的示例，其中 Magnet 不仅正确实现了该功能，还向他介绍了一个他不知道的包，该包提供了更好的解决方案。这种人工智能增强——不仅是完成任务，而且是改进解决方案——是强大的。 Magnet 还支持跨多个仓库对任务进行分组（“项目”功能）。如果某个功能需要在后端、前端和数据库中进行协调更改，人工智能可以在适当的仓库中处理每个功能并将它们连接在一起。这暗示着未来AI 智能体将不再局限于一次一个代码库，而是可以在整个软件堆栈上协同工作。 <a href="https://www.linkedin.com/posts/nicolaerusan_magnet-magnetrun-now-offers-linear-github-activity-7095193885928214528-XQMe?trk=public_profile_like_view#:~:text=caught%20myself%2C%20leading%20me%20to,to%20implement%20a%20feature%20in" target="_blank" rel="noopener noreferrer">〔18〕</a></p>
+<p>如果运行多个智能体听起来很复杂，那么一开始可能会很复杂。但像上面这样的工具正在迅速平滑体验。即使是简单的方法也有效：我知道有些人只是打开几个终端窗口（使用 tmux、<a href="https://iterm2.com/" target="_blank" rel="noopener noreferrer">iTerm</a> split 或新的 Ghostty 终端模拟器）并在每个窗口中手动运行单独的智能体会话。例如，Ghostty 可以轻松地将多个终端平铺在一个窗口中，因此你可以并排直观地监控多个智能体会话。 <a href="https://ghostty.org/" target="_blank" rel="noopener noreferrer">〔19〕</a><a href="https://www.bitdoze.com/ghostty-terminal/#:~:text=Ghostty%20Terminal%3A%20A%20Complete%20Setup,This%20feature" target="_blank" rel="noopener noreferrer">〔20〕</a></p>
+<p>我已经尝试过这个 – 运行例如Gemini CLI 在一个窗格中进行前端更改，Claude Code CLI 在另一个窗格中进行后端更改。实际上效果很好，尽管我必须自己管理这些更改。像 Claude Squad 或 Magnet 这样的专门构建的编排器会自动处理很多内务工作（分支、合并、防止冲突），这绝对更好。</p>
+<p>我们仍处于找出多智能体开发最佳实践的早期阶段。需要考虑的一些挑战：很好地划分任务（以便智能体不依赖于彼此尚未完成的工作），确保一致性（如果两个智能体需要就接口合同达成一致，我们如何协调？），并且不要让人类监督者不知所措。目前正在进行关于让智能体本身进行协调的研究——例如一个智能体充当“规划者”，并将子任务分配给其他智能体实例。这听起来像是人工智能项目经理和人工智能开发人员作为一个团队合作。如果在一两年内，我们拥有一个可以动态启动和管理一群编程智能体的“AI scrum master”，我不会感到惊讶。</p>
+<p>目前，开发人员有责任划分工作并审查输出。但即使以这种形式，并行人工智能开发也是一种力量倍增器。我感觉有点像一名技术主管，领导着多名初级开发人员——只不过这些初级开发人员以超人的速度工作，并且永远不会厌倦枯燥的任务。如果这种模式变得普遍，我们的开发工作流程可能会转向为AI 智能体排队任务以在夜间或在我们处理更高级别的设计时处理。想象一下，你开始工作时，要为你排队的所有重构任务找到通宵 AI PR，以供审查。</p>
+<p>这很好地切入了下一个主题：在后台异步工作的智能体，在你执行其他操作时生成代码。</p>
+</section>
+<section class="chapter" data-section="异步后台编码员在你不观看时进行编码的智能体"><div class="section-head"><h2 id="异步后台编码员在你不观看时进行编码的智能体">异步后台编码员：在你不观看时进行编码的智能体</h2>
+</div>
+<p>后台智能体将编码转变为委派的后台工作：提交任务，让它在云中运行，稍后查看已完成的 PR - 编码为排队的异步工作流程。</p>
+<p>智能体编码的承诺之一是能够将编码任务卸载给人工智能并让它自主工作，在完成或是否需要输入时通知你。这可以让你腾出时间去做其他工作（或者睡一会儿！）。 2024-2025 年的几项工作都集中在这些异步编程智能体上。它们与交互式 CLI 智能体的不同之处在于，你无需在实时会话中照顾它们；相反，你触发它们，它们稍后会返回结果（几分钟或几小时后，具体取决于任务）。</p>
+<p>这里的典型代表是谷歌的朱尔斯。 Jules 于 2024 年底作为 Google 实验室的一项实验首次推出，到 2025 年 5 月，Google 将其推出面向所有人的公开测试版。他们明确地将 Jules 描述为“一个读取你的代码、理解你的意图并开始工作的自主智能体”，而不是“副驾驶”或自动完成助手。 <a href="https://jules.google/" target="_blank" rel="noopener noreferrer">〔21〕</a><a href="https://blog.google/technology/google-labs/jules/#:~:text=Jules%20is%20an%20asynchronous%2C%20agentic,and%20performs%20tasks%20such%20as" target="_blank" rel="noopener noreferrer">〔22〕</a></p>
+<p>简而言之，Jules 的工作原理如下：</p>
+<p>你将 Jules 与你的 GitHub 帐户/仓库集成。 （Jules 作为云服务运行 - 具体来说，它为每个任务启动一个安全的 Google Cloud VM）。</p>
+<p>你交给 Jules 的是一项相对完整的任务。例如，“给 utils/ 下所有函数写单元测试”，或“升级到 Next.js 15，并按新的 app 目录结构重构项目”。可以通过网页或 VS Code 插件派活。作者写作时提到，随后还计划支持在 GitHub 工单上添加 <code>assign-to-jules</code> 标签来派活。</p>
+<p>Jules 将你的仓库克隆到虚拟机中，了解代码库的完整上下文（感谢使用可以处理巨大上下文的 Gemini 2.5），然后生成任务的行动计划。它实际上向你展示了该计划以供批准。例如，它可能会说：“计划：更新 22 个文件以迁移到 Next.js 15 约定”。</p>
+<p>一旦你批准，朱尔斯就会自主执行该计划。它会更改代码，运行相关测试，等等。这可能涉及多个内部步骤，但你不需要监督它们。</p>
+<p>任务完成后，Jules 会把所有改动列出来供你评审。你可以在它的界面里逐处查看，也可以到 GitHub 的合并请求里看。</p>
+<p>如果你满意，你可以告诉 Jules 使用这些更改创建合并请求。然后 Jules 将在你的仓库上打开一个带有提交的 PR。 （此时，这只是常规代码 - 你或队友可以像往常一样检查、运行 CI 和合并）。</p>
+<p>作为奖励，Jules 可以生成更改的音频摘要 - 你可以收听的口头更改日志，突出显示已完成的操作。这是一个巧妙的接触；我已经尝试过，感觉这是一种在我上下班或远离屏幕做某事时赶上智能体工作的快速方法。</p>
+<p><a href="https://www.youtube-nocookie.com/embed/Fm6MQpzwhwA?rel=0&amp;autoplay=0&amp;showinfo=0&amp;enablejsapi=0" target="_blank" rel="noopener noreferrer">原文嵌入内容（联网打开）</a></p>
+<p>所有这些都是异步发生的。 Jules 正在云虚拟机中完成繁重的工作，可能会在后台利用并行性（谷歌提到，由于云设置，它可以快速、精确地处理并发任务）。同时，你可能会专注于项目的另一部分，或者多个 Jules 任务甚至可以并行运行。这真的就像有一个后台工作者一样。</p>
+<p>Jules 提供了一些专业提示： <a href="https://x.com/julesagent/status/1927791418942132659" target="_blank" rel="noopener noreferrer">〔23〕</a></p>
+<p>为了让 Jules 获得更清晰的结果，请为每项不同的工作分配自己的任务。例如，“编写文档”和“修复测试”在 Jules 中应该是单独的任务。</p>
+<p>帮助 Jules 编写更好的代码：出现提示时，要求 Jules 在编码后“编译项目并修复所有 linter 或编译错误”。</p>
+<p>你有 instructions.md 或其他提示相关的 Markdown 文件吗？明确告诉 Jules 查看该文件并将内容用作其余任务的上下文</p>
+<p>朱尔斯可以上网了！给 Jules 一个 URL，它可以在网络上查找信息、文档或示例</p>
+<p>Jules 擅长什么样的任务？其中包括：编写测试、构建新功能、提供音频更改日志、修复错误、修改依赖版本。共同的主题是具有明确目标并且可以在提示中相对明确定义的任务。 Jules 擅长维护琐事，例如依赖项升级或添加测试 - 我们作为开发人员经常拖延的事情。 Jules 测试版的一位开发人员在 HN 上分享说，他们可以告诉 Jules“实现 100% 的测试覆盖率”，然后就开始编写一个全面的测试套件。另一位用户提到 Jules 自动修复了一个错误并做了 PR，说“Jules 刚刚为我正在从事的项目做出了第一个贡献”——这句话在一年前还感觉很科幻！</p>
+<p>OpenAI 也不甘示弱，发布了他们自己的编程智能体（称为 <a href="https://openai.com/index/introducing-codex/" target="_blank" rel="noopener noreferrer">Codex</a>）的研究预览版，令业界感到惊讶。据报道，这个新的 Codex 智能体可以“在单独的沙箱中编写、修复错误并回答代码库问题”，就像 Jules 一样。</p>
+<p><img loading="lazy" decoding="async" src="/blog/media/07b968f04f5917f22d.webp" alt="同一个问题生成多个候选，再比较结果，这就是图中 Best of N 的含义。"></p>
+<p><em>同一个问题生成多个候选，再比较结果，这就是图中 Best of N 的含义。</em></p>
+<p>GitHub（和微软）还在 2025 年 5 月左右宣布了 GitHub Copilot“智能体”功能。在 Build 2025 上，他们演示了一个可以异步处理整个编码工作流程的 Copilot。这包括监视你的仓库中的待办事项、自我分配任务（例如生成 PR 来解决问题等）。本质上，GitHub 正在将 Copilot 从内联建议扩展到可以对你的仓库起作用的自主模式 - 在很多方面，这听起来像是他们对 Jules 和 Codex 的回答。鉴于 GitHub 在开发人员工作流程中的深度集成，Copilot Agent 可以直接驻留在 GitHub UI 中（想象一下触发智能体的 Pull Request 上的“Copilot，修复此问题”按钮）。 <a href="https://github.blog/news-insights/product-news/github-copilot-meet-the-new-coding-agent/" target="_blank" rel="noopener noreferrer">〔24〕</a></p>
+<p>背景智能体面临的一项挑战是信任。如果人工智能在无人监督的情况下在你的仓库上工作了一个小时，你需要确保它不会偏离轨道。当前的实现通过在沙箱或分支中运行来降低风险，并在更改进入主要版本之前需要人工审核。例如，Jules 在一个单独的分支上工作，需要你批准其 diff 和 PR。 OpenAI 的 Codex 沙箱意味着在你合并其输出之前，它不会直接接触你的实际仓库。这很好——它可以让人类了解关键检查点的情况。</p>
+<p>另一个挑战是明确任务范围。如果你给出过于宽泛的指令，智能体可能会尝试进行巨大的重构，而这会变得难以验证。最好的用例是有一定限制的任务。我发现，即使你最终想要一些大东西，把它分解也会有所帮助。例如，你可以从“生成从 Django 迁移到 FastAPI 的计划”开始，然后提供子任务，而不是“将我的整个应用程序从 Django 迁移到 FastAPI”（这是巨大的）。未来的智能体可能足够聪明，可以自己进行这种分解（有些人已经尝试过——朱尔斯在内部创建了一个计划）。但指导他们完成可管理的任务可以在今天带来更好的结果。</p>
+<p>Jules 的一个非常酷的方面是：它可以同时并行处理多个请求。这意味着如果你有多个任务（编写测试、更新依赖项等），Jules 将利用多个智能体或线程在云虚拟机中同时执行这些任务。在 Google I/O 的演示中，他们展示了 Jules 并行修复了多个错误。异步模式中的这种并行性就像将上一节（多个智能体）的想法与云规模相结合——作为开发人员，你可能只是启动一批任务，然后回来发现一组准备好的 PR。这是对不久的将来开发人员体验的一瞥，其中编码中的许多“繁忙工作”确实在没有人类持续关注的情况下发生。</p>
+<p>开发者社区对这些异步智能体的反应是敬畏和健康的怀疑。敬畏，因为当它起作用时，感觉很神奇（人们在 Twitter 上分享 Jules 如何在处理其他事情的同时解决某些问题）。持怀疑态度，因为有时智能体会出错或生成次优代码，而人类必须对其进行清理。从我的角度来看，即使这些智能体现在只有 70% 的性能，但它们正在迅速改进。如果他们能消除无聊的东西，即使 70% 也是一个巨大的帮助。 <a href="https://addyo.substack.com/p/the-70-problem-hard-truths-about" target="_blank" rel="noopener noreferrer">〔25〕</a></p>
+<p>我个人在一个副项目中尝试了 Jules 的一些任务——其中之一是“将此项目升级到最新版本的 Node.js 并修复所有兼容性问题”。它实际上做到了：它提高了配置中的 Node 版本，更新了几个库，发现了一些已弃用的 API 用法并进行了更改，并且所有测试都通过了。它留下了一些可能可以改进的东西，但它节省了我大量的时间。还有一次，我要求它生成仓库中最近更改的音频摘要，听它感觉就像我的代码库进展的迷你播客。这些经历感觉像是将“维护工程师”职责交给人工智能的早期经历。</p>
+<p>总之，像 Jules 和 Codex 这样的异步编程智能体正在将编码变成某些任务的后台活动。你分配一项工作并检查结果。这是一个不同的工作流程——几乎就像你委托给构建服务器或 CI 管道的方式一样。事实上，将这些智能体与 CI 集成是很自然的事情，这引导我们进入下一个主题：如何使用 AI 智能体来维护代码质量并持续修复问题？</p>
+</section>
+<section class="chapter" data-section="当多种能力汇聚时"><div class="section-head"><h2 id="当多种能力汇聚时">当多种能力汇聚时</h2>
+</div>
+<p>企业级平台不断涌现，将 CLI、IDE、编排和异步功能结合到统一的开发体验中，对单一用途的工具方法提出了挑战。</p>
+<p>虽然专用工具在特定类别（CLI 智能体、协调器或异步编码器）中表现出色，但一类新型集成平台正在出现，它将多种智能体功能结合到全面的开发生态系统中。这些平台代表了人工智能编码工具的成熟，从实验性的单一用途智能体到可以处理端到端工作流程的生产就绪开发环境。</p>
+<p>近几个月来，Sourcegraph 的 <a href="https://ampcode.com/" target="_blank" rel="noopener noreferrer">Amp</a>（或 AmpCode）受到了极大关注，尤其是在寻求强大 AI 编程智能体的企业用户中。它处于研究预览阶段，已经展现出区别于其他药物的独特优势。安装是无缝的：用户可以通过 VS Code 扩展（包括 Cursor、VSCodium、Insiders 分支）启用 Amp，或者选择直接作为命令行工具运行。这种灵活性反映了 Amp 的设计理念 - 深度集成但适应不同的开发人员工作流程。这是来自 Amp 的 Daniel Mac 的演示，展示了如何使用 Amp 基于 o3 的子智能体“Oracle”将新模型提供程序添加到 AI 聊天应用程序中来研究和创建计划： <a href="https://ampcode.com/" target="_blank" rel="noopener noreferrer">〔26〕</a><a href="https://marketplace.visualstudio.com/items?itemName=sourcegraph.amp" target="_blank" rel="noopener noreferrer">〔27〕</a><a href="https://www.npmjs.com/package/@sourcegraph/amp" target="_blank" rel="noopener noreferrer">〔28〕</a><a href="https://x.com/daniel_mac8/status/1945227816926167321" target="_blank" rel="noopener noreferrer">〔29〕</a></p>
+<p>Amp 最受讨论的技术优势之一是其固定的 200,000 个 token 上下文窗口。该设计积极利用这一点来保留尽可能多的相关代码库上下文。当对话规模变大时，开发人员可以使用紧凑线程摘要等功能或生成用摘要初始化的新线程 - 在不超出 token 约束的情况下保持连续性（Reddit 讨论）。 <a href="https://www.reddit.com/r/cursor/comments/1kpin6e/tried_amp_sourcegraphs_new_ai_coding_agent_heres" target="_blank" rel="noopener noreferrer">〔30〕</a></p>
+<p>在可扩展性方面，Amp 将 <a href="https://addyo.substack.com/p/mcp-what-it-is-and-why-it-matters" target="_blank" rel="noopener noreferrer">MCP</a> 集成到可通过其聊天 UI 访问的简单界面中。预捆绑的 MCP 服务器支持动态任务 - 例如在对话线程内生成美人鱼图 - 并且开发人员可以定义直接存储在其仓库中的命令允许列表。这些功能为企业环境中安全且可审核的智能体执行奠定了周到的基础（Reddit 概述）。以下是来自 Playwright MCP（预捆绑 MCP 之一）的 Justin Dorfman 的演示，用于识别本地主机上加载缓慢的页面： <a href="https://www.reddit.com/r/cursor/comments/1kpin6e/tried_amp_sourcegraphs_new_ai_coding_agent_heres" target="_blank" rel="noopener noreferrer">〔30〕</a><a href="https://x.com/jdorfman/status/1940272202487914735" target="_blank" rel="noopener noreferrer">〔31〕</a></p>
+<p>我采访过的一位用户赞赏 Amp 像初级工程师一样行事的能力 - 编译、运行测试、跨类或模块进行协调更改 - 而另一位用户则对 token 成本和审核流程的重要性提出了警告。正如一条帖子指出的那样，“Amp 确实会引导你完成它所做的更改……实际上，我更喜欢这一点，而不是 Cursor 的逐一更改</p>
+<p>然而，Amp 的设计选择并非没有权衡。当前的迭代严重依赖 Claude Sonnet，几乎不支持其他模型、开放 API 密钥或私有部署。 Sourcegraph 将此视为围绕单个模型进行深度优化而不是跨多个模型进行深度优化的深思熟虑的决定，但它限制了需要模型治理或内部托管的组织的灵活性。 <a href="https://ampcode.com/manual#:~:text=Using%20Amp-,How%20to%20Prompt,-Amp%20currently%20uses" target="_blank" rel="noopener noreferrer">〔32〕</a></p>
+<p>“没有模型选择器，总是最好的模型。你不选择模型，我们来选择。 Amp 不是提供选择器和复选框并针对最低公分母进行构建，而是为了利用最佳模型的全部功能而构建。”是他们文档中的有意原则。 <a href="https://ampcode.com/manual" target="_blank" rel="noopener noreferrer">〔33〕</a></p>
+<p>Amp 状态的几个方面也引起了评论者的谨慎。线程默认存储在 Sourcegraph 的服务器上，这可能与严格的数据政策相冲突；编辑操作可以自动应用（尽管 Git 审查仍然可以作为安全网）；排行榜或共享提示等功能可能会让人感觉与专业开发人员规范不一致 - 即使它们可以根据用户请求禁用。大型 monorepos 上的上下文泄漏是一个最初的问题，后来由内部人士澄清：Amp 不会无意中拉入整个仓库 - 与它的前身 Cody 不同 - 尽管提示 token 的使用仍然很重要（Reddit 线程）。 <a href="https://www.reddit.com/r/cursor/comments/1kpin6e/tried_amp_sourcegraphs_new_ai_coding_agent_heres" target="_blank" rel="noopener noreferrer">〔30〕</a></p>
+<p>与 Amp 不同，Warp 的智能体开发环境提供了截然不同的平台集成愿景。 <a href="https://www.fastcompany.com/91356732/warps-new-agentic-development-environment-helps-developers-work-with-ai-coding-agents" target="_blank" rel="noopener noreferrer">Warp 2.0</a> 从头开始重新思考终端，提供了一个基于 Rust 的 GPU 加速界面，其中传统 shell 命令与自然语言智能体交互共存。 Warp 允许用户并行管理多个智能体会话，通过 Warp Drive 共享命令，并在应用人工智能生成的差异之前有选择地批准它们。 <a href="http://warp.dev" target="_blank" rel="noopener noreferrer">〔34〕</a></p>
+<p><img loading="lazy" decoding="async" src="/blog/media/1fcc80937609acea55.webp" alt="Warp 把需要人处理的事项集中列出来。智能体可以继续跑，碰到需要批准的操作，再通知开发者。"></p>
+<p><em>Warp 把需要人处理的事项集中列出来。智能体可以继续跑，碰到需要批准的操作，再通知开发者。</em></p>
+<p>Warp 智能体在需要人工帮助时通知你：批准代码改动、运行 kubectl 命令、批准提交消息。此外，你还可以在一个集中面板中跟踪所有智能体。</p>
+<p>Warp 的方法是创建一个既不是 IDE 也不是普通终端的工作区：它旨在让开发人员跨部署、调试和日志分析等任务协调和监督 AI 智能体。这是我喜欢的 <a href="https://x.com/zachlloydtweets/status/1917292654708035658" target="_blank" rel="noopener noreferrer">Zach Lloyd</a> 的演示，展示了他如何在编码时使用 Warp 的智能体模式来更新 PR 描述：</p>
+<p>Warp 的控制措施会限制危险行为（例如删除文件），直到得到明确的人类同意。这种智能体模型反映了经典的命令行工作流程，但具有集成的人工智能监督。</p>
+<p>Warp 的性能证书令人印象深刻 - 在 <a href="https://www.tbench.ai/" target="_blank" rel="noopener noreferrer">Terminal-Bench</a> 上得分第一，在 SWE-Bench Verified 上获得 71% 的成绩，这表明他们的集成方法不会为了方便而牺牲功能。根据用户反馈，用户看重 Warp 的速度、命令共享功能、秘密编辑和终端块的无缝定制 - 所有这些都将其定位为真正利用人工智能的终端，同时保留开发人员的控制权。 <a href="https://www.producthunt.com/products/warp/reviews?review=1285338" target="_blank" rel="noopener noreferrer">〔35〕</a></p>
+<p><img loading="lazy" decoding="async" src="/blog/media/5823ec14135591a429.webp" alt="横条比较不同工具在图中这项终端任务基准上的得分。条越长，表示该次评测得分越高。"></p>
+<p><em>横条比较不同工具在图中这项终端任务基准上的得分。条越长，表示该次评测得分越高。</em></p>
+<p>也就是说，Reddit 评论指出了大规模使用方面需要改进的领域：一些用户报告大型仓库的索引挑战，以及对高请求量（大量智能体活动中的提示成本成倍增加）的担忧越来越普遍。也就是说，Warp 仍然允许完整的 AI 功能切换；如果没有人工智能，终端将恢复到之前的轻量级状态。 <a href="https://www.reddit.com/r/WarpTerminal/comments/1ljoj7k/introducing_warp_20_the_agentic_development" target="_blank" rel="noopener noreferrer">〔36〕</a></p>
+<p>总而言之，Amp 和 Warp 体现了智能体开发工具中两种互补的轨迹。 Amp 专为深度代码智能工作流程和企业协作而设计，在跨广泛代码库的协调重构很重要的情况下表现出色。相反，Warp 专注于命令行功能和智能体编排之间的协同作用，提供支持跨开发任务的受监督 AI 活动的现代终端。</p>
+<p>这两个平台都标志着更广泛的行业转变，从狭隘的、单一用途的助手转向整体的、以结果为导向的人工智能环境。开发人员现在可以与能够执行多任务、上下文驱动的规划和端到端执行的智能体合作，最大限度地减少人工干预，同时确保程序监督和企业准备就绪。作为单独的工具，它们体现了新一代人工智能增强的开发平台，而不是增量的、模型绑定的实用程序。</p>
+</section>
+<section class="chapter" data-section="自愈代码库测试调试和-cicd-中的-ai"><div class="section-head"><h2 id="自愈代码库测试调试和-cicd-中的-ai">自愈代码库？测试、调试和 CI/CD 中的 AI</h2>
+</div>
+<p>当智能体不仅检测到故障，而且提出、验证和应用修复时，CI 就可以实现自我修复，从而使构建具有主动弹性，并使开发人员流程不间断。</p>
+<p>编码并不止于编写功能。 SDLC 的很大一部分是测试、调试、代码审查和持续集成 (CI)，确保软件能够正常工作并在每次更改后继续正常工作。正是在这些“相邻”阶段，人工智能也产生了巨大影响，通常以补充我们讨论的编程智能体的方式。毕竟，如果人工智能生成的 PR 破坏了你的构建或引入了微妙的错误，那么它有什么好处呢？值得庆幸的是，我们看到人工智能辅助测试和 CI 的模式可以使我们的代码库更具弹性（也许比纯粹人类驱动的代码库更有弹性）。</p>
+<p>一项令人兴奋的发展是人工智能驱动的自我修复 CI 管道。它的思路是：当你的 CI 测试失败时，AI 智能体可以自动诊断甚至修复问题，而不只是通知你并等待你修复它。 Nx 团队（monorepos 的 Nx 构建系统的创建者）最近发布了 <a href="https://nx.dev/blog/nx-self-healing-ci#:~:text=Every%20developer%20knows%20this%20workflow%3A" target="_blank" rel="noopener noreferrer">Nx Cloud Self-Healing CI</a>，它正是这样做的。</p>
+<p><a href="https://www.youtube-nocookie.com/embed/JW5Ki3PkRWA?rel=0&amp;autoplay=0&amp;showinfo=0&amp;enablejsapi=0" target="_blank" rel="noopener noreferrer">原文嵌入内容（联网打开）</a></p>
+<p>他们描述了一个场景：你推送一些代码，CI 由于一个愚蠢的错误（例如缺少导入或一个小的测试断言失败）而失败。通常，你可能在 30 分钟内都没有注意到，然后必须上下文切换来修复它，再次推送，浪费时间。使用自我修复 CI，发生的事情是“神奇的”：</p>
+<p>检测到故障：测试失败后，自动启动 AI 智能体进行调查。</p>
+<p>人工智能诊断：智能体查看错误日志，重要的是，了解你的代码库结构。所以它知道去哪里寻找。</p>
+<p>提出修复方案：智能体提出修复方案（例如，添加缺少的导入、调整测试期望等）并将其呈现给你，无论是在你的 IDE 中还是作为 PR 上的评论。</p>
+<p>验证修复：同时，智能体使用建议的更改再次运行测试（或失败的子集），以确保它确实解决了问题。</p>
+<p>人工批准：你会收到一条通知（例如，在 VS Code 中），显示“AI 修复可用：添加了缺失的导入 X”。你可以查看一行更改。如果看起来不错并且验证通过，你就可以点击“批准”。</p>
+<p>应用并重新运行：一旦获得批准，修复提交将自动应用于你的 PR，并且完整的 CI 再次运行（现在可能会通过）。</p>
+<p>所有这一切都可能在短时间内发生。</p>
+<p>至关重要的是，他们强调开发人员保持控制权——人工智能不会在未经你同意的情况下自行提交更改。这种“人在循环”的方法是明智的。它建立信任。随着时间的推移，如果这些人工智能修复被证明始终是正确的，也许团队会自动批准较小的修复，但最初的设计承担监督是件好事。</p>
+<p>自我修复 CI 解决了一个真正的难题：由于微不足道的损坏和反馈延迟，在开发周期中浪费了大量时间。如果人工智能可以减少这种情况，那么它就能让开发人员保持流畅。不仅仅是 Nx；还有 Nx。我们在其他地方也看到了类似的想法。有一个名为 <a href="https://gitauto.ai/docs/triggers/test-failure#:~:text=GitAuto%20Test%20Failure%20Trigger%20,cause%2C%20and%20creates%20fix%20commits" target="_blank" rel="noopener noreferrer">GitAuto</a> 的工具，可以分析失败的 CI 运行并自动创建包含必要更改的修复 PR。 CircleCI 发布了一份关于使用人工智能（及其平台的 API）以零猜测解决测试失败的指南。 GitLab 正在集成 AI，以便在出现问题时在合并请求 UI 中建议修复。 <a href="https://about.gitlab.com/blog/quickly-resolve-broken-ci-cd-pipelines-with-ai/#:~:text=Quickly%20resolve%20broken%20CI%2FCD%20pipelines,within%20the%20DevSecOps%20platform" target="_blank" rel="noopener noreferrer">〔37〕</a></p>
+<p>除了 CI 之外，还要考虑运行时调试。 Reddit 上分享了一个相当大胆的实验：开发人员让 AI 智能体连续 27 天尝试修复生产错误，自动为生产中捕获的任何异常生成 PR。根据他们的帖子，人工智能设法自行解决了一系列问题，开发团队只是偶尔进行干预。对于许多人来说，这有点前沿和冒险，但它表明了事情的发展方向：一个监视日志/错误并不断改进代码的人工智能操作智能体。 <a href="https://www.reddit.com/r/ChatGPTCoding/comments/1jibmtc/i_made_ai_fix_my_bugs_in_production_for_27_days/#:~:text=I%20made%20AI%20fix%20my,wanted%20to%20share%20the%20results" target="_blank" rel="noopener noreferrer">〔38〕</a></p>
+<p>人工智能代码审查是另一个相邻领域。我预计“人工智能评审者”将会变得普遍。 GitHub 已经在预览一些功能，其中 Copilot 将自动建议合并请求中的改进、突出显示不安全的代码或为人工审核者总结 PR 的更改。将诸如 <a href="https://github.com/qodo-ai/pr-agent" target="_blank" rel="noopener noreferrer">pr-agent</a> 之类的开源项目挂钩模型到你的 PR 工作流程中，以执行诸如解释代码更改或指出潜在问题之类的操作。虽然不完全信任批准/拒绝 PR，但这些人工智能评审就像有一个勤奋的初级评审员，永远不会疲倦。他们可以执行风格指南、捕获明显的错误、确保测试覆盖率等。我使用过这样一个工具来获得对我的 PR 的第二意见——有时它是表面的，但偶尔它会指出我错过的一些东西，比如“这个函数不处理 X 情况；这是故意的吗？”。很容易看到每个团队都将 AI 审阅者集成到 GitHub 或 GitLab 中，从而提高了代码审阅的基线质量。</p>
+<p>我们也来谈谈偶发失败的测试和维护。 <a href="http://trunk.io" target="_blank" rel="noopener noreferrer">Trunk.io</a> 等公司宣传“AI DevOps 智能体”，除其他外，它可以检测不稳定的测试、隔离测试或提出修复建议。更新依赖项、清除警告等维护任务可以通过定期运行 AI 智能体来处理。一些团队安排了人工智能每周针对依赖项碰撞提交 PR 的工作（像 Dependabot 这样的工具会进行次要版本碰撞，但人工智能可以处理需要代码更改的重大升级）。这融入了持续改进机器人的理念。</p>
+<p>从本质上讲，智能体的未来不仅仅是编写新功能 - 它还不断维护和改进代码。成熟代码库中的大量工程工作（有人说~30-50%）都投入到维护、重构、保持测试绿色等方面。如果人工智能能够承担其中的大部分工作，那么人类就可以专注于更复杂的设计和新功能。</p>
+<p>为了说明事情已经取得了多大进展，请考虑以下情况：就在两年前，“编码中的人工智能”主要意味着代码完成，或者可能是一个可以从模板创建简单 PR 的机器人。现在我们讨论的是人工智能在循环中自动监控、编码和修复软件。这确实发生在真实的项目中。</p>
+<p>当然，开发者仍然需要做出判断。并非每个失败的测试都应该通过更改代码来“修复”——有时测试会发现逻辑中的真正错误，或者修复可能会产生副作用。因此，人类需要确保人工智能的解决方案能够满足更广泛的需求。这再次凸显了角色的演变：我们成为审核者和批准者，确保人工智能的输出符合真正的需求。</p>
+<p>总之，编码的未来不仅涉及人工智能编写代码，还涉及验证和完善代码。</p>
+<p>我们将有智能体担任测试员、审核员和运营工程师。代码库可能会成为一个更加活跃的东西，部分地自我维护。这并没有消除人类监督的需要——相反，它提高了基线，以便人类处理更复杂的问题。</p>
+<p>现在，让我们退后一步，考虑一下所有这些部分如何在我们的日常工具和工作流程中组合在一起。 “编码”和“提示”之间的界限越来越模糊。 IDE 正在发生变化，并且针对这种智能体范式从头开始构建的新 IDE 正在出现。</p>
+<p>多模式和“全栈”智能体——随着人工智能模型获得视觉等功能，我们将看到开发智能体不仅可以处理代码，还可以处理 UI 设计、图形资产等。OpenAI 的网页浏览操作智能体表明人工智能可以像人类一样操作浏览器 UI。将其转化为开发工具：人工智能可以使用 GUI 构建器或拖放界面。也许未来的智能体可以打开 Figma 设计并生成相应的代码，反之亦然。事实上，Anthropic 的 Claude Code 通过 MCP 可以提取设计文档或 Figma 资产来了解需要构建的内容。这是迈向多模式发展援助的早期一步。 <a href="https://openai.com/index/introducing-operator/#:~:text=Operator%20is%20powered%20by%20a,people%20see%20on%20a%20screen" target="_blank" rel="noopener noreferrer">〔39〕</a></p>
+<p>与人类开发人员的合作也正在重新考虑。例如，假设一个由 5 名开发人员组成的团队正在开发一个项目。未来，也许每个开发人员都有自己的AI 智能体，可以学习他们的编码风格并为他们提供帮助，并且智能体还可以相互通信（在许可的情况下）以确保他们的代码更改保持一致。这听起来很疯狂，但我想象类似“5 名开发人员 + 5 名 AI 助手的团队”，其中 AI 交换笔记（就像一个智能体说“嘿，Alice 的智能体，我正在更新 API 接口，你可能想更新 Alice 的 UI 代码使用情况”）。这本质上反映了一个协调良好的团队如何以光速工作。这方面的早期暗示出现在在智能体之间共享上下文的协调器工具中。 Magnet 澄清问题和任务之间上下文共享的方法是一种手动形式。也许很快智能体们就会自行协商任务分配。</p>
+<p>可能出现的规范：几年后，我怀疑软件工程师拥有这样的开发环境将是完全正常的：</p>
+<p>你在高层次上描述你想要什么，AI 智能体会生成初始实施。</p>
+<p>然后，你与智能体进行反复交流以完善它（可能同时使用 CLI 和 IDE 交互）。</p>
+<p>如果这是一项大任务，你可以将子任务委托给多个智能体（可能具有专门技能）。</p>
+<p>当你点击“运行测试”或“部署”时，AI 智能体会自动修复小问题并确保管道是绿色的。</p>
+<p>代码审查是部分自动化的——人工智能提供反馈，人类专注于更高级别的问题。</p>
+<p>文档和辅助工件由人工智能更新。</p>
+<p>开发人员的主要工作是定义目标、约束、审查重要变更以及做出架构决策。本质上，人类提供视觉和监督，人工智能处理执行细节。</p>
+<p>到 2025 年，我们已经实现了该工作流程的原型；它只是分布不均匀。一些前沿团队已经接近这一目标，而其他团队则刚刚首次尝试 Copilot 建议。但其轨迹非常清晰，我相信这种现象将会广泛传播。</p>
+</section>
+<section class="chapter" data-section="挑战局限性和人性化"><div class="section-head"><h2 id="挑战局限性和人性化">挑战、局限性和人性化</h2>
+</div>
+<p>当人类从编码员转变为指挥时，核心技能就变成了监督——写出好的简报、审查智能体的输出以及捕捉边缘情况的故障。如果不加以控制，人工智能就会放大错误。</p>
+<p>在得出结论之前，重要的是通过一些现实检查来缓和兴奋。尽管这些工具变得令人惊叹，但它们也带来了技术、道德和专业方面的挑战。</p>
+<p>质量和正确性：AI 智能体可能会生成错误或低效的代码。他们缺乏真正的理解，可能无法预见边缘情况。我们都见过大语言模型产生幻觉或编造事实；在代码中，这可能意味着引入一个微妙的错误或使用过时的 API。测试可以缓解这个问题，但并不是所有东西都可以轻松测试（例如，人工智能是否无意中创建了安全漏洞或性能瓶颈？）。所以我们仍然需要熟练的工程师来审核和完善人工智能的输出。在不久的将来，最有价值的技能之一将是人工智能辅助调试：了解人工智能的推理可能在哪里误入歧途并进行纠正。这是人类擅长的“验证和确认”循环。 <a href="https://addyo.substack.com/p/the-trust-but-verify-pattern-for" target="_blank" rel="noopener noreferrer">〔40〕</a></p>
+<p>提示词工程和任务规范：要充分发挥智能体的作用，需要清晰的沟通。如果你未指定任务，人工智能可能会做出意想不到的事情。如果你过度指定，你不妨自己编写代码。我们需要学习如何编写有效的“人工智能规范”——类似于为初级开发人员编写良好的规范，但有时更加明确。有趣的是，这可能会迫使我们在投入之前更清楚地思考我们想要什么，这可能是一件好事。我发现自己详细地写下了人工智能所需的行为，并在这个过程中意识到我自己的计划存在差距。</p>
+<p>成本考虑：虽然我们讨论的许多示例都有免费套餐或个人限制（Gemini CLI 免费访问、Jules 免费测试版），但最终还是有人为这些周期付费。如果不加以管理，并行运行数十个智能体可能会很快耗尽 token （和美元）。组织必须将人工智能计算纳入其开发成本。尽管人工智能增强开发可以节省时间，但它可能会增加云成本（至少在模型推理变得更便宜之前）。本地运行的开源模型为某些情况提供了替代方案，但截至 2025 年，最佳功能仍然存在于大型专有模型中。但是，考虑到竞争，我们可能会看到更具成本效益的选项，甚至针对这些任务优化的硬件（想象一下你的开发机器具有内置 AI 加速器，可以便宜地运行 20 个本地模型实例）。</p>
+<p>尽管面临这些挑战，我仍持乐观态度。编程中的每一个新抽象（从汇编到高级，从手动内存到垃圾收集等）都面临着怀疑，但最终使我们变得更加高效并能够构建更复杂的系统。用于编码的智能体工智能感觉就像是一个类似的飞跃。我们只需要应用软件工程中一贯的严格性：代码审查、测试、生产监控——这些实践不会消失；他们适应将人工智能纳入循环。</p>
+</section>
+<section class="chapter" data-section="结论"><div class="section-head"><h2 id="结论">结论</h2>
+</div>
+<p>在 2025 年后的世界中，我们编写软件的方式正在转变为既令人兴奋又有点超现实的东西。编程不再是敲出每一行，而是更多地涉及指导、监督以及与这些智能体工具的协作。</p>
+<p>回顾塑造未来的关键模式：</p>
+<p>人工智能编程智能体（CLI 和 IDE）使我们能够在更高的抽象层次上工作——专注于我们想要构建的内容，而人工智能则在代码中弄清楚如何构建。 Claude Code、Gemini CLI、OpenCode、Cursor 和 Windsurf 等工具就是这一点的例证，每个工具都有自己的特色，但都朝着同一个方向发展。</p>
+<p>并行人工智能开发允许水平扩展我们的工作——现在单个开发人员可以监督多个同时工作的人工智能“开发人员”。早期的编排器（Claude Squad、Conductor、Agent Farm、Magnet）表明，这可以大大加快复杂或大规模的代码修改速度。</p>
+<p>像 Jules 和 Codex 这样的异步智能体让编码在后台进行，将软件开发变成一个更加连续、自主的过程。你可以去吃午餐，然后回来发现已实现的功能或已修复的错误（准备好 PR 和差异以供审核）。</p>
+<p>测试/CI 中的 AI 闭合循环，捕获并修复问题，以便 AI 编写的代码也能得到 AI 的验证。自我修复 CI、自动化测试生成和 AI 代码审查共同推动我们走向自我维护代码库的世界。</p>
+<p>人工智能优先的工作流程和环境正在兴起，从完全人工智能驱动的 IDE 到 GitHub 等平台的更深入集成。他们指出了一种常态，即在开发团队中拥有多个人工智能“助手”就是完成事情的方式。</p>
+<p>开发人员的角色正在转向更高级别的决策、提供监督并处理人工智能仍然难以解决的创造性和复杂方面。我们将越来越多地充当软件的架构师和指挥者，而不仅仅是代码的砌砖工。</p>
+<p>新的工具和项目不断涌现，特别是在开源领域。 Reddit、Hacker News 和 Twitter 上的社区正在积极讨论和迭代这些想法。对于像 Copilot 或 Jules 这样的每一个主要产品，都有一个开源的等效产品或实验，通常会激发下一个创新。</p>
+<p>那么，我们该如何准备和适应呢？我的方法是尽早采用这些工具并尝试将它们集成到实际的工作流程中。如果你是一名正在阅读本文的软件工程师，我鼓励你在个人项目中尝试一些提到的工具。体验按下按钮并观看人工智能编写测试或重构代码的感觉。令人大开眼界。同时，练习批判性地审查人工智能输出的技能。像对待人类同事的工作一样对待它——尊重但也要仔细审查。</p>
+<p>当我们进入这个智能体世界时，我关注一个指导原则：开发者体验 (DX)。最好的工具将是那些在我们的工作流程中感觉自然并增强我们的能力而不妨碍我们的工具。人们很容易被自治本身所吸引，但最终这些智能体必须服务于开发人员的意图。</p>
+<p>令我深受鼓舞的是，我讨论的许多项目都是由开发人员为开发人员构建的，并具有积极的反馈循环。</p>
+<p>我很高兴与大家分享我正在与 O’Reilly 一起撰写一本新的AI 辅助工程书籍。如果你喜欢我在这里写的内容，你可能有兴趣查看。 <a href="https://www.oreilly.com/library/view/vibe-coding-the/9798341634749/" target="_blank" rel="noopener noreferrer">〔41〕</a></p>
+<p><img loading="lazy" decoding="async" src="/blog/media/bd053a7895fc739b46.webp" alt="《为智能体参与的开发环境写代码》封面"></p>
+<p><a href="/blog/addy-osmani/">回到 Addy Osmani 中文阅读目录</a></p>
+</section></div>
+      <footer class="article-footer"><a href="/blog/">← 博客目录</a><a href="#top">回到开头 ↑</a></footer>
+    </main>
+  </div>
+  <button type="button" class="mobile-menu" aria-controls="contents" aria-expanded="false">目录</button>
+  <div class="contents-backdrop" hidden></div>
+  <script>(() => {
+  const $ = (selector) => document.querySelector(selector);
+  const read = (key) => { try { return JSON.parse(localStorage.getItem(key)); } catch { return null; } };
+  const save = (key, value) => { try { localStorage.setItem(key, JSON.stringify(value)); } catch {} };
+
+  const chapters = [...document.querySelectorAll('.toc-chapter')];
+  const links = new Map([...document.querySelectorAll('.toc-scroll a')].map(a => [decodeURIComponent(a.hash.slice(1)), a]));
+  const headings = [...document.querySelectorAll('.article-body h2[id], .article-body h3[id]')];
+  const scroller = $('.toc-scroll');
+  const filterInput = $('#toc-filter');
+  let positions = [], activeId = '', activeChapter = '', ticking = false;
+  let fontSize = Number(read('ai-learning-font-size')) || (innerWidth < 520 ? 16 : 17);
+  const progressKey = 'ai-learning-position:' + document.body.dataset.article;
+  const savedPosition = read(progressKey);
+
+  function expand(chapter, open) {
+    const children = chapter.querySelector('.toc-children');
+    if (!children) return;
+    children.hidden = !open;
+    chapter.querySelector('.toc-toggle').setAttribute('aria-expanded', String(open));
+  }
+  function closeMenu() {
+    document.body.classList.remove('toc-open');
+    $('.mobile-menu').setAttribute('aria-expanded', 'false');
+    $('.contents-backdrop').hidden = true;
+  }
+  $('.mobile-menu').addEventListener('click', () => {
+    document.body.classList.add('toc-open');
+    $('.mobile-menu').setAttribute('aria-expanded', 'true');
+    $('.contents-backdrop').hidden = false;
+    filterInput.focus();
+  });
+  $('.close-contents').addEventListener('click', closeMenu);
+  $('.contents-backdrop').addEventListener('click', closeMenu);
+  addEventListener('keydown', event => { if (event.key === 'Escape') closeMenu(); });
+  for (const chapter of chapters) {
+    chapter.querySelector('.toc-toggle')?.addEventListener('click', () => {
+      expand(chapter, chapter.querySelector('.toc-children').hidden);
+    });
+  }
+  scroller.addEventListener('click', event => {
+    if (event.target.closest('a')) closeMenu();
+  });
+
+  function measure() {
+    positions = headings.map(h => ({ id: h.id, y: h.getBoundingClientRect().top + scrollY, chapter: h.closest('.chapter')?.dataset.section }));
+    update();
+  }
+  function ensureVisible(link) {
+    if (!link || innerWidth <= 820) return;
+    const box = link.getBoundingClientRect(), frame = scroller.getBoundingClientRect();
+    if (box.top < frame.top + 8) scroller.scrollTop -= frame.top + 8 - box.top;
+    else if (box.bottom > frame.bottom - 12) scroller.scrollTop += box.bottom - frame.bottom + 12;
+  }
+  function update() {
+    ticking = false;
+    if (innerWidth > 820) {
+      const top = $('#contents').getBoundingClientRect().top;
+      $('#contents').style.maxHeight = Math.max(240, innerHeight - Math.max(26, top) - 24) + 'px';
+    } else {
+      $('#contents').style.removeProperty('max-height');
+    }
+    if (!positions.length) return;
+    let lo = 0, hi = positions.length - 1;
+    while (lo < hi) {
+      const mid = Math.ceil((lo + hi) / 2);
+      if (positions[mid].y <= scrollY + 100) lo = mid; else hi = mid - 1;
+    }
+    const current = positions[lo];
+    if (current.id !== activeId) {
+      links.get(activeId)?.removeAttribute('aria-current');
+      activeId = current.id;
+      links.get(activeId)?.setAttribute('aria-current', 'location');
+    }
+    if (current.chapter !== activeChapter && !filterInput.value) {
+      activeChapter = current.chapter;
+      for (const chapter of chapters) {
+        const isCurrent = chapter.dataset.section === activeChapter;
+        chapter.classList.toggle('is-current', isCurrent);
+        expand(chapter, isCurrent);
+      }
+      ensureVisible(links.get(activeId));
+    }
+    const progress = Math.min(100, Math.round(100 * scrollY / Math.max(1, document.documentElement.scrollHeight - innerHeight)));
+    $('#reading-label').textContent = progress < 1 ? '开篇' : `已读 ${progress}%`;
+    $('#reading-bar').style.width = progress + '%';
+  }
+  filterInput.addEventListener('input', () => {
+    const query = filterInput.value.trim().toLocaleLowerCase();
+    for (const chapter of chapters) {
+      const main = chapter.querySelector('.toc-row a');
+      const mainMatch = main.textContent.toLocaleLowerCase().includes(query);
+      let anyChild = false;
+      for (const child of chapter.querySelectorAll('.toc-children li')) {
+        const match = !query || mainMatch || child.textContent.toLocaleLowerCase().includes(query);
+        child.hidden = !match;
+        anyChild ||= match;
+      }
+      chapter.hidden = !!query && !mainMatch && !anyChild;
+      expand(chapter, !!query || chapter.dataset.section === activeChapter);
+    }
+    for (const group of document.querySelectorAll('.toc-group')) {
+      group.hidden = ![...group.querySelectorAll('.toc-chapter')].some(c => !c.hidden);
+    }
+  });
+
+  function setFont() {
+    fontSize = Math.max(15, Math.min(22, fontSize));
+    document.documentElement.style.setProperty('--body-size', fontSize + 'px');
+    $('#font-smaller').disabled = fontSize === 15;
+    $('#font-larger').disabled = fontSize === 22;
+    save('ai-learning-font-size', fontSize);
+    measure();
+  }
+  $('#font-smaller').addEventListener('click', () => { fontSize--; setFont(); });
+  $('#font-larger').addEventListener('click', () => { fontSize++; setFont(); });
+  setFont();
+  if (savedPosition?.id && savedPosition.progress > 1 && savedPosition.progress < 99 && document.getElementById(savedPosition.id)) {
+    $('#resume').hidden = false;
+    $('#resume').addEventListener('click', () => {
+      location.hash = savedPosition.id;
+      $('#resume').hidden = true;
+    });
+  }
+  function savePosition() {
+    if (!activeId) return;
+    save(progressKey, { id: activeId, progress: Math.round(100 * scrollY / Math.max(1, document.documentElement.scrollHeight - innerHeight)) });
+  }
+  addEventListener('scroll', () => { if (!ticking) { ticking = true; requestAnimationFrame(update); } }, { passive: true });
+  addEventListener('resize', measure);
+  addEventListener('load', measure);
+  addEventListener('pagehide', savePosition);
+  document.addEventListener('visibilitychange', () => { if (document.hidden) savePosition(); });
+  let saveTimer;
+  addEventListener('scroll', () => { clearTimeout(saveTimer); saveTimer = setTimeout(savePosition, 350); }, { passive: true });
+  for (const image of document.images) image.addEventListener('load', measure);
+  for (const details of document.querySelectorAll('details')) details.addEventListener('toggle', measure);
+  $('#print').addEventListener('click', () => window.print());
+  let printDetails = [];
+  addEventListener('beforeprint', () => { printDetails = [...document.querySelectorAll('details:not([open])')]; printDetails.forEach(d => { d.open = true; }); });
+  addEventListener('afterprint', () => { printDetails.forEach(d => { d.open = false; }); measure(); });
+})();
+</script>
+</body>
+</html>

@@ -1,0 +1,27 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 720 330" font-family="-apple-system, 'PingFang SC', 'Microsoft YaHei', sans-serif">
+  <rect width="720" height="330" rx="14" fill="#ffffff"/>
+  <text x="360" y="32" text-anchor="middle" font-size="17" font-weight="700" fill="#1b1d1e">两层审计：指标负责"该不该看"，轨迹负责"看到了什么"</text>
+
+  <rect x="60" y="60" width="600" height="120" rx="12" fill="#f6f8f8" stroke="#d8dedd" stroke-width="1.5"/>
+  <text x="80" y="88" font-size="14.5" font-weight="700" fill="#0f7d72">第一层 · 指标监控（自动 skill，持续运行）</text>
+  <g font-size="13" fill="#1b1d1e">
+    <rect x="80" y="102" width="130" height="34" rx="8" fill="#e4f3f0" stroke="#0f7d72" stroke-width="1.2"/>
+    <text x="145" y="124" text-anchor="middle">token length</text>
+    <rect x="222" y="102" width="110" height="34" rx="8" fill="#e4f3f0" stroke="#0f7d72" stroke-width="1.2"/>
+    <text x="277" y="124" text-anchor="middle">reward 曲线</text>
+    <rect x="344" y="102" width="120" height="34" rx="8" fill="#e4f3f0" stroke="#0f7d72" stroke-width="1.2"/>
+    <text x="404" y="124" text-anchor="middle">error rate</text>
+    <rect x="476" y="102" width="140" height="34" rx="8" fill="#e4f3f0" stroke="#0f7d72" stroke-width="1.2"/>
+    <text x="546" y="124" text-anchor="middle">思考比例</text>
+  </g>
+  <text x="360" y="162" text-anchor="middle" font-size="12.5" fill="#69747d">产出：一条"健康度"曲线 —— 它只会说"可能有问题"，不会说"问题是什么"</text>
+
+  <path d="M360 184 L360 214" fill="none" stroke="#9aa6ad" stroke-width="2"/>
+  <polygon points="360,220 355,210 365,210" fill="#9aa6ad"/>
+  <rect x="180" y="220" width="360" height="30" rx="15" fill="#c9742a"/>
+  <text x="360" y="240" text-anchor="middle" font-size="13" font-weight="700" fill="#ffffff">触发：指标异常 / 按趋势抽查；优先看 error、超长轨迹</text>
+
+  <rect x="60" y="262" width="600" height="56" rx="12" fill="#ffffff" stroke="#0f7d72" stroke-width="1.8"/>
+  <text x="80" y="286" font-size="14.5" font-weight="700" fill="#0f7d72">第二层 · 轨迹审计（人工 / agent 辅助）</text>
+  <text x="80" y="306" font-size="12.5" fill="#69747d">产出：归因 —— 是模型不行，还是环境 / verifier / prompt 的锅</text>
+</svg>

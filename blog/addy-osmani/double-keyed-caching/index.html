@@ -1,0 +1,801 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <meta name="color-scheme" content="light">
+  <meta name="generator" content="AI 学习 · 本地阅读模板">
+  <link rel="icon" href="data:,">
+  <title>双键缓存：浏览器为什么要按站点隔离缓存 · AI 学习</title>
+  <style>:root {
+  --bg: #ede9e1;
+  --paper: #fcfaf5;
+  --ink: #292a28;
+  --muted: #74756e;
+  --line: #dedbd1;
+  --accent: #923c2b;
+  --link: #316886;
+  --code: #f1eee6;
+  --body-size: 17px;
+  --body: system-ui, -apple-system, "PingFang SC", "Microsoft YaHei", sans-serif;
+  --serif: "Songti SC", "STSong", Georgia, serif;
+  --mono: "SFMono-Regular", Consolas, "Liberation Mono", monospace;
+}
+* { box-sizing: border-box; }
+html { scroll-behavior: smooth; scroll-padding-top: 32px; }
+body { margin: 0; background: var(--bg); color: var(--ink); font: var(--body-size)/1.75 var(--body); -webkit-font-smoothing: antialiased; }
+a { color: var(--link); text-underline-offset: 4px; }
+a:hover { color: var(--accent); }
+button, input { font: inherit; }
+button { cursor: pointer; }
+button, a, input, summary { -webkit-tap-highlight-color: transparent; }
+:focus-visible { outline: 2px solid #8da7af; outline-offset: 4px; }
+::selection { background: #e2dfcb; }
+[hidden] { display: none !important; }
+.sr-only { position: absolute; width: 1px; height: 1px; padding: 0; overflow: hidden; clip: rect(0,0,0,0); white-space: nowrap; }
+.skip-link { position: fixed; top: -100px; left: 20px; z-index: 20; background: var(--paper); padding: 10px; }
+.skip-link:focus { top: 10px; }
+.topbar { max-width: 1280px; margin: auto; padding: 17px 32px 15px; display: flex; align-items: center; justify-content: space-between; gap: 20px; border-bottom: 1px solid #d8d4ca; font-size: 12px; }
+.brand { color: var(--ink); font-weight: 650; letter-spacing: 1px; text-decoration: none; }
+.brand-separator { color: #bab6aa; padding: 0 16px; font-weight: 400; }
+.brand-context, .library-count { color: var(--muted); font-weight: 400; letter-spacing: .5px; }
+.toolbar { display: flex; align-items: center; gap: 24px; }
+.font-controls { display: flex; gap: 13px; }
+.quiet-button { padding: 3px 0; border: 0; background: none; color: var(--muted); font-size: 12px; }
+.quiet-button:hover { color: var(--accent); }
+.layout { display: grid; grid-template-columns: 220px minmax(0,1fr); gap: 28px; max-width: 1280px; margin: auto; padding: 26px 32px 56px; align-items: start; }
+.contents { position: sticky; top: 26px; min-width: 0; max-height: calc(100dvh - 52px); display: flex; flex-direction: column; padding: 8px 0; }
+.contents-heading { font-size: 11px; color: var(--accent); letter-spacing: 2px; display: flex; justify-content: space-between; margin: 0 0 10px; }
+.toc-filter-label { margin: 0 12px 10px 0; }
+input[type="search"] { appearance: none; min-width: 0; border: 0; border-bottom: 1px solid var(--line); background: transparent; color: var(--ink); padding: 6px 0; border-radius: 0; font-size: 12px; }
+input::placeholder { color: #94938a; }
+#toc-filter { width: 100%; }
+.toc-scroll { overflow: auto; min-height: 0; padding: 0 9px 12px 0; scrollbar-width: thin; scrollbar-color: #cbc7ba transparent; overscroll-behavior: contain; }
+.toc-group-label { font-size: 10px; letter-spacing: 1px; color: #878276; margin: 16px 0 6px 11px; }
+.toc-group-label:first-child { margin-top: 0; }
+.toc-list, .toc-children { list-style: none; padding: 0; margin: 0; }
+.toc-row { display: flex; align-items: center; border-left: 1px solid var(--line); }
+.toc-row > a { min-width: 0; flex: 1; display: grid; grid-template-columns: 23px 1fr; gap: 5px; color: var(--muted); text-decoration: none; padding: 5px 0 5px 10px; font-size: 13px; line-height: 1.55; }
+.toc-number { font: 10px/2 var(--mono); color: #a49e90; padding-top: 1px; }
+.toc-row:hover > a, .toc-chapter.is-current > .toc-row > a { color: var(--accent); }
+.toc-chapter.is-current > .toc-row { border-left: 2px solid var(--accent); background: #8f493a05; }
+.toc-chapter.is-current .toc-number { color: var(--accent); }
+.toc-toggle { flex: none; width: 23px; height: 25px; border: none; background: transparent; color: #aaa394; font: 14px/1 var(--body); padding: 0; }
+.toc-toggle[aria-expanded="true"] { transform: rotate(90deg); }
+.toc-children { padding: 2px 0 6px 38px; }
+.toc-children a { display: block; color: var(--muted); padding: 4px 0 4px 8px; border-left: 1px solid #dedbd1; text-decoration: none; font-size: 12px; line-height: 1.5; }
+.toc-children a:hover, .toc-children a[aria-current] { color: var(--accent); border-left-color: var(--accent); }
+.reading-state { padding: 13px 13px 0 10px; color: #999587; font: 10px/1.7 var(--body); }
+.reading-track { height: 1px; background: #dcd7cc; margin-top: 6px; }
+#reading-bar { display: block; height: 1px; width: 0; background: var(--accent); transition: width .12s; }
+.paper { min-width: 0; padding: 36px 50px; background: var(--paper); border: 1px solid #e0dcd2; box-shadow: 0 8px 35px #37332905; }
+.hero { margin-bottom: 26px; }
+.eyebrow { margin: 0 0 13px; color: var(--accent); font-size: 11px; letter-spacing: 1.5px; font-weight: 650; }
+.eyebrow span { color: #b9ab9d; padding: 0 6px; }
+.hero h1 { font: 600 42px/1.32 var(--serif); letter-spacing: -1px; margin: 0; text-wrap: balance; }
+.subtitle { font: 22px/1.6 var(--serif); color: var(--muted); margin: 10px 0 0; }
+.article-byline { margin: 12px 0 0; color: var(--muted); font-size: 13px; }
+.article-body > blockquote:first-child { margin: 0 0 24px; padding: 2px 0 2px 16px; border-left: 3px solid #aaa493; color: #595950; }
+.article-body > blockquote:first-child strong { font-size: .9em; }
+.source-note { margin-top: 15px; font-size: 12px; color: var(--muted); }
+.source-note summary { width: fit-content; cursor: pointer; color: #93877b; }
+.source-note blockquote { margin: 12px 0 0; padding: 2px 0 2px 15px; border-left: 1px solid var(--line); font-size: 13px; }
+.source-note p { margin: 5px 0; }
+.chapter { padding-top: 24px; border-top: 1px solid var(--line); margin-top: 28px; }
+.chapter:first-child { margin-top: 0; }
+.section-head { display: flex; gap: 12px; align-items: baseline; margin-bottom: 12px; }
+.section-number { flex: none; color: var(--accent); font: 500 14px/1.3 var(--mono); white-space: nowrap; }
+.section-head h2 { min-width: 0; font: 600 27px/1.5 var(--serif); letter-spacing: -.4px; margin: 0; text-wrap: pretty; }
+.article-body h3 { font-size: 19px; font-weight: 650; line-height: 1.6; margin: 24px 0 9px; }
+.section-head + h3 { margin-top: 14px; }
+.article-body h4 { font-size: 17px; font-weight: 650; line-height: 1.65; margin: 20px 0 8px; }
+.article-body h5 { font-size: 15px; line-height: 1.65; margin: 18px 0 8px; }
+:is(h1,h2,h3,h4,h5,h6) { scroll-margin-top: 32px; }
+.article-body p { margin: 10px 0; }
+.article-body strong { font-weight: 650; }
+.article-body ul, .article-body ol { padding-left: 24px; margin: 12px 0; }
+.article-body li { margin: 3px 0; padding-left: 2px; }
+.article-body li p { margin: 4px 0; }
+.article-body blockquote { margin: 16px 0; border-left: 2px solid #b9b7a5; padding: 2px 0 2px 16px; color: #4d564f; }
+.article-body blockquote p { margin: 5px 0; }
+.article-body hr { border: 0; border-top: 1px solid var(--line); margin: 22px 0; }
+code { font: .85em/1.65 var(--mono); background: var(--code); padding: 2px 5px; border-radius: 3px; overflow-wrap: anywhere; }
+pre { background: var(--code); border: 1px solid #e5e1d7; margin: 14px 0; padding: 14px 18px; font: 13px/1.7 var(--mono); overflow: auto; tab-size: 4; }
+pre code { padding: 0; background: none; font: inherit; border-radius: 0; overflow-wrap: normal; }
+.table-wrap { overflow-x: auto; max-width: 100%; margin: 18px 0; scrollbar-width: thin; }
+table { border-collapse: collapse; width: 100%; font-size: 13px; line-height: 1.7; }
+th { text-align: left; padding: 9px 10px; background: #f1eee5; font-weight: 600; border-bottom: 1px solid #d0cbbd; white-space: nowrap; }
+td { padding: 9px 10px; border-bottom: 1px solid var(--line); vertical-align: top; min-width: 90px; }
+td code, th code { font-size: 12px; background: none; padding: 0; }
+td:first-child { color: #5c554b; }
+table.wide-table { min-width: 780px; }
+.article-body img { display: block; max-width: 100%; height: auto; margin: 18px auto; }
+.article-body mjx-container[display="true"] { display: block; overflow-x: auto; overflow-y: hidden; padding: 3px 2px; margin: 12px 0 !important; }
+.article-body mjx-container { max-width: 100%; }
+.article-footer { display: flex; justify-content: space-between; border-top: 1px solid var(--line); padding-top: 23px; margin-top: 48px; font-size: 12px; }
+.article-footer a { color: var(--muted); text-decoration: none; }
+.mobile-menu, .close-contents { display: none; }
+.library-layout { padding-top: 30px; }
+.library-paper { min-height: 420px; padding-bottom: 44px; }
+.library-hero { margin-bottom: 32px; }
+.library-hero h1 { font-size: 42px; }
+.library-categories { padding-top: 13px; }
+.category-button { text-align: left; border: 0; border-left: 1px solid var(--line); background: none; padding: 9px 15px; color: var(--muted); font-size: 13px; display: flex; justify-content: space-between; width: 100%; }
+.category-button span { font: 10px/2 var(--mono); color: #a29b8c; }
+.category-button[aria-pressed="true"] { color: var(--accent); border-left-color: var(--accent); }
+.library-list-head { display: flex; justify-content: space-between; gap: 22px; align-items: center; border-bottom: 1px solid var(--line); padding-bottom: 12px; }
+.library-list-head h2 { margin: 0; font-size: 12px; font-weight: 500; letter-spacing: 1px; color: var(--muted); }
+.library-list-head input { border-bottom: 0; width: 160px; }
+.library-entry { display: grid; grid-template-columns: 28px minmax(0,1fr) 86px; gap: 17px; padding: 20px 0; border-bottom: 1px solid var(--line); }
+.entry-number { color: #a59b8b; font: 11px/2 var(--mono); padding-top: 6px; }
+.entry-title { font: 600 24px/1.5 var(--serif); margin: 0; }
+.entry-title a { color: var(--ink); text-decoration: none; }
+.entry-title a:hover { color: var(--accent); }
+.entry-subtitle { font-size: 13px; line-height: 1.7; color: var(--muted); margin: 6px 0 0; }
+.entry-date { color: #918b7f; font: 10px/2 var(--mono); padding-top: 7px; text-align: right; }
+.empty-message { color: var(--muted); font-size: 14px; padding: 25px 0; }
+@media(min-width:1450px) {
+  .layout, .topbar { max-width: 1300px; }
+  .layout { grid-template-columns: 224px minmax(0,1fr); gap: 32px; }
+  .paper { padding: 38px 56px; }
+  .hero h1 { font-size: 44px; }
+}
+@media(max-width:1100px) {
+  .layout { grid-template-columns: 200px minmax(0,1fr); padding: 22px 24px 44px; gap: 22px; }
+  .paper { padding: 30px 32px; }
+  .topbar { padding-right: 24px; padding-left: 24px; }
+  .hero h1 { font-size: 35px; }
+  .toc-row > a { font-size: 12px; }
+  .section-head h2 { font-size: 25px; }
+}
+@media(max-width:820px) {
+  .layout { display: block; padding: 20px 22px 44px; }
+  .paper { padding: 32px; }
+  .contents:not(.library-categories) { display: none; }
+  .toc-open .contents:not(.library-categories) { display: flex; position: fixed; inset: 0 auto 0 0; width: min(320px,85vw); max-height: 100dvh; z-index: 40; background: var(--paper); padding: 26px 20px; }
+  .toc-open { overflow: hidden; }
+  .contents-backdrop { position: fixed; inset: 0; z-index: 35; background: #25271f50; }
+  .close-contents { display: block; }
+  .mobile-menu { display: block; position: fixed; bottom: 20px; right: 20px; z-index: 30; border: 1px solid #c5bcaa; background: var(--paper); color: var(--accent); border-radius: 3px; padding: 9px 17px; font-size: 13px; box-shadow: 0 3px 16px #302a1812; }
+  .library-categories { position: static; flex-direction: row; gap: 18px; margin: 0 0 20px; padding: 0; }
+  .library-categories .contents-heading { display: none; }
+  .category-button { width: auto; border: 0; border-bottom: 1px solid transparent; padding: 3px 0; gap: 10px; }
+  .category-button[aria-pressed="true"] { border-bottom-color: var(--accent); }
+  .library-hero { margin-bottom: 28px; }
+}
+@media(max-width:520px) {
+  :root { --body-size: 16px; }
+  .topbar { padding: 17px 18px 15px; }
+  .toolbar { gap: 15px; }
+  .brand-separator { padding: 0 8px; }
+  .resume-button { display: none; }
+  .layout { padding: 14px 11px 35px; }
+  .paper { padding: 24px 22px; }
+  .hero h1 { font-size: 32px; }
+  .subtitle { font-size: 20px; }
+  .eyebrow { font-size: 10px; margin-bottom: 13px; }
+  .section-head { display: block; }
+  .section-number { display: block; margin-bottom: 6px; }
+  .section-head h2 { font-size: 24px; }
+  .chapter { margin-top: 24px; padding-top: 22px; }
+  .article-body h3 { font-size: 18px; }
+  pre { padding: 12px 14px; font-size: 11px; }
+  table { font-size: 12px; }
+  .article-body mjx-container { font-size: 95% !important; }
+  .library-entry { grid-template-columns: 20px minmax(0,1fr); gap: 11px; }
+  .entry-date { grid-column: 2; padding-top: 0; text-align: left; }
+  .entry-title { font-size: 22px; }
+  .library-list-head input { width: 125px; }
+  .library-categories { margin-left: 8px; }
+}
+@media(prefers-reduced-motion:reduce) { html { scroll-behavior: auto; } * { transition: none !important; } }
+@media print {
+  @page { size: A4; margin: 18mm; }
+  body { background: white; font-size: 11pt; line-height: 1.75; }
+  .topbar, .contents, .mobile-menu, .contents-backdrop, .article-footer, .skip-link { display: none !important; }
+  .layout { display: block; max-width: none; margin: 0; padding: 0; }
+  .paper { padding: 0; border: 0; box-shadow: none; background: white; }
+  .hero h1 { font-size: 29pt; }
+  .subtitle { font-size: 16pt; }
+  .section-head h2 { font-size: 18pt; }
+  .article-body h3 { font-size: 13pt; }
+  .chapter { margin-top: 26pt; padding-top: 20pt; }
+  pre { white-space: pre-wrap; overflow: visible; font-size: 8pt; }
+  p { orphans: 3; widows: 3; }
+  :is(h2,h3,h4) { break-after: avoid; }
+  tr, mjx-container, blockquote { break-inside: avoid; }
+  .table-wrap { overflow: visible; }
+  table, table.wide-table { min-width: 0; font-size: 8.5pt; }
+  td, th { min-width: 0; padding: 6pt; }
+}
+</style>
+</head>
+<body data-page="article" data-article="Addy Osmani/双键缓存：浏览器为什么要按站点隔离缓存.md">
+  <a class="skip-link" href="#article">跳到正文</a>
+  <header class="topbar">
+    <a class="brand" href="/blog/">中文阅读<span class="brand-separator">/</span><span class="brand-context">浏览器与性能</span></a>
+    <div class="toolbar">
+      <button type="button" class="quiet-button resume-button" id="resume" hidden>继续阅读</button>
+      <div class="font-controls" aria-label="正文字号">
+        <button type="button" class="quiet-button" id="font-smaller" aria-label="缩小正文字号">A−</button>
+        <button type="button" class="quiet-button" id="font-larger" aria-label="增大正文字号">A＋</button>
+      </div>
+      <button type="button" class="quiet-button" id="print">打印</button>
+    </div>
+  </header>
+  <div class="layout">
+    <aside class="contents" id="contents" aria-label="文章目录">
+      <div class="contents-heading"><span>本篇目录</span><button class="quiet-button close-contents" type="button" aria-label="关闭目录">关闭</button></div>
+      <label class="toc-filter-label"><span class="sr-only">筛选章节</span><input id="toc-filter" type="search" placeholder="筛选章节" autocomplete="off"></label>
+      <nav class="toc-scroll" aria-label="章节"><div class="toc-group"><ul class="toc-list"><li class="toc-chapter" data-section="缓存过去如何工作2020-年之前"><div class="toc-row"><a href="#缓存过去如何工作2020-年之前" title="缓存过去如何工作（2020 年之前）"><span class="toc-number">·</span><span>缓存过去如何工作（2020 年之前）</span></a></div></li><li class="toc-chapter" data-section="隐私问题"><div class="toc-row"><a href="#隐私问题" title="隐私问题"><span class="toc-number">·</span><span>隐私问题</span></a></div></li><li class="toc-chapter" data-section="新模型双键缓存"><div class="toc-row"><a href="#新模型双键缓存" title="新模型：双键缓存"><span class="toc-number">·</span><span>新模型</span></a></div></li><li class="toc-chapter" data-section="性能对缓存命中率的影响"><div class="toc-row"><a href="#性能对缓存命中率的影响" title="性能对缓存命中率的影响"><span class="toc-number">·</span><span>性能对缓存命中率的影响</span></a><button class="toc-toggle" type="button" aria-label="展开 性能对缓存命中率的影响" aria-controls="toc-性能对缓存命中率的影响" aria-expanded="false">›</button></div><ul class="toc-children" id="toc-性能对缓存命中率的影响" hidden><li><a href="#网络带宽影响">网络带宽影响</a></li><li><a href="#企业saas套件">企业SaaS套件</a></li><li><a href="#流行的cdn框架">流行的CDN框架</a></li><li><a href="#常见的-react-依赖项">常见的 React 依赖项</a></li><li><a href="#微前端影响">微前端影响</a></li></ul></li><li class="toc-chapter" data-section="性能影响示例"><div class="toc-row"><a href="#性能影响示例" title="性能影响示例"><span class="toc-number">·</span><span>性能影响示例</span></a><button class="toc-toggle" type="button" aria-label="展开 性能影响示例" aria-controls="toc-性能影响示例" aria-expanded="false">›</button></div><ul class="toc-children" id="toc-性能影响示例" hidden><li><a href="#典型的-react-应用程序包">典型的 React 应用程序包</a></li><li><a href="#共享组件库">共享组件库</a></li></ul></li><li class="toc-chapter" data-section="实际意义"><div class="toc-row"><a href="#实际意义" title="实际意义"><span class="toc-number">·</span><span>实际意义</span></a><button class="toc-toggle" type="button" aria-label="展开 实际意义" aria-controls="toc-实际意义" aria-expanded="false">›</button></div><ul class="toc-children" id="toc-实际意义" hidden><li><a href="#cdn-经济学已经改变">CDN 经济学已经改变</a></li><li><a href="#领域策略更重要">领域策略更重要</a></li><li><a href="#捆绑策略需要更新">捆绑策略需要更新</a></li></ul></li><li class="toc-chapter" data-section="适应策略"><div class="toc-row"><a href="#适应策略" title="适应策略"><span class="toc-number">·</span><span>适应策略</span></a><button class="toc-toggle" type="button" aria-label="展开 适应策略" aria-controls="toc-适应策略" aria-expanded="false">›</button></div><ul class="toc-children" id="toc-适应策略" hidden><li><a href="#领域整合">领域整合</a></li><li><a href="#智能资源加载">智能资源加载</a></li></ul></li><li class="toc-chapter" data-section="浏览器变体"><div class="toc-row"><a href="#浏览器变体" title="浏览器变体"><span class="toc-number">·</span><span>浏览器变体</span></a></div></li><li class="toc-chapter" data-section="建议"><div class="toc-row"><a href="#建议" title="建议"><span class="toc-number">·</span><span>建议</span></a><button class="toc-toggle" type="button" aria-label="展开 建议" aria-controls="toc-建议" aria-expanded="false">›</button></div><ul class="toc-children" id="toc-建议" hidden><li><a href="#立即行动">立即行动</a></li><li><a href="#架构更新">架构更新</a></li><li><a href="#长期规划">长期规划</a></li></ul></li><li class="toc-chapter" data-section="对于知名资源我们是否需要特别考虑"><div class="toc-row"><a href="#对于知名资源我们是否需要特别考虑" title="对于知名资源我们是否需要特别考虑？"><span class="toc-number">·</span><span>对于知名资源我们是否需要特别考虑？</span></a><button class="toc-toggle" type="button" aria-label="展开 对于知名资源我们是否需要特别考虑？" aria-controls="toc-对于知名资源我们是否需要特别考虑" aria-expanded="false">›</button></div><ul class="toc-children" id="toc-对于知名资源我们是否需要特别考虑" hidden><li><a href="#模型加载">模型加载</a></li><li><a href="#优化方法">优化方法</a></li></ul></li><li class="toc-chapter" data-section="前进之路"><div class="toc-row"><a href="#前进之路" title="前进之路"><span class="toc-number">·</span><span>前进之路</span></a></div></li></ul></div></nav>
+      <div class="reading-state"><span id="reading-label">开篇</span><div class="reading-track"><span id="reading-bar"></span></div></div>
+    </aside>
+    <main class="paper" id="article">
+      <header class="hero" id="top">
+        <p class="eyebrow">浏览器与性能<span> / </span>2025.01.07</p>
+        <h1>双键缓存：浏览器为什么要按站点隔离缓存</h1>
+
+        <p class="article-byline">Addy Osmani · 2025-01-07 · 机器辅助中文译文。<a href="https://addyosmani.com/blog/double-keyed-caching/" target="_blank" rel="noopener noreferrer">原文</a></p>
+
+      </header>
+      <div class="article-body"><blockquote>
+<p><strong>导读</strong>　同一个资源 URL 嵌入两个网站，第二次访问还能不能复用缓存？这个例子解释了按顶层站点隔离缓存的动机和代价。</p>
+</blockquote>
+<p>过去二十多年，我们一直按一套熟悉的缓存规则给网页提速。后来浏览器为了保护隐私，改变了缓存的划分方式。许多原本说得通的性能优化，也得重新看一遍。这个变化叫“双键缓存”，更广义的名字是“缓存分区”。下面从改了什么、为什么改，讲到网站要怎样适应。 <a href="https://developer.chrome.com/blog/http-cache-partitioning" target="_blank" rel="noopener noreferrer">〔1〕</a></p>
+<section class="chapter" data-section="缓存过去如何工作2020-年之前"><div class="section-head"><h2 id="缓存过去如何工作2020-年之前">缓存过去如何工作（2020 年之前）</h2>
+</div>
+<p>在传统模型中，浏览器为缓存资源维护一个简单的键值存储：</p>
+<pre><code>cache = {
+  &quot;https://cdn.example.com/jquery-3.6.0.min.js&quot;: resourceData,
+  &quot;https://fonts.googleapis.com/css?family=Roboto&quot;: resourceData
+}
+
+</code></pre>
+<p>这意味着，一旦用户访问从公共 CDN 加载 jQuery 的任何站点，随后访问使用相同 CDN 托管的 jQuery 的其他站点将立即获得缓存命中。该模型推动了“CDN 优先”方法的发展，这种方法在 2010 年代主导了 Web 开发。</p>
+<p>其优点非常引人注目：</p>
+<ul>
+<li>
+<p>通过跨站点资源共享减少带宽使用</p>
+</li>
+<li>
+<p>使用公共资源访问多个站点的用户可以获得更好的性能</p>
+</li>
+<li>
+<p>利用公共 CDN 降低托管成本</p>
+</li>
+<li>
+<p>通过缓存命中加快页面加载速度</p>
+</li>
+</ul>
+</section>
+<section class="chapter" data-section="隐私问题"><div class="section-head"><h2 id="隐私问题">隐私问题</h2>
+</div>
+<p>该模型虽然高效，但会泄露信息。考虑这些攻击向量：</p>
+<ul>
+<li>
+<p>缓存探测：站点 A 可以检查站点 B 的资源是否在缓存中，从而揭示浏览历史记录</p>
+</li>
+<li>
+<p>计时攻击：测量资源负载时间暴露的缓存状态</p>
+</li>
+<li>
+<p>跨站点跟踪：缓存的资源可以用作持久标识符</p>
+</li>
+</ul>
+</section>
+<section class="chapter" data-section="新模型双键缓存"><div class="section-head"><h2 id="新模型双键缓存">新模型：双键缓存</h2>
+</div>
+<p>双键缓存对浏览器存储和检索资源的方式带来了根本性的改变。浏览器现在不再仅使用资源 URL 作为缓存键，而是使用两条信息：发出请求的顶级站点和资源的 URL。让我们看一个例子。</p>
+<p>当 site-a.com 从 CDN 请求 jQuery 时，浏览器会创建一个 HTTP 缓存条目，该条目结合了 site-a.com（请求者）和完整资源 URL。稍后，当 site-b.com 请求完全相同的 jQuery 文件时，浏览器不会重用缓存的副本，而是创建一个全新的缓存条目，并将 site-b.com 作为密钥的一部分。这就是现代缓存条目的样子：</p>
+<pre><code>cache = {
+  {
+    topLevelSite: &quot;site-a.com&quot;,
+    resource: &quot;https://cdn.example.com/jquery-3.6.0.min.js&quot;
+  }: resourceData,
+  {
+    topLevelSite: &quot;site-b.com&quot;,
+    resource: &quot;https://cdn.example.com/jquery-3.6.0.min.js&quot;
+  }: resourceData
+}
+
+</code></pre>
+<p>这意味着即使是相同的资源也会为每个请求它们的站点单独缓存，从而有效地按请求站点的来源对缓存进行分区。虽然这可以防止跨站点跟踪和其他隐私问题，但这也意味着我们要存储同一资源的重复副本 - 这是安全性和效率之间的权衡。</p>
+</section>
+<section class="chapter" data-section="性能对缓存命中率的影响"><div class="section-head"><h2 id="性能对缓存命中率的影响">性能对缓存命中率的影响</h2>
+</div>
+<p>根据 Chrome 的实现数据，双键缓存大约会导致： <a href="https://developer.chrome.com/blog/http-cache-partitioning/?utm_source=chatgpt.com#what_is_the_impact_of_this_behavioral_change" target="_blank" rel="noopener noreferrer">〔2〕</a></p>
+<ul>
+<li>
+<p>整体缓存未命中率增加 3.6%</p>
+</li>
+<li>
+<p>从网络加载的字节数增加 4%</p>
+</li>
+<li>
+<p>对首次内容绘制 (FCP) 产生 0.3% 的影响</p>
+</li>
+</ul>
+<p>虽然这些数字可能看起来不大，但它们的影响因资源类型和使用模式而异。</p>
+<p>虽然双密钥缓存会带来一些性能开销，但重要的是要了解这些影响被视为增强安全性和隐私保护的必要权衡。该机制有助于防止各种安全漏洞：</p>
+<ul>
+<li>
+<p>防止可能暴露用户浏览历史记录的定时攻击</p>
+</li>
+<li>
+<p>通过基于缓存的指纹识别防止跨站点跟踪</p>
+</li>
+<li>
+<p>缓解利用共享缓存状态的旁道攻击</p>
+</li>
+<li>
+<p>增强对跨站搜索攻击的抵抗力</p>
+</li>
+</ul>
+<p>尽管理解和优化这些影响仍然至关重要，但这些安全优势证明了性能成本的合理性。</p>
+<h3 id="网络带宽影响">网络带宽影响</h3>
+<p>增加的缓存未命中率直接转化为额外的网络请求。对于典型的 Web 资源，影响包括：</p>
+<h4 id="共享库">共享库</h4>
+<ul>
+<li>
+<p>以前受益于跨站点缓存的流行 JavaScript 库现在需要单独下载</p>
+</li>
+<li>
+<p>CDN 托管的框架（如 jQuery 或 React）面临着减少缓存的好处</p>
+</li>
+<li>
+<p>每个顶级站点都维护自己的副本，从而增加总体带宽使用量</p>
+</li>
+</ul>
+<h4 id="网页字体">网页字体</h4>
+<ul>
+<li>
+<p>来自 Google Fonts 等服务的常见字体需要多次下载</p>
+</li>
+<li>
+<p>跨多个域使用共享字体资源的组织面临着带宽成本的增加</p>
+</li>
+<li>
+<p>字体加载性能变得更加依赖于网络条件</p>
+</li>
+</ul>
+<h4 id="资源丰富">资源丰富</h4>
+<ul>
+<li>
+<p>机器学习模型和其他大型资源面临最重大的影响</p>
+</li>
+<li>
+<p>兆字节范围内的资源现在可能需要多次下载</p>
+</li>
+<li>
+<p>对于跨多个域提供大量资源的组织来说，CDN 成本可能会大幅增加</p>
+</li>
+</ul>
+<p>这些平均值隐藏了显著的异常值。一些现实世界的例子：</p>
+<h3 id="企业saas套件">企业SaaS套件</h3>
+<pre><code>// Before: One cache entry
+cdn.company.com/shared-lib.js → 2.5MB
+
+// After: Multiple entries
+{crm.company.com, cdn.company.com/shared-lib.js} → 2.5MB
+{mail.company.com, cdn.company.com/shared-lib.js} → 2.5MB
+{docs.company.com, cdn.company.com/shared-lib.js} → 2.5MB
+
+// Result: 7.5MB total cache usage
+
+</code></pre>
+<h3 id="流行的cdn框架">流行的CDN框架</h3>
+<pre><code>// Before
+unpkg.com/react@18.2.0 cached once → 118KB
+
+// After
+{site1.com, unpkg.com/react@18.2.0} → 118KB
+{site2.com, unpkg.com/react@18.2.0} → 118KB
+{site3.com, unpkg.com/react@18.2.0} → 118KB
+
+</code></pre>
+<h3 id="常见的-react-依赖项">常见的 React 依赖项</h3>
+<p>流行的 React 库也受到类似的影响：</p>
+<pre><code>// Material-UI
+{
+    app_domain: &quot;myapp.com&quot;,
+    resource: &quot;unpkg.com/@mui/material@5.14.0/umd/material-ui.production.min.js&quot;
+}
+
+// React Router
+{
+    app_domain: &quot;myapp.com&quot;,
+    resource: &quot;unpkg.com/react-router@6.14.0/umd/react-router.production.min.js&quot;
+}
+
+// Redux
+{
+    app_domain: &quot;myapp.com&quot;,
+    resource: &quot;unpkg.com/redux@4.2.1/dist/redux.min.js&quot;
+}
+
+</code></pre>
+<h3 id="微前端影响">微前端影响</h3>
+<p>对于 React 微前端来说，影响尤其显著：</p>
+<pre><code>// Main Shell Application (shell.company.com)
+{
+    app_domain: &quot;shell.company.com&quot;,
+    resources: [
+        &quot;unpkg.com/react@18.2.0/umd/react.production.min.js&quot;,
+        &quot;unpkg.com/react-dom@18.2.0/umd/react-dom.production.min.js&quot;
+    ]
+}
+
+// MicroFrontend 1 (app1.company.com)
+{
+    app_domain: &quot;app1.company.com&quot;,
+    resources: [
+        &quot;unpkg.com/react@18.2.0/umd/react.production.min.js&quot;,
+        &quot;unpkg.com/react-dom@18.2.0/umd/react-dom.production.min.js&quot;
+    ]
+}
+
+// Result: Duplicate downloads of React for each micro-frontend
+
+</code></pre>
+</section>
+<section class="chapter" data-section="性能影响示例"><div class="section-head"><h2 id="性能影响示例">性能影响示例</h2>
+</div>
+<h3 id="典型的-react-应用程序包">典型的 React 应用程序包</h3>
+<p>让我们看一下常见的 React 应用程序设置：</p>
+<pre><code>// Bundle Sizes
+const commonDependencies = {
+    react: &quot;118 KB&quot;,
+    reactDom: &quot;1.1 MB&quot;,
+    materialUI: &quot;469 KB&quot;,
+    reactRouter: &quot;27 KB&quot;,
+    redux: &quot;22 KB&quot;
+};
+
+// Total per domain: ~1.7 MB
+
+</code></pre>
+<p>对于多个子域或微前端，每个域都需要在缓存中拥有自己的副本。</p>
+<h3 id="共享组件库">共享组件库</h3>
+<p>对于拥有共享 React 组件库的组织：</p>
+<pre><code>// Shared UI Library
+{
+    size: &quot;2.5 MB&quot;,
+    domains: [
+        &quot;main-app.company.com&quot;,
+        &quot;dashboard.company.com&quot;,
+        &quot;admin.company.com&quot;
+    ],
+    totalCacheSize: &quot;7.5 MB&quot; // 2.5 MB × 3 domains
+}
+
+</code></pre>
+</section>
+<section class="chapter" data-section="实际意义"><div class="section-head"><h2 id="实际意义">实际意义</h2>
+</div>
+<h3 id="cdn-经济学已经改变">CDN 经济学已经改变</h3>
+<ul>
+<li>
+<p>需要重新审视“使用公共 CDN”建议</p>
+</li>
+<li>
+<p>自托管现在可能更节省带宽</p>
+</li>
+<li>
+<p>由于缓存命中率降低，CDN 成本可能会增加</p>
+</li>
+</ul>
+<h3 id="领域策略更重要">领域策略更重要</h3>
+<ul>
+<li>
+<p>每个子域现在维护单独的缓存</p>
+</li>
+<li>
+<p>域整合具有性能优势</p>
+</li>
+<li>
+<p>考虑与源站对齐的 CDN 域</p>
+</li>
+</ul>
+<h3 id="捆绑策略需要更新">捆绑策略需要更新</h3>
+<ul>
+<li>
+<p>较小的、集中的包可能比共享块更好</p>
+</li>
+<li>
+<p>代码分割边界应与域边界对齐</p>
+</li>
+<li>
+<p>资源优先级变得更加重要</p>
+</li>
+</ul>
+</section>
+<section class="chapter" data-section="适应策略"><div class="section-head"><h2 id="适应策略">适应策略</h2>
+</div>
+<h3 id="领域整合">领域整合</h3>
+<p>而不是：</p>
+<pre><code>assets1.company.com/lib.js
+assets2.company.com/lib.js
+
+</code></pre>
+<p>考虑：</p>
+<pre><code>static.company.com/app1/lib.js
+static.company.com/app2/lib.js
+
+</code></pre>
+<pre><code>// Instead of:
+const domains = [
+    'app1.company.com/static/js/react.js',
+    'app2.company.com/static/js/react.js'
+];
+
+// Consider:
+const consolidatedDomain = 'static.company.com/js/react.js';
+
+</code></pre>
+<p>模块联盟：</p>
+<pre><code>// webpack.config.js
+module.exports = {
+    plugins: [
+        new ModuleFederationPlugin({
+            name: 'host',
+            filename: 'remoteEntry.js',
+            remotes: {
+                app1: 'app1@http://static.company.com/app1/remoteEntry.js',
+                app2: 'app2@http://static.company.com/app2/remoteEntry.js'
+            },
+            shared: {
+                react: { singleton: true },
+                'react-dom': { singleton: true }
+            }
+        })
+    ]
+};
+
+</code></pre>
+<h3 id="智能资源加载">智能资源加载</h3>
+<pre><code>// Before: Rely on cache
+&lt;script src=&quot;https://unpkg.com/react@18.2.0&quot;&gt;&lt;/script&gt;
+
+// After: Self-host critical resources
+&lt;script src=&quot;/vendor/react-18.2.0.min.js&quot;&gt;&lt;/script&gt;
+
+</code></pre>
+</section>
+<section class="chapter" data-section="浏览器变体"><div class="section-head"><h2 id="浏览器变体">浏览器变体</h2>
+</div>
+<p>不同的浏览器实现缓存分区的方式不同：</p>
+<ul>
+<li>
+<p>Chrome：使用顶级站点+框架站点</p>
+</li>
+<li>
+<p>Safari：使用顶级 eTLD+1</p>
+</li>
+<li>
+<p>Firefox：规划顶级方案://eTLD+1</p>
+</li>
+</ul>
+<p>这意味着性能影响因浏览器而异。 Safari 于 2013 年实施的方法是最激进的。</p>
+</section>
+<section class="chapter" data-section="建议"><div class="section-head"><h2 id="建议">建议</h2>
+</div>
+<h3 id="立即行动">立即行动</h3>
+<ul>
+<li>
+<p>审核你的域名策略</p>
+</li>
+<li>
+<p>测量实际缓存命中率</p>
+</li>
+<li>
+<p>考虑自托管关键资源</p>
+</li>
+</ul>
+<h3 id="架构更新">架构更新</h3>
+<ul>
+<li>
+<p>将束边界与域边界对齐</p>
+</li>
+<li>
+<p>实施稳健的性能监控</p>
+</li>
+<li>
+<p>有策略地使用资源提示</p>
+</li>
+</ul>
+<h3 id="长期规划">长期规划</h3>
+<ul>
+<li>
+<p>在架构决策中考虑缓存分区</p>
+</li>
+<li>
+<p>规划增加的带宽成本</p>
+</li>
+</ul>
+</section>
+<section class="chapter" data-section="对于知名资源我们是否需要特别考虑"><div class="section-head"><h2 id="对于知名资源我们是否需要特别考虑">对于知名资源我们是否需要特别考虑？</h2>
+</div>
+<p>Web 平台可能需要考虑是否有新颖的解决方案可以保护隐私，同时还可以为“众所周知”的大型资源提供更好的跨原始资源缓存。我想到的是客户端人工智能模型，其大小适中到非常大。对客户端机器学习应用程序的影响值得特别关注：</p>
+<h3 id="模型加载">模型加载</h3>
+<ul>
+<li>
+<p>增加了跨不同来源访问的模型的加载时间</p>
+</li>
+<li>
+<p>模型分发的带宽成本更高</p>
+</li>
+<li>
+<p>对应用程序初始化时间的潜在影响</p>
+</li>
+</ul>
+<h3 id="优化方法">优化方法</h3>
+<ul>
+<li>
+<p>模型分割和渐进加载</p>
+</li>
+<li>
+<p>利用具有差异更新的共享基础模型</p>
+</li>
+<li>
+<p>应用层模型缓存策略的实现</p>
+</li>
+</ul>
+<p>虽然我不会在这里详细介绍探索解决方案的历史努力（例如 Web 捆绑、缓存透明性），但我确实认为这是一个值得在提到的模式之外进行更多思考的问题。</p>
+</section>
+<section class="chapter" data-section="前进之路"><div class="section-head"><h2 id="前进之路">前进之路</h2>
+</div>
+<p>缓存分区代表了网络隐私方面的必要演变，但它带来了实际的性能成本。解决方案不是对抗这些变化，而是相应地调整我们的架构和优化策略。</p>
+<p>Web 平台不断发展，新的 API 和模式将会出现，以帮助平衡隐私与性能。在那之前，仔细的域策略和资源管理仍然是我们在这个新环境中优化性能的最佳工具。</p>
+<p>共享公共 CDN 的时代可能即将结束，但网络的适应和发展能力仍在继续。一如既往，测量、优化并适应你的特定用例。</p>
+<p><a href="/blog/addy-osmani/">回到 Addy Osmani 中文阅读目录</a></p>
+</section></div>
+      <footer class="article-footer"><a href="/blog/">← 博客目录</a><a href="#top">回到开头 ↑</a></footer>
+    </main>
+  </div>
+  <button type="button" class="mobile-menu" aria-controls="contents" aria-expanded="false">目录</button>
+  <div class="contents-backdrop" hidden></div>
+  <script>(() => {
+  const $ = (selector) => document.querySelector(selector);
+  const read = (key) => { try { return JSON.parse(localStorage.getItem(key)); } catch { return null; } };
+  const save = (key, value) => { try { localStorage.setItem(key, JSON.stringify(value)); } catch {} };
+
+  const chapters = [...document.querySelectorAll('.toc-chapter')];
+  const links = new Map([...document.querySelectorAll('.toc-scroll a')].map(a => [decodeURIComponent(a.hash.slice(1)), a]));
+  const headings = [...document.querySelectorAll('.article-body h2[id], .article-body h3[id]')];
+  const scroller = $('.toc-scroll');
+  const filterInput = $('#toc-filter');
+  let positions = [], activeId = '', activeChapter = '', ticking = false;
+  let fontSize = Number(read('ai-learning-font-size')) || (innerWidth < 520 ? 16 : 17);
+  const progressKey = 'ai-learning-position:' + document.body.dataset.article;
+  const savedPosition = read(progressKey);
+
+  function expand(chapter, open) {
+    const children = chapter.querySelector('.toc-children');
+    if (!children) return;
+    children.hidden = !open;
+    chapter.querySelector('.toc-toggle').setAttribute('aria-expanded', String(open));
+  }
+  function closeMenu() {
+    document.body.classList.remove('toc-open');
+    $('.mobile-menu').setAttribute('aria-expanded', 'false');
+    $('.contents-backdrop').hidden = true;
+  }
+  $('.mobile-menu').addEventListener('click', () => {
+    document.body.classList.add('toc-open');
+    $('.mobile-menu').setAttribute('aria-expanded', 'true');
+    $('.contents-backdrop').hidden = false;
+    filterInput.focus();
+  });
+  $('.close-contents').addEventListener('click', closeMenu);
+  $('.contents-backdrop').addEventListener('click', closeMenu);
+  addEventListener('keydown', event => { if (event.key === 'Escape') closeMenu(); });
+  for (const chapter of chapters) {
+    chapter.querySelector('.toc-toggle')?.addEventListener('click', () => {
+      expand(chapter, chapter.querySelector('.toc-children').hidden);
+    });
+  }
+  scroller.addEventListener('click', event => {
+    if (event.target.closest('a')) closeMenu();
+  });
+
+  function measure() {
+    positions = headings.map(h => ({ id: h.id, y: h.getBoundingClientRect().top + scrollY, chapter: h.closest('.chapter')?.dataset.section }));
+    update();
+  }
+  function ensureVisible(link) {
+    if (!link || innerWidth <= 820) return;
+    const box = link.getBoundingClientRect(), frame = scroller.getBoundingClientRect();
+    if (box.top < frame.top + 8) scroller.scrollTop -= frame.top + 8 - box.top;
+    else if (box.bottom > frame.bottom - 12) scroller.scrollTop += box.bottom - frame.bottom + 12;
+  }
+  function update() {
+    ticking = false;
+    if (innerWidth > 820) {
+      const top = $('#contents').getBoundingClientRect().top;
+      $('#contents').style.maxHeight = Math.max(240, innerHeight - Math.max(26, top) - 24) + 'px';
+    } else {
+      $('#contents').style.removeProperty('max-height');
+    }
+    if (!positions.length) return;
+    let lo = 0, hi = positions.length - 1;
+    while (lo < hi) {
+      const mid = Math.ceil((lo + hi) / 2);
+      if (positions[mid].y <= scrollY + 100) lo = mid; else hi = mid - 1;
+    }
+    const current = positions[lo];
+    if (current.id !== activeId) {
+      links.get(activeId)?.removeAttribute('aria-current');
+      activeId = current.id;
+      links.get(activeId)?.setAttribute('aria-current', 'location');
+    }
+    if (current.chapter !== activeChapter && !filterInput.value) {
+      activeChapter = current.chapter;
+      for (const chapter of chapters) {
+        const isCurrent = chapter.dataset.section === activeChapter;
+        chapter.classList.toggle('is-current', isCurrent);
+        expand(chapter, isCurrent);
+      }
+      ensureVisible(links.get(activeId));
+    }
+    const progress = Math.min(100, Math.round(100 * scrollY / Math.max(1, document.documentElement.scrollHeight - innerHeight)));
+    $('#reading-label').textContent = progress < 1 ? '开篇' : `已读 ${progress}%`;
+    $('#reading-bar').style.width = progress + '%';
+  }
+  filterInput.addEventListener('input', () => {
+    const query = filterInput.value.trim().toLocaleLowerCase();
+    for (const chapter of chapters) {
+      const main = chapter.querySelector('.toc-row a');
+      const mainMatch = main.textContent.toLocaleLowerCase().includes(query);
+      let anyChild = false;
+      for (const child of chapter.querySelectorAll('.toc-children li')) {
+        const match = !query || mainMatch || child.textContent.toLocaleLowerCase().includes(query);
+        child.hidden = !match;
+        anyChild ||= match;
+      }
+      chapter.hidden = !!query && !mainMatch && !anyChild;
+      expand(chapter, !!query || chapter.dataset.section === activeChapter);
+    }
+    for (const group of document.querySelectorAll('.toc-group')) {
+      group.hidden = ![...group.querySelectorAll('.toc-chapter')].some(c => !c.hidden);
+    }
+  });
+
+  function setFont() {
+    fontSize = Math.max(15, Math.min(22, fontSize));
+    document.documentElement.style.setProperty('--body-size', fontSize + 'px');
+    $('#font-smaller').disabled = fontSize === 15;
+    $('#font-larger').disabled = fontSize === 22;
+    save('ai-learning-font-size', fontSize);
+    measure();
+  }
+  $('#font-smaller').addEventListener('click', () => { fontSize--; setFont(); });
+  $('#font-larger').addEventListener('click', () => { fontSize++; setFont(); });
+  setFont();
+  if (savedPosition?.id && savedPosition.progress > 1 && savedPosition.progress < 99 && document.getElementById(savedPosition.id)) {
+    $('#resume').hidden = false;
+    $('#resume').addEventListener('click', () => {
+      location.hash = savedPosition.id;
+      $('#resume').hidden = true;
+    });
+  }
+  function savePosition() {
+    if (!activeId) return;
+    save(progressKey, { id: activeId, progress: Math.round(100 * scrollY / Math.max(1, document.documentElement.scrollHeight - innerHeight)) });
+  }
+  addEventListener('scroll', () => { if (!ticking) { ticking = true; requestAnimationFrame(update); } }, { passive: true });
+  addEventListener('resize', measure);
+  addEventListener('load', measure);
+  addEventListener('pagehide', savePosition);
+  document.addEventListener('visibilitychange', () => { if (document.hidden) savePosition(); });
+  let saveTimer;
+  addEventListener('scroll', () => { clearTimeout(saveTimer); saveTimer = setTimeout(savePosition, 350); }, { passive: true });
+  for (const image of document.images) image.addEventListener('load', measure);
+  for (const details of document.querySelectorAll('details')) details.addEventListener('toggle', measure);
+  $('#print').addEventListener('click', () => window.print());
+  let printDetails = [];
+  addEventListener('beforeprint', () => { printDetails = [...document.querySelectorAll('details:not([open])')]; printDetails.forEach(d => { d.open = true; }); });
+  addEventListener('afterprint', () => { printDetails.forEach(d => { d.open = false; }); measure(); });
+})();
+</script>
+</body>
+</html>

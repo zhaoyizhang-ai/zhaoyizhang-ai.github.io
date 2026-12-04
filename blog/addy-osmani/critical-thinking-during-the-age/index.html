@@ -1,0 +1,479 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <meta name="color-scheme" content="light">
+  <meta name="generator" content="AI 学习 · 本地阅读模板">
+  <link rel="icon" href="data:,">
+  <title>AI 时代的批判性思考 · AI 学习</title>
+  <style>:root {
+  --bg: #ede9e1;
+  --paper: #fcfaf5;
+  --ink: #292a28;
+  --muted: #74756e;
+  --line: #dedbd1;
+  --accent: #923c2b;
+  --link: #316886;
+  --code: #f1eee6;
+  --body-size: 17px;
+  --body: system-ui, -apple-system, "PingFang SC", "Microsoft YaHei", sans-serif;
+  --serif: "Songti SC", "STSong", Georgia, serif;
+  --mono: "SFMono-Regular", Consolas, "Liberation Mono", monospace;
+}
+* { box-sizing: border-box; }
+html { scroll-behavior: smooth; scroll-padding-top: 32px; }
+body { margin: 0; background: var(--bg); color: var(--ink); font: var(--body-size)/1.75 var(--body); -webkit-font-smoothing: antialiased; }
+a { color: var(--link); text-underline-offset: 4px; }
+a:hover { color: var(--accent); }
+button, input { font: inherit; }
+button { cursor: pointer; }
+button, a, input, summary { -webkit-tap-highlight-color: transparent; }
+:focus-visible { outline: 2px solid #8da7af; outline-offset: 4px; }
+::selection { background: #e2dfcb; }
+[hidden] { display: none !important; }
+.sr-only { position: absolute; width: 1px; height: 1px; padding: 0; overflow: hidden; clip: rect(0,0,0,0); white-space: nowrap; }
+.skip-link { position: fixed; top: -100px; left: 20px; z-index: 20; background: var(--paper); padding: 10px; }
+.skip-link:focus { top: 10px; }
+.topbar { max-width: 1280px; margin: auto; padding: 17px 32px 15px; display: flex; align-items: center; justify-content: space-between; gap: 20px; border-bottom: 1px solid #d8d4ca; font-size: 12px; }
+.brand { color: var(--ink); font-weight: 650; letter-spacing: 1px; text-decoration: none; }
+.brand-separator { color: #bab6aa; padding: 0 16px; font-weight: 400; }
+.brand-context, .library-count { color: var(--muted); font-weight: 400; letter-spacing: .5px; }
+.toolbar { display: flex; align-items: center; gap: 24px; }
+.font-controls { display: flex; gap: 13px; }
+.quiet-button { padding: 3px 0; border: 0; background: none; color: var(--muted); font-size: 12px; }
+.quiet-button:hover { color: var(--accent); }
+.layout { display: grid; grid-template-columns: 220px minmax(0,1fr); gap: 28px; max-width: 1280px; margin: auto; padding: 26px 32px 56px; align-items: start; }
+.contents { position: sticky; top: 26px; min-width: 0; max-height: calc(100dvh - 52px); display: flex; flex-direction: column; padding: 8px 0; }
+.contents-heading { font-size: 11px; color: var(--accent); letter-spacing: 2px; display: flex; justify-content: space-between; margin: 0 0 10px; }
+.toc-filter-label { margin: 0 12px 10px 0; }
+input[type="search"] { appearance: none; min-width: 0; border: 0; border-bottom: 1px solid var(--line); background: transparent; color: var(--ink); padding: 6px 0; border-radius: 0; font-size: 12px; }
+input::placeholder { color: #94938a; }
+#toc-filter { width: 100%; }
+.toc-scroll { overflow: auto; min-height: 0; padding: 0 9px 12px 0; scrollbar-width: thin; scrollbar-color: #cbc7ba transparent; overscroll-behavior: contain; }
+.toc-group-label { font-size: 10px; letter-spacing: 1px; color: #878276; margin: 16px 0 6px 11px; }
+.toc-group-label:first-child { margin-top: 0; }
+.toc-list, .toc-children { list-style: none; padding: 0; margin: 0; }
+.toc-row { display: flex; align-items: center; border-left: 1px solid var(--line); }
+.toc-row > a { min-width: 0; flex: 1; display: grid; grid-template-columns: 23px 1fr; gap: 5px; color: var(--muted); text-decoration: none; padding: 5px 0 5px 10px; font-size: 13px; line-height: 1.55; }
+.toc-number { font: 10px/2 var(--mono); color: #a49e90; padding-top: 1px; }
+.toc-row:hover > a, .toc-chapter.is-current > .toc-row > a { color: var(--accent); }
+.toc-chapter.is-current > .toc-row { border-left: 2px solid var(--accent); background: #8f493a05; }
+.toc-chapter.is-current .toc-number { color: var(--accent); }
+.toc-toggle { flex: none; width: 23px; height: 25px; border: none; background: transparent; color: #aaa394; font: 14px/1 var(--body); padding: 0; }
+.toc-toggle[aria-expanded="true"] { transform: rotate(90deg); }
+.toc-children { padding: 2px 0 6px 38px; }
+.toc-children a { display: block; color: var(--muted); padding: 4px 0 4px 8px; border-left: 1px solid #dedbd1; text-decoration: none; font-size: 12px; line-height: 1.5; }
+.toc-children a:hover, .toc-children a[aria-current] { color: var(--accent); border-left-color: var(--accent); }
+.reading-state { padding: 13px 13px 0 10px; color: #999587; font: 10px/1.7 var(--body); }
+.reading-track { height: 1px; background: #dcd7cc; margin-top: 6px; }
+#reading-bar { display: block; height: 1px; width: 0; background: var(--accent); transition: width .12s; }
+.paper { min-width: 0; padding: 36px 50px; background: var(--paper); border: 1px solid #e0dcd2; box-shadow: 0 8px 35px #37332905; }
+.hero { margin-bottom: 26px; }
+.eyebrow { margin: 0 0 13px; color: var(--accent); font-size: 11px; letter-spacing: 1.5px; font-weight: 650; }
+.eyebrow span { color: #b9ab9d; padding: 0 6px; }
+.hero h1 { font: 600 42px/1.32 var(--serif); letter-spacing: -1px; margin: 0; text-wrap: balance; }
+.subtitle { font: 22px/1.6 var(--serif); color: var(--muted); margin: 10px 0 0; }
+.article-byline { margin: 12px 0 0; color: var(--muted); font-size: 13px; }
+.article-body > blockquote:first-child { margin: 0 0 24px; padding: 2px 0 2px 16px; border-left: 3px solid #aaa493; color: #595950; }
+.article-body > blockquote:first-child strong { font-size: .9em; }
+.source-note { margin-top: 15px; font-size: 12px; color: var(--muted); }
+.source-note summary { width: fit-content; cursor: pointer; color: #93877b; }
+.source-note blockquote { margin: 12px 0 0; padding: 2px 0 2px 15px; border-left: 1px solid var(--line); font-size: 13px; }
+.source-note p { margin: 5px 0; }
+.chapter { padding-top: 24px; border-top: 1px solid var(--line); margin-top: 28px; }
+.chapter:first-child { margin-top: 0; }
+.section-head { display: flex; gap: 12px; align-items: baseline; margin-bottom: 12px; }
+.section-number { flex: none; color: var(--accent); font: 500 14px/1.3 var(--mono); white-space: nowrap; }
+.section-head h2 { min-width: 0; font: 600 27px/1.5 var(--serif); letter-spacing: -.4px; margin: 0; text-wrap: pretty; }
+.article-body h3 { font-size: 19px; font-weight: 650; line-height: 1.6; margin: 24px 0 9px; }
+.section-head + h3 { margin-top: 14px; }
+.article-body h4 { font-size: 17px; font-weight: 650; line-height: 1.65; margin: 20px 0 8px; }
+.article-body h5 { font-size: 15px; line-height: 1.65; margin: 18px 0 8px; }
+:is(h1,h2,h3,h4,h5,h6) { scroll-margin-top: 32px; }
+.article-body p { margin: 10px 0; }
+.article-body strong { font-weight: 650; }
+.article-body ul, .article-body ol { padding-left: 24px; margin: 12px 0; }
+.article-body li { margin: 3px 0; padding-left: 2px; }
+.article-body li p { margin: 4px 0; }
+.article-body blockquote { margin: 16px 0; border-left: 2px solid #b9b7a5; padding: 2px 0 2px 16px; color: #4d564f; }
+.article-body blockquote p { margin: 5px 0; }
+.article-body hr { border: 0; border-top: 1px solid var(--line); margin: 22px 0; }
+code { font: .85em/1.65 var(--mono); background: var(--code); padding: 2px 5px; border-radius: 3px; overflow-wrap: anywhere; }
+pre { background: var(--code); border: 1px solid #e5e1d7; margin: 14px 0; padding: 14px 18px; font: 13px/1.7 var(--mono); overflow: auto; tab-size: 4; }
+pre code { padding: 0; background: none; font: inherit; border-radius: 0; overflow-wrap: normal; }
+.table-wrap { overflow-x: auto; max-width: 100%; margin: 18px 0; scrollbar-width: thin; }
+table { border-collapse: collapse; width: 100%; font-size: 13px; line-height: 1.7; }
+th { text-align: left; padding: 9px 10px; background: #f1eee5; font-weight: 600; border-bottom: 1px solid #d0cbbd; white-space: nowrap; }
+td { padding: 9px 10px; border-bottom: 1px solid var(--line); vertical-align: top; min-width: 90px; }
+td code, th code { font-size: 12px; background: none; padding: 0; }
+td:first-child { color: #5c554b; }
+table.wide-table { min-width: 780px; }
+.article-body img { display: block; max-width: 100%; height: auto; margin: 18px auto; }
+.article-body mjx-container[display="true"] { display: block; overflow-x: auto; overflow-y: hidden; padding: 3px 2px; margin: 12px 0 !important; }
+.article-body mjx-container { max-width: 100%; }
+.article-footer { display: flex; justify-content: space-between; border-top: 1px solid var(--line); padding-top: 23px; margin-top: 48px; font-size: 12px; }
+.article-footer a { color: var(--muted); text-decoration: none; }
+.mobile-menu, .close-contents { display: none; }
+.library-layout { padding-top: 30px; }
+.library-paper { min-height: 420px; padding-bottom: 44px; }
+.library-hero { margin-bottom: 32px; }
+.library-hero h1 { font-size: 42px; }
+.library-categories { padding-top: 13px; }
+.category-button { text-align: left; border: 0; border-left: 1px solid var(--line); background: none; padding: 9px 15px; color: var(--muted); font-size: 13px; display: flex; justify-content: space-between; width: 100%; }
+.category-button span { font: 10px/2 var(--mono); color: #a29b8c; }
+.category-button[aria-pressed="true"] { color: var(--accent); border-left-color: var(--accent); }
+.library-list-head { display: flex; justify-content: space-between; gap: 22px; align-items: center; border-bottom: 1px solid var(--line); padding-bottom: 12px; }
+.library-list-head h2 { margin: 0; font-size: 12px; font-weight: 500; letter-spacing: 1px; color: var(--muted); }
+.library-list-head input { border-bottom: 0; width: 160px; }
+.library-entry { display: grid; grid-template-columns: 28px minmax(0,1fr) 86px; gap: 17px; padding: 20px 0; border-bottom: 1px solid var(--line); }
+.entry-number { color: #a59b8b; font: 11px/2 var(--mono); padding-top: 6px; }
+.entry-title { font: 600 24px/1.5 var(--serif); margin: 0; }
+.entry-title a { color: var(--ink); text-decoration: none; }
+.entry-title a:hover { color: var(--accent); }
+.entry-subtitle { font-size: 13px; line-height: 1.7; color: var(--muted); margin: 6px 0 0; }
+.entry-date { color: #918b7f; font: 10px/2 var(--mono); padding-top: 7px; text-align: right; }
+.empty-message { color: var(--muted); font-size: 14px; padding: 25px 0; }
+@media(min-width:1450px) {
+  .layout, .topbar { max-width: 1300px; }
+  .layout { grid-template-columns: 224px minmax(0,1fr); gap: 32px; }
+  .paper { padding: 38px 56px; }
+  .hero h1 { font-size: 44px; }
+}
+@media(max-width:1100px) {
+  .layout { grid-template-columns: 200px minmax(0,1fr); padding: 22px 24px 44px; gap: 22px; }
+  .paper { padding: 30px 32px; }
+  .topbar { padding-right: 24px; padding-left: 24px; }
+  .hero h1 { font-size: 35px; }
+  .toc-row > a { font-size: 12px; }
+  .section-head h2 { font-size: 25px; }
+}
+@media(max-width:820px) {
+  .layout { display: block; padding: 20px 22px 44px; }
+  .paper { padding: 32px; }
+  .contents:not(.library-categories) { display: none; }
+  .toc-open .contents:not(.library-categories) { display: flex; position: fixed; inset: 0 auto 0 0; width: min(320px,85vw); max-height: 100dvh; z-index: 40; background: var(--paper); padding: 26px 20px; }
+  .toc-open { overflow: hidden; }
+  .contents-backdrop { position: fixed; inset: 0; z-index: 35; background: #25271f50; }
+  .close-contents { display: block; }
+  .mobile-menu { display: block; position: fixed; bottom: 20px; right: 20px; z-index: 30; border: 1px solid #c5bcaa; background: var(--paper); color: var(--accent); border-radius: 3px; padding: 9px 17px; font-size: 13px; box-shadow: 0 3px 16px #302a1812; }
+  .library-categories { position: static; flex-direction: row; gap: 18px; margin: 0 0 20px; padding: 0; }
+  .library-categories .contents-heading { display: none; }
+  .category-button { width: auto; border: 0; border-bottom: 1px solid transparent; padding: 3px 0; gap: 10px; }
+  .category-button[aria-pressed="true"] { border-bottom-color: var(--accent); }
+  .library-hero { margin-bottom: 28px; }
+}
+@media(max-width:520px) {
+  :root { --body-size: 16px; }
+  .topbar { padding: 17px 18px 15px; }
+  .toolbar { gap: 15px; }
+  .brand-separator { padding: 0 8px; }
+  .resume-button { display: none; }
+  .layout { padding: 14px 11px 35px; }
+  .paper { padding: 24px 22px; }
+  .hero h1 { font-size: 32px; }
+  .subtitle { font-size: 20px; }
+  .eyebrow { font-size: 10px; margin-bottom: 13px; }
+  .section-head { display: block; }
+  .section-number { display: block; margin-bottom: 6px; }
+  .section-head h2 { font-size: 24px; }
+  .chapter { margin-top: 24px; padding-top: 22px; }
+  .article-body h3 { font-size: 18px; }
+  pre { padding: 12px 14px; font-size: 11px; }
+  table { font-size: 12px; }
+  .article-body mjx-container { font-size: 95% !important; }
+  .library-entry { grid-template-columns: 20px minmax(0,1fr); gap: 11px; }
+  .entry-date { grid-column: 2; padding-top: 0; text-align: left; }
+  .entry-title { font-size: 22px; }
+  .library-list-head input { width: 125px; }
+  .library-categories { margin-left: 8px; }
+}
+@media(prefers-reduced-motion:reduce) { html { scroll-behavior: auto; } * { transition: none !important; } }
+@media print {
+  @page { size: A4; margin: 18mm; }
+  body { background: white; font-size: 11pt; line-height: 1.75; }
+  .topbar, .contents, .mobile-menu, .contents-backdrop, .article-footer, .skip-link { display: none !important; }
+  .layout { display: block; max-width: none; margin: 0; padding: 0; }
+  .paper { padding: 0; border: 0; box-shadow: none; background: white; }
+  .hero h1 { font-size: 29pt; }
+  .subtitle { font-size: 16pt; }
+  .section-head h2 { font-size: 18pt; }
+  .article-body h3 { font-size: 13pt; }
+  .chapter { margin-top: 26pt; padding-top: 20pt; }
+  pre { white-space: pre-wrap; overflow: visible; font-size: 8pt; }
+  p { orphans: 3; widows: 3; }
+  :is(h2,h3,h4) { break-after: avoid; }
+  tr, mjx-container, blockquote { break-inside: avoid; }
+  .table-wrap { overflow: visible; }
+  table, table.wide-table { min-width: 0; font-size: 8.5pt; }
+  td, th { min-width: 0; padding: 6pt; }
+}
+</style>
+</head>
+<body data-page="article" data-article="Addy Osmani/AI 时代的批判性思考.md">
+  <a class="skip-link" href="#article">跳到正文</a>
+  <header class="topbar">
+    <a class="brand" href="/blog/">中文阅读<span class="brand-separator">/</span><span class="brand-context">学习与判断</span></a>
+    <div class="toolbar">
+      <button type="button" class="quiet-button resume-button" id="resume" hidden>继续阅读</button>
+      <div class="font-controls" aria-label="正文字号">
+        <button type="button" class="quiet-button" id="font-smaller" aria-label="缩小正文字号">A−</button>
+        <button type="button" class="quiet-button" id="font-larger" aria-label="增大正文字号">A＋</button>
+      </div>
+      <button type="button" class="quiet-button" id="print">打印</button>
+    </div>
+  </header>
+  <div class="layout">
+    <aside class="contents" id="contents" aria-label="文章目录">
+      <div class="contents-heading"><span>本篇目录</span><button class="quiet-button close-contents" type="button" aria-label="关闭目录">关闭</button></div>
+      <label class="toc-filter-label"><span class="sr-only">筛选章节</span><input id="toc-filter" type="search" placeholder="筛选章节" autocomplete="off"></label>
+      <nav class="toc-scroll" aria-label="章节"><div class="toc-group"><ul class="toc-list"><li class="toc-chapter" data-section="谁让合适的人和观点参与进来"><div class="toc-row"><a href="#谁让合适的人和观点参与进来" title="谁：让合适的人和观点参与进来"><span class="toc-number">·</span><span>谁</span></a></div></li><li class="toc-chapter" data-section="内容定义真正的问题并收集证据"><div class="toc-row"><a href="#内容定义真正的问题并收集证据" title="内容：定义真正的问题并收集证据"><span class="toc-number">·</span><span>内容</span></a></div></li><li class="toc-chapter" data-section="其中考虑上下文和范围"><div class="toc-row"><a href="#其中考虑上下文和范围" title="其中：考虑上下文和范围"><span class="toc-number">·</span><span>其中</span></a></div></li><li class="toc-chapter" data-section="何时时机时间表以及何时深入研究"><div class="toc-row"><a href="#何时时机时间表以及何时深入研究" title="何时：时机、时间表以及何时深入研究"><span class="toc-number">·</span><span>何时</span></a></div></li><li class="toc-chapter" data-section="为什么质疑动机原因和理由"><div class="toc-row"><a href="#为什么质疑动机原因和理由" title="为什么：质疑动机、原因和理由"><span class="toc-number">·</span><span>为什么</span></a></div></li><li class="toc-chapter" data-section="如何严谨并清晰沟通"><div class="toc-row"><a href="#如何严谨并清晰沟通" title="如何：严谨并清晰沟通"><span class="toc-number">·</span><span>如何</span></a></div></li><li class="toc-chapter" data-section="结论"><div class="toc-row"><a href="#结论" title="结论"><span class="toc-number">·</span><span>结论</span></a></div></li></ul></div></nav>
+      <div class="reading-state"><span id="reading-label">开篇</span><div class="reading-track"><span id="reading-bar"></span></div></div>
+    </aside>
+    <main class="paper" id="article">
+      <header class="hero" id="top">
+        <p class="eyebrow">学习与判断<span> / </span>2025.11.21</p>
+        <h1>AI 时代的批判性思考</h1>
+        <p class="subtitle">何人、何事、何地、何时、为何、如何</p>
+        <p class="article-byline">Addy Osmani · 2025-11-21 · 机器辅助中文译文。<a href="https://addyo.substack.com/p/critical-thinking-during-the-age" target="_blank" rel="noopener noreferrer">原文</a></p>
+
+      </header>
+      <div class="article-body"><blockquote>
+<p><strong>导读</strong>　遇到一个流畅而可信的答案，怎样换角度提问、追查依据、回顾自己的推理？</p>
+</blockquote>
+<p>现在让 AI 写代码、想设计方案，甚至给一个看似合理的答案，都只要开口。越是这样，越需要有人问：我们提的问题对吗？回答依赖什么假设？我自己怎么判断？再强的自动化，也没替工程师把这几件事想完。</p>
+<p>下面借用六个朴素的问法：谁、什么、哪里、何时、为什么、怎么做。看看工程师和团队怎样把它们用到手头的实际决定上。</p>
+<p><img loading="lazy" decoding="async" src="/blog/media/de367f0d2e2e89716d.webp" alt="用谁、什么、哪里、何时、为什么、如何等问题从多个角度检查结论。"></p>
+<p><em>用谁、什么、哪里、何时、为什么、如何等问题从多个角度检查结论。</em></p>
+<p>tl;dr：人工智能增强团队的批判性思维清单</p>
+<p><strong>谁在下判断？</strong> AI 给的答案也要核实。</p>
+<p><strong>要解决什么？</strong> 动手之前，先把真正的问题说清楚。</p>
+<p>其中：上下文为王。在沙箱中有效的修复可能会在生产中崩溃。</p>
+<p>何时：知道何时使用快速启发式（分类）与深度分析（根本原因）。</p>
+<p>原因：使用“5 个为什么”技术来发现根本原因。</p>
+<p>方式：用证据和数据进行交流，而不仅仅是观点。</p>
+<p>我们将通过具体示例和常见陷阱，深入探讨每个问题类别如何应用于人工智能增强世界中的决策。目的是展示谦虚的好奇心和基于证据的推理如何使项目步入正轨并避免下游问题。</p>
+<section class="chapter" data-section="谁让合适的人和观点参与进来"><div class="section-head"><h2 id="谁让合适的人和观点参与进来">谁：让合适的人和观点参与进来</h2>
+</div>
+<p>谁参与定义或解决问题？在技​​术项目中，批判性思维首先要确定谁。</p>
+<p>这意味着了解利益相关者是谁（例如工程师、产品经理、用户、领域专家）并确保合适的人参与决策。例如，工程中的问题很少能够孤立地解决——它们会影响用户并且经常跨越多个团队。批判性思考者会问：我们应该咨询或通知谁？谁可能拥有相关专业知识或不同的观点？包容不同的观点至关重要。</p>
+<p>否则，团队就有可能陷入群体思维，即每个人都集中在同一个想法上，而不同意见则被压制。群体思维可以愚弄团队，让他们只验证他们一致的观点，而不质疑这些观点是否基于良好的数据或合理的假设。为了解决这个问题，有效的团队鼓励所有成员提出问题，甚至引入外部人士来获得新的视角。简而言之，谁在房间里（谁不在房间里）可以决定或破坏技术决策的客观性。</p>
+<p>我们应该听谁的——人类还是人工智能？在人工智能助手时代，我们还必须批判性地评估答案来自谁。它是大语言模型的输出还是经验丰富的同事的输出？人工智能可能会自信地提供听起来很权威的答案，但请记住它是一个统计引擎。谁“说”很重要。</p>
+<p>批判性思考者将人工智能的输出视为另一个需要检查的输入，而不是神谕。如果一个实体（比如人工智能）给我们一个听起来似乎合理的答案，我们人类的倾向是接受它，而不是深入挖掘。这种认知惰性并不新鲜——采取简单的、“听起来不错”的解决方案并继续执行是人类普遍的弱点。但在工程领域，盲目相信答案可能是危险的。如果人工智能代码助手建议代码片段或架构，请询问：谁撰写了此建议？人工智能真的理解我们的背景吗？将人工智能输出视为来自缺乏经验的实习生——验证一切。</p>
+<p>例如，如果 Cursor 提供了错误的代码修复，关键工程师将彻底审查该代码并进行测试，就像他们审查初级开发人员的工作一样。谁的问题提醒我们，无论人工智能是否参与，责任和理解都在于人类。</p>
+<p>谁负责，谁受到影响？最后，批判性思维意味着要意识到谁会受到技术决策的影响。发布快速而肮脏的修复程序可能会在短期内满足经理的要求，但以后谁来维护代码呢？如果系统出现故障，谁承担成本——是最终用户、待命工程师还是公司声誉？</p>
+<p>考虑到人类的影响是我们解决问题的现实依据。它培养谦逊的态度——认识到我们的决定会影响真实的人，而我们自己并不知道所有的答案。伟大的工程师和产品人员培养了这种谦逊的态度。他们知道总是有更多东西需要学习，而且没有人能够了解完整的情况。通过采取学习的态度和向同事提问，他们可以填补知识空白并尽早发现错误。</p>
+<p>实际上，这可能意味着后端开发人员会与前端团队成员（“此 API 更改是否会破坏移动应用程序？”）或寻求信息安全团队安全审查的开发人员仔细检查功能的影响，而不是假设“可能没问题”。简而言之，团队中的批判性思维是一种社会努力：当参与其中的人包括愿意互相质疑和自我质疑的人时，它就会蓬勃发展。</p>
+</section>
+<section class="chapter" data-section="内容定义真正的问题并收集证据"><div class="section-head"><h2 id="内容定义真正的问题并收集证据">内容：定义真正的问题并收集证据</h2>
+</div>
+<p>我们实际上想解决什么问题？这也许是最重要的问题。工程学中的一个典型陷阱是在没有确认某件事是否正确的情况下急于解决某件事。</p>
+<p>事实上，《哈佛商业评论》强调，预先严格定义问题可以确保我们应对正确的挑战并避免浪费精力。在实践中，这意味着需要花时间来澄清要求和成功标准。想象一个场景：产品经理请求“人工智能功能来汇总用户数据”。在询问最终目标是什么之前，直接跳到编写摘要算法还为时过早。目标是帮助用户了解他们的数据趋势吗？如果是这样，也许“正确的问题”实际上是用户被原始数据淹没了，解决方案可能涉及更好的可视化而不仅仅是摘要。 <a href="https://hbr.org/2012/09/the-power-of-defining-the-prob" target="_blank" rel="noopener noreferrer">〔1〕</a></p>
+<p>批判性思维促使我们明确地阐明问题并质疑最初的假设。我们的本能是立即进入“问题解决模式”，但这往往会导致我们快速、表面的修复，而不是更具战略性和深思熟虑的解决方案。换句话说，如果我们不放慢脚步来确定需要解决的问题，我们就有可能修复某个症状或一个难以理解的问题。一位有思想的工程师会尽早问：“我们如何知道我们正在解决正确的问题？” – 一个简单的问题可以节省大量时间并防止下游问题。 <a href="https://www.sngular.com/insights/337/are-we-solving-the-right-problems" target="_blank" rel="noopener noreferrer">〔2〕</a></p>
+<p>具体来说，定义问题是什么需要收集证据和事实。例如，假设用户抱怨系统“慢”。批判性思考者不会盲目优化随机代码，而是会问：到底什么是慢？是页面加载时间、特定查询还是整个应用程序？我们有什么证据？也许日志显示一个数据库查询花费了 5 秒。这清楚地描述了问题：提高查询的性能。同样，在调试场景中，询问“发生了什么变化？”当出现问题时，通常会指出原因 - 最近的部署或配置更新。这种调查心态确保我们解决实际原因，而不仅仅是第一个猜测。</p>
+<p>什么证据支持我们的解决方案或结论？工程中的批判性思维从根本上讲是基于证据的决策。仅仅有一个想法是不够的，我们还需要用数据或逻辑推理来证明它的合理性。总是问：“证据支持这个结论吗？”例如，如果人工智能模型表明错误是由于空指针异常引起的，请不要从表面上接受它——检查日志或编写单元测试来确认。如果性能测试表明有所改善，请验证多次运行或环境的结果。在现代人工智能辅助开发中，这一点尤其重要。</p>
+<p>大语言模型 (LLM) 通常会生成听起来正确的答案。他们非常擅长让自己听起来很自信，这甚至可以欺骗经验丰富的工程师。</p>
+<p>如果某个实体为你提供了足够好的结果，你可能不会花太多时间来改进它，除非有充分的理由这样做。同样，你可能不会花很多时间研究人工智能告诉你的东西（如果它听起来合理）。这当然是一个弱点，但它是人类认知的普遍弱点，与人工智能本身关系不大。 - 黑客新闻 <a href="https://news.ycombinator.com/item?id=43057907#:~:text=,sounds%20plausible" target="_blank" rel="noopener noreferrer">〔3〕</a></p>
+<p>然而，看似合理的答案并不一定是正确的。 LLM 的答案“几乎总是”听起来似乎合理，但不能保证正确——这是一个巨大的缺陷，会带来真正的后果。批判性思考者将任何提出的解决方案（无论是来自人工智能还是队友）视为待测试的假设，而不是事实。他们收集证据来证实或反驳它。这可能涉及运行实验、收集指标或搜索过去的类似事件。</p>
+<p>考虑评估人工智能生成的代码片段的示例。假设 Cursor 提供了时区转换的解决方案。挑剔的开发人员不是简单地复制粘贴并假设有效性，而是针对各种格式和边缘情况对其进行测试。如果他们发现代码在复杂的偏移量上失败，这个证据就会指示下一步——也许切换到专用库。通过询问“哪些数据支持这一点？”，工程师可以避免陷入确认偏差的陷阱。</p>
+<p>相反，他们积极寻找伪造的证据。在技​​术辩论中，确认偏差可能会导致某人捍卫其最初的设计选择并忽略替代方法。解决方法是寻找挑战你的想法的数据或反馈：如果你相信某个新功能改善了加载时间，还要看看它导致性能下降的任何情况。我们所知道的（和不知道的）应该驱动决策，而不仅仅是我们的感受。优秀的批判性思考者几乎就像科学家一样——他们收集事实，进行测试，并让证据而不是自我决定前进的道路。</p>
+</section>
+<section class="chapter" data-section="其中考虑上下文和范围"><div class="section-head"><h2 id="其中考虑上下文和范围">其中：考虑上下文和范围</h2>
+</div>
+<p>这个问题出现在哪里，解决方案适用于哪里？在工程中，环境就是一切。在一种环境中完美运行的修复在另一种环境中可能会失败。批判性思维意味着要注意我们的假设在哪里成立。工程师应该问：这个问题的边界在哪里？我们在系统或工作流程的哪个位置看到效果？</p>
+<p>例如，如果人工智能操作工具标记了系统指标中的异常，我们应该在做出反应之前查明位置（哪个服务器、哪个模块）。某个微服务的 CPU 峰值并不意味着整个系统出现故障。通过定位问题所在，我们可以避免过度概括或部署不必要的全局“修复”。同样，考虑解决方案将在哪里使用。代码是在用户的低功耗智能手机上运行还是在功能强大的云服务器上运行？上下文可能决定非常不同的方法。批判性思考者总是了解环境：“这段代码将在哪里运行？用户在哪里遇到困难？”</p>
+<p>我们的知识差距在哪里？问“哪里”还意味着确定哪里需要更多信息。如果我们正在调试分布式系统，我们可能会意识到我们不知道特定请求在哪里失败 – 是在客户端、API 网关还是数据库？这是收集更多数据（例如在不同点添加日志记录）以确定故障位置的提示。同样，如果正在讨论一个产品创意，批判性思维会促使我们询问这个创意在用户旅程中的哪个位置。这会妨碍解决非问题；也许“很酷的功能”正在解决用户很少访问的应用程序的一部分。了解哪里有助于将精力分配到最重要的地方。</p>
+<p>为了说明这一点，想象一下为新功能的推出计划一个实验。一个关键问题是：我们将在哪里测试它——在临时环境中，与内部用户一起，还是在生产中进行一小部分 A/B 测试？每种情况都有优点和缺点。在现实环境（如一小部分实际用户）中进行测试可能会揭示孤立实验室测试无法揭示的问题。另一方面，一些实验应该保留在沙箱中，以避免影响真实用户。通过明确考虑实验的运行位置，工程师可以确保在给定约束的情况下以适当的严格性进行测试。人们很容易从完美的实验室结果中获得虚假的信心，而这在混乱的现实世界中并不成立。</p>
+<p>最后，“哪里”可以是隐喻的：这个解决方案会在哪里产生副作用？这一决定可能会对下游产生哪些影响？提前思考是经验丰富的工程师的标志。例如，当修改共享库时，询问该库还用在什么地方。这样，你就可以预测连锁反应，并可以在问题发生之前检查这些位置或向这些团队发出警报。总之，情境意识——空间、环境和系统——是批判性思维的关键部分。它可以防止隧道视野。伟大的工程师不仅仅解决问题；他们在正确的地方解决问题，并充分了解环境。</p>
+</section>
+<section class="chapter" data-section="何时时机时间表以及何时深入研究"><div class="section-head"><h2 id="何时时机时间表以及何时深入研究">何时：时机、时间表以及何时深入研究</h2>
+</div>
+<p>什么时候发生或将会发生什么事情？时间维度在技术工作中至关重要。批判性思维涉及在诊断问题和规划工作时询问何时。在故障排除中，了解错误首次出现的时间或系统行为不同的时间通常可以揭示原因。 （“系统昨晚凌晨 3 点崩溃了——那段时间发生了什么？”也许是夜间作业或部署与崩溃同时发生。）经验丰富的工程师习惯性地问：“上次运行是什么时候？之后发生了什么变化？”这种提问方式通常比盲目猜测更能有效地找到根本原因。它与证据收集相关——部署时间表或版本历史记录可能会准确显示错误代码的上线时间。</p>
+<p>我们什么时候应该更加严格，什么时候快速启发法就足够了？并非每个决定都需要数天的分析；批判性思维的一部分是知道何时深入。在工程中，我们不断平衡彻底性和时间限制。项目截止日期和待命事件会给快速采取行动带来巨大压力。在压力或紧迫的时间安排下，人类倾向于依赖直觉和心理捷径——认知科学家称之为启发法。这些很有用，但也为偏见和错误打开了大门。</p>
+<p>美国宇航局的研究指出，当工程师面临压力或时间有限时，他们会做出更快的决策，但比有时间反思时做出的决策更容易出错。这并不意味着我们总是可以避免紧迫性，而是意味着我们应该承认风险。在时间压力下，批判性思考者会有意识地放慢决策中最关键方面的速度。例如，如果你在凌晨 2 点调试生产中断，你可以使用快速修复来让系统运行（这是一种启发式方法，例如重新启动服务）。但批判性思维意味着你还会注意到，“这是一个创可贴。我需要在早上调查根本原因。”换句话说，知道何时应用临时解决方案以及何时投资永久解决方案。 <a href="https://appel.nasa.gov/2018/04/11/mitigating-cognitive-bias-in-engineering-decision-making/#:~:text=Although%20cognitive%20bias%20is%20a,likelihood%20that%20bias%20will%20occur" target="_blank" rel="noopener noreferrer">〔4〕</a></p>
+<p>在有限的时间内达到严格要求通常涉及分类：优先考虑哪些问题现在需要深入回答，哪些问题可以稍后回答。一个有用的提示是，“在给定时间限制的情况下，我们如何严格地处理这个问题？”例如，在紧迫的期限内规划新功能时，批判性思维可能会引导团队识别风险最大的假设并尽早对其进行测试（即使是以快速而肮脏的方式），而不是试图完善每个细节。他们关注何时需要每条信息。是否可以稍后决定 UI，但现在验证算法至关重要？如果是这样，则相应地分配时间。</p>
+<p>优秀的批判性思考者也会培养干预的时机感。我们什么时候应该寻求帮助？如果问题在一段时间后仍未得到解决，关键工程师知道可能是时候寻求第二双眼睛或升级到更广泛的团队讨论了。我们什么时候应该停下来重新考虑？在实践敏捷的团队中，这可能是在冲刺边界或主要版本之前——本质上是内置的“何时”检查点来询问他们是否走在正确的轨道上。我们什么时候做了足够的分析？存在一个收益递减点。</p>
+<p>严谨并不意味着因分析而瘫痪。这意味着对手头的决定进行适当的思考。举个例子，如果你有一天要调试一个问题，那么花前 4 个小时有条不紊地收集数据是明智的；花费 23 小时才能得到完美答案可能意味着错过最后期限。批判性思维有助于通过自我意识来平衡这些：知道什么时候你会陷入分析瘫痪，什么时候你会过早下结论。</p>
+</section>
+<section class="chapter" data-section="为什么质疑动机原因和理由"><div class="section-head"><h2 id="为什么质疑动机原因和理由">为什么：质疑动机、原因和理由</h2>
+</div>
+<p>我们为什么要这样做？ “为什么”问题触及动机和因果关系的核心。在工程背景下，不断问“为什么”有两个重要目的：（1）确保行动有合理的理由（这样我们就不会因为“有人这么说”而做事），（2）深入挖掘问题的根本原因，而不是治标不治本。批判性思考者在面临任务（例如实施新的人工智能工具）时会问：“我们为什么需要这个工具？它会解决什么问题？为什么那么重要？”</p>
+<p>如果团队给出的最佳答案是“因为它很流行”或“我们的竞争对手有它”，那应该会引起人们的关注。在没有明确原因的情况下追逐流行语可能会导致团队投资于实际上无法满足用户需求的解决方案。另一方面，阐明一个强有力的原因（例如“通过自动摘要来减少用户分析数据的时间”）可以使团队与真正的目标保持一致。它培养独立思考——工程师对为什么能够在实施过程中独立做出更好的决策充满信心，因为他们深入了解最终目标，而不仅仅是遵循命令。</p>
+<p>为什么会发生这种情况？当出现问题（或正确）时，反复问“为什么”是一种超越肤浅答案的行之有效的技巧。事实上，根本原因分析中的“五个为什么”技术本质上是制度化的批判性思维——它迫使你逐层剥离原因。这个想法是为了避免跳到第一个解释，而是揭示因果关系链。 <a href="https://reliability.com/resources/articles/5-whys-technique-root-cause-analysis-example-and-template/#:~:text=The%205%20Whys%20Technique%20is,level%20symptoms" target="_blank" rel="noopener noreferrer">〔5〕</a><a href="https://www.qualitygurus.com/five-whys-analysis-how-to-use-it-to-improve-business-performance/" target="_blank" rel="noopener noreferrer">〔6〕</a></p>
+<p><img loading="lazy" decoding="async" src="/blog/media/8fb384c961f5614273.webp" alt="沿“为什么”逐层追问，把容易看到的现象追溯到更深的原因。"></p>
+<p><em>沿“为什么”逐层追问，把容易看到的现象追溯到更深的原因。</em></p>
+<p>例如，假设机器学习模型的准确性突然下降。天真的反应可能是，“模型不好，重新训练它。”一个关键的方法会问：“为什么准确度会下降？因为输入数据分布发生了变化。”为什么会发生这种事？也许添加了新的数据源。为什么没有考虑到这一点？也许数据管道缺乏对分布变化的验证。当你问“为什么”五次（或根据需要询问多次）时，你可能会有更清晰的认识——也许真正的根本原因是有缺陷的监控过程，未能及早发现数据漂移。</p>
+<p>差异是巨大的：快速修复可能只是重新训练模型（暂时解决准确性低的症状），但“五个为什么”方法可能会引导你改进监控系统，防止问题再次出现。正如一本关于“5 个为什么”的指南所解释的那样，这种方法“旨在抓住问题的核心，而不是仅仅解决表面症状”，鼓励团队超越快速解决方案，转向可持续的解决方案。</p>
+<p>然而，如果我们不小心的话，为什么会成为一把双刃剑呢？人类在回答原因时容易产生偏见。一个常见的陷阱是确认偏差——我们可能会抓住一种适合我们先入为主的方便解释并停止进一步调查。例如，工程师可能会假设“服务器由于内存泄漏而崩溃，这种情况以前发生过”，而不考虑其他原因，例如新的配置更改，仅仅是因为内存泄漏符合他们的心理模型。如果他们不寻找证据来反驳他们的内存泄漏假设，他们可能会错过真正的原因。 <a href="https://www.sngular.com/insights/337/are-we-solving-the-right-problems" target="_blank" rel="noopener noreferrer">〔2〕</a></p>
+<p>前面提到的陷入偏见是另一个“为什么”陷阱：它倾向于在没有完全理解问题的情况下仓促解决问题。研究发现，在大约一半的失败决策研究中，这种偏见——仓促下结论并强加预先确定的解决方案——会导致解决症状而不是根本原因。换句话说，不问足够的“为什么”（或者不问正确的原因）可能会导致项目失败。 20 世纪 80 年代，哈雷戴维森公司因错误地诊断了自己失去市场份额的原因而闻名，将其归咎于外部因素，从而实施了错误的解决方案，而真正的问题在于内部实践。他们花了数年时间才纠正方向，这说明未能确定真正的“原因”会如何延长痛苦。</p>
+<p>优秀的批判性思考者几乎总是对原因感到好奇。他们保持着谦虚的好奇心——乐于发现他们最初的假设是错误的。他们提出这样的问题：“为什么我们相信这种方法会起作用？是因为实际数据还是只是我们的直觉？为什么用户要求这个功能——潜在的需求是什么？”通过深入探究原因，他们通常会发现逻辑差距或发现隐藏的需求。重要的是，他们还向其他人传达决策背后的原因，这有助于团队保持一致并发现缺陷。如果你无法清楚地解释为什么做出特定的技术决策，那就是一个危险信号——要么该决策缺乏可靠的推理，要么该推理没有被共享（两者都是危险的）。另一方面，当每个人都理解其基本原理（原因）时，他们可以独立验证新的发展是否仍然支持该基本原理或是否需要重新审视。</p>
+</section>
+<section class="chapter" data-section="如何严谨并清晰沟通"><div class="section-head"><h2 id="如何严谨并清晰沟通">如何：严谨并清晰沟通</h2>
+</div>
+<p>在探索了“谁、什么、哪里、何时、为什么”之后，最后一个问题是“我们如何每天实践批判性思维？”这是关于方法和心态——如何严谨而高效地处理问题，以及如何通过清晰的沟通来落实解决方案。优秀的批判性思考者往往有系统的方法。他们清楚地提出问题、验证证据并逻辑地传达解决方案。让我们分解一下：</p>
+<p>如何有条不紊地解决问题：通常是从提出更好的问题开始。他们提出的不是模糊的问题，而是具体的、开放式的问题，从而带来洞察力。例如，批判性思考者可能不会问“这个设计好吗？”，而是会问“这个设计如何满足用户的主要需求？它怎么会失败？”重要的是要避免那些只是证实我们已有想法的沉重或引导性问题。保持开放的心态并探究细节会产生更有用的信息。一个实用的习惯是列举你知道的和你不知道的，然后计划如何测试或学习后者。像科学家一样思考：如果你有一个假设（例如“数据库是瓶颈”），请弄清楚如何证明或反驳它（也许通过分析或查看查询时间）。这种对问题的结构化询问是批判性思维的核心。 <a href="https://daily.dev/blog/critical-thinking-key-skill-for-software-developers" target="_blank" rel="noopener noreferrer">〔7〕</a></p>
+<p>如何验证证据并避免偏见：一旦获得数据或答案，批判性思考者就会验证它们。数据确实支持结论，还是有其他解释？这可能意味着交叉检查两个来源的指标，在​​测试环境中重现错误以确保它不是侥幸，或者对你所做的假设进行代码审查。这也意味着要意识到自己的偏见。正如所讨论的，如果你发现自己太快地倾向于某种解释，请停下来问：“我是在考虑所有证据，还是只考虑证实我的理论的部分？”一种策略是积极寻找矛盾的证据。如果你认为一项新功能提高了留存率，请查看留存率没有提高的任何群组 - 那里有什么不同？通过欢迎负面数据，你可以确保你不是在欺骗自己。这本质上是一种质量保证心态，但适用于思考：像测试代码一样测试想法的稳健性。此外，框架和清单可以帮助保持严谨性。例如，一些团队使用事前分析（想象项目失败的未来并写下原因）来揭示最初未考虑的潜在问题和假设。这些技术在执行计划之前强制对计划进行更严格的评估。</p>
+<p>解释工程决策时，先说问题是什么、为什么值得解决，再讲打算怎么做，列出依据，也把假设和取舍摊开。讲到一半发现自己说不清，常常正是思路里还有个缺口。用别人能核对的事实，比光说“性能好多了”有力得多，例如：“从监控面板看，这次修改把加载时间缩短了 25%。”最后要给对方发问的机会：“这是我的建议和理由，你觉得哪一步站不住脚？”有人找出漏洞，你就可以改；经得住追问，大家也更容易真正同意这套方案。 <a href="https://dangoslen.me/blog/a-case-for-being-a-humble-engineer/#:~:text=Lastly%2C%20humble%20engineers%20use%20facts,constant%2C%20and%20lead%20to%20solutions" target="_blank" rel="noopener noreferrer">〔8〕</a></p>
+<p>最后，“我们如何确保不断提高我们的批判性思维？”这个元问题值得思考。答案就是实践和反思。正如我们对项目进行回顾一样，对决策进行小型回顾可以提高思维能力。例如，如果一个仓促的决定导致了一个错误，团队可以分析：我们是如何错过它的，以及下次我们如何抓住这样的事情？</p>
+<p>随着时间的推移，工程师们在心里建立了一个经验教训库（例如“记得检查 X，因为上次我们假设的结果让我们很恼火”）。许多顶级工程师还养成了一些习惯，例如阅读其他公司失败的事后分析或研究认知偏差以熟悉他们可能陷入的陷阱。批判性思维不是一劳永逸的复选框；这是一种持续的、贯穿整个职业生涯的纪律，要求保持好奇心、谦逊和以证据为导向。</p>
+</section>
+<section class="chapter" data-section="结论"><div class="section-head"><h2 id="结论">结论</h2>
+</div>
+<p>随着人工智能的使用越来越广泛，批判性思维不再是可选的，而是必不可少的。</p>
+<p>我们应该问谁应该参与，真正的问题是什么，背景在哪里，何时深入挖掘，为什么要做某件事，以及如何正确地做。通过务实地使用这个经典框架，技术团队可以清晰地应对复杂性。</p>
+<p>这意味着一种重视独立思考的文化：团队成员可以安全地质疑所提出的解决方案（“我们如何知道这确实是解决方案而不是创可贴？”），挑战假设（“为什么我们确定用户想要这个功能？”），并要求证据（“数据是否确实显示出改进，或者我们看到的是我们想要看到的东西吗？”）。拥抱谦虚的好奇心——无论我们多么有经验，我们都可能会错过一些东西——可以让工程师避免成为确认偏见或过度自信的牺牲品。</p>
+<p>批判性思维还可以防止快速修复的诱惑。解决问题并继续前进是很诱人的，尤其是在压力下。但正如我们所看到的，未能批判性地思考快速解决方案可能意味着同样的问题稍后会再次出现，或者更糟糕的是，我们完全解决了错误的问题。从长远来看，通过预先提出棘手的问题并在行动前进行验证，我们实际上可以节省时间和麻烦。我们通过捕捉上游问题来避免下游问题——无论是在编写代码之前发现设计缺陷，还是在人工智能的输出到达客户之前意识到它存在缺陷。</p>
+<p>总之，虽然人工智能和自动化将继续发展并处理更多的日常工作，但批判性思维仍然是人类独特的优势。这就是我们如何确保以正确的方式、出于正确的原因解决正确的问题。</p>
+<p><img loading="lazy" decoding="async" src="/blog/media/c941c0b3d539023ca6.webp" alt="《AI 时代的批判性思考》封面"></p>
+<p><a href="/blog/addy-osmani/">回到 Addy Osmani 中文阅读目录</a></p>
+</section></div>
+      <footer class="article-footer"><a href="/blog/">← 博客目录</a><a href="#top">回到开头 ↑</a></footer>
+    </main>
+  </div>
+  <button type="button" class="mobile-menu" aria-controls="contents" aria-expanded="false">目录</button>
+  <div class="contents-backdrop" hidden></div>
+  <script>(() => {
+  const $ = (selector) => document.querySelector(selector);
+  const read = (key) => { try { return JSON.parse(localStorage.getItem(key)); } catch { return null; } };
+  const save = (key, value) => { try { localStorage.setItem(key, JSON.stringify(value)); } catch {} };
+
+  const chapters = [...document.querySelectorAll('.toc-chapter')];
+  const links = new Map([...document.querySelectorAll('.toc-scroll a')].map(a => [decodeURIComponent(a.hash.slice(1)), a]));
+  const headings = [...document.querySelectorAll('.article-body h2[id], .article-body h3[id]')];
+  const scroller = $('.toc-scroll');
+  const filterInput = $('#toc-filter');
+  let positions = [], activeId = '', activeChapter = '', ticking = false;
+  let fontSize = Number(read('ai-learning-font-size')) || (innerWidth < 520 ? 16 : 17);
+  const progressKey = 'ai-learning-position:' + document.body.dataset.article;
+  const savedPosition = read(progressKey);
+
+  function expand(chapter, open) {
+    const children = chapter.querySelector('.toc-children');
+    if (!children) return;
+    children.hidden = !open;
+    chapter.querySelector('.toc-toggle').setAttribute('aria-expanded', String(open));
+  }
+  function closeMenu() {
+    document.body.classList.remove('toc-open');
+    $('.mobile-menu').setAttribute('aria-expanded', 'false');
+    $('.contents-backdrop').hidden = true;
+  }
+  $('.mobile-menu').addEventListener('click', () => {
+    document.body.classList.add('toc-open');
+    $('.mobile-menu').setAttribute('aria-expanded', 'true');
+    $('.contents-backdrop').hidden = false;
+    filterInput.focus();
+  });
+  $('.close-contents').addEventListener('click', closeMenu);
+  $('.contents-backdrop').addEventListener('click', closeMenu);
+  addEventListener('keydown', event => { if (event.key === 'Escape') closeMenu(); });
+  for (const chapter of chapters) {
+    chapter.querySelector('.toc-toggle')?.addEventListener('click', () => {
+      expand(chapter, chapter.querySelector('.toc-children').hidden);
+    });
+  }
+  scroller.addEventListener('click', event => {
+    if (event.target.closest('a')) closeMenu();
+  });
+
+  function measure() {
+    positions = headings.map(h => ({ id: h.id, y: h.getBoundingClientRect().top + scrollY, chapter: h.closest('.chapter')?.dataset.section }));
+    update();
+  }
+  function ensureVisible(link) {
+    if (!link || innerWidth <= 820) return;
+    const box = link.getBoundingClientRect(), frame = scroller.getBoundingClientRect();
+    if (box.top < frame.top + 8) scroller.scrollTop -= frame.top + 8 - box.top;
+    else if (box.bottom > frame.bottom - 12) scroller.scrollTop += box.bottom - frame.bottom + 12;
+  }
+  function update() {
+    ticking = false;
+    if (innerWidth > 820) {
+      const top = $('#contents').getBoundingClientRect().top;
+      $('#contents').style.maxHeight = Math.max(240, innerHeight - Math.max(26, top) - 24) + 'px';
+    } else {
+      $('#contents').style.removeProperty('max-height');
+    }
+    if (!positions.length) return;
+    let lo = 0, hi = positions.length - 1;
+    while (lo < hi) {
+      const mid = Math.ceil((lo + hi) / 2);
+      if (positions[mid].y <= scrollY + 100) lo = mid; else hi = mid - 1;
+    }
+    const current = positions[lo];
+    if (current.id !== activeId) {
+      links.get(activeId)?.removeAttribute('aria-current');
+      activeId = current.id;
+      links.get(activeId)?.setAttribute('aria-current', 'location');
+    }
+    if (current.chapter !== activeChapter && !filterInput.value) {
+      activeChapter = current.chapter;
+      for (const chapter of chapters) {
+        const isCurrent = chapter.dataset.section === activeChapter;
+        chapter.classList.toggle('is-current', isCurrent);
+        expand(chapter, isCurrent);
+      }
+      ensureVisible(links.get(activeId));
+    }
+    const progress = Math.min(100, Math.round(100 * scrollY / Math.max(1, document.documentElement.scrollHeight - innerHeight)));
+    $('#reading-label').textContent = progress < 1 ? '开篇' : `已读 ${progress}%`;
+    $('#reading-bar').style.width = progress + '%';
+  }
+  filterInput.addEventListener('input', () => {
+    const query = filterInput.value.trim().toLocaleLowerCase();
+    for (const chapter of chapters) {
+      const main = chapter.querySelector('.toc-row a');
+      const mainMatch = main.textContent.toLocaleLowerCase().includes(query);
+      let anyChild = false;
+      for (const child of chapter.querySelectorAll('.toc-children li')) {
+        const match = !query || mainMatch || child.textContent.toLocaleLowerCase().includes(query);
+        child.hidden = !match;
+        anyChild ||= match;
+      }
+      chapter.hidden = !!query && !mainMatch && !anyChild;
+      expand(chapter, !!query || chapter.dataset.section === activeChapter);
+    }
+    for (const group of document.querySelectorAll('.toc-group')) {
+      group.hidden = ![...group.querySelectorAll('.toc-chapter')].some(c => !c.hidden);
+    }
+  });
+
+  function setFont() {
+    fontSize = Math.max(15, Math.min(22, fontSize));
+    document.documentElement.style.setProperty('--body-size', fontSize + 'px');
+    $('#font-smaller').disabled = fontSize === 15;
+    $('#font-larger').disabled = fontSize === 22;
+    save('ai-learning-font-size', fontSize);
+    measure();
+  }
+  $('#font-smaller').addEventListener('click', () => { fontSize--; setFont(); });
+  $('#font-larger').addEventListener('click', () => { fontSize++; setFont(); });
+  setFont();
+  if (savedPosition?.id && savedPosition.progress > 1 && savedPosition.progress < 99 && document.getElementById(savedPosition.id)) {
+    $('#resume').hidden = false;
+    $('#resume').addEventListener('click', () => {
+      location.hash = savedPosition.id;
+      $('#resume').hidden = true;
+    });
+  }
+  function savePosition() {
+    if (!activeId) return;
+    save(progressKey, { id: activeId, progress: Math.round(100 * scrollY / Math.max(1, document.documentElement.scrollHeight - innerHeight)) });
+  }
+  addEventListener('scroll', () => { if (!ticking) { ticking = true; requestAnimationFrame(update); } }, { passive: true });
+  addEventListener('resize', measure);
+  addEventListener('load', measure);
+  addEventListener('pagehide', savePosition);
+  document.addEventListener('visibilitychange', () => { if (document.hidden) savePosition(); });
+  let saveTimer;
+  addEventListener('scroll', () => { clearTimeout(saveTimer); saveTimer = setTimeout(savePosition, 350); }, { passive: true });
+  for (const image of document.images) image.addEventListener('load', measure);
+  for (const details of document.querySelectorAll('details')) details.addEventListener('toggle', measure);
+  $('#print').addEventListener('click', () => window.print());
+  let printDetails = [];
+  addEventListener('beforeprint', () => { printDetails = [...document.querySelectorAll('details:not([open])')]; printDetails.forEach(d => { d.open = true; }); });
+  addEventListener('afterprint', () => { printDetails.forEach(d => { d.open = false; }); measure(); });
+})();
+</script>
+</body>
+</html>

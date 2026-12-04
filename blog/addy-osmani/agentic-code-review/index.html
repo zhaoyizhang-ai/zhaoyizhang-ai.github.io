@@ -1,0 +1,501 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <meta name="color-scheme" content="light">
+  <meta name="generator" content="AI 学习 · 本地阅读模板">
+  <link rel="icon" href="data:,">
+  <title>让智能体参与代码评审 · AI 学习</title>
+  <style>:root {
+  --bg: #ede9e1;
+  --paper: #fcfaf5;
+  --ink: #292a28;
+  --muted: #74756e;
+  --line: #dedbd1;
+  --accent: #923c2b;
+  --link: #316886;
+  --code: #f1eee6;
+  --body-size: 17px;
+  --body: system-ui, -apple-system, "PingFang SC", "Microsoft YaHei", sans-serif;
+  --serif: "Songti SC", "STSong", Georgia, serif;
+  --mono: "SFMono-Regular", Consolas, "Liberation Mono", monospace;
+}
+* { box-sizing: border-box; }
+html { scroll-behavior: smooth; scroll-padding-top: 32px; }
+body { margin: 0; background: var(--bg); color: var(--ink); font: var(--body-size)/1.75 var(--body); -webkit-font-smoothing: antialiased; }
+a { color: var(--link); text-underline-offset: 4px; }
+a:hover { color: var(--accent); }
+button, input { font: inherit; }
+button { cursor: pointer; }
+button, a, input, summary { -webkit-tap-highlight-color: transparent; }
+:focus-visible { outline: 2px solid #8da7af; outline-offset: 4px; }
+::selection { background: #e2dfcb; }
+[hidden] { display: none !important; }
+.sr-only { position: absolute; width: 1px; height: 1px; padding: 0; overflow: hidden; clip: rect(0,0,0,0); white-space: nowrap; }
+.skip-link { position: fixed; top: -100px; left: 20px; z-index: 20; background: var(--paper); padding: 10px; }
+.skip-link:focus { top: 10px; }
+.topbar { max-width: 1280px; margin: auto; padding: 17px 32px 15px; display: flex; align-items: center; justify-content: space-between; gap: 20px; border-bottom: 1px solid #d8d4ca; font-size: 12px; }
+.brand { color: var(--ink); font-weight: 650; letter-spacing: 1px; text-decoration: none; }
+.brand-separator { color: #bab6aa; padding: 0 16px; font-weight: 400; }
+.brand-context, .library-count { color: var(--muted); font-weight: 400; letter-spacing: .5px; }
+.toolbar { display: flex; align-items: center; gap: 24px; }
+.font-controls { display: flex; gap: 13px; }
+.quiet-button { padding: 3px 0; border: 0; background: none; color: var(--muted); font-size: 12px; }
+.quiet-button:hover { color: var(--accent); }
+.layout { display: grid; grid-template-columns: 220px minmax(0,1fr); gap: 28px; max-width: 1280px; margin: auto; padding: 26px 32px 56px; align-items: start; }
+.contents { position: sticky; top: 26px; min-width: 0; max-height: calc(100dvh - 52px); display: flex; flex-direction: column; padding: 8px 0; }
+.contents-heading { font-size: 11px; color: var(--accent); letter-spacing: 2px; display: flex; justify-content: space-between; margin: 0 0 10px; }
+.toc-filter-label { margin: 0 12px 10px 0; }
+input[type="search"] { appearance: none; min-width: 0; border: 0; border-bottom: 1px solid var(--line); background: transparent; color: var(--ink); padding: 6px 0; border-radius: 0; font-size: 12px; }
+input::placeholder { color: #94938a; }
+#toc-filter { width: 100%; }
+.toc-scroll { overflow: auto; min-height: 0; padding: 0 9px 12px 0; scrollbar-width: thin; scrollbar-color: #cbc7ba transparent; overscroll-behavior: contain; }
+.toc-group-label { font-size: 10px; letter-spacing: 1px; color: #878276; margin: 16px 0 6px 11px; }
+.toc-group-label:first-child { margin-top: 0; }
+.toc-list, .toc-children { list-style: none; padding: 0; margin: 0; }
+.toc-row { display: flex; align-items: center; border-left: 1px solid var(--line); }
+.toc-row > a { min-width: 0; flex: 1; display: grid; grid-template-columns: 23px 1fr; gap: 5px; color: var(--muted); text-decoration: none; padding: 5px 0 5px 10px; font-size: 13px; line-height: 1.55; }
+.toc-number { font: 10px/2 var(--mono); color: #a49e90; padding-top: 1px; }
+.toc-row:hover > a, .toc-chapter.is-current > .toc-row > a { color: var(--accent); }
+.toc-chapter.is-current > .toc-row { border-left: 2px solid var(--accent); background: #8f493a05; }
+.toc-chapter.is-current .toc-number { color: var(--accent); }
+.toc-toggle { flex: none; width: 23px; height: 25px; border: none; background: transparent; color: #aaa394; font: 14px/1 var(--body); padding: 0; }
+.toc-toggle[aria-expanded="true"] { transform: rotate(90deg); }
+.toc-children { padding: 2px 0 6px 38px; }
+.toc-children a { display: block; color: var(--muted); padding: 4px 0 4px 8px; border-left: 1px solid #dedbd1; text-decoration: none; font-size: 12px; line-height: 1.5; }
+.toc-children a:hover, .toc-children a[aria-current] { color: var(--accent); border-left-color: var(--accent); }
+.reading-state { padding: 13px 13px 0 10px; color: #999587; font: 10px/1.7 var(--body); }
+.reading-track { height: 1px; background: #dcd7cc; margin-top: 6px; }
+#reading-bar { display: block; height: 1px; width: 0; background: var(--accent); transition: width .12s; }
+.paper { min-width: 0; padding: 36px 50px; background: var(--paper); border: 1px solid #e0dcd2; box-shadow: 0 8px 35px #37332905; }
+.hero { margin-bottom: 26px; }
+.eyebrow { margin: 0 0 13px; color: var(--accent); font-size: 11px; letter-spacing: 1.5px; font-weight: 650; }
+.eyebrow span { color: #b9ab9d; padding: 0 6px; }
+.hero h1 { font: 600 42px/1.32 var(--serif); letter-spacing: -1px; margin: 0; text-wrap: balance; }
+.subtitle { font: 22px/1.6 var(--serif); color: var(--muted); margin: 10px 0 0; }
+.article-byline { margin: 12px 0 0; color: var(--muted); font-size: 13px; }
+.article-body > blockquote:first-child { margin: 0 0 24px; padding: 2px 0 2px 16px; border-left: 3px solid #aaa493; color: #595950; }
+.article-body > blockquote:first-child strong { font-size: .9em; }
+.source-note { margin-top: 15px; font-size: 12px; color: var(--muted); }
+.source-note summary { width: fit-content; cursor: pointer; color: #93877b; }
+.source-note blockquote { margin: 12px 0 0; padding: 2px 0 2px 15px; border-left: 1px solid var(--line); font-size: 13px; }
+.source-note p { margin: 5px 0; }
+.chapter { padding-top: 24px; border-top: 1px solid var(--line); margin-top: 28px; }
+.chapter:first-child { margin-top: 0; }
+.section-head { display: flex; gap: 12px; align-items: baseline; margin-bottom: 12px; }
+.section-number { flex: none; color: var(--accent); font: 500 14px/1.3 var(--mono); white-space: nowrap; }
+.section-head h2 { min-width: 0; font: 600 27px/1.5 var(--serif); letter-spacing: -.4px; margin: 0; text-wrap: pretty; }
+.article-body h3 { font-size: 19px; font-weight: 650; line-height: 1.6; margin: 24px 0 9px; }
+.section-head + h3 { margin-top: 14px; }
+.article-body h4 { font-size: 17px; font-weight: 650; line-height: 1.65; margin: 20px 0 8px; }
+.article-body h5 { font-size: 15px; line-height: 1.65; margin: 18px 0 8px; }
+:is(h1,h2,h3,h4,h5,h6) { scroll-margin-top: 32px; }
+.article-body p { margin: 10px 0; }
+.article-body strong { font-weight: 650; }
+.article-body ul, .article-body ol { padding-left: 24px; margin: 12px 0; }
+.article-body li { margin: 3px 0; padding-left: 2px; }
+.article-body li p { margin: 4px 0; }
+.article-body blockquote { margin: 16px 0; border-left: 2px solid #b9b7a5; padding: 2px 0 2px 16px; color: #4d564f; }
+.article-body blockquote p { margin: 5px 0; }
+.article-body hr { border: 0; border-top: 1px solid var(--line); margin: 22px 0; }
+code { font: .85em/1.65 var(--mono); background: var(--code); padding: 2px 5px; border-radius: 3px; overflow-wrap: anywhere; }
+pre { background: var(--code); border: 1px solid #e5e1d7; margin: 14px 0; padding: 14px 18px; font: 13px/1.7 var(--mono); overflow: auto; tab-size: 4; }
+pre code { padding: 0; background: none; font: inherit; border-radius: 0; overflow-wrap: normal; }
+.table-wrap { overflow-x: auto; max-width: 100%; margin: 18px 0; scrollbar-width: thin; }
+table { border-collapse: collapse; width: 100%; font-size: 13px; line-height: 1.7; }
+th { text-align: left; padding: 9px 10px; background: #f1eee5; font-weight: 600; border-bottom: 1px solid #d0cbbd; white-space: nowrap; }
+td { padding: 9px 10px; border-bottom: 1px solid var(--line); vertical-align: top; min-width: 90px; }
+td code, th code { font-size: 12px; background: none; padding: 0; }
+td:first-child { color: #5c554b; }
+table.wide-table { min-width: 780px; }
+.article-body img { display: block; max-width: 100%; height: auto; margin: 18px auto; }
+.article-body mjx-container[display="true"] { display: block; overflow-x: auto; overflow-y: hidden; padding: 3px 2px; margin: 12px 0 !important; }
+.article-body mjx-container { max-width: 100%; }
+.article-footer { display: flex; justify-content: space-between; border-top: 1px solid var(--line); padding-top: 23px; margin-top: 48px; font-size: 12px; }
+.article-footer a { color: var(--muted); text-decoration: none; }
+.mobile-menu, .close-contents { display: none; }
+.library-layout { padding-top: 30px; }
+.library-paper { min-height: 420px; padding-bottom: 44px; }
+.library-hero { margin-bottom: 32px; }
+.library-hero h1 { font-size: 42px; }
+.library-categories { padding-top: 13px; }
+.category-button { text-align: left; border: 0; border-left: 1px solid var(--line); background: none; padding: 9px 15px; color: var(--muted); font-size: 13px; display: flex; justify-content: space-between; width: 100%; }
+.category-button span { font: 10px/2 var(--mono); color: #a29b8c; }
+.category-button[aria-pressed="true"] { color: var(--accent); border-left-color: var(--accent); }
+.library-list-head { display: flex; justify-content: space-between; gap: 22px; align-items: center; border-bottom: 1px solid var(--line); padding-bottom: 12px; }
+.library-list-head h2 { margin: 0; font-size: 12px; font-weight: 500; letter-spacing: 1px; color: var(--muted); }
+.library-list-head input { border-bottom: 0; width: 160px; }
+.library-entry { display: grid; grid-template-columns: 28px minmax(0,1fr) 86px; gap: 17px; padding: 20px 0; border-bottom: 1px solid var(--line); }
+.entry-number { color: #a59b8b; font: 11px/2 var(--mono); padding-top: 6px; }
+.entry-title { font: 600 24px/1.5 var(--serif); margin: 0; }
+.entry-title a { color: var(--ink); text-decoration: none; }
+.entry-title a:hover { color: var(--accent); }
+.entry-subtitle { font-size: 13px; line-height: 1.7; color: var(--muted); margin: 6px 0 0; }
+.entry-date { color: #918b7f; font: 10px/2 var(--mono); padding-top: 7px; text-align: right; }
+.empty-message { color: var(--muted); font-size: 14px; padding: 25px 0; }
+@media(min-width:1450px) {
+  .layout, .topbar { max-width: 1300px; }
+  .layout { grid-template-columns: 224px minmax(0,1fr); gap: 32px; }
+  .paper { padding: 38px 56px; }
+  .hero h1 { font-size: 44px; }
+}
+@media(max-width:1100px) {
+  .layout { grid-template-columns: 200px minmax(0,1fr); padding: 22px 24px 44px; gap: 22px; }
+  .paper { padding: 30px 32px; }
+  .topbar { padding-right: 24px; padding-left: 24px; }
+  .hero h1 { font-size: 35px; }
+  .toc-row > a { font-size: 12px; }
+  .section-head h2 { font-size: 25px; }
+}
+@media(max-width:820px) {
+  .layout { display: block; padding: 20px 22px 44px; }
+  .paper { padding: 32px; }
+  .contents:not(.library-categories) { display: none; }
+  .toc-open .contents:not(.library-categories) { display: flex; position: fixed; inset: 0 auto 0 0; width: min(320px,85vw); max-height: 100dvh; z-index: 40; background: var(--paper); padding: 26px 20px; }
+  .toc-open { overflow: hidden; }
+  .contents-backdrop { position: fixed; inset: 0; z-index: 35; background: #25271f50; }
+  .close-contents { display: block; }
+  .mobile-menu { display: block; position: fixed; bottom: 20px; right: 20px; z-index: 30; border: 1px solid #c5bcaa; background: var(--paper); color: var(--accent); border-radius: 3px; padding: 9px 17px; font-size: 13px; box-shadow: 0 3px 16px #302a1812; }
+  .library-categories { position: static; flex-direction: row; gap: 18px; margin: 0 0 20px; padding: 0; }
+  .library-categories .contents-heading { display: none; }
+  .category-button { width: auto; border: 0; border-bottom: 1px solid transparent; padding: 3px 0; gap: 10px; }
+  .category-button[aria-pressed="true"] { border-bottom-color: var(--accent); }
+  .library-hero { margin-bottom: 28px; }
+}
+@media(max-width:520px) {
+  :root { --body-size: 16px; }
+  .topbar { padding: 17px 18px 15px; }
+  .toolbar { gap: 15px; }
+  .brand-separator { padding: 0 8px; }
+  .resume-button { display: none; }
+  .layout { padding: 14px 11px 35px; }
+  .paper { padding: 24px 22px; }
+  .hero h1 { font-size: 32px; }
+  .subtitle { font-size: 20px; }
+  .eyebrow { font-size: 10px; margin-bottom: 13px; }
+  .section-head { display: block; }
+  .section-number { display: block; margin-bottom: 6px; }
+  .section-head h2 { font-size: 24px; }
+  .chapter { margin-top: 24px; padding-top: 22px; }
+  .article-body h3 { font-size: 18px; }
+  pre { padding: 12px 14px; font-size: 11px; }
+  table { font-size: 12px; }
+  .article-body mjx-container { font-size: 95% !important; }
+  .library-entry { grid-template-columns: 20px minmax(0,1fr); gap: 11px; }
+  .entry-date { grid-column: 2; padding-top: 0; text-align: left; }
+  .entry-title { font-size: 22px; }
+  .library-list-head input { width: 125px; }
+  .library-categories { margin-left: 8px; }
+}
+@media(prefers-reduced-motion:reduce) { html { scroll-behavior: auto; } * { transition: none !important; } }
+@media print {
+  @page { size: A4; margin: 18mm; }
+  body { background: white; font-size: 11pt; line-height: 1.75; }
+  .topbar, .contents, .mobile-menu, .contents-backdrop, .article-footer, .skip-link { display: none !important; }
+  .layout { display: block; max-width: none; margin: 0; padding: 0; }
+  .paper { padding: 0; border: 0; box-shadow: none; background: white; }
+  .hero h1 { font-size: 29pt; }
+  .subtitle { font-size: 16pt; }
+  .section-head h2 { font-size: 18pt; }
+  .article-body h3 { font-size: 13pt; }
+  .chapter { margin-top: 26pt; padding-top: 20pt; }
+  pre { white-space: pre-wrap; overflow: visible; font-size: 8pt; }
+  p { orphans: 3; widows: 3; }
+  :is(h2,h3,h4) { break-after: avoid; }
+  tr, mjx-container, blockquote { break-inside: avoid; }
+  .table-wrap { overflow: visible; }
+  table, table.wide-table { min-width: 0; font-size: 8.5pt; }
+  td, th { min-width: 0; padding: 6pt; }
+}
+</style>
+</head>
+<body data-page="article" data-article="Addy Osmani/让智能体参与代码评审.md">
+  <a class="skip-link" href="#article">跳到正文</a>
+  <header class="topbar">
+    <a class="brand" href="/blog/">中文阅读<span class="brand-separator">/</span><span class="brand-context">验证与交付</span></a>
+    <div class="toolbar">
+      <button type="button" class="quiet-button resume-button" id="resume" hidden>继续阅读</button>
+      <div class="font-controls" aria-label="正文字号">
+        <button type="button" class="quiet-button" id="font-smaller" aria-label="缩小正文字号">A−</button>
+        <button type="button" class="quiet-button" id="font-larger" aria-label="增大正文字号">A＋</button>
+      </div>
+      <button type="button" class="quiet-button" id="print">打印</button>
+    </div>
+  </header>
+  <div class="layout">
+    <aside class="contents" id="contents" aria-label="文章目录">
+      <div class="contents-heading"><span>本篇目录</span><button class="quiet-button close-contents" type="button" aria-label="关闭目录">关闭</button></div>
+      <label class="toc-filter-label"><span class="sr-only">筛选章节</span><input id="toc-filter" type="search" placeholder="筛选章节" autocomplete="off"></label>
+      <nav class="toc-scroll" aria-label="章节"><div class="toc-group"><ul class="toc-list"><li class="toc-chapter" data-section="2026-年的数据实际表明了什么"><div class="toc-row"><a href="#2026-年的数据实际表明了什么" title="2026 年的数据实际表明了什么"><span class="toc-number">·</span><span>年的数据实际表明了什么</span></a></div></li><li class="toc-chapter" data-section="每个人都在解决不同的问题"><div class="toc-row"><a href="#每个人都在解决不同的问题" title="每个人都在解决不同的问题"><span class="toc-number">·</span><span>每个人都在解决不同的问题</span></a></div></li><li class="toc-chapter" data-section="现在做代码评审究竟是在审什么"><div class="toc-row"><a href="#现在做代码评审究竟是在审什么" title="现在做代码评审，究竟是在审什么？"><span class="toc-number">·</span><span>现在做代码评审，究竟是在审什么？</span></a></div></li><li class="toc-chapter" data-section="这些工具很好但并不总是像他们宣传的那样"><div class="toc-row"><a href="#这些工具很好但并不总是像他们宣传的那样" title="这些工具很好，但并不总是像他们宣传的那样"><span class="toc-number">·</span><span>这些工具很好，但并不总是像他们宣传的那样</span></a></div></li><li class="toc-chapter" data-section="我们应该让人工智能审查更多吗"><div class="toc-row"><a href="#我们应该让人工智能审查更多吗" title="我们应该让人工智能审查更多吗？"><span class="toc-number">·</span><span>我们应该让人工智能审查更多吗？</span></a></div></li><li class="toc-chapter" data-section="实际做什么"><div class="toc-row"><a href="#实际做什么" title="实际做什么"><span class="toc-number">·</span><span>实际做什么</span></a></div></li><li class="toc-chapter" data-section="如果你管理一个团队这意味着什么"><div class="toc-row"><a href="#如果你管理一个团队这意味着什么" title="如果你管理一个团队，这意味着什么"><span class="toc-number">·</span><span>如果你管理一个团队，这意味着什么</span></a></div></li><li class="toc-chapter" data-section="写作变得廉价理解却不然"><div class="toc-row"><a href="#写作变得廉价理解却不然" title="写作变得廉价，理解却不然"><span class="toc-number">·</span><span>写作变得廉价，理解却不然</span></a></div></li></ul></div></nav>
+      <div class="reading-state"><span id="reading-label">开篇</span><div class="reading-track"><span id="reading-bar"></span></div></div>
+    </aside>
+    <main class="paper" id="article">
+      <header class="hero" id="top">
+        <p class="eyebrow">验证与交付<span> / </span>2026.06.16</p>
+        <h1>让智能体参与代码评审</h1>
+        <p class="subtitle">为什么审查是目前软件中最常用的技能。</p>
+        <p class="article-byline">Addy Osmani · 2026-06-16 · 机器辅助中文译文。<a href="https://addyo.substack.com/p/agentic-code-review" target="_blank" rel="noopener noreferrer">原文</a></p>
+
+      </header>
+      <div class="article-body"><blockquote>
+<p><strong>导读</strong>　智能体给出十条意见，哪条真值得拦住合并？把代码评审看成一套需要评价输出质量的系统。</p>
+</blockquote>
+<p>编程智能体已经很能写，进步也快。以前费工夫的是实现；如今许多时候，最难的是决定眼前这段代码能不能信。所以我觉得，评审越来越值得工程师花心思。具体该怎样审，和你做的产品有关。一个还没有用户的独立项目，与一个维护了十年的线上应用，要回答的问题大不一样。</p>
+<p>我对智能体工程比以往任何时候都更加乐观。智能体真的很好，他们每个月都在进步，在平常的一周里，我现在运送了一年前我不会在同一时间尝试的东西。这篇文章是一张关于有趣的工作去向的地图，因为它确实发生了变化，而大多数团队还没有完全跟上。</p>
+<p>代码审查曾经之所以有效，是因为相对速度的一个令人高兴的意外。高级工程师阅读代码的速度比初级工程师编写代码的速度快，因此审查保持同步，无需任何人设计，并且团队吸收了系统如何组合在一起作为阅读彼此差异的副作用。其中很多都不是故意的。它源于一个事实：编写代码是缓慢且昂贵的部分，而阅读代码是廉价且快速的部分。</p>
+<p>这个事实不再成立。一个智能体将在比我阅读本段内容更短的时间内生成一千行通常可靠、格式良好的代码，而人类的阅读速度大约从我们开始盯着屏幕谋生的那一天起就没有改变。因此，约束向下游移动，到达了一个没有变得更快的步骤：一个人相信改变是正确的。我不认为这是一种损失。这是目前软件领域最有潜力的地方，也是我今年投入最多注意力的地方。</p>
+<p>这里有一个愉快的转折，塑造了这首曲子的其余部分。生成所有额外代码的相同工具也是我跟上它的最好工具。在我自己的项目中，包括流行的开源项目，我现在将 Claude Code 或 Codex 指向一批传入的 PR，并让它们为我分类队列，这真正改变了我度过时间的方式。所以这不是一个反人工智能的论点，我会回到我到底如何使用它。</p>
+<p>它也不是数据转储，也不是另一轮让模型编写代码是否精彩或工艺结束的问题，因为该框架是无用的。与真实代码库接触后仍然存在的唯一答案是，这完全取决于你是谁。一个开发人员正在对一个需要十几个人运行的副项目进行编码，而一个团队将一个已有十年历史的企业系统再维持一个季度，几乎没有任何值得一提的约束，而大多数流传的建议实际上是这两个人中的一个告诉对方如何生活。</p>
+<section class="chapter" data-section="2026-年的数据实际表明了什么"><div class="section-head"><h2 id="2026-年的数据实际表明了什么">2026 年的数据实际表明了什么</h2>
+</div>
+<p>人工智能带来的生产力提升是真实的，但原始输出夸大了它们：大约是代码的四倍，交付价值增加了十分之一。这些数字之间的差距是审核工作，这正是审核现在成为杠杆所在的原因。</p>
+<p>几年来，这一直是轶事和争论。现在，它是由没有共同议程且在某些情况下存在相互竞争的商业利益的组织进行大规模衡量的，并且衡量结果始终指向相同的方向：人工智能大幅提高了产出，同时降低了质量和可审查性。</p>
+<p><a href="https://www.faros.ai/blog/ai-acceleration-whiplash-takeaways" target="_blank" rel="noopener noreferrer">Faros AI</a> 为 4,000 个团队的 22,000 名开发人员提供了工具，并跟踪团队从低人工智能采用率转向高人工智能采用率时发生的情况。这是 2026 年 3 月的数据，与此处的数据差不多。好处是真实的，值得明确说明：开发人员合并了更多的 PR 并完成了更多的工作，每个工程师的吞吐量也随之上升。然后是报告的其余部分：</p>
+<p>代码混乱率 861%</p>
+<p>事件与PR比率上升 242.7%</p>
+<p>每个开发人员的缺陷率从 9% 上升到 54%</p>
+<p>审核时长中位数增加了 441.5%，首次审核时间和平均审核时间均大致翻倍</p>
+<p>零审查合并的 PR 增长 31.3%</p>
+<p>最后一个数字是我觉得最难忽视的一个，因为没有人选择它。没有决定停止审查。审阅者根本无法跟上数量的步伐，因此代码开始合并未读的代码，这变得很正常。我不断回顾的细节是，拥有成熟、严格的工程实践的团队和其他人一样受到了沉重的打击。好的流程并不能保护他们，因为数量到达的速度比任何流程设计吸收的速度都要快。</p>
+<p>需要注意的是：CodeRabbit 和 Faros 都向这个市场出售产品，因此他们的框架并不是无私的。这并不意味着数字是错误的，影响大小很大并且在不相关的来源中保持一致，但供应商的研究值得在阅读时牢记这一点。</p>
+<p><a href="https://www.businesswire.com/news/home/20251217666881/en/CodeRabbits-State-of-AI-vs-Human-Code-Generation-Report-Finds-That-AI-Written-Code-Produces-1.7x-More-Issues-Than-Human-Code" target="_blank" rel="noopener noreferrer">CodeRabbit</a> 在 2025 年 12 月研究了 470 个开源 PR，其中 320 个由 AI 共同撰写，150 个仅由人类编写，发现 AI 更改带来的问题大约增加了 1.7 倍：逻辑和正确性问题增加了约 75%，安全问题普遍性增加了 1.5 到 2 倍，可读性问题增加了两倍多。他们的人工智能总监 David Loker 将这些描述为“组织必须积极缓解的可预测、可衡量的弱点”。可预测是关键词。这些都是已知的、可定位的弱点，这是个好消息：这意味着人工或自动的审查过程可以直接针对这些弱点。</p>
+<p><a href="https://www.gitclear.com/research/ai_tool_impact_on_developer_productive_output_from_2022_to_2025" target="_blank" rel="noopener noreferrer">GitClear</a> 这里也有有趣的数据。根据截至 2025 年的生产力数据，人工智能用户的日常产出约为非用户的原始产出的 4 倍，但与一年前他们自己的产出相比，实际生产力增幅仅为 12% 左右。你生成了大约四倍的代码，以获得大约十分之一的交付值，而人类仍然必须检查所有四倍的代码。值得赞扬的是，Bill Harding 明确表示，甚至这 12% 的比例中也有一些是选择偏差，因为更强大的开发人员集中在 AI 群体中。 4 倍的代码和十分之一的值之间的差距就是一行中所述的审查问题。</p>
+<p><a href="https://github.blog/ai-and-ml/generative-ai/agent-pull-requests-are-everywhere-heres-how-to-review-them/" target="_blank" rel="noopener noreferrer">GitHub</a> 报告称，Copilot 审核现已运行超过 6000 万条审核，在不到一年的时间里增长了 10 倍，平台上超过五分之一的审核涉及智能体。这不再是一种小众做法。这就是代码的制作方式。</p>
+<p>四个数据集，四种方法，一个结论。我们将机器速度的输出注入到专为人类速度工作而构建的系统中。瓶颈并没有消失；它转向了验证，而审查就是该法案到期的地方。 <a href="https://addyosmani.com/blog/verification-bottleneck/" target="_blank" rel="noopener noreferrer">〔1〕</a></p>
+</section>
+<section class="chapter" data-section="每个人都在解决不同的问题"><div class="section-head"><h2 id="每个人都在解决不同的问题">每个人都在解决不同的问题</h2>
+</div>
+<p>一项变更需要多少审查几乎完全取决于其影响范围，并且你读到的大多数建议都是由在非常不同的地方工作的人撰写的。</p>
+<p>上述所有令人震惊的数据几乎都来自企业遥测和不知所措的开源维护人员。如果那是你的情况，那是完全真实的。如果你是一个人在交付一些少数人会运行的东西，那么其中大部分内容根本不适用于你，并且你不应该有不同的感觉。</p>
+<p>三个变量决定你坐在哪里：</p>
+<p>爆炸半径：爆炸时会发生什么。没什么，或者愤怒的用户以及金钱和 PII 就行了。</p>
+<p>代码的寿命有多长：你可能下周重写的一次性原型，或者你将维护多年的代码库。</p>
+<p>有多少人需要理解它：只有你把整个事情都记在脑子里，或者一个团队随着时间的推移必须分享所有权。</p>
+<p>对这三个进行相同的差异，“良好的评论”意味着真正不同的事情。</p>
+<p>如果你正在一个没有用户的从零开始的项目上单独工作，那么审查的第二项工作（在团队中分发知识）对你来说并不存在。你就是团队。</p>
+<p>合理的举措是大力依赖测试和自动化，审查真正重要的部分，并接受对其余部分的宽松处理。当代码可能在一个月内不存在并且在凌晨 3 点发生故障时没有人寻呼时，重复和流失的成本要低得多。人们痛苦地了解到这一点，但问题是它只有在测试真实的情况下才有效。在没有安全网的情况下跳过审查并不会消除工作，而是以更高的价格推迟工作，并且当没有人来阻止时，标准就会下降。任何用户均无权推迟审核。不允许跳过验证。 <a href="https://addyosmani.com/blog/verification-bottleneck/" target="_blank" rel="noopener noreferrer">〔1〕</a><a href="https://addyosmani.com/blog/intent-debt/" target="_blank" rel="noopener noreferrer">〔2〕</a></p>
+<p>然后该项目就会获得用户。这是危险的中间，当时很少有人注意到这个穿越。审查的错误捕获角色突然变得很重要，因为错误现在会伤害人们，而且它的知识共享角色也开始发挥作用，因为它不再只有你一个人。团队将他们单打独斗时代的习惯保持了几个月的时间，然后进行事后分析，Faros 数据不再是图表，而是成为他们自己的仪表板。</p>
+<p>远端是拥有旧代码库和许多用户的大型组织。在这里，每一个令人震惊的人物都全力以赴。没有人理解的变化是理解债，它变成了某人的待命事件。审核是同时进行多项工作，而智能体输出量却悄然打破了所有这些工作。 Faros 关于成熟团队的发现正是针对于此。 <a href="https://addyosmani.com/blog/comprehension-debt/" target="_blank" rel="noopener noreferrer">〔3〕</a></p>
+<p>所以重点不是“企业应该谨慎，独立开发者可以放松”。就是审查的目的随着你的职位的改变而改变，所以规则也要随之改变。将企业锁定的、多智能体的、需要证据的管道连接到两人原型上，你会增加摩擦，但没有任何好处。在支付系统上运行“测试通过，上线”，你就构建了一个顶部带有绿色复选标记的事件生成器。在这个领域最糟糕的建议是该范围内的一个位置规定了另一个位置。</p>
+</section>
+<section class="chapter" data-section="现在做代码评审究竟是在审什么"><div class="section-head"><h2 id="现在做代码评审究竟是在审什么">现在做代码评审，究竟是在审什么？</h2>
+</div>
+<p>评审的目的是检查作者的推理并发现错误+与团队分享知识。智能体会进行推理，但推理通常会被丢弃而不是附加到代码中，因此审阅者必须重建从未纳入差异的基本原理。好消息：这是一个工具问题，捕捉推理使审查变得更加容易。</p>
+<p>这是真正改变的部分，我认为它被低估了。</p>
+<p>同事亲手写代码时，找他问一句，就有机会听到他考虑过哪些选项、为什么选这条路。智能体在实现时也会比较方案，往往还留下可见的推理过程。但补丁一生成，这段过程通常就丢了，很少有人把记录附到合并请求。即使保留下来，它讲的也是“这项任务怎么做”。当初选的任务是否值得做，仍然需要人判断。于是评审者先得从代码里倒推从未写下的意图，才谈得上评判。多了这么一步，评审耗时增加 441%，又有什么奇怪？ <a href="https://www.faros.ai/blog/ai-acceleration-whiplash-takeaways" target="_blank" rel="noopener noreferrer">〔4〕</a></p>
+<p>2026 年的一篇论文《低质量 AI 生成内容与软件公共资源》分析了 Reddit 和 Hacker News 上 15 个相关讨论串，共 1,154 条帖子。一位开发者说，审智能体提交的合并请求时，自己是“第一个认真看这段代码的人”。这句话让我印象很深。 <a href="https://arxiv.org/html/2604.16754v1" target="_blank" rel="noopener noreferrer">〔5〕</a></p>
+<p>这直接指向修复。在正常审查中，作者已经理解了更改，并且你正在检查他们的工作。有了智能体PR，还没有人能重建原因。评审者是第一个尝试的人。</p>
+<p>论文作者说，原来的评审流程没有专门解决“找回已经丢失的意图”这个问题。好在许多理由在实现时曾经有过。让智能体说清它想做成什么、排除了哪些选项，再把这段决策记录附在合并请求上，后来的人就能少做许多猜测。工具丢掉的信息，也可以靠改进工具留下。 <a href="https://addyosmani.com/blog/intent-debt/" target="_blank" rel="noopener noreferrer">〔2〕</a></p>
+<p>这些都不能让“让人工智能审查人工智能”本身成为一个完整的答案。具有不同先验的第二个模型真正捕获了真正的错误，并且捕获了很多错误，这就是你应该运行一个模型的原因。它没有提供人类对这是否是正确的改变的判断。这种判断会留在一个人身上，而它恰好是工作中最有趣的部分，值得保留的部分。</p>
+</section>
+<section class="chapter" data-section="这些工具很好但并不总是像他们宣传的那样"><div class="section-head"><h2 id="这些工具很好但并不总是像他们宣传的那样">这些工具很好，但并不总是像他们宣传的那样</h2>
+</div>
+<p>现在的 AI 评审工具确实不错，而且不同工具偶尔会在不同的代码行发现问题。按作者的判断，可以同时使用两种设计不同的工具。</p>
+<p>作者建议所有项目都做自动评审，个人项目也一样。没有专用评审器时，至少让平时写代码的智能体再看一遍。</p>
+<p>作者引用的 2026 年一至二月 Martian 独立基准中，<a href="https://www.coderabbit.ai/" target="_blank" rel="noopener noreferrer">CodeRabbit</a> 的 F1 排名第一，精确率约为 49%，召回率在该组工具中最高；文中还称它部署最广。 <a href="https://www.coderabbit.ai/blog/coderabbit-tops-martian-code-review-benchmark" target="_blank" rel="noopener noreferrer">〔6〕</a></p>
+<p>另一项基准里，<a href="https://www.greptile.com/" target="_blank" rel="noopener noreferrer">Greptile</a> 以更多误报换取更高的缺陷检出率，约为 82%，CodeRabbit 在同一项比较中为 44%。</p>
+<p>Anthropic 的代码审查报告显示，其发现结果中有不到 1% 被工程师标记为不正确，而我实际上会向经理展示这个数字：它将他们接受实质性审查的 PR 的内部比率从 16% 提高到 54%。过去只需一瞥即可获得批准的变更长尾现在可以通过某些东西读取。 <a href="https://claude.com/blog/code-review" target="_blank" rel="noopener noreferrer">〔7〕</a></p>
+<p>我今年看到的最有用的结果不是来自供应商。一位工程师在三周半的时间里并行审查了四位审阅者（CodeRabbit、Sentry Seer、Greptile 和 Cursor BugBot），审查了 146 个真实 PR 和 679 个结果： <a href="https://dev.to/_vjk/best-ai-code-reviewer-in-2026-we-ran-4-in-parallel-for-3-weeks-146-prs-679-findings-1c0f" target="_blank" rel="noopener noreferrer">〔8〕</a></p>
+<p>在 617 个不同标记的位置中，93.4% 的位置恰好被这四种工具之一捕获。两人 6%。几乎没有三个。四个人都没有。</p>
+<p>这四种工具从未标记过同一条线。每个都在不同类别的问题上表现出色：Greptile 在正确性和架构方面具有接近零的误报，CodeRabbit 具有最广泛的网络和一键式修复，Seer 在生产故障严重性方面表现最佳。这是在真实代码库而不是论文中展示的对抗性审查论点。异质性是重点。一个模型的四个副本是一个具有更大发票的审阅者，而四个真正不同的审阅者则提出了一系列错误，任何单个成员都无法单独找到，包括人类。</p>
+<p>在实践中：不要为单一最好的工具而烦恼，因为没有一个。在高风险的一端，运行两个故意不同的角色（上面的实验将 Greptile 与 Seer 配对以确保日常正确性，并为生产故障的严重性配对，几乎没有重叠）。如果你是独行者，一位好的评审者加上真实的测试就足够了。无论市场营销怎么说，请根据你自己的代码进行衡量，因为这些结果中的每一个结果都是特定于特定代码库的，你的代码库也将如此。</p>
+</section>
+<section class="chapter" data-section="我们应该让人工智能审查更多吗"><div class="section-head"><h2 id="我们应该让人工智能审查更多吗">我们应该让人工智能审查更多吗？</h2>
+</div>
+<p>机器已经比你审查了更多的代码。剩下的唯一真正的决定是你是否故意这样做，并且你保留的人数应该随着你的爆炸半径而变化。</p>
+<p>我不断听到一个一年前可能是异端邪说的问题，现在却来自经验丰富的工程师：机器是否应该进行更多的审查，也许是大部分审查？我不再认为这是一个愚蠢的问题。</p>
+<p>令人不舒服的是人工智能审查有效。 Anthropic 的发现中只有不到 1% 的结果被标记为错误，这些工具可以捕获人类直接阅读过去的错误，并且它们在当天的第 30 个 PR 上也不会感到疲倦，而这正是人类最不可靠的时候。与此同时，人类显然没有跟上：零审查合并增加了 31%，审查时间增加了三位数。从真正意义上来说，机器已经比我们审查了更多的代码。诚实的框架不是“我们应该让人工智能审查更多吗”，而是“人工智能已经在这样做了，我们是要深思熟虑还是让它默认发生，同时假装人类仍然阅读所有内容”。</p>
+<p>循环工程使这一点更加突出。循环的前提是你不再是提示智能体的人，而是构建一个提示它的系统，而该系统的核心部分是一个法官：一个智能体在继续之前决定工作是否完成。审阅者是内循环之外有意设计的下一个角色。我们花了一年的时间来自动化写作，现在循环正在自动化检查，而人类不断被推上推下。 “人类住在哪里”不是一个研讨会问题，它是你每次连接一个循环时都要决定的问题，无论你是否意识到你正在决定它。 <a href="https://addyosmani.com/blog/loop-engineering/" target="_blank" rel="noopener noreferrer">〔9〕</a></p>
+<p>我目前的立场是：答案可能不是“人类阅读每一行”。就这样结束了。但这也不是“让循环自我检查然后走开”。当一个智能体编写代码，另一个智能体对其进行审查，第三个智能体对其进行判断时，你就拥有了一个具有广泛相关盲点的模型闭环，特别是当它们来自同一个家庭，在相同的地方自信地达成一致时。一个自信的“看起来不错”，里面没有任何人，是借来的信心：系统的确定性变成了你的，没有人真正理解任何东西。这个循环既可能非常确定，也可能非常错误，没有人能够分辨出其中的区别。 <a href="https://addyosmani.com/blog/cognitive-surrender/" target="_blank" rel="noopener noreferrer">〔10〕</a></p>
+<p>所以人类并没有离开；人类提升了一个层次。你不再检查每个差异，而是开始拥有未转移到模型的部件。问责制很重要。</p>
+<p>判断这是否是正确的构建更改，与代码是否正确不同。在高爆炸半径的大门中，出错的代价是高昂的。尴尬的是：没有人指定的行为，因为模型会审查现有的代码，并且很少标记没有人想到写下来的要求，这仍然是一个我不希望很快弥合的人为差距。 <a href="https://addyosmani.com/blog/comprehension-debt/" target="_blank" rel="noopener noreferrer">〔3〕</a></p>
+<p>循环中的人变成了循环中的人：对系统进行抽样、抽查和审核，而不是阅读每份 PR，并将有限的注意力花在错误实际上会造成伤害的地方。</p>
+<p>这已经是我处理自己项目的方式，包括现在一天看到的 PR 比我晚上仔细阅读的还要多的开源项目。我将 Claude Code 或 Codex 指向一批传入的 PR，并要求进行第一次检查：对看起来可以安全合并的内容、需要更多工作的内容以及真正高风险的内容进行高级阅读。我不会自动合并结果，也不会延迟合并它批准的任何内容。它给我的是一种分配注意力的方式。我可以花几分钟确认它认为低风险的更改，并在它标记为危险的更改上投入真正、仔细的时间。重要的细节是，这不是我以前的复习时间稍微快一点。这是一个不同的时间形式，按照我现在处理的数量，这是队列保持生存的主要原因。</p>
+<p><img loading="lazy" decoding="async" src="/blog/media/b3171f5e576df44b4d.webp" alt="Claude Code 和 Codex 并排评审代码。用两个独立会话，可以对照它们各自列出的问题。"></p>
+<p><em>Claude Code 和 Codex 并排评审代码。用两个独立会话，可以对照它们各自列出的问题。</em></p>
+<p>📷 Codex 和 Claude Code 让我对一批 PR 进行了第一遍、风险排序的阅读。分类是帮助。合并决定由我决定。</p>
+<p>同一举措的一个更极端的版本是 Kun Chen，他是一位前 Meta L8 工程师，现在作为一名独立构建者每天发送大约 40 个 PR，他基本上已经停止按照 的指示审查代码。人们很容易忽视这一点，除非他是一个 L8 级的人，非常擅长他不再做的事情，这就是它的有趣之处。他并行运行 20 到 30 个智能体，并将精力投入到计划中：他预先编写详细的计划，智能体运行数小时来对抗它们，他说计划质量决定了它们可以在无人值守的情况下运行多长时间。这就是我上面描述的举动。值得准确地了解到底发生了什么，因为他并不是停止核实。意图并没有消失，他自己把它写在计划中，所以“第一个看到这个的人”的问题已经解决了一半：人类确实理解了原因，只是在前面而不是在后面。他在没有网络的情况下无法工作，他建立了一个自动审查门（他称之为“无错误”），在合并之前检查代码，并且当智能体陷入困境时，他会继续升级。在代码存在之前，人类会进行昂贵的思考，然后机器会逐行进行计算，这很可能就是代码的发展方向。 <a href="https://creatoreconomy.so/p/how-this-ex-meta-l8-engineer-ships-40-prs-a-day-with-ai-kun-chen" target="_blank" rel="noopener noreferrer">〔11〕</a></p>
+<p>但他是一个独立的建设者，没有大型团队，也没有他手下布满地雷的十年历史的系统。一天40个PR无审稿对他来说合理的确切条件是大多数读者不具备的条件。将他的工作流程复制到向许多用户交付的团队中，然后你可以在自己的仪表板上重现 Faros 数字。他没有错；他没有错。他远远低于这个范围的某一特定一端。</p>
+<p>这又是频谱点。独立开发、还没有用户时：让人工智能审查几乎所有内容是 2026 年的一个站得住脚的立场，你不应该为此感到内疚。为许多人维护大型东西：让机器处理第一遍、第二遍和 90% 的无聊，但在承重路径上保留一个真人，并且不要让循环完全关闭在任何可能伤害某人的地方。你保留多少人性是一个刻度盘，你可以通过爆炸半径来设置它，而不是通过内疚来设置它。</p>
+</section>
+<section class="chapter" data-section="实际做什么"><div class="section-head"><h2 id="实际做什么">实际做什么</h2>
+</div>
+<p>停止以同样的深度回顾一切。仅在错误代价高昂的地方花费稀缺的人类注意力，并让廉价的确定性门和人工智能审核员处理其余的事情。</p>
+<p>组织的想法是将审查工作与错误的成本相匹配，尽早推动廉价的确定性工作，并将人类的注意力保留在只有人类才能做的事情上。</p>
+<p>按风险分级，而不是按作者分级。配置更改可以让你一目了然。对核心业务逻辑路径的修订可以获得完整的堆栈：类型、测试、两个不同的人工智能审核员、拥有该系统的人员以及安全通行证。不要在样板文件上进行大量审查，也不要因为测试是绿色的而放弃重大更改。分层方法在任何地方都是相同的；变化的是给定的 diff 必须清除多少层。 <a href="https://addyosmani.com/blog/verification-bottleneck/" target="_blank" rel="noopener noreferrer">〔1〕</a></p>
+<p>快速失败昂贵的尾巴。对于淹没在智能体 PR 中的团队来说，最近最有用的发现是审核工作的早期预测（2026 年 1 月），该研究研究了 33,707 份智能体撰写的 PR。智能体擅长小的、明确的更改，大约 28% 的智能体几乎立即合并，但他们往往在收到主观反馈时“幽灵”，放弃审查实际上的来回。 （一篇 2026 年的论文发现评审者放弃占被拒绝的智能体 PR 的 38%。）研究人员构建了一个“断路器”，可以在人类查看之前根据文件类型和补丁大小等廉价信号预测需要维护的 PR，并且效果良好。预先对智能体 PR 进行分类，快速处理那些琐碎的 PR，并且不要让一个人在一个庞大的变更中花费一个小时，一旦你拒绝，智能体就会放弃。 <a href="https://arxiv.org/html/2601.00753" target="_blank" rel="noopener noreferrer">〔12〕</a><a href="https://arxiv.org/html/2601.15195" target="_blank" rel="noopener noreferrer">〔13〕</a></p>
+<p>提高你将要审查的内容的标准。被埋葬的解决方法不是锁定仓库，而是拒绝审查没有证据的更改。在审查之前需要：声明更改的目的、不包含 3,500 行且没有注释的差异、测试输出以及实际运行的证明。这就是你不再是第一个阅读代码的人的原因。你把意图重建工作推回给提交它的人，这样成本就低，而不是你自己吸收，因为成本昂贵。 <a href="https://www.builder.io/blog/developers-drowning-in-ai-prs" target="_blank" rel="noopener noreferrer">〔14〕</a></p>
+<p>刻意保持 PR 较小。智能体 PR 规模很大，在 Faros 数据中平均大 51%，审阅者参与度是 PR 合并的最强预测因素之一。大量未经审查的PR会被彻底拒绝，或者更糟糕的是，被盖上橡皮图章。指导你的智能体进行小额提交。人类实际上可以阅读的差异现在是一种设计约束，而不是一种礼貌。 <a href="https://www.faros.ai/blog/ai-acceleration-whiplash-takeaways" target="_blank" rel="noopener noreferrer">〔4〕</a><a href="https://addyosmani.com/blog/comprehension-debt/" target="_blank" rel="noopener noreferrer">〔3〕</a></p>
+<p>比代码更仔细地阅读测试更改。这是需要观察的智能体故障模式。智能体更改行为，然后通过重写断言以匹配新的、损坏的行为来“修复”测试。超过 200 个已编辑测试的绿色复选标记在你确认编辑正确之前没有任何意义。将重写许多测试的任何差异视为标志并首先读取它们。突变测试在这里占有一席之地：覆盖范围告诉你运行了一条线路，突变测试告诉你测试是否会注意到该线路是否错误。</p>
+<p>将 CI 视为一堵不动的墙。关注 GitHub 现在警告审阅者的模式：删除测试、跳过 lint、降低覆盖阈值、其他地方已经存在的重复帮助程序以及流入提示的不受信任的输入。最后一个值得强调，因为智能体构建的功能是提示注入的新来源：如果更改将用户控制的文本传输到 LLM 调用中，而不考虑该文本可以指示模型做什么，则该漏洞在 diff 中不可见，它隐藏在稍后到达的数据中。智能体也会削弱 CI，让自己通过，不是恶意的，只是梯度下降找到最便宜的绿色路径。确定性门是管道中无法通过自信的段落说服其结论的一部分，因此请保持严格。 <a href="https://github.blog/ai-and-ml/generative-ai/agent-pull-requests-are-everywhere-heres-how-to-review-them/" target="_blank" rel="noopener noreferrer">〔15〕</a><a href="https://simonwillison.net/series/prompt-injection/" target="_blank" rel="noopener noreferrer">〔16〕</a></p>
+<p>人类拥有合并。模型不能被分页，也不能对其上线的内容负责，因此单击合并的人就拥有它。当人工智能评论以平静、自信的声音说“看起来不错”时，它给了你信心，而这并不一定是你赢得的。将每一次人工智能审查视为传感器，而不是判决：数据，而不是决定。 <a href="https://addyosmani.com/blog/cognitive-surrender/" target="_blank" rel="noopener noreferrer">〔10〕</a></p>
+<p>如果你是独行且没有用户，那么分层、测试更改规则和 CI 就是你最需要的；其余的都是开销，直到人们出现。如果你是大型组织，那么所有这些都是基线，分类和接收标准是可扩展的审核流程与悄然崩溃的审核流程之间的区别。</p>
+</section>
+<section class="chapter" data-section="如果你管理一个团队这意味着什么"><div class="section-head"><h2 id="如果你管理一个团队这意味着什么">如果你管理一个团队，这意味着什么</h2>
+</div>
+<p>瓶颈不再是你编写代码的速度有多快，而是受信任的人对审查的信心有多快。因为“人工智能让我们更快”而解雇那些提供这种信心的人，只会将节省下来的钱转化为未来的事件。</p>
+<p>现在限制交付速度的，往往是你多快能判断这次改动值不值得信任。写代码本身，倒没有那么慢了。</p>
+<p>Faros 的报告直接说明了这一点：即使产量增加，质量保证和审查工作也会增加，因此，因为“人工智能让我们更快”而减少工程人员数量是危险的，除非你首先缩小了审查差距。高级工程师税，审查时间增加了三位数，对那些你最不能承受瓶颈的人来说影响最大，而且它对于任何只计算合并 PR 的指标来说都是不可见的。</p>
+<p>开源维护者首先遇到了这堵墙，也是最困难的。即使是出于善意，源源不断的看似合理但空洞的贡献也会花费真正的分类时间，这就是金丝雀。接下来是公司。处理得好的人将审查能力视为一种需要衡量、保护和谨慎使用的真正资源，而不是人工智能释放的闲置资源。 <a href="https://arxiv.org/html/2604.16754v1" target="_blank" rel="noopener noreferrer">〔5〕</a></p>
+</section>
+<section class="chapter" data-section="写作变得廉价理解却不然"><div class="section-head"><h2 id="写作变得廉价理解却不然">写作变得廉价，理解却不然</h2>
+</div>
+<p>当智能体到达时，代码审查并没有变得不那么重要。它成为中心活动。编写代码越来越容易解决，并且成本逐月降低；持久的优势是让你信任所写内容的系统。</p>
+<p>不要在任何一个方向上采取单一答案。如果你独自一人，没有用户，那么有关流失和重复的企业恐怖故事是未来的风险，而不是今天的火灾，所以依靠你的测试，审查重要的事情，并诚实地认为推迟的工作仍然是欠的。如果你为很多人维护一些大的东西，那么这里的每一个令人震惊的数字都与你有关，唯一有效的就是分层的、需要证据的、故意异构的审查过程，并由负责合并的人进行。</p>
+<p>在整个范围内不变的是基础经济学。我们让写作变得便宜，而理解却一如既往地昂贵。在接下来的几年里表现出色的团队不会是生成最多代码的团队，他们将是那些构建了他们真正可以信任的审查系统的团队，并且永远不会将“通过的测试”与“一个人理解它的作用和原因”混淆。</p>
+<p>或者，正如人们常说的那样，你的工作是交付已证明可以工作的代码。智能体并没有改变这一点。他们把证明作为工作的中心，而不是事后的想法，我认为这是一笔很好的交易。 <a href="https://simonwillison.net/2025/Dec/18/code-proven-to-work/" target="_blank" rel="noopener noreferrer">〔17〕</a></p>
+<p>充分理解一个系统并为其提供支持是软件中最持久、最有趣的技能，而且现在是非常擅长它的最佳时机。</p>
+<p><img loading="lazy" decoding="async" src="/blog/media/75036f603373d34baa.webp" alt="《让智能体参与代码评审》封面"></p>
+<p><a href="/blog/addy-osmani/">回到 Addy Osmani 中文阅读目录</a></p>
+</section></div>
+      <footer class="article-footer"><a href="/blog/">← 博客目录</a><a href="#top">回到开头 ↑</a></footer>
+    </main>
+  </div>
+  <button type="button" class="mobile-menu" aria-controls="contents" aria-expanded="false">目录</button>
+  <div class="contents-backdrop" hidden></div>
+  <script>(() => {
+  const $ = (selector) => document.querySelector(selector);
+  const read = (key) => { try { return JSON.parse(localStorage.getItem(key)); } catch { return null; } };
+  const save = (key, value) => { try { localStorage.setItem(key, JSON.stringify(value)); } catch {} };
+
+  const chapters = [...document.querySelectorAll('.toc-chapter')];
+  const links = new Map([...document.querySelectorAll('.toc-scroll a')].map(a => [decodeURIComponent(a.hash.slice(1)), a]));
+  const headings = [...document.querySelectorAll('.article-body h2[id], .article-body h3[id]')];
+  const scroller = $('.toc-scroll');
+  const filterInput = $('#toc-filter');
+  let positions = [], activeId = '', activeChapter = '', ticking = false;
+  let fontSize = Number(read('ai-learning-font-size')) || (innerWidth < 520 ? 16 : 17);
+  const progressKey = 'ai-learning-position:' + document.body.dataset.article;
+  const savedPosition = read(progressKey);
+
+  function expand(chapter, open) {
+    const children = chapter.querySelector('.toc-children');
+    if (!children) return;
+    children.hidden = !open;
+    chapter.querySelector('.toc-toggle').setAttribute('aria-expanded', String(open));
+  }
+  function closeMenu() {
+    document.body.classList.remove('toc-open');
+    $('.mobile-menu').setAttribute('aria-expanded', 'false');
+    $('.contents-backdrop').hidden = true;
+  }
+  $('.mobile-menu').addEventListener('click', () => {
+    document.body.classList.add('toc-open');
+    $('.mobile-menu').setAttribute('aria-expanded', 'true');
+    $('.contents-backdrop').hidden = false;
+    filterInput.focus();
+  });
+  $('.close-contents').addEventListener('click', closeMenu);
+  $('.contents-backdrop').addEventListener('click', closeMenu);
+  addEventListener('keydown', event => { if (event.key === 'Escape') closeMenu(); });
+  for (const chapter of chapters) {
+    chapter.querySelector('.toc-toggle')?.addEventListener('click', () => {
+      expand(chapter, chapter.querySelector('.toc-children').hidden);
+    });
+  }
+  scroller.addEventListener('click', event => {
+    if (event.target.closest('a')) closeMenu();
+  });
+
+  function measure() {
+    positions = headings.map(h => ({ id: h.id, y: h.getBoundingClientRect().top + scrollY, chapter: h.closest('.chapter')?.dataset.section }));
+    update();
+  }
+  function ensureVisible(link) {
+    if (!link || innerWidth <= 820) return;
+    const box = link.getBoundingClientRect(), frame = scroller.getBoundingClientRect();
+    if (box.top < frame.top + 8) scroller.scrollTop -= frame.top + 8 - box.top;
+    else if (box.bottom > frame.bottom - 12) scroller.scrollTop += box.bottom - frame.bottom + 12;
+  }
+  function update() {
+    ticking = false;
+    if (innerWidth > 820) {
+      const top = $('#contents').getBoundingClientRect().top;
+      $('#contents').style.maxHeight = Math.max(240, innerHeight - Math.max(26, top) - 24) + 'px';
+    } else {
+      $('#contents').style.removeProperty('max-height');
+    }
+    if (!positions.length) return;
+    let lo = 0, hi = positions.length - 1;
+    while (lo < hi) {
+      const mid = Math.ceil((lo + hi) / 2);
+      if (positions[mid].y <= scrollY + 100) lo = mid; else hi = mid - 1;
+    }
+    const current = positions[lo];
+    if (current.id !== activeId) {
+      links.get(activeId)?.removeAttribute('aria-current');
+      activeId = current.id;
+      links.get(activeId)?.setAttribute('aria-current', 'location');
+    }
+    if (current.chapter !== activeChapter && !filterInput.value) {
+      activeChapter = current.chapter;
+      for (const chapter of chapters) {
+        const isCurrent = chapter.dataset.section === activeChapter;
+        chapter.classList.toggle('is-current', isCurrent);
+        expand(chapter, isCurrent);
+      }
+      ensureVisible(links.get(activeId));
+    }
+    const progress = Math.min(100, Math.round(100 * scrollY / Math.max(1, document.documentElement.scrollHeight - innerHeight)));
+    $('#reading-label').textContent = progress < 1 ? '开篇' : `已读 ${progress}%`;
+    $('#reading-bar').style.width = progress + '%';
+  }
+  filterInput.addEventListener('input', () => {
+    const query = filterInput.value.trim().toLocaleLowerCase();
+    for (const chapter of chapters) {
+      const main = chapter.querySelector('.toc-row a');
+      const mainMatch = main.textContent.toLocaleLowerCase().includes(query);
+      let anyChild = false;
+      for (const child of chapter.querySelectorAll('.toc-children li')) {
+        const match = !query || mainMatch || child.textContent.toLocaleLowerCase().includes(query);
+        child.hidden = !match;
+        anyChild ||= match;
+      }
+      chapter.hidden = !!query && !mainMatch && !anyChild;
+      expand(chapter, !!query || chapter.dataset.section === activeChapter);
+    }
+    for (const group of document.querySelectorAll('.toc-group')) {
+      group.hidden = ![...group.querySelectorAll('.toc-chapter')].some(c => !c.hidden);
+    }
+  });
+
+  function setFont() {
+    fontSize = Math.max(15, Math.min(22, fontSize));
+    document.documentElement.style.setProperty('--body-size', fontSize + 'px');
+    $('#font-smaller').disabled = fontSize === 15;
+    $('#font-larger').disabled = fontSize === 22;
+    save('ai-learning-font-size', fontSize);
+    measure();
+  }
+  $('#font-smaller').addEventListener('click', () => { fontSize--; setFont(); });
+  $('#font-larger').addEventListener('click', () => { fontSize++; setFont(); });
+  setFont();
+  if (savedPosition?.id && savedPosition.progress > 1 && savedPosition.progress < 99 && document.getElementById(savedPosition.id)) {
+    $('#resume').hidden = false;
+    $('#resume').addEventListener('click', () => {
+      location.hash = savedPosition.id;
+      $('#resume').hidden = true;
+    });
+  }
+  function savePosition() {
+    if (!activeId) return;
+    save(progressKey, { id: activeId, progress: Math.round(100 * scrollY / Math.max(1, document.documentElement.scrollHeight - innerHeight)) });
+  }
+  addEventListener('scroll', () => { if (!ticking) { ticking = true; requestAnimationFrame(update); } }, { passive: true });
+  addEventListener('resize', measure);
+  addEventListener('load', measure);
+  addEventListener('pagehide', savePosition);
+  document.addEventListener('visibilitychange', () => { if (document.hidden) savePosition(); });
+  let saveTimer;
+  addEventListener('scroll', () => { clearTimeout(saveTimer); saveTimer = setTimeout(savePosition, 350); }, { passive: true });
+  for (const image of document.images) image.addEventListener('load', measure);
+  for (const details of document.querySelectorAll('details')) details.addEventListener('toggle', measure);
+  $('#print').addEventListener('click', () => window.print());
+  let printDetails = [];
+  addEventListener('beforeprint', () => { printDetails = [...document.querySelectorAll('details:not([open])')]; printDetails.forEach(d => { d.open = true; }); });
+  addEventListener('afterprint', () => { printDetails.forEach(d => { d.open = false; }); measure(); });
+})();
+</script>
+</body>
+</html>

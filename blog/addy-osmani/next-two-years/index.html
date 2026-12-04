@@ -1,0 +1,471 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <meta name="color-scheme" content="light">
+  <meta name="generator" content="AI 学习 · 本地阅读模板">
+  <link rel="icon" href="data:,">
+  <title>软件工程的未来两年 · AI 学习</title>
+  <style>:root {
+  --bg: #ede9e1;
+  --paper: #fcfaf5;
+  --ink: #292a28;
+  --muted: #74756e;
+  --line: #dedbd1;
+  --accent: #923c2b;
+  --link: #316886;
+  --code: #f1eee6;
+  --body-size: 17px;
+  --body: system-ui, -apple-system, "PingFang SC", "Microsoft YaHei", sans-serif;
+  --serif: "Songti SC", "STSong", Georgia, serif;
+  --mono: "SFMono-Regular", Consolas, "Liberation Mono", monospace;
+}
+* { box-sizing: border-box; }
+html { scroll-behavior: smooth; scroll-padding-top: 32px; }
+body { margin: 0; background: var(--bg); color: var(--ink); font: var(--body-size)/1.75 var(--body); -webkit-font-smoothing: antialiased; }
+a { color: var(--link); text-underline-offset: 4px; }
+a:hover { color: var(--accent); }
+button, input { font: inherit; }
+button { cursor: pointer; }
+button, a, input, summary { -webkit-tap-highlight-color: transparent; }
+:focus-visible { outline: 2px solid #8da7af; outline-offset: 4px; }
+::selection { background: #e2dfcb; }
+[hidden] { display: none !important; }
+.sr-only { position: absolute; width: 1px; height: 1px; padding: 0; overflow: hidden; clip: rect(0,0,0,0); white-space: nowrap; }
+.skip-link { position: fixed; top: -100px; left: 20px; z-index: 20; background: var(--paper); padding: 10px; }
+.skip-link:focus { top: 10px; }
+.topbar { max-width: 1280px; margin: auto; padding: 17px 32px 15px; display: flex; align-items: center; justify-content: space-between; gap: 20px; border-bottom: 1px solid #d8d4ca; font-size: 12px; }
+.brand { color: var(--ink); font-weight: 650; letter-spacing: 1px; text-decoration: none; }
+.brand-separator { color: #bab6aa; padding: 0 16px; font-weight: 400; }
+.brand-context, .library-count { color: var(--muted); font-weight: 400; letter-spacing: .5px; }
+.toolbar { display: flex; align-items: center; gap: 24px; }
+.font-controls { display: flex; gap: 13px; }
+.quiet-button { padding: 3px 0; border: 0; background: none; color: var(--muted); font-size: 12px; }
+.quiet-button:hover { color: var(--accent); }
+.layout { display: grid; grid-template-columns: 220px minmax(0,1fr); gap: 28px; max-width: 1280px; margin: auto; padding: 26px 32px 56px; align-items: start; }
+.contents { position: sticky; top: 26px; min-width: 0; max-height: calc(100dvh - 52px); display: flex; flex-direction: column; padding: 8px 0; }
+.contents-heading { font-size: 11px; color: var(--accent); letter-spacing: 2px; display: flex; justify-content: space-between; margin: 0 0 10px; }
+.toc-filter-label { margin: 0 12px 10px 0; }
+input[type="search"] { appearance: none; min-width: 0; border: 0; border-bottom: 1px solid var(--line); background: transparent; color: var(--ink); padding: 6px 0; border-radius: 0; font-size: 12px; }
+input::placeholder { color: #94938a; }
+#toc-filter { width: 100%; }
+.toc-scroll { overflow: auto; min-height: 0; padding: 0 9px 12px 0; scrollbar-width: thin; scrollbar-color: #cbc7ba transparent; overscroll-behavior: contain; }
+.toc-group-label { font-size: 10px; letter-spacing: 1px; color: #878276; margin: 16px 0 6px 11px; }
+.toc-group-label:first-child { margin-top: 0; }
+.toc-list, .toc-children { list-style: none; padding: 0; margin: 0; }
+.toc-row { display: flex; align-items: center; border-left: 1px solid var(--line); }
+.toc-row > a { min-width: 0; flex: 1; display: grid; grid-template-columns: 23px 1fr; gap: 5px; color: var(--muted); text-decoration: none; padding: 5px 0 5px 10px; font-size: 13px; line-height: 1.55; }
+.toc-number { font: 10px/2 var(--mono); color: #a49e90; padding-top: 1px; }
+.toc-row:hover > a, .toc-chapter.is-current > .toc-row > a { color: var(--accent); }
+.toc-chapter.is-current > .toc-row { border-left: 2px solid var(--accent); background: #8f493a05; }
+.toc-chapter.is-current .toc-number { color: var(--accent); }
+.toc-toggle { flex: none; width: 23px; height: 25px; border: none; background: transparent; color: #aaa394; font: 14px/1 var(--body); padding: 0; }
+.toc-toggle[aria-expanded="true"] { transform: rotate(90deg); }
+.toc-children { padding: 2px 0 6px 38px; }
+.toc-children a { display: block; color: var(--muted); padding: 4px 0 4px 8px; border-left: 1px solid #dedbd1; text-decoration: none; font-size: 12px; line-height: 1.5; }
+.toc-children a:hover, .toc-children a[aria-current] { color: var(--accent); border-left-color: var(--accent); }
+.reading-state { padding: 13px 13px 0 10px; color: #999587; font: 10px/1.7 var(--body); }
+.reading-track { height: 1px; background: #dcd7cc; margin-top: 6px; }
+#reading-bar { display: block; height: 1px; width: 0; background: var(--accent); transition: width .12s; }
+.paper { min-width: 0; padding: 36px 50px; background: var(--paper); border: 1px solid #e0dcd2; box-shadow: 0 8px 35px #37332905; }
+.hero { margin-bottom: 26px; }
+.eyebrow { margin: 0 0 13px; color: var(--accent); font-size: 11px; letter-spacing: 1.5px; font-weight: 650; }
+.eyebrow span { color: #b9ab9d; padding: 0 6px; }
+.hero h1 { font: 600 42px/1.32 var(--serif); letter-spacing: -1px; margin: 0; text-wrap: balance; }
+.subtitle { font: 22px/1.6 var(--serif); color: var(--muted); margin: 10px 0 0; }
+.article-byline { margin: 12px 0 0; color: var(--muted); font-size: 13px; }
+.article-body > blockquote:first-child { margin: 0 0 24px; padding: 2px 0 2px 16px; border-left: 3px solid #aaa493; color: #595950; }
+.article-body > blockquote:first-child strong { font-size: .9em; }
+.source-note { margin-top: 15px; font-size: 12px; color: var(--muted); }
+.source-note summary { width: fit-content; cursor: pointer; color: #93877b; }
+.source-note blockquote { margin: 12px 0 0; padding: 2px 0 2px 15px; border-left: 1px solid var(--line); font-size: 13px; }
+.source-note p { margin: 5px 0; }
+.chapter { padding-top: 24px; border-top: 1px solid var(--line); margin-top: 28px; }
+.chapter:first-child { margin-top: 0; }
+.section-head { display: flex; gap: 12px; align-items: baseline; margin-bottom: 12px; }
+.section-number { flex: none; color: var(--accent); font: 500 14px/1.3 var(--mono); white-space: nowrap; }
+.section-head h2 { min-width: 0; font: 600 27px/1.5 var(--serif); letter-spacing: -.4px; margin: 0; text-wrap: pretty; }
+.article-body h3 { font-size: 19px; font-weight: 650; line-height: 1.6; margin: 24px 0 9px; }
+.section-head + h3 { margin-top: 14px; }
+.article-body h4 { font-size: 17px; font-weight: 650; line-height: 1.65; margin: 20px 0 8px; }
+.article-body h5 { font-size: 15px; line-height: 1.65; margin: 18px 0 8px; }
+:is(h1,h2,h3,h4,h5,h6) { scroll-margin-top: 32px; }
+.article-body p { margin: 10px 0; }
+.article-body strong { font-weight: 650; }
+.article-body ul, .article-body ol { padding-left: 24px; margin: 12px 0; }
+.article-body li { margin: 3px 0; padding-left: 2px; }
+.article-body li p { margin: 4px 0; }
+.article-body blockquote { margin: 16px 0; border-left: 2px solid #b9b7a5; padding: 2px 0 2px 16px; color: #4d564f; }
+.article-body blockquote p { margin: 5px 0; }
+.article-body hr { border: 0; border-top: 1px solid var(--line); margin: 22px 0; }
+code { font: .85em/1.65 var(--mono); background: var(--code); padding: 2px 5px; border-radius: 3px; overflow-wrap: anywhere; }
+pre { background: var(--code); border: 1px solid #e5e1d7; margin: 14px 0; padding: 14px 18px; font: 13px/1.7 var(--mono); overflow: auto; tab-size: 4; }
+pre code { padding: 0; background: none; font: inherit; border-radius: 0; overflow-wrap: normal; }
+.table-wrap { overflow-x: auto; max-width: 100%; margin: 18px 0; scrollbar-width: thin; }
+table { border-collapse: collapse; width: 100%; font-size: 13px; line-height: 1.7; }
+th { text-align: left; padding: 9px 10px; background: #f1eee5; font-weight: 600; border-bottom: 1px solid #d0cbbd; white-space: nowrap; }
+td { padding: 9px 10px; border-bottom: 1px solid var(--line); vertical-align: top; min-width: 90px; }
+td code, th code { font-size: 12px; background: none; padding: 0; }
+td:first-child { color: #5c554b; }
+table.wide-table { min-width: 780px; }
+.article-body img { display: block; max-width: 100%; height: auto; margin: 18px auto; }
+.article-body mjx-container[display="true"] { display: block; overflow-x: auto; overflow-y: hidden; padding: 3px 2px; margin: 12px 0 !important; }
+.article-body mjx-container { max-width: 100%; }
+.article-footer { display: flex; justify-content: space-between; border-top: 1px solid var(--line); padding-top: 23px; margin-top: 48px; font-size: 12px; }
+.article-footer a { color: var(--muted); text-decoration: none; }
+.mobile-menu, .close-contents { display: none; }
+.library-layout { padding-top: 30px; }
+.library-paper { min-height: 420px; padding-bottom: 44px; }
+.library-hero { margin-bottom: 32px; }
+.library-hero h1 { font-size: 42px; }
+.library-categories { padding-top: 13px; }
+.category-button { text-align: left; border: 0; border-left: 1px solid var(--line); background: none; padding: 9px 15px; color: var(--muted); font-size: 13px; display: flex; justify-content: space-between; width: 100%; }
+.category-button span { font: 10px/2 var(--mono); color: #a29b8c; }
+.category-button[aria-pressed="true"] { color: var(--accent); border-left-color: var(--accent); }
+.library-list-head { display: flex; justify-content: space-between; gap: 22px; align-items: center; border-bottom: 1px solid var(--line); padding-bottom: 12px; }
+.library-list-head h2 { margin: 0; font-size: 12px; font-weight: 500; letter-spacing: 1px; color: var(--muted); }
+.library-list-head input { border-bottom: 0; width: 160px; }
+.library-entry { display: grid; grid-template-columns: 28px minmax(0,1fr) 86px; gap: 17px; padding: 20px 0; border-bottom: 1px solid var(--line); }
+.entry-number { color: #a59b8b; font: 11px/2 var(--mono); padding-top: 6px; }
+.entry-title { font: 600 24px/1.5 var(--serif); margin: 0; }
+.entry-title a { color: var(--ink); text-decoration: none; }
+.entry-title a:hover { color: var(--accent); }
+.entry-subtitle { font-size: 13px; line-height: 1.7; color: var(--muted); margin: 6px 0 0; }
+.entry-date { color: #918b7f; font: 10px/2 var(--mono); padding-top: 7px; text-align: right; }
+.empty-message { color: var(--muted); font-size: 14px; padding: 25px 0; }
+@media(min-width:1450px) {
+  .layout, .topbar { max-width: 1300px; }
+  .layout { grid-template-columns: 224px minmax(0,1fr); gap: 32px; }
+  .paper { padding: 38px 56px; }
+  .hero h1 { font-size: 44px; }
+}
+@media(max-width:1100px) {
+  .layout { grid-template-columns: 200px minmax(0,1fr); padding: 22px 24px 44px; gap: 22px; }
+  .paper { padding: 30px 32px; }
+  .topbar { padding-right: 24px; padding-left: 24px; }
+  .hero h1 { font-size: 35px; }
+  .toc-row > a { font-size: 12px; }
+  .section-head h2 { font-size: 25px; }
+}
+@media(max-width:820px) {
+  .layout { display: block; padding: 20px 22px 44px; }
+  .paper { padding: 32px; }
+  .contents:not(.library-categories) { display: none; }
+  .toc-open .contents:not(.library-categories) { display: flex; position: fixed; inset: 0 auto 0 0; width: min(320px,85vw); max-height: 100dvh; z-index: 40; background: var(--paper); padding: 26px 20px; }
+  .toc-open { overflow: hidden; }
+  .contents-backdrop { position: fixed; inset: 0; z-index: 35; background: #25271f50; }
+  .close-contents { display: block; }
+  .mobile-menu { display: block; position: fixed; bottom: 20px; right: 20px; z-index: 30; border: 1px solid #c5bcaa; background: var(--paper); color: var(--accent); border-radius: 3px; padding: 9px 17px; font-size: 13px; box-shadow: 0 3px 16px #302a1812; }
+  .library-categories { position: static; flex-direction: row; gap: 18px; margin: 0 0 20px; padding: 0; }
+  .library-categories .contents-heading { display: none; }
+  .category-button { width: auto; border: 0; border-bottom: 1px solid transparent; padding: 3px 0; gap: 10px; }
+  .category-button[aria-pressed="true"] { border-bottom-color: var(--accent); }
+  .library-hero { margin-bottom: 28px; }
+}
+@media(max-width:520px) {
+  :root { --body-size: 16px; }
+  .topbar { padding: 17px 18px 15px; }
+  .toolbar { gap: 15px; }
+  .brand-separator { padding: 0 8px; }
+  .resume-button { display: none; }
+  .layout { padding: 14px 11px 35px; }
+  .paper { padding: 24px 22px; }
+  .hero h1 { font-size: 32px; }
+  .subtitle { font-size: 20px; }
+  .eyebrow { font-size: 10px; margin-bottom: 13px; }
+  .section-head { display: block; }
+  .section-number { display: block; margin-bottom: 6px; }
+  .section-head h2 { font-size: 24px; }
+  .chapter { margin-top: 24px; padding-top: 22px; }
+  .article-body h3 { font-size: 18px; }
+  pre { padding: 12px 14px; font-size: 11px; }
+  table { font-size: 12px; }
+  .article-body mjx-container { font-size: 95% !important; }
+  .library-entry { grid-template-columns: 20px minmax(0,1fr); gap: 11px; }
+  .entry-date { grid-column: 2; padding-top: 0; text-align: left; }
+  .entry-title { font-size: 22px; }
+  .library-list-head input { width: 125px; }
+  .library-categories { margin-left: 8px; }
+}
+@media(prefers-reduced-motion:reduce) { html { scroll-behavior: auto; } * { transition: none !important; } }
+@media print {
+  @page { size: A4; margin: 18mm; }
+  body { background: white; font-size: 11pt; line-height: 1.75; }
+  .topbar, .contents, .mobile-menu, .contents-backdrop, .article-footer, .skip-link { display: none !important; }
+  .layout { display: block; max-width: none; margin: 0; padding: 0; }
+  .paper { padding: 0; border: 0; box-shadow: none; background: white; }
+  .hero h1 { font-size: 29pt; }
+  .subtitle { font-size: 16pt; }
+  .section-head h2 { font-size: 18pt; }
+  .article-body h3 { font-size: 13pt; }
+  .chapter { margin-top: 26pt; padding-top: 20pt; }
+  pre { white-space: pre-wrap; overflow: visible; font-size: 8pt; }
+  p { orphans: 3; widows: 3; }
+  :is(h2,h3,h4) { break-after: avoid; }
+  tr, mjx-container, blockquote { break-inside: avoid; }
+  .table-wrap { overflow: visible; }
+  table, table.wide-table { min-width: 0; font-size: 8.5pt; }
+  td, th { min-width: 0; padding: 6pt; }
+}
+</style>
+</head>
+<body data-page="article" data-article="Addy Osmani/软件工程的未来两年.md">
+  <a class="skip-link" href="#article">跳到正文</a>
+  <header class="topbar">
+    <a class="brand" href="/blog/">中文阅读<span class="brand-separator">/</span><span class="brand-context">AI 编程与工程判断</span></a>
+    <div class="toolbar">
+      <button type="button" class="quiet-button resume-button" id="resume" hidden>继续阅读</button>
+      <div class="font-controls" aria-label="正文字号">
+        <button type="button" class="quiet-button" id="font-smaller" aria-label="缩小正文字号">A−</button>
+        <button type="button" class="quiet-button" id="font-larger" aria-label="增大正文字号">A＋</button>
+      </div>
+      <button type="button" class="quiet-button" id="print">打印</button>
+    </div>
+  </header>
+  <div class="layout">
+    <aside class="contents" id="contents" aria-label="文章目录">
+      <div class="contents-heading"><span>本篇目录</span><button class="quiet-button close-contents" type="button" aria-label="关闭目录">关闭</button></div>
+      <label class="toc-filter-label"><span class="sr-only">筛选章节</span><input id="toc-filter" type="search" placeholder="筛选章节" autocomplete="off"></label>
+      <nav class="toc-scroll" aria-label="章节"><div class="toc-group"><ul class="toc-list"><li class="toc-chapter" data-section="1-初级开发者问题"><div class="toc-row"><a href="#1-初级开发者问题" title="1. 初级开发者问题"><span class="toc-number">01</span><span>初级开发者问题</span></a></div></li><li class="toc-chapter" data-section="2-技能问题"><div class="toc-row"><a href="#2-技能问题" title="2. 技能问题"><span class="toc-number">02</span><span>技能问题</span></a></div></li><li class="toc-chapter" data-section="3角色问题"><div class="toc-row"><a href="#3角色问题" title="3.角色问题"><span class="toc-number">03</span><span>角色问题</span></a></div></li><li class="toc-chapter" data-section="4-专家与通才的问题"><div class="toc-row"><a href="#4-专家与通才的问题" title="4. 专家与通才的问题"><span class="toc-number">04</span><span>专家与通才的问题</span></a></div></li><li class="toc-chapter" data-section="5-教育问题"><div class="toc-row"><a href="#5-教育问题" title="5. 教育问题"><span class="toc-number">05</span><span>教育问题</span></a></div></li><li class="toc-chapter" data-section="直通线"><div class="toc-row"><a href="#直通线" title="直通线"><span class="toc-number">·</span><span>直通线</span></a></div></li></ul></div></nav>
+      <div class="reading-state"><span id="reading-label">开篇</span><div class="reading-track"><span id="reading-bar"></span></div></div>
+    </aside>
+    <main class="paper" id="article">
+      <header class="hero" id="top">
+        <p class="eyebrow">AI 编程与工程判断<span> / </span>2026.01.05</p>
+        <h1>软件工程的未来两年</h1>
+
+        <p class="article-byline">Addy Osmani · 2026-01-05 · 机器辅助中文译文。<a href="https://addyosmani.com/blog/next-two-years/" target="_blank" rel="noopener noreferrer">原文</a></p>
+
+      </header>
+      <div class="article-body"><blockquote>
+<p><strong>导读</strong>　把这篇当成作者在发表时做的预测。重点是“生成实现”和“理解并维护系统”两种成本将如何变化。</p>
+</blockquote>
+<p>软件行业正在经历一个有些别扭的转折。AI 工具从更聪明的自动补全，变成可以独立完成一些开发任务的智能体。与此同时，推动科技公司争相招人的好年景过去了。许多公司开始更看重利润、经验，以及一支小团队拿到好工具后究竟能做成什么。</p>
+<p>与此同时，新一代开发人员正在以不同的方式进入劳动力市场：对职业稳定性持务实态度，对忙碌文化持怀疑态度，并从第一天起就依赖人工智能的帮助。</p>
+<p>接下来会发生什么确实不确定。以下是可能影响到 2026 年软件工程的五个关键问题，每个问题都有两种截然不同的场景。这些并不是真正的预测，而是准备的镜头。我们的目标是为处理接下来的事情制定一个清晰的路线图，该路线图以当前数据为基础，并受到该社区众所周知的健康怀疑态度的影响。</p>
+<section class="chapter" data-section="1-初级开发者问题"><div class="section-head"><span class="section-number">01</span><h2 id="1-初级开发者问题">初级开发者问题</h2>
+</div>
+<p>底线：随着人工智能自动化入门级任务，初级开发人员的招聘可能会崩溃，或者随着软件扩展到每个行业而反弹。两种未来都需要不同的生存策略。</p>
+<p>“学习编码、获得初级工作、成长为高级职位”的传统路径正在摇摇欲坠。哈佛大学对 6200 万名员工进行的一项研究发现，当公司采用生成式人工智能时，初级开发人员的就业率在六个季度内下降了约 9-10%，而高级开发人员的就业率几乎没有变化。过去三年，大型科技公司招聘的应届毕业生减少了 50%。正如一位工程师愤世嫉俗地说的那样：“当人工智能编程智能体的成本更低时，为什么要花 9 万美元雇佣一名初级员工呢？” <a href="https://www.finalroundai.com/blog/ai-is-making-it-harder-for-junior-developers-to-get-hired" target="_blank" rel="noopener noreferrer">〔1〕</a><a href="https://restofworld.org/2025/engineering-graduates-ai-job-losses/" target="_blank" rel="noopener noreferrer">〔2〕</a><a href="https://www.cio.com/article/4062024/demand-for-junior-developers-softens-as-ai-takes-over.html" target="_blank" rel="noopener noreferrer">〔3〕</a></p>
+<p>这不仅仅是人工智能。在人工智能工具普及之前，利率上升和疫情后调整等宏观因素将在 2022 年左右出现。但人工智能加速了这一趋势。现在，在人工智能的帮助下，一名高级工程师就可以生产出过去需要一个小团队才能完成的工作。公司悄悄地雇佣初级员工的数量并不多于解雇员工的数量。 <a href="https://www.2ndorderthinkers.com/p/are-junior-level-jobs-really-killed" target="_blank" rel="noopener noreferrer">〔4〕</a></p>
+<p>翻转场景：人工智能释放了每个行业对开发人员的巨大需求，而不仅仅是科技行业。医疗保健、农业、制造和金融都开始嵌入软件和自动化。人工智能并没有取代开发人员，而是成为一种力量倍增器，将开发工作扩展到从未雇用编码人员的领域。我们会看到更多的入门级角色，只是不同的角色：“人工智能原生”开发人员，他们针对特定领域快速构建自动化和集成。</p>
+<p>美国劳工统计局仍预计，从 2024 年到 2034 年，软件工作岗位将增长约 15%。如果企业使用人工智能来扩大产量而不是严格裁员，他们将需要人类来抓住人工智能创造的机会。 <a href="https://www.cio.com/article/4062024/demand-for-junior-developers-softens-as-ai-takes-over.html" target="_blank" rel="noopener noreferrer">〔3〕</a><a href="https://www.2ndorderthinkers.com/p/are-junior-level-jobs-really-killed" target="_blank" rel="noopener noreferrer">〔4〕</a></p>
+<p>悲观情景的长期风险常常被忽视：今天的初级工程师是明天的高级工程师和技术领导者。完全切断人才管道，你会在 5-10 年内形成领导真空。行业资深人士称之为“缓慢衰退”：生态系统停止培训其替代者。 <a href="https://www.finalroundai.com/blog/ai-is-making-it-harder-for-junior-developers-to-get-hired" target="_blank" rel="noopener noreferrer">〔1〕</a></p>
+<p>该怎么办：</p>
+<p>初级开发人员：让自己成为人工智能精通且多才多艺的人。证明一个初级人员加上人工智能可以与一个小团队的产出相匹配。使用 AI 编程智能体（Cursor/Antigravity/Claude Code/Gemini CLI）构建更大的功能，但要理解并解释每一行（如果不是大多数的话）。专注于人工智能无法轻易取代的技能：沟通、问题分解、领域知识。将相邻角色（QA、DevRel、数据分析）视为切入点。建立一个投资组合，特别是集成人工智能 API 的项目。考虑学徒、实习、承包或开源。不要成为“只是另一个需要培训的应届毕业生”；成为一名学得很快、立即有用的工程师。</p>
+<p>高级开发人员：初级开发人员越少意味着你要做的工作就越多。依靠自动化来完成日常任务，但不要自己做所有事情。设置 CI/CD、linter 和 AI 辅助测试来捕获基本问题。通过开源进行非正式指导或指导其他部门的同事。向管理层坦白所有高级团队的风险。如果初级需求反弹，请准备好有效地入职并以使用人工智能的方式进行授权。你的价值在于增加整个团队的产出，而不仅仅是你自己的代码。 <a href="https://www.finalroundai.com/blog/ai-is-making-it-harder-for-junior-developers-to-get-hired" target="_blank" rel="noopener noreferrer">〔1〕</a></p>
+</section>
+<section class="chapter" data-section="2-技能问题"><div class="section-head"><span class="section-number">02</span><h2 id="2-技能问题">技能问题</h2>
+</div>
+<p>底线：随着人工智能编写大部分代码，核心编程技能可能会萎缩，或者随着人类开发人员专注于监督而变得比以往更加重要。未来几年将决定我们是否用理解来换取速度。</p>
+<p>84% 的开发者现在经常使用人工智能辅助。对于许多人来说，面对错误或新功能时的第一本能不是从头开始编写代码，而是编写提示并将人工智能生成的片段拼接在一起。入门级程序员正在跳过“艰难的道路”：他们可能永远不会从头开始构建二叉搜索树或自己调试内存泄漏。 <a href="https://stackoverflow.blog/2025/09/10/ai-vs-gen-z/" target="_blank" rel="noopener noreferrer">〔5〕</a></p>
+<p>技能组合正在从实施算法转向了解如何向人工智能提出正确的问题并验证其输出。现在，阶梯的第一级需要提示和验证人工智能，而不是展示原始的编码能力。一些高级工程师担心这会导致一代人无法很好地独立编码，这是一种去技能化。人工智能生成的代码引入了一些微妙的错误和安全漏洞，经验不足的开发人员可能会忽略这些错误和安全漏洞。 <a href="https://www.cio.com/article/4062024/demand-for-junior-developers-softens-as-ai-takes-over.html" target="_blank" rel="noopener noreferrer">〔3〕</a></p>
+<p>相反的场景：人工智能处理 80% 的日常工作，而人类则专注于最困难的 20%。架构、棘手的集成、创意设计、边缘情况：机器无法单独解决的问题。人工智能的普遍存在并没有让深层知识变得过时，而是让人类的专业知识比以往任何时候都更加重要。这是“高杠杆工程师”，他们使用人工智能作为力量倍增器，但必须深入了解系统才能有效地运用它。</p>
+<p>如果每个人都可以访问人工智能编程智能体，那么优秀开发人员的区别就在于知道人工智能何时出错或不理想。正如一位高级工程师所说：“最好的软件工程师不会是最快的编码员，而是那些知道何时不信任人工智能的人。” <a href="https://addyosmani.com/agentic-engineering/ai-coding-agent/" target="_blank" rel="noopener noreferrer">〔6〕</a><a href="https://www.cio.com/article/4062024/demand-for-junior-developers-softens-as-ai-takes-over.html" target="_blank" rel="noopener noreferrer">〔3〕</a></p>
+<p>编程转变：减少输入样板文件，更多地检查人工智能输出是否存在逻辑错误、安全缺陷以及与需求的不匹配。关键技能包括软件架构、系统设计、性能调优和安全分析。人工智能可以快速生成网络应用程序，但专家工程师可确保人工智能遵循安全最佳实践，并且不会引入竞争条件。 <a href="https://www.cio.com/article/4062024/demand-for-junior-developers-softens-as-ai-takes-over.html" target="_blank" rel="noopener noreferrer">〔3〕</a></p>
+<p>2025 年开发者的讨论存在分歧。一些人承认他们几乎从不“手工”编写代码，并认为编码面试应该发展。其他人则认为，当人工智能的输出中断时，跳过基本原理会导致更多的救火。业界开始期望工程师能够带来人工智能速度和质量基础智慧。 <a href="https://www.cio.com/article/4062024/demand-for-junior-developers-softens-as-ai-takes-over.html" target="_blank" rel="noopener noreferrer">〔3〕</a></p>
+<p>该怎么办：</p>
+<p>初级开发人员：将人工智能用作学习工具，而不是拐杖。当 AI 编程智能体（Cursor/Antigravity/Claude Code/Gemini CLI）建议对其工作原理进行代码审查时，找出弱点。偶尔禁用你的人工智能助手并从头开始编写关键算法。优先考虑计算机科学基础知识：数据结构、算法、复杂性、内存管理。实施项目两次，一次使用人工智能，一次不使用人工智能，然后进行比较。学习提示词工程和工具掌握。在严格的测试中训练自己：编写单元测试、读取堆栈跟踪而不立即询问 AI、熟悉调试器。深化人工智能无法复制的互补技能：系统设计、用户体验直觉、并发推理。展示你既可以利用人工智能制定解决方案，也可以在失败时解决棘手的问题。 <a href="https://addyosmani.com/agentic-engineering/prompt-engineering/" target="_blank" rel="noopener noreferrer">〔7〕</a></p>
+<p>高级开发人员：将自己定位为质量和复杂性的守护者。提高你的核心专业知识：架构、安全性、扩展、领域知识。使用人工智能组件练习建模系统并思考故障模式。及时了解人工智能生成代码中的漏洞。发挥导师和审阅者的角色：定义人工智能的使用在哪些方面是可以接受的，以及在哪些方面是强制性的（付款或安全代码）。专注于创造性和战略性的工作；当你决定构建哪些 API 时，让初级 + AI 组合处理常规 API 连接。投资于软技能和跨领域知识。及时了解新工具和最佳实践。加倍强调人类开发人员不可或缺的要素：正确的判断、系统级思考和指导。</p>
+</section>
+<section class="chapter" data-section="3角色问题"><div class="section-head"><span class="section-number">03</span><h2 id="3角色问题">角色问题</h2>
+</div>
+<p>底线：开发人员的角色可以缩小为有限的审计（监督人工智能生成的代码），或者扩展到设计和管理人工智能驱动的系统的关键协调者职位。不管怎样，增加价值不仅仅意味着编码。</p>
+<p>这里的极端情况是显而易见的。在一种愿景中，开发人员看到他们的创造性责任减少了。他们主要不是构建软件，而是审核和照顾人工智能的输出。人工智能系统（或使用无代码平台的“公民开发者”）处理生产；人类开发人员审查自动生成的代码，检查错误、偏见或安全问题，并批准部署。制造者变成检查者。代码创建的乐趣被风险管理的焦虑所取代。</p>
+<p>有报告称，工程师花费更多时间评估人工智能生成的合并请求和管理自动化管道，而不是从头开始编写代码。编程感觉不太像创造性地解决问题，而更像是遵从。正如一位工程师所感叹的那样：“我不想最终成为一名代码管理员，清理人工智能扔出的东西。”</p>
+<p>另一种未来更加有趣：开发人员发展成为高级协调者，将技术、战略和道德责任结合起来。人工智能“工人”意味着人类开发人员扮演建筑师或总承包商的角色，设计整个系统，决定哪些任务分配给哪个人工智能或软件组件，从许多移动部件中编织解决方案。</p>
+<p>一位低代码平台的首席执行官阐明了这一愿景：在“智能体”开发环境中，工程师成为“作曲家”，编排AI 智能体和软件服务的集合。他们不会自己写下每一个音符，但他们定义了旋律：架构、接口、智能体如何交互。这个角色是跨学科的和创造性的：部分是软件工程师，部分是系统架构师，部分是产品策略师。 <a href="https://www.cio.com/article/4062024/demand-for-junior-developers-softens-as-ai-takes-over.html" target="_blank" rel="noopener noreferrer">〔3〕</a></p>
+<p>乐观的看法是：随着人工智能处理机械重复的工作，开发人员的角色必然会转向更高价值的活动。工作可能会变得更有趣。必须有人决定人工智能应该构建什么，验证产品是否有意义，并不断改进它。</p>
+<p>它的发展方向可能取决于组织如何选择集成人工智能。将人工智能视为劳动力替代品的公司可能会削减开发团队，并要求剩下的工程师保持自动化运行。将人工智能视为扩大团队规模的一种方式的公司可能会保持相似的员工人数，但让每个工程师交付更雄心勃勃的项目。</p>
+<p>该怎么办：</p>
+<p>初级开发人员：寻求不仅仅是编写代码的机会。自愿参与测试用例编写、CI 管道设置或应用程序监控：与审计员/保管人角色相匹配的技能。通过个人项目让你的创意编码保持活力，这样你就不会失去构建的乐趣。培养系统思维：了解组件如何通信，以及 API 设计精良的原因。阅读工程博客和系统设计的案例研究。熟悉代码生成之外的 AI 和自动化工具：编排框架、AI API。提高书面和口头沟通技巧。编写文档就像向别人解释一样。不要只问资深同事“我的代码能工作吗？”但“我考虑的事情是正确的吗？”准备成为验证者、设计者和沟通者，而不仅仅是编码者。</p>
+<p>高级开发人员：专注于领导和架构职责。制定人工智能和初级团队成员遵循的标准和框架。定义代码质量检查表和道德人工智能使用政策。及时了解人工智能生成的软件的合规性和安全主题。专注于系统设计和集成专业知识；志愿者绘制跨服务的数据流图并识别故障点。熟悉编排平台（Kubernetes、Airflow、无服务器框架、智能体编排工具）。加倍发挥技术导师的作用：更多的代码审查、设计讨论、技术指南。磨练你快速评估他人（或某物）代码并提供高级反馈的能力。培养产品和商业意识；了解为什么要构建功能以及客户关心什么。跟随产品经理或参加客户反馈会议。通过原型、黑客马拉松或新兴技术研究来保护你的创作热情。从编码员演变为指挥。</p>
+</section>
+<section class="chapter" data-section="4-专家与通才的问题"><div class="section-head"><span class="section-number">04</span><h2 id="4-专家与通才的问题">专家与通才的问题</h2>
+</div>
+<p>底线：狭隘的专家可能会发现自己的利基市场被自动化或过时。快速变化、充满人工智能的环境奖励 T 型工程师：广泛的适应能力和一两项深厚的技能。</p>
+<p>考虑到模型、工具和框架的兴衰速度有多快，将你的职业生涯押在单一技术堆栈上是有风险的。当新的人工智能工具以最少的人工干预来处理该技术时，遗留框架中的专家可能会突然发现自己的需求减少了。专注于“单一堆栈、框架或产品领域”的开发人员可能会发现该领域正在衰落或多余。</p>
+<p>想想 COBOL 开发人员、Flash 开发人员或移动游戏引擎专家，他们在行业发展时没有发生转变。现在不同的是变化的步伐。人工智能自动化可以使某些编程任务变得琐碎，削弱围绕这些任务的角色。只知道一件事（微调 SQL 查询、将 Photoshop 设计切片为 HTML）的专家可能会发现 AI 可以处理 90% 的工作。</p>
+<p>招聘经理追逐最新的利基市场。几年前，每个人都需要云基础设施专家；现在，每个人都需要云基础设施专家。现在人工智能/机器学习工程师数量激增。那些只专注于昨天技术的人会因为这个利基市场失去光彩而感到停滞不前。</p>
+<p>相反的结果是一种新形式的专业化：“多才多艺的专家”或T型开发人员。对一两个领域有深厚的专业知识（垂直笔画），对许多其他领域有广泛的熟悉（水平笔画）。这些工程师成为多学科团队的“粘合剂”；他们与其他领域的专家进行交流，并在需要时填补空白。 <a href="https://www.youtube.com/watch?v=IMHneaMO-dg" target="_blank" rel="noopener noreferrer">〔8〕</a><a href="https://medium.com/nerd-for-tech/beyond-full-stack-the-rise-of-the-t-shaped-developer-a4afd757d976" target="_blank" rel="noopener noreferrer">〔9〕</a></p>
+<p>公司不再需要那些要么太肤浅要么太狭隘的开发人员；他们想要强大的核心能力以及跨堆栈工作的能力。部分原因是效率：T型工程师通常可以端到端地解决问题，而无需等待交接。部分是创新：知识的交叉授粉带来更好的解决方案。 <a href="https://medium.com/nerd-for-tech/beyond-full-stack-the-rise-of-the-t-shaped-developer-a4afd757d976" target="_blank" rel="noopener noreferrer">〔9〕</a></p>
+<p>人工智能工具实际上更多地增强了通才的能力，使一个人更容易处理多个组件。后端工程师可以依靠AI帮助创建合理的UI；前端专家可以让人工智能生成服务器样板。富含人工智能的环境让人们能够更广泛地运作。与此同时，资深专家可能会发现他们的利基市场部分自动化，并且没有简单的方法可以扩展。</p>
+<p>现在，近 45% 的工程职位期望精通多个领域：编程加上云基础设施知识，或前端加上一些 ML 熟悉程度。 <a href="https://medium.com/nerd-for-tech/beyond-full-stack-the-rise-of-the-t-shaped-developer-a4afd757d976" target="_blank" rel="noopener noreferrer">〔9〕</a></p>
+<p>该怎么办：</p>
+<p>初级开发人员：尽早建立广泛的基础。即使受聘担任特定角色，也要看看这个筒仓之外。如果你从事移动业务，请学习后端基础知识；如果你正在做前端，请尝试编写一个简单的服务器。了解部署过程和 Docker 或 GitHub Actions 等工具。确定一两个真正让你兴奋的领域并深入研究：这将成为你的垂直专业知识。将自己定位为混合体：“专注于云安全的全栈开发人员”或“具有用户体验专业知识的前端开发人员”。使用AI工具快速学习新领域；当你是后端新手时，让 ChatGPT 生成入门 API 代码并研究它。养成持续重新技能的习惯。参加黑客马拉松或跨职能项目，迫使自己进入通才模式。告诉你的经理你想接触项目的不同部分。适应能力是职业生涯早期的超能力。</p>
+<p>高级开发人员：绘制你的技能图：你擅长什么，哪些相关领域你只接触过表面？选择一两个相邻的领域并致力于变得熟悉。如果你是后端数据库专家，请熟悉现代前端框架或学习 ML 管道基础知识。在人工智能的帮助下，在你的薄弱环节做一个小项目。将你深厚的专业知识与新环境相结合；如果你专注于 Web 应用程序性能，请探索这些技能如何应用于 ML 推理优化。倡导或设计你的角色，使其更加跨职能。志愿成为涉及多个领域的项目的“整合冠军”。指导他人传播技能，同时从他们那里获得一些回报。更新你的简历以体现多才多艺。利用你的经验来识别模式和可转移的知识。成为T型榜样：深入你的专业（赋予权威和信心），但积极横向扩展。</p>
+</section>
+<section class="chapter" data-section="5-教育问题"><div class="section-head"><span class="section-number">05</span><h2 id="5-教育问题">教育问题</h2>
+</div>
+<p>底线：计算机科学学位仍然是黄金标准，还是更快的学习路径（训练营、在线平台、雇主培训）会取代它？大学可能很难跟上每隔几个月就发生变化的行业。</p>
+<p>长期以来，四年制计算机科学学位一直是进入软件职位的主要门票。但这一传统正在受到质疑。</p>
+<p>未来之一：大学仍然很重要，但很难保持相关性。学位仍然是默认的凭证，但由于课程更新周​​期缓慢和官僚审批流程的阻碍，课程落后于快速变化的需求。学生和雇主认为学术界与工业界脱节，教学理论或过时的实践无法转化为工作技能。</p>
+<p>应届毕业生表示，在攻读学位期间从未学习过云计算、现代 DevOps 或人工智能工具。如果大学需要大量的时间和财务投资，同时提供低相关性的教育，那么它们就有可能被视为昂贵的看门人。但出于惯性，许多公司仍然要求学士学位，因此负担转移到学生身上，通过训练营、在线课程和自学项目来填补空白。</p>
+<p>学生贷款债务巨大，公司花费数十亿美元培训新毕业生，因为这些毕业生缺乏工作场所所需的技能。大学可能会在这里增加一门人工智能道德课程，在那里增加一门云计算选修课，但当他们实施某些东西时，行业工具已经发生了变化。 <a href="https://campustechnology.com/articles/2025/10/21/solving-the-talent-crisis-starts-in-higher-ed.aspx" target="_blank" rel="noopener noreferrer">〔10〕</a></p>
+<p>颠覆性场景：传统教育越来越多地被新系统所取代。编码训练营、在线认证、自学作品集、雇主创建的培训学院。许多知名雇主（谷歌、IBM）已经取消了某些技术职位的学位要求。到 2024 年，近 45% 的公司计划取消至少某些职位的学士学位要求。 <a href="https://campustechnology.com/articles/2025/10/21/solving-the-talent-crisis-starts-in-higher-ed.aspx" target="_blank" rel="noopener noreferrer">〔10〕</a></p>
+<p>训练营已经成熟。他们培养的毕业生与计算机科学毕业生一起被顶尖公司聘用。这些课程时间较短（为期 12 周），重点关注实用技能：当前框架、云服务、团队合作。招聘货币正在转向实时投资组合、微观证书和经过验证的技能。强大的 GitHub 作品集或认可的认证可以绕过学位要求。</p>
+<p>雇主驱动的教育正在兴起：公司创建自己的培训渠道或与训练营合作。一些大型科技公司已经为非传统候选人开设了内部“大学”。人工智能本身提供了新的学习方式：人工智能导师、交互式编码沙箱、大学环境之外的个性化指导。</p>
+<p>模块化的学习生态系统比昂贵的四年制学位更容易获得。一个没有强大计算机科学大学的国家的孩子可以参加与硅谷的人相同的 Coursera 课程并建立相同的作品集。</p>
+<p>该怎么办：</p>
+<p>有抱负的/初级开发人员：如果参加传统的计算机科学项目，不要完全依赖它。通过现实世界的项目来增强课程作业：构建网络应用程序，为开源做出贡献。寻求实习或合作机会。如果你的课程缺少热门话题，请通过在线平台学习。获得行业认可的认证（GCP、AWS、Azure）以证明实用知识。如果自学或参加训练营，请专注于引人注目的作品集：至少一个具有良好文档的实质性项目。积极参与开发者社区：为开源做出贡献、撰写技术帖子。通过 LinkedIn、聚会、开发活动建立人际网络。找一位经验丰富的开发人员为你担保。不断学习；技术技能的半衰期很短。使用人工智能作为你的私人导师。以具体的方式证明你的技能：作品集、认证以及明智地谈论你的工作的能力将为你打开大门。</p>
+<p>高级开发人员和领导者：仅靠你的证书并不能永远支撑你。投资继续教育：在线课程、研讨会、会议、认证。以新的方式验证你的技能；为通过实际问题评估当前能力的面试做好准备。用新技术维护副业项目。重新评估工作要求：你真的需要新员工拥有 CS 学位，还是需要一定的技能和学习能力？推动技能优先的招聘，以扩大人才库。支持内部培训计划或学徒式角色。为没有正式背景的初级开发人员提供冠军导师圈。参与学术界和替代方案：咨询委员会、客座讲座、对课程差距的反馈。在你自己的职业发展中反映这一点：现实世界的成就和持续学习比额外的学位更重要。</p>
+</section>
+<section class="chapter" data-section="直通线"><div class="section-head"><h2 id="直通线">直通线</h2>
+</div>
+<p>这些场景并不相互排斥。现实将从所有这些中汲取元素。一些公司将减少初级员工的招聘，而另一些公司则将其扩大到新领域。人工智能将使日常编码自动化，同时提高人类接触代码的标准。开发人员可能会花上午审查人工智能输出，下午则制作高级架构。</p>
+<p>始终如一的主线：变化是唯一不变的。通过密切关注技术趋势（以及围绕它们的怀疑论），你可以避免因炒作或厄运而措手不及。通过更新技能、使能力多样化并关注人类独特的方面（创造力、批判性思维、协作），你可以保持在循环中。</p>
+<p>无论未来带来编码复兴还是代码自动编写的世界，总会需要能够全面思考、持续学习并推动技术解决实际问题的工程师。</p>
+<p>预测未来的最佳方法是积极地对其进行设计。</p>
+<p><a href="/blog/addy-osmani/">回到 Addy Osmani 中文阅读目录</a></p>
+</section></div>
+      <footer class="article-footer"><a href="/blog/">← 博客目录</a><a href="#top">回到开头 ↑</a></footer>
+    </main>
+  </div>
+  <button type="button" class="mobile-menu" aria-controls="contents" aria-expanded="false">目录</button>
+  <div class="contents-backdrop" hidden></div>
+  <script>(() => {
+  const $ = (selector) => document.querySelector(selector);
+  const read = (key) => { try { return JSON.parse(localStorage.getItem(key)); } catch { return null; } };
+  const save = (key, value) => { try { localStorage.setItem(key, JSON.stringify(value)); } catch {} };
+
+  const chapters = [...document.querySelectorAll('.toc-chapter')];
+  const links = new Map([...document.querySelectorAll('.toc-scroll a')].map(a => [decodeURIComponent(a.hash.slice(1)), a]));
+  const headings = [...document.querySelectorAll('.article-body h2[id], .article-body h3[id]')];
+  const scroller = $('.toc-scroll');
+  const filterInput = $('#toc-filter');
+  let positions = [], activeId = '', activeChapter = '', ticking = false;
+  let fontSize = Number(read('ai-learning-font-size')) || (innerWidth < 520 ? 16 : 17);
+  const progressKey = 'ai-learning-position:' + document.body.dataset.article;
+  const savedPosition = read(progressKey);
+
+  function expand(chapter, open) {
+    const children = chapter.querySelector('.toc-children');
+    if (!children) return;
+    children.hidden = !open;
+    chapter.querySelector('.toc-toggle').setAttribute('aria-expanded', String(open));
+  }
+  function closeMenu() {
+    document.body.classList.remove('toc-open');
+    $('.mobile-menu').setAttribute('aria-expanded', 'false');
+    $('.contents-backdrop').hidden = true;
+  }
+  $('.mobile-menu').addEventListener('click', () => {
+    document.body.classList.add('toc-open');
+    $('.mobile-menu').setAttribute('aria-expanded', 'true');
+    $('.contents-backdrop').hidden = false;
+    filterInput.focus();
+  });
+  $('.close-contents').addEventListener('click', closeMenu);
+  $('.contents-backdrop').addEventListener('click', closeMenu);
+  addEventListener('keydown', event => { if (event.key === 'Escape') closeMenu(); });
+  for (const chapter of chapters) {
+    chapter.querySelector('.toc-toggle')?.addEventListener('click', () => {
+      expand(chapter, chapter.querySelector('.toc-children').hidden);
+    });
+  }
+  scroller.addEventListener('click', event => {
+    if (event.target.closest('a')) closeMenu();
+  });
+
+  function measure() {
+    positions = headings.map(h => ({ id: h.id, y: h.getBoundingClientRect().top + scrollY, chapter: h.closest('.chapter')?.dataset.section }));
+    update();
+  }
+  function ensureVisible(link) {
+    if (!link || innerWidth <= 820) return;
+    const box = link.getBoundingClientRect(), frame = scroller.getBoundingClientRect();
+    if (box.top < frame.top + 8) scroller.scrollTop -= frame.top + 8 - box.top;
+    else if (box.bottom > frame.bottom - 12) scroller.scrollTop += box.bottom - frame.bottom + 12;
+  }
+  function update() {
+    ticking = false;
+    if (innerWidth > 820) {
+      const top = $('#contents').getBoundingClientRect().top;
+      $('#contents').style.maxHeight = Math.max(240, innerHeight - Math.max(26, top) - 24) + 'px';
+    } else {
+      $('#contents').style.removeProperty('max-height');
+    }
+    if (!positions.length) return;
+    let lo = 0, hi = positions.length - 1;
+    while (lo < hi) {
+      const mid = Math.ceil((lo + hi) / 2);
+      if (positions[mid].y <= scrollY + 100) lo = mid; else hi = mid - 1;
+    }
+    const current = positions[lo];
+    if (current.id !== activeId) {
+      links.get(activeId)?.removeAttribute('aria-current');
+      activeId = current.id;
+      links.get(activeId)?.setAttribute('aria-current', 'location');
+    }
+    if (current.chapter !== activeChapter && !filterInput.value) {
+      activeChapter = current.chapter;
+      for (const chapter of chapters) {
+        const isCurrent = chapter.dataset.section === activeChapter;
+        chapter.classList.toggle('is-current', isCurrent);
+        expand(chapter, isCurrent);
+      }
+      ensureVisible(links.get(activeId));
+    }
+    const progress = Math.min(100, Math.round(100 * scrollY / Math.max(1, document.documentElement.scrollHeight - innerHeight)));
+    $('#reading-label').textContent = progress < 1 ? '开篇' : `已读 ${progress}%`;
+    $('#reading-bar').style.width = progress + '%';
+  }
+  filterInput.addEventListener('input', () => {
+    const query = filterInput.value.trim().toLocaleLowerCase();
+    for (const chapter of chapters) {
+      const main = chapter.querySelector('.toc-row a');
+      const mainMatch = main.textContent.toLocaleLowerCase().includes(query);
+      let anyChild = false;
+      for (const child of chapter.querySelectorAll('.toc-children li')) {
+        const match = !query || mainMatch || child.textContent.toLocaleLowerCase().includes(query);
+        child.hidden = !match;
+        anyChild ||= match;
+      }
+      chapter.hidden = !!query && !mainMatch && !anyChild;
+      expand(chapter, !!query || chapter.dataset.section === activeChapter);
+    }
+    for (const group of document.querySelectorAll('.toc-group')) {
+      group.hidden = ![...group.querySelectorAll('.toc-chapter')].some(c => !c.hidden);
+    }
+  });
+
+  function setFont() {
+    fontSize = Math.max(15, Math.min(22, fontSize));
+    document.documentElement.style.setProperty('--body-size', fontSize + 'px');
+    $('#font-smaller').disabled = fontSize === 15;
+    $('#font-larger').disabled = fontSize === 22;
+    save('ai-learning-font-size', fontSize);
+    measure();
+  }
+  $('#font-smaller').addEventListener('click', () => { fontSize--; setFont(); });
+  $('#font-larger').addEventListener('click', () => { fontSize++; setFont(); });
+  setFont();
+  if (savedPosition?.id && savedPosition.progress > 1 && savedPosition.progress < 99 && document.getElementById(savedPosition.id)) {
+    $('#resume').hidden = false;
+    $('#resume').addEventListener('click', () => {
+      location.hash = savedPosition.id;
+      $('#resume').hidden = true;
+    });
+  }
+  function savePosition() {
+    if (!activeId) return;
+    save(progressKey, { id: activeId, progress: Math.round(100 * scrollY / Math.max(1, document.documentElement.scrollHeight - innerHeight)) });
+  }
+  addEventListener('scroll', () => { if (!ticking) { ticking = true; requestAnimationFrame(update); } }, { passive: true });
+  addEventListener('resize', measure);
+  addEventListener('load', measure);
+  addEventListener('pagehide', savePosition);
+  document.addEventListener('visibilitychange', () => { if (document.hidden) savePosition(); });
+  let saveTimer;
+  addEventListener('scroll', () => { clearTimeout(saveTimer); saveTimer = setTimeout(savePosition, 350); }, { passive: true });
+  for (const image of document.images) image.addEventListener('load', measure);
+  for (const details of document.querySelectorAll('details')) details.addEventListener('toggle', measure);
+  $('#print').addEventListener('click', () => window.print());
+  let printDetails = [];
+  addEventListener('beforeprint', () => { printDetails = [...document.querySelectorAll('details:not([open])')]; printDetails.forEach(d => { d.open = true; }); });
+  addEventListener('afterprint', () => { printDetails.forEach(d => { d.open = false; }); measure(); });
+})();
+</script>
+</body>
+</html>

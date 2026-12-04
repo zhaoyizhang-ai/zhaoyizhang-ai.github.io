@@ -1,0 +1,533 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <meta name="color-scheme" content="light">
+  <meta name="generator" content="AI 学习 · 本地阅读模板">
+  <link rel="icon" href="data:,">
+  <title>在 Google 工作十四年的 21 条经验 · AI 学习</title>
+  <style>:root {
+  --bg: #ede9e1;
+  --paper: #fcfaf5;
+  --ink: #292a28;
+  --muted: #74756e;
+  --line: #dedbd1;
+  --accent: #923c2b;
+  --link: #316886;
+  --code: #f1eee6;
+  --body-size: 17px;
+  --body: system-ui, -apple-system, "PingFang SC", "Microsoft YaHei", sans-serif;
+  --serif: "Songti SC", "STSong", Georgia, serif;
+  --mono: "SFMono-Regular", Consolas, "Liberation Mono", monospace;
+}
+* { box-sizing: border-box; }
+html { scroll-behavior: smooth; scroll-padding-top: 32px; }
+body { margin: 0; background: var(--bg); color: var(--ink); font: var(--body-size)/1.75 var(--body); -webkit-font-smoothing: antialiased; }
+a { color: var(--link); text-underline-offset: 4px; }
+a:hover { color: var(--accent); }
+button, input { font: inherit; }
+button { cursor: pointer; }
+button, a, input, summary { -webkit-tap-highlight-color: transparent; }
+:focus-visible { outline: 2px solid #8da7af; outline-offset: 4px; }
+::selection { background: #e2dfcb; }
+[hidden] { display: none !important; }
+.sr-only { position: absolute; width: 1px; height: 1px; padding: 0; overflow: hidden; clip: rect(0,0,0,0); white-space: nowrap; }
+.skip-link { position: fixed; top: -100px; left: 20px; z-index: 20; background: var(--paper); padding: 10px; }
+.skip-link:focus { top: 10px; }
+.topbar { max-width: 1280px; margin: auto; padding: 17px 32px 15px; display: flex; align-items: center; justify-content: space-between; gap: 20px; border-bottom: 1px solid #d8d4ca; font-size: 12px; }
+.brand { color: var(--ink); font-weight: 650; letter-spacing: 1px; text-decoration: none; }
+.brand-separator { color: #bab6aa; padding: 0 16px; font-weight: 400; }
+.brand-context, .library-count { color: var(--muted); font-weight: 400; letter-spacing: .5px; }
+.toolbar { display: flex; align-items: center; gap: 24px; }
+.font-controls { display: flex; gap: 13px; }
+.quiet-button { padding: 3px 0; border: 0; background: none; color: var(--muted); font-size: 12px; }
+.quiet-button:hover { color: var(--accent); }
+.layout { display: grid; grid-template-columns: 220px minmax(0,1fr); gap: 28px; max-width: 1280px; margin: auto; padding: 26px 32px 56px; align-items: start; }
+.contents { position: sticky; top: 26px; min-width: 0; max-height: calc(100dvh - 52px); display: flex; flex-direction: column; padding: 8px 0; }
+.contents-heading { font-size: 11px; color: var(--accent); letter-spacing: 2px; display: flex; justify-content: space-between; margin: 0 0 10px; }
+.toc-filter-label { margin: 0 12px 10px 0; }
+input[type="search"] { appearance: none; min-width: 0; border: 0; border-bottom: 1px solid var(--line); background: transparent; color: var(--ink); padding: 6px 0; border-radius: 0; font-size: 12px; }
+input::placeholder { color: #94938a; }
+#toc-filter { width: 100%; }
+.toc-scroll { overflow: auto; min-height: 0; padding: 0 9px 12px 0; scrollbar-width: thin; scrollbar-color: #cbc7ba transparent; overscroll-behavior: contain; }
+.toc-group-label { font-size: 10px; letter-spacing: 1px; color: #878276; margin: 16px 0 6px 11px; }
+.toc-group-label:first-child { margin-top: 0; }
+.toc-list, .toc-children { list-style: none; padding: 0; margin: 0; }
+.toc-row { display: flex; align-items: center; border-left: 1px solid var(--line); }
+.toc-row > a { min-width: 0; flex: 1; display: grid; grid-template-columns: 23px 1fr; gap: 5px; color: var(--muted); text-decoration: none; padding: 5px 0 5px 10px; font-size: 13px; line-height: 1.55; }
+.toc-number { font: 10px/2 var(--mono); color: #a49e90; padding-top: 1px; }
+.toc-row:hover > a, .toc-chapter.is-current > .toc-row > a { color: var(--accent); }
+.toc-chapter.is-current > .toc-row { border-left: 2px solid var(--accent); background: #8f493a05; }
+.toc-chapter.is-current .toc-number { color: var(--accent); }
+.toc-toggle { flex: none; width: 23px; height: 25px; border: none; background: transparent; color: #aaa394; font: 14px/1 var(--body); padding: 0; }
+.toc-toggle[aria-expanded="true"] { transform: rotate(90deg); }
+.toc-children { padding: 2px 0 6px 38px; }
+.toc-children a { display: block; color: var(--muted); padding: 4px 0 4px 8px; border-left: 1px solid #dedbd1; text-decoration: none; font-size: 12px; line-height: 1.5; }
+.toc-children a:hover, .toc-children a[aria-current] { color: var(--accent); border-left-color: var(--accent); }
+.reading-state { padding: 13px 13px 0 10px; color: #999587; font: 10px/1.7 var(--body); }
+.reading-track { height: 1px; background: #dcd7cc; margin-top: 6px; }
+#reading-bar { display: block; height: 1px; width: 0; background: var(--accent); transition: width .12s; }
+.paper { min-width: 0; padding: 36px 50px; background: var(--paper); border: 1px solid #e0dcd2; box-shadow: 0 8px 35px #37332905; }
+.hero { margin-bottom: 26px; }
+.eyebrow { margin: 0 0 13px; color: var(--accent); font-size: 11px; letter-spacing: 1.5px; font-weight: 650; }
+.eyebrow span { color: #b9ab9d; padding: 0 6px; }
+.hero h1 { font: 600 42px/1.32 var(--serif); letter-spacing: -1px; margin: 0; text-wrap: balance; }
+.subtitle { font: 22px/1.6 var(--serif); color: var(--muted); margin: 10px 0 0; }
+.article-byline { margin: 12px 0 0; color: var(--muted); font-size: 13px; }
+.article-body > blockquote:first-child { margin: 0 0 24px; padding: 2px 0 2px 16px; border-left: 3px solid #aaa493; color: #595950; }
+.article-body > blockquote:first-child strong { font-size: .9em; }
+.source-note { margin-top: 15px; font-size: 12px; color: var(--muted); }
+.source-note summary { width: fit-content; cursor: pointer; color: #93877b; }
+.source-note blockquote { margin: 12px 0 0; padding: 2px 0 2px 15px; border-left: 1px solid var(--line); font-size: 13px; }
+.source-note p { margin: 5px 0; }
+.chapter { padding-top: 24px; border-top: 1px solid var(--line); margin-top: 28px; }
+.chapter:first-child { margin-top: 0; }
+.section-head { display: flex; gap: 12px; align-items: baseline; margin-bottom: 12px; }
+.section-number { flex: none; color: var(--accent); font: 500 14px/1.3 var(--mono); white-space: nowrap; }
+.section-head h2 { min-width: 0; font: 600 27px/1.5 var(--serif); letter-spacing: -.4px; margin: 0; text-wrap: pretty; }
+.article-body h3 { font-size: 19px; font-weight: 650; line-height: 1.6; margin: 24px 0 9px; }
+.section-head + h3 { margin-top: 14px; }
+.article-body h4 { font-size: 17px; font-weight: 650; line-height: 1.65; margin: 20px 0 8px; }
+.article-body h5 { font-size: 15px; line-height: 1.65; margin: 18px 0 8px; }
+:is(h1,h2,h3,h4,h5,h6) { scroll-margin-top: 32px; }
+.article-body p { margin: 10px 0; }
+.article-body strong { font-weight: 650; }
+.article-body ul, .article-body ol { padding-left: 24px; margin: 12px 0; }
+.article-body li { margin: 3px 0; padding-left: 2px; }
+.article-body li p { margin: 4px 0; }
+.article-body blockquote { margin: 16px 0; border-left: 2px solid #b9b7a5; padding: 2px 0 2px 16px; color: #4d564f; }
+.article-body blockquote p { margin: 5px 0; }
+.article-body hr { border: 0; border-top: 1px solid var(--line); margin: 22px 0; }
+code { font: .85em/1.65 var(--mono); background: var(--code); padding: 2px 5px; border-radius: 3px; overflow-wrap: anywhere; }
+pre { background: var(--code); border: 1px solid #e5e1d7; margin: 14px 0; padding: 14px 18px; font: 13px/1.7 var(--mono); overflow: auto; tab-size: 4; }
+pre code { padding: 0; background: none; font: inherit; border-radius: 0; overflow-wrap: normal; }
+.table-wrap { overflow-x: auto; max-width: 100%; margin: 18px 0; scrollbar-width: thin; }
+table { border-collapse: collapse; width: 100%; font-size: 13px; line-height: 1.7; }
+th { text-align: left; padding: 9px 10px; background: #f1eee5; font-weight: 600; border-bottom: 1px solid #d0cbbd; white-space: nowrap; }
+td { padding: 9px 10px; border-bottom: 1px solid var(--line); vertical-align: top; min-width: 90px; }
+td code, th code { font-size: 12px; background: none; padding: 0; }
+td:first-child { color: #5c554b; }
+table.wide-table { min-width: 780px; }
+.article-body img { display: block; max-width: 100%; height: auto; margin: 18px auto; }
+.article-body mjx-container[display="true"] { display: block; overflow-x: auto; overflow-y: hidden; padding: 3px 2px; margin: 12px 0 !important; }
+.article-body mjx-container { max-width: 100%; }
+.article-footer { display: flex; justify-content: space-between; border-top: 1px solid var(--line); padding-top: 23px; margin-top: 48px; font-size: 12px; }
+.article-footer a { color: var(--muted); text-decoration: none; }
+.mobile-menu, .close-contents { display: none; }
+.library-layout { padding-top: 30px; }
+.library-paper { min-height: 420px; padding-bottom: 44px; }
+.library-hero { margin-bottom: 32px; }
+.library-hero h1 { font-size: 42px; }
+.library-categories { padding-top: 13px; }
+.category-button { text-align: left; border: 0; border-left: 1px solid var(--line); background: none; padding: 9px 15px; color: var(--muted); font-size: 13px; display: flex; justify-content: space-between; width: 100%; }
+.category-button span { font: 10px/2 var(--mono); color: #a29b8c; }
+.category-button[aria-pressed="true"] { color: var(--accent); border-left-color: var(--accent); }
+.library-list-head { display: flex; justify-content: space-between; gap: 22px; align-items: center; border-bottom: 1px solid var(--line); padding-bottom: 12px; }
+.library-list-head h2 { margin: 0; font-size: 12px; font-weight: 500; letter-spacing: 1px; color: var(--muted); }
+.library-list-head input { border-bottom: 0; width: 160px; }
+.library-entry { display: grid; grid-template-columns: 28px minmax(0,1fr) 86px; gap: 17px; padding: 20px 0; border-bottom: 1px solid var(--line); }
+.entry-number { color: #a59b8b; font: 11px/2 var(--mono); padding-top: 6px; }
+.entry-title { font: 600 24px/1.5 var(--serif); margin: 0; }
+.entry-title a { color: var(--ink); text-decoration: none; }
+.entry-title a:hover { color: var(--accent); }
+.entry-subtitle { font-size: 13px; line-height: 1.7; color: var(--muted); margin: 6px 0 0; }
+.entry-date { color: #918b7f; font: 10px/2 var(--mono); padding-top: 7px; text-align: right; }
+.empty-message { color: var(--muted); font-size: 14px; padding: 25px 0; }
+@media(min-width:1450px) {
+  .layout, .topbar { max-width: 1300px; }
+  .layout { grid-template-columns: 224px minmax(0,1fr); gap: 32px; }
+  .paper { padding: 38px 56px; }
+  .hero h1 { font-size: 44px; }
+}
+@media(max-width:1100px) {
+  .layout { grid-template-columns: 200px minmax(0,1fr); padding: 22px 24px 44px; gap: 22px; }
+  .paper { padding: 30px 32px; }
+  .topbar { padding-right: 24px; padding-left: 24px; }
+  .hero h1 { font-size: 35px; }
+  .toc-row > a { font-size: 12px; }
+  .section-head h2 { font-size: 25px; }
+}
+@media(max-width:820px) {
+  .layout { display: block; padding: 20px 22px 44px; }
+  .paper { padding: 32px; }
+  .contents:not(.library-categories) { display: none; }
+  .toc-open .contents:not(.library-categories) { display: flex; position: fixed; inset: 0 auto 0 0; width: min(320px,85vw); max-height: 100dvh; z-index: 40; background: var(--paper); padding: 26px 20px; }
+  .toc-open { overflow: hidden; }
+  .contents-backdrop { position: fixed; inset: 0; z-index: 35; background: #25271f50; }
+  .close-contents { display: block; }
+  .mobile-menu { display: block; position: fixed; bottom: 20px; right: 20px; z-index: 30; border: 1px solid #c5bcaa; background: var(--paper); color: var(--accent); border-radius: 3px; padding: 9px 17px; font-size: 13px; box-shadow: 0 3px 16px #302a1812; }
+  .library-categories { position: static; flex-direction: row; gap: 18px; margin: 0 0 20px; padding: 0; }
+  .library-categories .contents-heading { display: none; }
+  .category-button { width: auto; border: 0; border-bottom: 1px solid transparent; padding: 3px 0; gap: 10px; }
+  .category-button[aria-pressed="true"] { border-bottom-color: var(--accent); }
+  .library-hero { margin-bottom: 28px; }
+}
+@media(max-width:520px) {
+  :root { --body-size: 16px; }
+  .topbar { padding: 17px 18px 15px; }
+  .toolbar { gap: 15px; }
+  .brand-separator { padding: 0 8px; }
+  .resume-button { display: none; }
+  .layout { padding: 14px 11px 35px; }
+  .paper { padding: 24px 22px; }
+  .hero h1 { font-size: 32px; }
+  .subtitle { font-size: 20px; }
+  .eyebrow { font-size: 10px; margin-bottom: 13px; }
+  .section-head { display: block; }
+  .section-number { display: block; margin-bottom: 6px; }
+  .section-head h2 { font-size: 24px; }
+  .chapter { margin-top: 24px; padding-top: 22px; }
+  .article-body h3 { font-size: 18px; }
+  pre { padding: 12px 14px; font-size: 11px; }
+  table { font-size: 12px; }
+  .article-body mjx-container { font-size: 95% !important; }
+  .library-entry { grid-template-columns: 20px minmax(0,1fr); gap: 11px; }
+  .entry-date { grid-column: 2; padding-top: 0; text-align: left; }
+  .entry-title { font-size: 22px; }
+  .library-list-head input { width: 125px; }
+  .library-categories { margin-left: 8px; }
+}
+@media(prefers-reduced-motion:reduce) { html { scroll-behavior: auto; } * { transition: none !important; } }
+@media print {
+  @page { size: A4; margin: 18mm; }
+  body { background: white; font-size: 11pt; line-height: 1.75; }
+  .topbar, .contents, .mobile-menu, .contents-backdrop, .article-footer, .skip-link { display: none !important; }
+  .layout { display: block; max-width: none; margin: 0; padding: 0; }
+  .paper { padding: 0; border: 0; box-shadow: none; background: white; }
+  .hero h1 { font-size: 29pt; }
+  .subtitle { font-size: 16pt; }
+  .section-head h2 { font-size: 18pt; }
+  .article-body h3 { font-size: 13pt; }
+  .chapter { margin-top: 26pt; padding-top: 20pt; }
+  pre { white-space: pre-wrap; overflow: visible; font-size: 8pt; }
+  p { orphans: 3; widows: 3; }
+  :is(h2,h3,h4) { break-after: avoid; }
+  tr, mjx-container, blockquote { break-inside: avoid; }
+  .table-wrap { overflow: visible; }
+  table, table.wide-table { min-width: 0; font-size: 8.5pt; }
+  td, th { min-width: 0; padding: 6pt; }
+}
+</style>
+</head>
+<body data-page="article" data-article="Addy Osmani/在 Google 工作十四年的 21 条经验.md">
+  <a class="skip-link" href="#article">跳到正文</a>
+  <header class="topbar">
+    <a class="brand" href="/blog/">中文阅读<span class="brand-separator">/</span><span class="brand-context">软件工程与团队</span></a>
+    <div class="toolbar">
+      <button type="button" class="quiet-button resume-button" id="resume" hidden>继续阅读</button>
+      <div class="font-controls" aria-label="正文字号">
+        <button type="button" class="quiet-button" id="font-smaller" aria-label="缩小正文字号">A−</button>
+        <button type="button" class="quiet-button" id="font-larger" aria-label="增大正文字号">A＋</button>
+      </div>
+      <button type="button" class="quiet-button" id="print">打印</button>
+    </div>
+  </header>
+  <div class="layout">
+    <aside class="contents" id="contents" aria-label="文章目录">
+      <div class="contents-heading"><span>本篇目录</span><button class="quiet-button close-contents" type="button" aria-label="关闭目录">关闭</button></div>
+      <label class="toc-filter-label"><span class="sr-only">筛选章节</span><input id="toc-filter" type="search" placeholder="筛选章节" autocomplete="off"></label>
+      <nav class="toc-scroll" aria-label="章节"><div class="toc-group"><ul class="toc-list"><li class="toc-chapter" data-section="1最好的工程师致力于解决用户问题"><div class="toc-row"><a href="#1最好的工程师致力于解决用户问题" title="1.最好的工程师致力于解决用户问题。"><span class="toc-number">01</span><span>最好的工程师致力于解决用户问题。</span></a></div></li><li class="toc-chapter" data-section="2-正确是廉价的正确地团结起来才是真正的工作"><div class="toc-row"><a href="#2-正确是廉价的正确地团结起来才是真正的工作" title="2. 正确是廉价的。正确地团结起来才是真正的工作。"><span class="toc-number">02</span><span>正确是廉价的。正确地团结起来才是真正的工作。</span></a></div></li><li class="toc-chapter" data-section="3-先做出一个能用的版本有了初稿才有得改"><div class="toc-row"><a href="#3-先做出一个能用的版本有了初稿才有得改" title="3. 先做出一个能用的版本。有了初稿才有得改。"><span class="toc-number">03</span><span>先做出一个能用的版本。有了初稿才有得改。</span></a></div></li><li class="toc-chapter" data-section="4-清晰就是资历聪明是开销"><div class="toc-row"><a href="#4-清晰就是资历聪明是开销" title="4. 清晰就是资历。聪明是开销。"><span class="toc-number">04</span><span>清晰就是资历。聪明是开销。</span></a></div></li><li class="toc-chapter" data-section="5-新颖性是一笔贷款你可以通过停电招聘和认知开销来偿还"><div class="toc-row"><a href="#5-新颖性是一笔贷款你可以通过停电招聘和认知开销来偿还" title="5. 新颖性是一笔贷款，你可以通过停电、招聘和认知开销来偿还。"><span class="toc-number">05</span><span>新颖性是一笔贷款，你可以通过停电、招聘和认知开销来偿还。</span></a></div></li><li class="toc-chapter" data-section="6-你的代码并不支持你人们确实如此"><div class="toc-row"><a href="#6-你的代码并不支持你人们确实如此" title="6. 你的代码并不支持你。人们确实如此。"><span class="toc-number">06</span><span>你的代码并不支持你。人们确实如此。</span></a></div></li><li class="toc-chapter" data-section="7-最好的代码是你从未编写过的代码"><div class="toc-row"><a href="#7-最好的代码是你从未编写过的代码" title="7. 最好的代码是你从未编写过的代码。"><span class="toc-number">07</span><span>最好的代码是你从未编写过的代码。</span></a></div></li><li class="toc-chapter" data-section="8-从规模上看即使是你的-bug-也有用户"><div class="toc-row"><a href="#8-从规模上看即使是你的-bug-也有用户" title="8. 从规模上看，即使是你的 bug 也有用户。"><span class="toc-number">08</span><span>从规模上看，即使是你的 bug 也有用户。</span></a></div></li><li class="toc-chapter" data-section="9-大多数慢团队实际上都是不一致的团队"><div class="toc-row"><a href="#9-大多数慢团队实际上都是不一致的团队" title="9. 大多数“慢”团队实际上都是不一致的团队。"><span class="toc-number">09</span><span>大多数“慢”团队实际上都是不一致的团队。</span></a></div></li><li class="toc-chapter" data-section="10-专注于你能控制的事情忽略你不能忽略的东西"><div class="toc-row"><a href="#10-专注于你能控制的事情忽略你不能忽略的东西" title="10. 专注于你能控制的事情。忽略你不能忽略的东西。"><span class="toc-number">10</span><span>专注于你能控制的事情。忽略你不能忽略的东西。</span></a></div></li><li class="toc-chapter" data-section="11-抽象并不能消除复杂性他们会将其移至你待命的当天"><div class="toc-row"><a href="#11-抽象并不能消除复杂性他们会将其移至你待命的当天" title="11. 抽象并不能消除复杂性。他们会将其移至你待命的当天。"><span class="toc-number">11</span><span>抽象并不能消除复杂性。他们会将其移至你待命的当天。</span></a></div></li><li class="toc-chapter" data-section="12-写作力使内容清晰学得更好的最快方法就是尝试教它"><div class="toc-row"><a href="#12-写作力使内容清晰学得更好的最快方法就是尝试教它" title="12. 写作力使内容清晰。学得更好的最快方法就是尝试教它。"><span class="toc-number">12</span><span>写作力使内容清晰。学得更好的最快方法就是尝试教它。</span></a></div></li><li class="toc-chapter" data-section="13-使其他工作成为可能的工作是无价的而且是无形的"><div class="toc-row"><a href="#13-使其他工作成为可能的工作是无价的而且是无形的" title="13. 使其他工作成为可能的工作是无价的——而且是无形的。"><span class="toc-number">13</span><span>使其他工作成为可能的工作是无价的——而且是无形的。</span></a></div></li><li class="toc-chapter" data-section="14如果你赢得了每一场辩论你可能正在积累无声的抵抗"><div class="toc-row"><a href="#14如果你赢得了每一场辩论你可能正在积累无声的抵抗" title="14.如果你赢得了每一场辩论，你可能正在积累无声的抵抗。"><span class="toc-number">14</span><span>如果你赢得了每一场辩论，你可能正在积累无声的抵抗。</span></a></div></li><li class="toc-chapter" data-section="15-当一项措施成为目标时它就停止测量"><div class="toc-row"><a href="#15-当一项措施成为目标时它就停止测量" title="15. 当一项措施成为目标时，它就停止测量。"><span class="toc-number">15</span><span>当一项措施成为目标时，它就停止测量。</span></a></div></li><li class="toc-chapter" data-section="16承认你不知道比假装知道更安全"><div class="toc-row"><a href="#16承认你不知道比假装知道更安全" title="16.承认你不知道比假装知道更安全。"><span class="toc-number">16</span><span>承认你不知道比假装知道更安全。</span></a></div></li><li class="toc-chapter" data-section="17你的人际网络比你所有的工作都更长久"><div class="toc-row"><a href="#17你的人际网络比你所有的工作都更长久" title="17.你的人际网络比你所有的工作都更长久。"><span class="toc-number">17</span><span>你的人际网络比你所有的工作都更长久。</span></a></div></li><li class="toc-chapter" data-section="18-大多数绩效的提升来自于减少工作而不是增加聪明才智"><div class="toc-row"><a href="#18-大多数绩效的提升来自于减少工作而不是增加聪明才智" title="18. 大多数绩效的提升来自于减少工作，而不是增加聪明才智。"><span class="toc-number">18</span><span>大多数绩效的提升来自于减少工作，而不是增加聪明才智。</span></a></div></li><li class="toc-chapter" data-section="19-流程的存在是为了减少不确定性而不是为了创建书面记录"><div class="toc-row"><a href="#19-流程的存在是为了减少不确定性而不是为了创建书面记录" title="19. 流程的存在是为了减少不确定性，而不是为了创建书面记录。"><span class="toc-number">19</span><span>流程的存在是为了减少不确定性，而不是为了创建书面记录。</span></a></div></li><li class="toc-chapter" data-section="20-最终时间变得比金钱更有价值采取相应行动"><div class="toc-row"><a href="#20-最终时间变得比金钱更有价值采取相应行动" title="20. 最终，时间变得比金钱更有价值。采取相应行动。"><span class="toc-number">20</span><span>最终，时间变得比金钱更有价值。采取相应行动。</span></a></div></li><li class="toc-chapter" data-section="21没有捷径但有复利"><div class="toc-row"><a href="#21没有捷径但有复利" title="21、没有捷径，但有复利。"><span class="toc-number">·</span><span>没有捷径，但有复利。</span></a></div></li><li class="toc-chapter" data-section="最后的想法"><div class="toc-row"><a href="#最后的想法" title="最后的想法"><span class="toc-number">·</span><span>最后的想法</span></a></div></li></ul></div></nav>
+      <div class="reading-state"><span id="reading-label">开篇</span><div class="reading-track"><span id="reading-bar"></span></div></div>
+    </aside>
+    <main class="paper" id="article">
+      <header class="hero" id="top">
+        <p class="eyebrow">软件工程与团队<span> / </span>2025.12.04</p>
+        <h1>在 Google 工作十四年的 21 条经验</h1>
+        <p class="subtitle">写代码、做工程，以及怎样和人共事</p>
+        <p class="article-byline">Addy Osmani · 2025-12-04 · 机器辅助中文译文。<a href="https://addyo.substack.com/p/21-lessons-from-14-years-at-google" target="_blank" rel="noopener noreferrer">原文</a></p>
+
+      </header>
+      <div class="article-body"><blockquote>
+<p><strong>导读</strong>　作者回顾在 Google 的十四年。可以留意每条经验隐含的取舍：优化局部、解决用户问题、争取协作，分别在什么条件下最重要？</p>
+</blockquote>
+<p>十四年前进 Google，我以为工程师的本事就是把代码写好。做久了才发现，那只是一部分。能把事情做成的同事，还懂得怎样和人打交道、理清各方利益、让大家对目标达成一致，也能在需求还不清楚时往前走。</p>
+<p>下面这些事，有的如果早一点明白，能少碰好几个月的壁；另一些，我花了好几年才真正理解。具体技术一直在换，可换一个团队、做下一个项目，同样的问题还是会出现。</p>
+<p>当初有前辈愿意把经验讲给我听，我从中获益不少。现在也把自己的体会写下来。</p>
+<section class="chapter" data-section="1最好的工程师致力于解决用户问题"><div class="section-head"><span class="section-number">01</span><h2 id="1最好的工程师致力于解决用户问题">最好的工程师致力于解决用户问题。</h2>
+</div>
+<p>爱上一项技术并寻找应用它的地方是很诱人的。我已经做到了。每个人都有。但创造最大价值的工程师却是逆向工作：他们痴迷于深入理解用户问题，并让解决方案从这种理解中浮现出来。</p>
+<p>对用户的痴迷意味着花时间处理支持请求，与用户交谈，观察用户的挣扎，询问“为什么”，直到你找到基础。真正理解问题的工程师常常会发现优雅的解决方案比任何人想象的都要简单。</p>
+<p>从解决方案开始的工程师往往会通过构建复杂性来寻找合理性。</p>
+</section>
+<section class="chapter" data-section="2-正确是廉价的正确地团结起来才是真正的工作"><div class="section-head"><span class="section-number">02</span><h2 id="2-正确是廉价的正确地团结起来才是真正的工作">正确是廉价的。正确地团结起来才是真正的工作。</h2>
+</div>
+<p>你可能会赢得每一次技术争论，但却会输掉项目。我亲眼目睹了才华横溢的工程师因为总是成为房间里最聪明的人而积累了无声的怨恨。成本后来表现为“神秘的执行问题”和“奇怪的阻力”。</p>
+<p>技巧不对。它正在进入讨论以协调问题，为他人创造空间，并对自己的确定性保持怀疑。</p>
+<p>强烈的观点，薄弱的观点——不是因为你缺乏信念，而是因为在不确定的情况下做出的决定不应该与身份紧密相连。</p>
+</section>
+<section class="chapter" data-section="3-先做出一个能用的版本有了初稿才有得改"><div class="section-head"><span class="section-number">03</span><h2 id="3-先做出一个能用的版本有了初稿才有得改">先做出一个能用的版本。有了初稿才有得改。</h2>
+</div>
+<p>对完美的追求令人瘫痪。我见过工程师花了数周的时间来讨论他们从未构建过的东西的理想架构。完美的解决方案很少能仅从思想中产生——它是在与现实的接触中产生的。人工智能可以在很多方面提供帮助。</p>
+<p>首先要做，然后做对，然后做得更好。将丑陋的原型呈现在用户面前。写出凌乱的设计文档初稿。交付让你稍微尴尬的 MVP。与一个月的理论辩论相比，你从一周的真实反馈中学到的东西会更多。</p>
+<p>动力创造清晰度。分析瘫痪什么也创造不了。</p>
+</section>
+<section class="chapter" data-section="4-清晰就是资历聪明是开销"><div class="section-head"><span class="section-number">04</span><h2 id="4-清晰就是资历聪明是开销">清晰就是资历。聪明是开销。</h2>
+</div>
+<p>编写聪明代码的本能在工程师中几乎是普遍的。感觉就像是能力的证明。</p>
+<p>但软件工程是当你增加时间和其他程序员时所发生的事情。在这种环境下，清晰性并不是一种风格偏好，而是一种降低运营风险的方式。</p>
+<p>你的代码是给陌生人的策略备忘录，他们会在停电期间的凌晨 2 点维护它。优化他们的理解，而不是你的优雅。我最尊敬的高级工程师每次都学会了用聪明来换取清晰。</p>
+</section>
+<section class="chapter" data-section="5-新颖性是一笔贷款你可以通过停电招聘和认知开销来偿还"><div class="section-head"><span class="section-number">05</span><h2 id="5-新颖性是一笔贷款你可以通过停电招聘和认知开销来偿还">新颖性是一笔贷款，你可以通过停电、招聘和认知开销来偿还。</h2>
+</div>
+<p>把尝试新技术的机会当成一笔有限的预算。每选一种团队不熟悉的做法，都要花掉一点。你没法处处都选新东西。</p>
+<p>重点不是“永不创新”。它是“只有当你获得独特的创新报酬时才进行创新”。其他一切都应该默认为无聊，因为无聊具有已知的故障模式。</p>
+<p>每件事都挑一件“最合适的工具”，最后可能养出一整个工具动物园。光是维护它们就要花不少工夫。许多时候，能胜任好几件事的那一件，才是团队用起来最划算的选择。</p>
+</section>
+<section class="chapter" data-section="6-你的代码并不支持你人们确实如此"><div class="section-head"><span class="section-number">06</span><h2 id="6-你的代码并不支持你人们确实如此">你的代码并不支持你。人们确实如此。</h2>
+</div>
+<p>在我职业生涯的早期，我相信伟大的工作会自己说话。我错了。代码静静地保存在仓库中。你的经理在会议中提到你，或者没有。同事向你推荐某个项目或其他人。</p>
+<p>在大型组织中，决策是在你没有被邀请参加的会议上做出的，使用的摘要不是你写的，由只有五分钟时间和十二个优先事项的人做出。如果当你不在房间时没有人能够清楚地表达你的影响，那么你的影响实际上是可选的。</p>
+<p>这并不是严格意义上的自我推销。这是为了让价值链对每个人（包括你自己）来说都是清晰的。</p>
+</section>
+<section class="chapter" data-section="7-最好的代码是你从未编写过的代码"><div class="section-head"><span class="section-number">07</span><h2 id="7-最好的代码是你从未编写过的代码">最好的代码是你从未编写过的代码。</h2>
+</div>
+<p>我们庆祝工程文化的创造。没有人会因为删除代码而获得晋升，尽管删除通常比添加更能改善系统。你不编写的每一行代码都是你永远不需要调试、维护或解释的代码行。</p>
+<p>在开始构建之前，先问清楚这个问题：“如果我们……不这样做，会发生什么？”有时答案是“没什么不好”，这就是你的解决方案。</p>
+<p>问题不在于工程师无法编写代码或使用人工智能来这样做。而是我们太擅长写，以至于忘了问我们是否应该写。</p>
+</section>
+<section class="chapter" data-section="8-从规模上看即使是你的-bug-也有用户"><div class="section-head"><span class="section-number">08</span><h2 id="8-从规模上看即使是你的-bug-也有用户">从规模上看，即使是你的 bug 也有用户。</h2>
+</div>
+<p>有了足够多的用户，每一个可观察到的行为都会成为一种依赖——无论你承诺什么。有人正在抓取你的 API、自动化你的怪癖、缓存你的错误。</p>
+<p>这创造了一种职业层面的洞察力：你不能将兼容性工作视为“维护”，将新功能视为“真正的工作”。兼容性就是产品。</p>
+<p>将你的弃用设计为具有时间、工具和同理心的迁移。大多数“API 设计”实际上是“API 退役”。</p>
+</section>
+<section class="chapter" data-section="9-大多数慢团队实际上都是不一致的团队"><div class="section-head"><span class="section-number">09</span><h2 id="9-大多数慢团队实际上都是不一致的团队">大多数“慢”团队实际上都是不一致的团队。</h2>
+</div>
+<p>当项目拖延时，人们本能地会将责任归咎于执行力：人们工作不够努力、技术错误、工程师不够。通常这些都不是真正的问题。</p>
+<p>在大公司中，团队是并发单位，但随着团队的倍增，协调成本呈几何级数增长。大多数缓慢实际上是协调失败——人们构建了错误的东西，或者以不兼容的方式构建了正确的东西。</p>
+<p>高级工程师花更多的时间来澄清方向、接口和优先级，而不是“更快地编写代码”，因为这才是真正的瓶颈所在。</p>
+</section>
+<section class="chapter" data-section="10-专注于你能控制的事情忽略你不能忽略的东西"><div class="section-head"><span class="section-number">10</span><h2 id="10-专注于你能控制的事情忽略你不能忽略的东西">专注于你能控制的事情。忽略你不能忽略的东西。</h2>
+</div>
+<p>在一家大公司中，无数的变量是你无法控制的——组织变革、管理决策、市场变化、产品转型。沉迷于这些会在没有代理的情况下产生焦虑。</p>
+<p>保持理智和高效的工程师将他们的影响范围归零。你无法控制重组是否发生。你可以控制工作质量、响应方式以及学到的内容。面对不确定性时，将问题分解并确定你可以采取的具体行动。</p>
+<p>这不是被动接受，而是战略重点。把精力花在你无法改变的事情上，就是从你能改变的事情上窃取能量。</p>
+</section>
+<section class="chapter" data-section="11-抽象并不能消除复杂性他们会将其移至你待命的当天"><div class="section-head"><span class="section-number">11</span><h2 id="11-抽象并不能消除复杂性他们会将其移至你待命的当天">抽象并不能消除复杂性。他们会将其移至你待命的当天。</h2>
+</div>
+<p>每一个抽象都是一个赌注，你不需要理解底层的内容。有时你会赢这个赌注。但总有一些事情会泄漏，当泄漏时，你需要知道自己的立场是什么。</p>
+<p>即使堆栈变得越来越高，高级工程师也会不断学习“较低级别”的东西。不是出于怀旧，而是出于对抽象失败、凌晨 3 点你独自面对系统的那一刻的尊重。使用你的堆栈。</p>
+<p>但要保留其潜在故障模式的工作模型。</p>
+</section>
+<section class="chapter" data-section="12-写作力使内容清晰学得更好的最快方法就是尝试教它"><div class="section-head"><span class="section-number">12</span><h2 id="12-写作力使内容清晰学得更好的最快方法就是尝试教它">写作力使内容清晰。学得更好的最快方法就是尝试教它。</h2>
+</div>
+<p>写作迫使清晰。当我向其他人解释一个概念时——在文档、演讲、代码审查评论中，甚至只是与人工智能聊天——我发现自己理解中的差距。使某些东西对其他人来说清晰易读的行为使其对我来说更加清晰。</p>
+<p>这并不意味着你将通过教学来学习如何成为一名外科医生，但这一前提在软件工程领域仍然基本成立。</p>
+<p>这不仅仅是慷慨地提供知识。这是一种自私的学习技巧。如果你认为自己理解某件事，请尝试简单地解释它。你绊倒的地方就是你认识浅薄的地方。</p>
+<p>教学就是调试你自己的心理模型。</p>
+</section>
+<section class="chapter" data-section="13-使其他工作成为可能的工作是无价的而且是无形的"><div class="section-head"><span class="section-number">13</span><h2 id="13-使其他工作成为可能的工作是无价的而且是无形的">使其他工作成为可能的工作是无价的——而且是无形的。</h2>
+</div>
+<p>粘合工作——文档、入职、跨团队协调、流程改进——至关重要。但如果你无意识地这样做，它可能会阻碍你的技术轨迹并让你筋疲力尽。陷阱是将其视为“有帮助”，而不是将其视为故意的、有限的、可见的影响。</p>
+<p>时间安排吧。旋转它。将其变成工件：文档、模板、自动化。并使其清晰易读，具有影响力，而不是个性特征。</p>
+<p>无价和无形对于你的职业生涯来说是一个危险的组合。</p>
+</section>
+<section class="chapter" data-section="14如果你赢得了每一场辩论你可能正在积累无声的抵抗"><div class="section-head"><span class="section-number">14</span><h2 id="14如果你赢得了每一场辩论你可能正在积累无声的抵抗">如果你赢得了每一场辩论，你可能正在积累无声的抵抗。</h2>
+</div>
+<p>我学会了怀疑自己的确定性。当我太容易“获胜”时，通常会出现问题。人们不再与你抗争，不是因为你说服了他们，而是因为他们放弃了尝试——他们会在执行中表达分歧，而不是在会议上。</p>
+<p>真正的对齐需要更长的时间。你必须真正理解其他观点，吸收反馈，有时甚至公开改变你的想法。</p>
+<p>与愿意合作的人一起构建事物的长期现实相比，短期的正确感觉的价值要低得多。</p>
+</section>
+<section class="chapter" data-section="15-当一项措施成为目标时它就停止测量"><div class="section-head"><span class="section-number">15</span><h2 id="15-当一项措施成为目标时它就停止测量">当一项措施成为目标时，它就停止测量。</h2>
+</div>
+<p>你向管理层公开的每一个指标最终都会被利用。不是出于恶意，而是因为人类会根据测量结果进行优化。</p>
+<p>如果你跟踪代码行，你会得到更多行。如果你跟踪速度，你会得到夸大的估计。</p>
+<p>高级举措：用一对响应每个指标请求。一是为了速度。一种是质量或风险。然后坚持解读趋势，而不是崇拜门槛。目标是洞察，而不是监视。</p>
+</section>
+<section class="chapter" data-section="16承认你不知道比假装知道更安全"><div class="section-head"><span class="section-number">16</span><h2 id="16承认你不知道比假装知道更安全">承认你不知道比假装知道更安全。</h2>
+</div>
+<p>高级工程师说“我不知道”并不是表现出软弱——他们是在创造许可。当领导者承认不确定性时，就表明其他人也可以安全地做同样的事情。另一种文化是每个人都假装理解，问题隐藏起来直到爆发。</p>
+<p>我见过一些团队，最高级别的人从不承认混乱，我也看到了损害。不会有人问问题。假设不会受到挑战。初级工程师保持沉默，因为他们认为其他人都明白。</p>
+<p>树立好奇心，你就会得到一个真正学习的团队。</p>
+</section>
+<section class="chapter" data-section="17你的人际网络比你所有的工作都更长久"><div class="section-head"><span class="section-number">17</span><h2 id="17你的人际网络比你所有的工作都更长久">你的人际网络比你所有的工作都更长久。</h2>
+</div>
+<p>在我职业生涯的早期，我专注于工作而忽视了人际关系。事后看来，这是一个错误。数十年来，在公司内部和外部建立关系的同事们都获得了收益。</p>
+<p>他们首先听说了机会，可以更快地建立桥梁，获得职位推荐，并与多年来建立信任的人共同创办企业。</p>
+<p>你的工作不是永远的，但你的网络却是。以好奇心和慷慨的态度来对待它，而不是忙于交易。</p>
+<p>当需要继续前进时，往往是人际关系打开了大门。</p>
+</section>
+<section class="chapter" data-section="18-大多数绩效的提升来自于减少工作而不是增加聪明才智"><div class="section-head"><span class="section-number">18</span><h2 id="18-大多数绩效的提升来自于减少工作而不是增加聪明才智">大多数绩效的提升来自于减少工作，而不是增加聪明才智。</h2>
+</div>
+<p>当系统变慢时，本能是添加：缓存层、并行处理、更智能的算法。有时这是对的。但我发现，通过询问“我们正在计算哪些我们不需要的东西？”可以获得更多的性能提升。</p>
+<p>删除不必要的工作几乎总是比更快地完成必要的工作更有效。最快的代码是永远不会运行的代码。</p>
+<p>在优化之前，先质疑这项工作是否应该存在。</p>
+</section>
+<section class="chapter" data-section="19-流程的存在是为了减少不确定性而不是为了创建书面记录"><div class="section-head"><span class="section-number">19</span><h2 id="19-流程的存在是为了减少不确定性而不是为了创建书面记录">流程的存在是为了减少不确定性，而不是为了创建书面记录。</h2>
+</div>
+<p>最好的流程使协调变得更容易，失败的成本也更低。最糟糕的流程是官僚主义戏剧——它的存在不是为了提供帮助，而是在出现问题时推卸责任。</p>
+<p>如果你无法解释流程如何降低风险或提高清晰度，那么它可能只是开销。</p>
+<p>如果人们花在记录工作上的时间比实际工作的时间还多，那么一定是出了严重的问题。</p>
+</section>
+<section class="chapter" data-section="20-最终时间变得比金钱更有价值采取相应行动"><div class="section-head"><span class="section-number">20</span><h2 id="20-最终时间变得比金钱更有价值采取相应行动">最终，时间变得比金钱更有价值。采取相应行动。</h2>
+</div>
+<p>在你职业生涯的早期，你用时间换取金钱——这很好。但在某些时候，微积分会发生逆转。你开始意识到时间是不可再生的资源。</p>
+<p>我见过高级工程师为了追求下一个促销级别而精疲力尽，并优化了几个百分点的薪酬。他们中的一些人得到了。他们中的大多数人后来都想知道他们所放弃的一切是否值得。</p>
+<p>答案不是“不要努力工作”。它是“知道你在交易什么，并谨慎地进行交易”。</p>
+</section>
+<section class="chapter" data-section="21没有捷径但有复利"><div class="section-head"><h2 id="21没有捷径但有复利">21、没有捷径，但有复利。</h2>
+</div>
+<p>专业知识来自刻意的练习——稍微超出你当前的技能、反思、重复。多年来。没有精简版。</p>
+<p>但这是充满希望的部分：学习复合当它创造新的选择时，而不仅仅是新的琐事。写作——不是为了参与，而是为了清晰。构建可重用的原语。将疤痕组织收集到剧本中。</p>
+<p>将自己的职业视为复利而非彩票的工程师往往会走得更远。</p>
+</section>
+<section class="chapter" data-section="最后的想法"><div class="section-head"><h2 id="最后的想法">最后的想法</h2>
+</div>
+<p>二十一个课程听起来很多，但它们实际上可以归结为一些核心思想：保持好奇心，保持谦逊，并记住工作始终以人为中心 - 你正在构建的用户以及与你一起构建的团队成员。</p>
+<p><img loading="lazy" decoding="async" src="/blog/media/abc04259ca859119bc.webp" alt="作者在 Google 标志前留影"></p>
+<p>工程职业生涯很长，足以犯很多错误，但仍然领先。我最敬佩的工程师并不是那些把所有事情都做对的人，而是那些从错误中吸取教训、分享他们的发现并不断表现出来的人。</p>
+<p>如果你处于旅程的早期，请知道随着时间的推移，它会变得更加丰富。如果你对此有深入的了解，我希望其中一些能引起你的共鸣。</p>
+<p><img loading="lazy" decoding="async" src="/blog/media/ee7e69c079c33d96ee.webp" alt="《在 Google 工作十四年的 21 条经验》封面"></p>
+<p><a href="/blog/addy-osmani/">回到 Addy Osmani 中文阅读目录</a></p>
+</section></div>
+      <footer class="article-footer"><a href="/blog/">← 博客目录</a><a href="#top">回到开头 ↑</a></footer>
+    </main>
+  </div>
+  <button type="button" class="mobile-menu" aria-controls="contents" aria-expanded="false">目录</button>
+  <div class="contents-backdrop" hidden></div>
+  <script>(() => {
+  const $ = (selector) => document.querySelector(selector);
+  const read = (key) => { try { return JSON.parse(localStorage.getItem(key)); } catch { return null; } };
+  const save = (key, value) => { try { localStorage.setItem(key, JSON.stringify(value)); } catch {} };
+
+  const chapters = [...document.querySelectorAll('.toc-chapter')];
+  const links = new Map([...document.querySelectorAll('.toc-scroll a')].map(a => [decodeURIComponent(a.hash.slice(1)), a]));
+  const headings = [...document.querySelectorAll('.article-body h2[id], .article-body h3[id]')];
+  const scroller = $('.toc-scroll');
+  const filterInput = $('#toc-filter');
+  let positions = [], activeId = '', activeChapter = '', ticking = false;
+  let fontSize = Number(read('ai-learning-font-size')) || (innerWidth < 520 ? 16 : 17);
+  const progressKey = 'ai-learning-position:' + document.body.dataset.article;
+  const savedPosition = read(progressKey);
+
+  function expand(chapter, open) {
+    const children = chapter.querySelector('.toc-children');
+    if (!children) return;
+    children.hidden = !open;
+    chapter.querySelector('.toc-toggle').setAttribute('aria-expanded', String(open));
+  }
+  function closeMenu() {
+    document.body.classList.remove('toc-open');
+    $('.mobile-menu').setAttribute('aria-expanded', 'false');
+    $('.contents-backdrop').hidden = true;
+  }
+  $('.mobile-menu').addEventListener('click', () => {
+    document.body.classList.add('toc-open');
+    $('.mobile-menu').setAttribute('aria-expanded', 'true');
+    $('.contents-backdrop').hidden = false;
+    filterInput.focus();
+  });
+  $('.close-contents').addEventListener('click', closeMenu);
+  $('.contents-backdrop').addEventListener('click', closeMenu);
+  addEventListener('keydown', event => { if (event.key === 'Escape') closeMenu(); });
+  for (const chapter of chapters) {
+    chapter.querySelector('.toc-toggle')?.addEventListener('click', () => {
+      expand(chapter, chapter.querySelector('.toc-children').hidden);
+    });
+  }
+  scroller.addEventListener('click', event => {
+    if (event.target.closest('a')) closeMenu();
+  });
+
+  function measure() {
+    positions = headings.map(h => ({ id: h.id, y: h.getBoundingClientRect().top + scrollY, chapter: h.closest('.chapter')?.dataset.section }));
+    update();
+  }
+  function ensureVisible(link) {
+    if (!link || innerWidth <= 820) return;
+    const box = link.getBoundingClientRect(), frame = scroller.getBoundingClientRect();
+    if (box.top < frame.top + 8) scroller.scrollTop -= frame.top + 8 - box.top;
+    else if (box.bottom > frame.bottom - 12) scroller.scrollTop += box.bottom - frame.bottom + 12;
+  }
+  function update() {
+    ticking = false;
+    if (innerWidth > 820) {
+      const top = $('#contents').getBoundingClientRect().top;
+      $('#contents').style.maxHeight = Math.max(240, innerHeight - Math.max(26, top) - 24) + 'px';
+    } else {
+      $('#contents').style.removeProperty('max-height');
+    }
+    if (!positions.length) return;
+    let lo = 0, hi = positions.length - 1;
+    while (lo < hi) {
+      const mid = Math.ceil((lo + hi) / 2);
+      if (positions[mid].y <= scrollY + 100) lo = mid; else hi = mid - 1;
+    }
+    const current = positions[lo];
+    if (current.id !== activeId) {
+      links.get(activeId)?.removeAttribute('aria-current');
+      activeId = current.id;
+      links.get(activeId)?.setAttribute('aria-current', 'location');
+    }
+    if (current.chapter !== activeChapter && !filterInput.value) {
+      activeChapter = current.chapter;
+      for (const chapter of chapters) {
+        const isCurrent = chapter.dataset.section === activeChapter;
+        chapter.classList.toggle('is-current', isCurrent);
+        expand(chapter, isCurrent);
+      }
+      ensureVisible(links.get(activeId));
+    }
+    const progress = Math.min(100, Math.round(100 * scrollY / Math.max(1, document.documentElement.scrollHeight - innerHeight)));
+    $('#reading-label').textContent = progress < 1 ? '开篇' : `已读 ${progress}%`;
+    $('#reading-bar').style.width = progress + '%';
+  }
+  filterInput.addEventListener('input', () => {
+    const query = filterInput.value.trim().toLocaleLowerCase();
+    for (const chapter of chapters) {
+      const main = chapter.querySelector('.toc-row a');
+      const mainMatch = main.textContent.toLocaleLowerCase().includes(query);
+      let anyChild = false;
+      for (const child of chapter.querySelectorAll('.toc-children li')) {
+        const match = !query || mainMatch || child.textContent.toLocaleLowerCase().includes(query);
+        child.hidden = !match;
+        anyChild ||= match;
+      }
+      chapter.hidden = !!query && !mainMatch && !anyChild;
+      expand(chapter, !!query || chapter.dataset.section === activeChapter);
+    }
+    for (const group of document.querySelectorAll('.toc-group')) {
+      group.hidden = ![...group.querySelectorAll('.toc-chapter')].some(c => !c.hidden);
+    }
+  });
+
+  function setFont() {
+    fontSize = Math.max(15, Math.min(22, fontSize));
+    document.documentElement.style.setProperty('--body-size', fontSize + 'px');
+    $('#font-smaller').disabled = fontSize === 15;
+    $('#font-larger').disabled = fontSize === 22;
+    save('ai-learning-font-size', fontSize);
+    measure();
+  }
+  $('#font-smaller').addEventListener('click', () => { fontSize--; setFont(); });
+  $('#font-larger').addEventListener('click', () => { fontSize++; setFont(); });
+  setFont();
+  if (savedPosition?.id && savedPosition.progress > 1 && savedPosition.progress < 99 && document.getElementById(savedPosition.id)) {
+    $('#resume').hidden = false;
+    $('#resume').addEventListener('click', () => {
+      location.hash = savedPosition.id;
+      $('#resume').hidden = true;
+    });
+  }
+  function savePosition() {
+    if (!activeId) return;
+    save(progressKey, { id: activeId, progress: Math.round(100 * scrollY / Math.max(1, document.documentElement.scrollHeight - innerHeight)) });
+  }
+  addEventListener('scroll', () => { if (!ticking) { ticking = true; requestAnimationFrame(update); } }, { passive: true });
+  addEventListener('resize', measure);
+  addEventListener('load', measure);
+  addEventListener('pagehide', savePosition);
+  document.addEventListener('visibilitychange', () => { if (document.hidden) savePosition(); });
+  let saveTimer;
+  addEventListener('scroll', () => { clearTimeout(saveTimer); saveTimer = setTimeout(savePosition, 350); }, { passive: true });
+  for (const image of document.images) image.addEventListener('load', measure);
+  for (const details of document.querySelectorAll('details')) details.addEventListener('toggle', measure);
+  $('#print').addEventListener('click', () => window.print());
+  let printDetails = [];
+  addEventListener('beforeprint', () => { printDetails = [...document.querySelectorAll('details:not([open])')]; printDetails.forEach(d => { d.open = true; }); });
+  addEventListener('afterprint', () => { printDetails.forEach(d => { d.open = false; }); measure(); });
+})();
+</script>
+</body>
+</html>

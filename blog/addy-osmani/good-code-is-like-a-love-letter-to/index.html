@@ -1,0 +1,499 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <meta name="color-scheme" content="light">
+  <meta name="generator" content="AI 学习 · 本地阅读模板">
+  <link rel="icon" href="data:,">
+  <title>好代码是写给下一位维护者的信 · AI 学习</title>
+  <style>:root {
+  --bg: #ede9e1;
+  --paper: #fcfaf5;
+  --ink: #292a28;
+  --muted: #74756e;
+  --line: #dedbd1;
+  --accent: #923c2b;
+  --link: #316886;
+  --code: #f1eee6;
+  --body-size: 17px;
+  --body: system-ui, -apple-system, "PingFang SC", "Microsoft YaHei", sans-serif;
+  --serif: "Songti SC", "STSong", Georgia, serif;
+  --mono: "SFMono-Regular", Consolas, "Liberation Mono", monospace;
+}
+* { box-sizing: border-box; }
+html { scroll-behavior: smooth; scroll-padding-top: 32px; }
+body { margin: 0; background: var(--bg); color: var(--ink); font: var(--body-size)/1.75 var(--body); -webkit-font-smoothing: antialiased; }
+a { color: var(--link); text-underline-offset: 4px; }
+a:hover { color: var(--accent); }
+button, input { font: inherit; }
+button { cursor: pointer; }
+button, a, input, summary { -webkit-tap-highlight-color: transparent; }
+:focus-visible { outline: 2px solid #8da7af; outline-offset: 4px; }
+::selection { background: #e2dfcb; }
+[hidden] { display: none !important; }
+.sr-only { position: absolute; width: 1px; height: 1px; padding: 0; overflow: hidden; clip: rect(0,0,0,0); white-space: nowrap; }
+.skip-link { position: fixed; top: -100px; left: 20px; z-index: 20; background: var(--paper); padding: 10px; }
+.skip-link:focus { top: 10px; }
+.topbar { max-width: 1280px; margin: auto; padding: 17px 32px 15px; display: flex; align-items: center; justify-content: space-between; gap: 20px; border-bottom: 1px solid #d8d4ca; font-size: 12px; }
+.brand { color: var(--ink); font-weight: 650; letter-spacing: 1px; text-decoration: none; }
+.brand-separator { color: #bab6aa; padding: 0 16px; font-weight: 400; }
+.brand-context, .library-count { color: var(--muted); font-weight: 400; letter-spacing: .5px; }
+.toolbar { display: flex; align-items: center; gap: 24px; }
+.font-controls { display: flex; gap: 13px; }
+.quiet-button { padding: 3px 0; border: 0; background: none; color: var(--muted); font-size: 12px; }
+.quiet-button:hover { color: var(--accent); }
+.layout { display: grid; grid-template-columns: 220px minmax(0,1fr); gap: 28px; max-width: 1280px; margin: auto; padding: 26px 32px 56px; align-items: start; }
+.contents { position: sticky; top: 26px; min-width: 0; max-height: calc(100dvh - 52px); display: flex; flex-direction: column; padding: 8px 0; }
+.contents-heading { font-size: 11px; color: var(--accent); letter-spacing: 2px; display: flex; justify-content: space-between; margin: 0 0 10px; }
+.toc-filter-label { margin: 0 12px 10px 0; }
+input[type="search"] { appearance: none; min-width: 0; border: 0; border-bottom: 1px solid var(--line); background: transparent; color: var(--ink); padding: 6px 0; border-radius: 0; font-size: 12px; }
+input::placeholder { color: #94938a; }
+#toc-filter { width: 100%; }
+.toc-scroll { overflow: auto; min-height: 0; padding: 0 9px 12px 0; scrollbar-width: thin; scrollbar-color: #cbc7ba transparent; overscroll-behavior: contain; }
+.toc-group-label { font-size: 10px; letter-spacing: 1px; color: #878276; margin: 16px 0 6px 11px; }
+.toc-group-label:first-child { margin-top: 0; }
+.toc-list, .toc-children { list-style: none; padding: 0; margin: 0; }
+.toc-row { display: flex; align-items: center; border-left: 1px solid var(--line); }
+.toc-row > a { min-width: 0; flex: 1; display: grid; grid-template-columns: 23px 1fr; gap: 5px; color: var(--muted); text-decoration: none; padding: 5px 0 5px 10px; font-size: 13px; line-height: 1.55; }
+.toc-number { font: 10px/2 var(--mono); color: #a49e90; padding-top: 1px; }
+.toc-row:hover > a, .toc-chapter.is-current > .toc-row > a { color: var(--accent); }
+.toc-chapter.is-current > .toc-row { border-left: 2px solid var(--accent); background: #8f493a05; }
+.toc-chapter.is-current .toc-number { color: var(--accent); }
+.toc-toggle { flex: none; width: 23px; height: 25px; border: none; background: transparent; color: #aaa394; font: 14px/1 var(--body); padding: 0; }
+.toc-toggle[aria-expanded="true"] { transform: rotate(90deg); }
+.toc-children { padding: 2px 0 6px 38px; }
+.toc-children a { display: block; color: var(--muted); padding: 4px 0 4px 8px; border-left: 1px solid #dedbd1; text-decoration: none; font-size: 12px; line-height: 1.5; }
+.toc-children a:hover, .toc-children a[aria-current] { color: var(--accent); border-left-color: var(--accent); }
+.reading-state { padding: 13px 13px 0 10px; color: #999587; font: 10px/1.7 var(--body); }
+.reading-track { height: 1px; background: #dcd7cc; margin-top: 6px; }
+#reading-bar { display: block; height: 1px; width: 0; background: var(--accent); transition: width .12s; }
+.paper { min-width: 0; padding: 36px 50px; background: var(--paper); border: 1px solid #e0dcd2; box-shadow: 0 8px 35px #37332905; }
+.hero { margin-bottom: 26px; }
+.eyebrow { margin: 0 0 13px; color: var(--accent); font-size: 11px; letter-spacing: 1.5px; font-weight: 650; }
+.eyebrow span { color: #b9ab9d; padding: 0 6px; }
+.hero h1 { font: 600 42px/1.32 var(--serif); letter-spacing: -1px; margin: 0; text-wrap: balance; }
+.subtitle { font: 22px/1.6 var(--serif); color: var(--muted); margin: 10px 0 0; }
+.article-byline { margin: 12px 0 0; color: var(--muted); font-size: 13px; }
+.article-body > blockquote:first-child { margin: 0 0 24px; padding: 2px 0 2px 16px; border-left: 3px solid #aaa493; color: #595950; }
+.article-body > blockquote:first-child strong { font-size: .9em; }
+.source-note { margin-top: 15px; font-size: 12px; color: var(--muted); }
+.source-note summary { width: fit-content; cursor: pointer; color: #93877b; }
+.source-note blockquote { margin: 12px 0 0; padding: 2px 0 2px 15px; border-left: 1px solid var(--line); font-size: 13px; }
+.source-note p { margin: 5px 0; }
+.chapter { padding-top: 24px; border-top: 1px solid var(--line); margin-top: 28px; }
+.chapter:first-child { margin-top: 0; }
+.section-head { display: flex; gap: 12px; align-items: baseline; margin-bottom: 12px; }
+.section-number { flex: none; color: var(--accent); font: 500 14px/1.3 var(--mono); white-space: nowrap; }
+.section-head h2 { min-width: 0; font: 600 27px/1.5 var(--serif); letter-spacing: -.4px; margin: 0; text-wrap: pretty; }
+.article-body h3 { font-size: 19px; font-weight: 650; line-height: 1.6; margin: 24px 0 9px; }
+.section-head + h3 { margin-top: 14px; }
+.article-body h4 { font-size: 17px; font-weight: 650; line-height: 1.65; margin: 20px 0 8px; }
+.article-body h5 { font-size: 15px; line-height: 1.65; margin: 18px 0 8px; }
+:is(h1,h2,h3,h4,h5,h6) { scroll-margin-top: 32px; }
+.article-body p { margin: 10px 0; }
+.article-body strong { font-weight: 650; }
+.article-body ul, .article-body ol { padding-left: 24px; margin: 12px 0; }
+.article-body li { margin: 3px 0; padding-left: 2px; }
+.article-body li p { margin: 4px 0; }
+.article-body blockquote { margin: 16px 0; border-left: 2px solid #b9b7a5; padding: 2px 0 2px 16px; color: #4d564f; }
+.article-body blockquote p { margin: 5px 0; }
+.article-body hr { border: 0; border-top: 1px solid var(--line); margin: 22px 0; }
+code { font: .85em/1.65 var(--mono); background: var(--code); padding: 2px 5px; border-radius: 3px; overflow-wrap: anywhere; }
+pre { background: var(--code); border: 1px solid #e5e1d7; margin: 14px 0; padding: 14px 18px; font: 13px/1.7 var(--mono); overflow: auto; tab-size: 4; }
+pre code { padding: 0; background: none; font: inherit; border-radius: 0; overflow-wrap: normal; }
+.table-wrap { overflow-x: auto; max-width: 100%; margin: 18px 0; scrollbar-width: thin; }
+table { border-collapse: collapse; width: 100%; font-size: 13px; line-height: 1.7; }
+th { text-align: left; padding: 9px 10px; background: #f1eee5; font-weight: 600; border-bottom: 1px solid #d0cbbd; white-space: nowrap; }
+td { padding: 9px 10px; border-bottom: 1px solid var(--line); vertical-align: top; min-width: 90px; }
+td code, th code { font-size: 12px; background: none; padding: 0; }
+td:first-child { color: #5c554b; }
+table.wide-table { min-width: 780px; }
+.article-body img { display: block; max-width: 100%; height: auto; margin: 18px auto; }
+.article-body mjx-container[display="true"] { display: block; overflow-x: auto; overflow-y: hidden; padding: 3px 2px; margin: 12px 0 !important; }
+.article-body mjx-container { max-width: 100%; }
+.article-footer { display: flex; justify-content: space-between; border-top: 1px solid var(--line); padding-top: 23px; margin-top: 48px; font-size: 12px; }
+.article-footer a { color: var(--muted); text-decoration: none; }
+.mobile-menu, .close-contents { display: none; }
+.library-layout { padding-top: 30px; }
+.library-paper { min-height: 420px; padding-bottom: 44px; }
+.library-hero { margin-bottom: 32px; }
+.library-hero h1 { font-size: 42px; }
+.library-categories { padding-top: 13px; }
+.category-button { text-align: left; border: 0; border-left: 1px solid var(--line); background: none; padding: 9px 15px; color: var(--muted); font-size: 13px; display: flex; justify-content: space-between; width: 100%; }
+.category-button span { font: 10px/2 var(--mono); color: #a29b8c; }
+.category-button[aria-pressed="true"] { color: var(--accent); border-left-color: var(--accent); }
+.library-list-head { display: flex; justify-content: space-between; gap: 22px; align-items: center; border-bottom: 1px solid var(--line); padding-bottom: 12px; }
+.library-list-head h2 { margin: 0; font-size: 12px; font-weight: 500; letter-spacing: 1px; color: var(--muted); }
+.library-list-head input { border-bottom: 0; width: 160px; }
+.library-entry { display: grid; grid-template-columns: 28px minmax(0,1fr) 86px; gap: 17px; padding: 20px 0; border-bottom: 1px solid var(--line); }
+.entry-number { color: #a59b8b; font: 11px/2 var(--mono); padding-top: 6px; }
+.entry-title { font: 600 24px/1.5 var(--serif); margin: 0; }
+.entry-title a { color: var(--ink); text-decoration: none; }
+.entry-title a:hover { color: var(--accent); }
+.entry-subtitle { font-size: 13px; line-height: 1.7; color: var(--muted); margin: 6px 0 0; }
+.entry-date { color: #918b7f; font: 10px/2 var(--mono); padding-top: 7px; text-align: right; }
+.empty-message { color: var(--muted); font-size: 14px; padding: 25px 0; }
+@media(min-width:1450px) {
+  .layout, .topbar { max-width: 1300px; }
+  .layout { grid-template-columns: 224px minmax(0,1fr); gap: 32px; }
+  .paper { padding: 38px 56px; }
+  .hero h1 { font-size: 44px; }
+}
+@media(max-width:1100px) {
+  .layout { grid-template-columns: 200px minmax(0,1fr); padding: 22px 24px 44px; gap: 22px; }
+  .paper { padding: 30px 32px; }
+  .topbar { padding-right: 24px; padding-left: 24px; }
+  .hero h1 { font-size: 35px; }
+  .toc-row > a { font-size: 12px; }
+  .section-head h2 { font-size: 25px; }
+}
+@media(max-width:820px) {
+  .layout { display: block; padding: 20px 22px 44px; }
+  .paper { padding: 32px; }
+  .contents:not(.library-categories) { display: none; }
+  .toc-open .contents:not(.library-categories) { display: flex; position: fixed; inset: 0 auto 0 0; width: min(320px,85vw); max-height: 100dvh; z-index: 40; background: var(--paper); padding: 26px 20px; }
+  .toc-open { overflow: hidden; }
+  .contents-backdrop { position: fixed; inset: 0; z-index: 35; background: #25271f50; }
+  .close-contents { display: block; }
+  .mobile-menu { display: block; position: fixed; bottom: 20px; right: 20px; z-index: 30; border: 1px solid #c5bcaa; background: var(--paper); color: var(--accent); border-radius: 3px; padding: 9px 17px; font-size: 13px; box-shadow: 0 3px 16px #302a1812; }
+  .library-categories { position: static; flex-direction: row; gap: 18px; margin: 0 0 20px; padding: 0; }
+  .library-categories .contents-heading { display: none; }
+  .category-button { width: auto; border: 0; border-bottom: 1px solid transparent; padding: 3px 0; gap: 10px; }
+  .category-button[aria-pressed="true"] { border-bottom-color: var(--accent); }
+  .library-hero { margin-bottom: 28px; }
+}
+@media(max-width:520px) {
+  :root { --body-size: 16px; }
+  .topbar { padding: 17px 18px 15px; }
+  .toolbar { gap: 15px; }
+  .brand-separator { padding: 0 8px; }
+  .resume-button { display: none; }
+  .layout { padding: 14px 11px 35px; }
+  .paper { padding: 24px 22px; }
+  .hero h1 { font-size: 32px; }
+  .subtitle { font-size: 20px; }
+  .eyebrow { font-size: 10px; margin-bottom: 13px; }
+  .section-head { display: block; }
+  .section-number { display: block; margin-bottom: 6px; }
+  .section-head h2 { font-size: 24px; }
+  .chapter { margin-top: 24px; padding-top: 22px; }
+  .article-body h3 { font-size: 18px; }
+  pre { padding: 12px 14px; font-size: 11px; }
+  table { font-size: 12px; }
+  .article-body mjx-container { font-size: 95% !important; }
+  .library-entry { grid-template-columns: 20px minmax(0,1fr); gap: 11px; }
+  .entry-date { grid-column: 2; padding-top: 0; text-align: left; }
+  .entry-title { font-size: 22px; }
+  .library-list-head input { width: 125px; }
+  .library-categories { margin-left: 8px; }
+}
+@media(prefers-reduced-motion:reduce) { html { scroll-behavior: auto; } * { transition: none !important; } }
+@media print {
+  @page { size: A4; margin: 18mm; }
+  body { background: white; font-size: 11pt; line-height: 1.75; }
+  .topbar, .contents, .mobile-menu, .contents-backdrop, .article-footer, .skip-link { display: none !important; }
+  .layout { display: block; max-width: none; margin: 0; padding: 0; }
+  .paper { padding: 0; border: 0; box-shadow: none; background: white; }
+  .hero h1 { font-size: 29pt; }
+  .subtitle { font-size: 16pt; }
+  .section-head h2 { font-size: 18pt; }
+  .article-body h3 { font-size: 13pt; }
+  .chapter { margin-top: 26pt; padding-top: 20pt; }
+  pre { white-space: pre-wrap; overflow: visible; font-size: 8pt; }
+  p { orphans: 3; widows: 3; }
+  :is(h2,h3,h4) { break-after: avoid; }
+  tr, mjx-container, blockquote { break-inside: avoid; }
+  .table-wrap { overflow: visible; }
+  table, table.wide-table { min-width: 0; font-size: 8.5pt; }
+  td, th { min-width: 0; padding: 6pt; }
+}
+</style>
+</head>
+<body data-page="article" data-article="Addy Osmani/好代码是写给下一位维护者的信.md">
+  <a class="skip-link" href="#article">跳到正文</a>
+  <header class="topbar">
+    <a class="brand" href="/blog/">中文阅读<span class="brand-separator">/</span><span class="brand-context">软件工程与团队</span></a>
+    <div class="toolbar">
+      <button type="button" class="quiet-button resume-button" id="resume" hidden>继续阅读</button>
+      <div class="font-controls" aria-label="正文字号">
+        <button type="button" class="quiet-button" id="font-smaller" aria-label="缩小正文字号">A−</button>
+        <button type="button" class="quiet-button" id="font-larger" aria-label="增大正文字号">A＋</button>
+      </div>
+      <button type="button" class="quiet-button" id="print">打印</button>
+    </div>
+  </header>
+  <div class="layout">
+    <aside class="contents" id="contents" aria-label="文章目录">
+      <div class="contents-heading"><span>本篇目录</span><button class="quiet-button close-contents" type="button" aria-label="关闭目录">关闭</button></div>
+      <label class="toc-filter-label"><span class="sr-only">筛选章节</span><input id="toc-filter" type="search" placeholder="筛选章节" autocomplete="off"></label>
+      <nav class="toc-scroll" aria-label="章节"><div class="toc-group"><ul class="toc-list"><li class="toc-chapter" data-section="爱的语言"><div class="toc-row"><a href="#爱的语言" title="爱的语言"><span class="toc-number">·</span><span>爱的语言</span></a></div></li><li class="toc-chapter" data-section="模式和原则"><div class="toc-row"><a href="#模式和原则" title="模式和原则"><span class="toc-number">·</span><span>模式和原则</span></a></div></li><li class="toc-chapter" data-section="最佳实践"><div class="toc-row"><a href="#最佳实践" title="最佳实践"><span class="toc-number">·</span><span>最佳实践</span></a></div></li><li class="toc-chapter" data-section="拥抱考验"><div class="toc-row"><a href="#拥抱考验" title="拥抱考验"><span class="toc-number">·</span><span>拥抱考验</span></a></div></li><li class="toc-chapter" data-section="同理心和尊重"><div class="toc-row"><a href="#同理心和尊重" title="同理心和尊重"><span class="toc-number">·</span><span>同理心和尊重</span></a></div></li><li class="toc-chapter" data-section="重构"><div class="toc-row"><a href="#重构" title="重构"><span class="toc-number">·</span><span>重构</span></a></div></li><li class="toc-chapter" data-section="javascript-设计模式"><div class="toc-row"><a href="#javascript-设计模式" title="JavaScript 设计模式"><span class="toc-number">·</span><span>JavaScript 设计模式</span></a><button class="toc-toggle" type="button" aria-label="展开 JavaScript 设计模式" aria-controls="toc-javascript-设计模式" aria-expanded="false">›</button></div><ul class="toc-children" id="toc-javascript-设计模式" hidden><li><a href="#务实的视角">务实的视角</a></li></ul></li><li class="toc-chapter" data-section="权衡"><div class="toc-row"><a href="#权衡" title="权衡"><span class="toc-number">·</span><span>权衡</span></a><button class="toc-toggle" type="button" aria-label="展开 权衡" aria-controls="toc-权衡" aria-expanded="false">›</button></div><ul class="toc-children" id="toc-权衡" hidden><li><a href="#避免教条">避免教条</a></li><li><a href="#设计模式缺点">设计模式：缺点</a></li><li><a href="#设计模式优点">设计模式：优点</a></li></ul></li><li class="toc-chapter" data-section="与-nuance-一起前进"><div class="toc-row"><a href="#与-nuance-一起前进" title="与 Nuance 一起前进"><span class="toc-number">·</span><span>与 Nuance 一起前进</span></a></div></li><li class="toc-chapter" data-section="为两种受众编写代码机器和人类"><div class="toc-row"><a href="#为两种受众编写代码机器和人类" title="为两种受众编写代码：机器和人类"><span class="toc-number">·</span><span>为两种受众编写代码</span></a><button class="toc-toggle" type="button" aria-label="展开 为两种受众编写代码" aria-controls="toc-为两种受众编写代码机器和人类" aria-expanded="false">›</button></div><ul class="toc-children" id="toc-为两种受众编写代码机器和人类" hidden><li><a href="#人的因素可读性的遗产">人的因素：可读性的遗产</a></li><li><a href="#设计模式在人工智能时代的作用">设计模式在人工智能时代的作用</a></li><li><a href="#未来协作而不是替代">未来：协作，而不是替代</a></li><li><a href="#人工智能可能会增强我们编写优秀代码的方式">人工智能可能会增强我们编写优秀代码的方式</a></li></ul></li><li class="toc-chapter" data-section="结论"><div class="toc-row"><a href="#结论" title="结论"><span class="toc-number">·</span><span>结论</span></a></div></li></ul></div></nav>
+      <div class="reading-state"><span id="reading-label">开篇</span><div class="reading-track"><span id="reading-bar"></span></div></div>
+    </aside>
+    <main class="paper" id="article">
+      <header class="hero" id="top">
+        <p class="eyebrow">软件工程与团队<span> / </span>2023.12.21</p>
+        <h1>好代码是写给下一位维护者的信</h1>
+        <p class="subtitle">代码本质上就是沟通。</p>
+        <p class="article-byline">Addy Osmani · 2023-12-21 · 机器辅助中文译文。<a href="https://addyo.substack.com/p/good-code-is-like-a-love-letter-to" target="_blank" rel="noopener noreferrer">原文</a></p>
+
+      </header>
+      <div class="article-body"><blockquote>
+<p><strong>导读</strong>　设想接手代码的人缺少你今天拥有的背景。命名、结构、注释和测试，怎样帮他找回设计意图？</p>
+</blockquote>
+<p>人们有时把编程说成艺术、科学，甚至魔法。可写过要交给同事维护的代码，就知道它还有一个很朴素的用途：把自己的意思讲给另一个人听。我在《学习 JavaScript 设计模式》开头写过，好代码像一封写给下一位维护者的情书。你们未必同时同地工作，这封信却能从一位开发者手里传到另一位手里。 <a href="https://patterns.addy.ie/" target="_blank" rel="noopener noreferrer">〔1〕</a></p>
+<p>我刚刚更新了我最近关于“好代码”的文章，使其更加直观和细致 <a href="https://addyosmani.com/blog/good-code" target="_blank" rel="noopener noreferrer">〔2〕</a></p>
+<p>Elevate 是一本由读者支持的出版物。要接收新帖子并支持我的工作，请考虑成为免费或付费订阅者。</p>
+<section class="chapter" data-section="爱的语言"><div class="section-head"><h2 id="爱的语言">爱的语言</h2>
+</div>
+<p>情书是私人的、真诚的、体贴的。这是一种诗意的情感见证，通常是精心制作的，旨在准确地传达情感。好的代码具有这些特征。它是个人的，因为它反映了编码器的逻辑和方法。好的代码是真诚的、朴素的，带有不必要的复杂性。它很体贴，考虑到下一个将破译它的开发人员。最重要的是，它经过精心设计，能够以最高效率解决问题。</p>
+<p>“简单的代码是最难编写的代码。当你不需要添加任何东西而只需删除一些东西时，你就知道你已经达到了完美。”</p>
+<p>不必要的复杂性是什么意思？</p>
+<p>简单性：代码以最直接的方式编写，避免过于聪明或复杂的解决方案，除非真正合理。</p>
+<p>直接性：遵循清晰且符合逻辑的路径，避免过度抽象或间接。</p>
+<p>极简主义：只使用实现其目的所必需的元素，避免冗余和过多的功能。</p>
+</section>
+<section class="chapter" data-section="模式和原则"><div class="section-head"><h2 id="模式和原则">模式和原则</h2>
+</div>
+<p>就像我们有语法规则和语言结构来将我们的单词和感受构建成可理解的句子一样，我们也有设计模式和原则来塑造我们的代码。</p>
+<p>模式不仅使代码可扩展、可维护和高效，而且还具有可读性和可理解性。模式为开发人员提供了共享词汇表，使他们能够用普遍认可的结构来表达复杂的软件设计。</p>
+<p>“设计模式不是灵丹妙药。它们就像厨房里的香料；这里捏一下，那里捏一下可以增强味道，但太多就会毁掉这道菜。”</p>
+<p>因此，好的代码会策略性地利用这些模式，就像经验丰富的诗人会使用诗意的手段来产生共鸣一样。它并不是仅仅为了模式而应用模式，而是因为它们为解决方案增加了价值，使代码更易于理解，并确保了代码库的寿命。</p>
+<p>SOLID、DRY、KISS 和 YAGNI 不仅是原则，而且是编写优秀代码的基石。它们引导开发人员做出明智的决定，在设计不足和过度设计之间取得平衡，并最终写出一封令接收者珍视的“情书”。</p>
+</section>
+<section class="chapter" data-section="最佳实践"><div class="section-head"><h2 id="最佳实践">最佳实践</h2>
+</div>
+<p>好的代码还遵循既定的最佳实践，就像情书遵循某些社交礼仪一样。正确的命名约定、模块化和彻底的注释都是其中的一部分。</p>
+<p>良好的社交礼仪是什么意思？</p>
+<p>一致的格式：保持一致的缩进、间距和风格就像在情书中使用干净的笔迹和漂亮的信纸——它增强了可读性和美观性。</p>
+<p>错误处理：像成熟的合作伙伴一样预测并优雅地处理潜在问题，显示出代码的责任感和可靠性。</p>
+<p>测试：确保你的代码按预期运行，例如在发送情书之前验证其准确性，从而培养信任和信心。</p>
+<p>它们不仅仅是要遵循的规则，而且是定义代码（或编码器）对下一个开发人员的考虑程度的规范。他们的作用是确保编码人员的意图不会在翻译中丢失。</p>
+</section>
+<section class="chapter" data-section="拥抱考验"><div class="section-head"><h2 id="拥抱考验">拥抱考验</h2>
+</div>
+<p>正如作家校对他们的信件一样，开发人员也应该校对他们的代码。严格的测试和测试驱动开发 (TDD) 的实践是一封精心制作的“情书”的标志。测试验证代码在各种场景下的性能，发现潜在的缺陷和盲点。强大的测试框架的存在通常是代码质量的证明。</p>
+</section>
+<section class="chapter" data-section="同理心和尊重"><div class="section-head"><h2 id="同理心和尊重">同理心和尊重</h2>
+</div>
+<p>最重要的是，情书的核心是对读者的同理心和尊重，好的代码也是如此。编写其他人可以阅读、理解和维护的代码是一种职业尊重。</p>
+<p>它标志着编码人员的理解，他们的工作是更大的、持续的努力的一部分，软件是一个不断发展的生命体，随着时间的推移，许多人的手将塑造它的命运。</p>
+</section>
+<section class="chapter" data-section="重构"><div class="section-head"><h2 id="重构">重构</h2>
+</div>
+<p>在情书的世界里，人们并不总是能在初稿上写出正确的内容。重新审视和完善你的言语，确保它们传达正确的信息是一种美妙的感觉。同样，在编码中，重构也是一门艺术。</p>
+<p>它涉及重新审视现有代码并改进其结构、可读性和性能而不改变其行为。</p>
+<p>优秀的开发人员明白，代码就像情书一样，是一个活生生的文档，会随着时间的推移而不断发展和改进。</p>
+<p>他们将重构视为软件开发生命周期的重要组成部分，确保他们的“情书”保持相关性和共鸣。</p>
+</section>
+<section class="chapter" data-section="javascript-设计模式"><div class="section-head"><h2 id="javascript-设计模式">JavaScript 设计模式</h2>
+</div>
+<p>2023年，我写了《学习JavaScript设计模式：第二版》。本书重点介绍如何通过将现代（实用）设计模式应用于语言来编写美观、结构化且可维护的 JavaScript 和 React 代码。你还可以了解性能和渲染模式，例如不同类型的服务器端渲染和岛架构。十多年来，这本书的第一版在网上的阅读量超过 500 万次，我希望第二版实体版是一个有趣的后续。</p>
+<h3 id="务实的视角">务实的视角</h3>
+<p>正如“四人帮”(GoF) 在开创性的“设计模式：可重用面向对象软件的元素”中所概念化的，设计模式是针对软件设计中遇到的常见问题的通用的、可重用的解决方案。它们为开发人员提供了讨论、批评和改进软件架构的词汇表。</p>
+<h4 id="语言特征的演变">语言特征的演变</h4>
+<p>反对传统设计模式的争论之一是编程语言的演变。例如，在 JavaScript 和 React 中采用高阶函数可能会减少对管理行为变化的复杂策略的需求，而管理行为变化的角色传统上由策略或命令等模式来填补。即使在具有高级功能的语言中，仍然需要结构化的方法来解决常见的架构问题。</p>
+<h4 id="函数式编程和新模式">函数式编程和新模式</h4>
+<p>函数式编程确实引入了新的模式和最佳实践。不变性、纯函数和高阶函数等概念现在已成为现代软件设计不可或缺的一部分。这些概念可以与传统设计模式共存，有时甚至可以增强传统设计模式。</p>
+<h4 id="应用设计模式的实用主义">应用设计模式的实用主义</h4>
+<p>有效使用设计模式的关键在于实用主义。开发人员应避免过度设计和将问题纳入预定义模式的诱惑。相反，应关注手头的具体问题，并考虑模式是否真正为解决方案增加了清晰度和价值。目标不应该是为了模式本身而使用模式，而是为了编写更清晰、更易于维护的代码。</p>
+</section>
+<section class="chapter" data-section="权衡"><div class="section-head"><h2 id="权衡">权衡</h2>
+</div>
+<h3 id="避免教条">避免教条</h3>
+<p>虽然设计模式提供了不可否认的优势，但避免教条式应用至关重要。针对简单问题过度设计复杂的解决方案可能会导致不必要的膨胀并阻碍性能。关键在于务实。将设计模式视为工具箱，而不是规则手册。考虑项目的特定需求、复杂性和资源限制，为工作选择正确的工具。</p>
+<h3 id="设计模式缺点">设计模式：缺点</h3>
+<p>有人可能会说，由于以下原因，设计模式已经过时：</p>
+<p>过度炒作和滥用：设计模式曾经被过度炒作，并且经常不加区别地应用，导致代码过于复杂和令人费解。</p>
+<p>函数式编程功能：JavaScript 等现代语言提供了强大的函数式编程功能，如高阶函数和不变性，可能消除对传统设计模式的需求。</p>
+<p>照搬形式和政治游戏：一些组织强制执行设计模式的严格应用，导致照搬形式和优先考虑模式而不是解决实际问题。</p>
+<h3 id="设计模式优点">设计模式：优点</h3>
+<p>尽管受到批评，设计模式仍然具有重要的价值：</p>
+<p>可重用的解决方案：设计模式代表了软件架构和设计中遇到的常见问题的经过验证的解决方案。</p>
+<p>改进的沟通：它们为开发人员提供了讨论设计决策和架构的通用词汇，促进协作和理解。</p>
+<p>增强的可维护性：精心选择和应用的设计模式可以带来更干净、更模块化且更易于维护的代码库。</p>
+</section>
+<section class="chapter" data-section="与-nuance-一起前进"><div class="section-head"><h2 id="与-nuance-一起前进">与 Nuance 一起前进</h2>
+</div>
+<p>与其采用二元立场，不如对设计模式采取更细致的方法：</p>
+<p>了解问题：在应用任何模式之前，请明确定义你要解决的问题。</p>
+<p>评估优点和缺点：分析模式在特定上下文中如何影响代码的复杂性、灵活性和可维护性。</p>
+<p>现代替代方案：在诉诸传统模式之前，探索现代语言功能（例如函数式编程）提供的替代解决方案。</p>
+</section>
+<section class="chapter" data-section="为两种受众编写代码机器和人类"><div class="section-head"><h2 id="为两种受众编写代码机器和人类">为两种受众编写代码：机器和人类</h2>
+</div>
+<p>几代人以来，软件工程师一直致力于编写机器和其他人都能理解的代码的双重任务。精确性和清晰度之间的微妙平衡一直是优秀软件设计的核心。如今，随着代码生成和大语言模型 (LLM) 等人工智能工具的兴起，情况正在发生变化。虽然这些工具有望提高生产力和效率，但它们也引发了关于设计模式等软件设计原则的未来的问题。</p>
+<h3 id="人的因素可读性的遗产">人的因素：可读性的遗产</h3>
+<p>优秀代码的核心原则始终优先考虑人类理解。描述性变量名称、适当缩进和清晰注释等技术旨在使代码对于未来的开发人员来说更清晰、更易于维护。对人类可读性的关注确保了更顺畅的协作、更快的调试和更轻松的代码重用。</p>
+<p>虽然人工智能工具可以快速有效地生成代码，但它们通常优先考虑功能而不是可读性。这可能会导致代码难以理解和维护，最终抵消最初的生产力收益。</p>
+<h3 id="设计模式在人工智能时代的作用">设计模式在人工智能时代的作用</h3>
+<p>设计模式长期以来一直被认为是良好软件设计的基石。他们为重复出现的问题提供经过验证的解决方案，促进代码重用和可维护性。然而，随着人工智能工具能够建议甚至生成实现这些模式的代码，它们的相关性可能会减弱。</p>
+<p>然而，这是一种误解。人工智能工具虽然能够根据设计模式生成代码，但无法取代有效应用这些模式所需的人类理解和决策。更重要的是，人工智能尚无法掌握背景、意图和未来发展需求的细微差别，而这些细微差别对于选择正确的模式并使其适应特定情况至关重要。</p>
+<h3 id="未来协作而不是替代">未来：协作，而不是替代</h3>
+<p>人工智能在软件开发中的兴起并不是一个令人担忧的原因，而是一个进化的机会。人工智能工具不应取代人类开发人员，而应被视为协作者，能够自动执行繁琐的任务并腾出时间进行更高层次的思考。</p>
+<p>我们不应该沉迷于人工智能是否会让设计模式变得过时，而应该关注人工智能如何增强其实现和应用。例如，人工智能可以帮助我们发现新模式，根据特定环境定制现有模式，并生成符合特定设计原则的代码。</p>
+<p>人与机器之间的协作对于提高软件的质量、效率和可维护性具有巨大的潜力。未来属于那些能够利用人工智能工具，同时坚持良好设计、人类可读性和对软件架构深刻理解的原则的开发人员。</p>
+<h3 id="人工智能可能会增强我们编写优秀代码的方式">人工智能可能会增强我们编写优秀代码的方式</h3>
+<p>虽然人工智能工具正在彻底改变我们编写代码的方式，但它们不应被视为软件开发中人为因素的替代品。编写可读且高效的代码的能力仍然是开发人员的一项关键技能。通过将人工智能作为合作者并专注于理解软件设计的细微差别，我们可以创建既强大又持久的代码。</p>
+<p>这个未来不是屈服于人工智能，而是拥抱人机协作的新时代，开发者可以专注于创造力、创新和解决问题，把繁琐的任务留给人工智能伙伴。人类和人工智能共同有潜力开启软件开发的新篇章，这一章比以往任何时候都更加高效、生产力更高、更加以人为本。</p>
+</section>
+<section class="chapter" data-section="结论"><div class="section-head"><h2 id="结论">结论</h2>
+</div>
+<p>最后，编码是一种创造行为，就像写诗或画画一样。然而，我们的创作之美不仅仅取决于我们算法的优雅或代码的效率，还取决于其他人可以在我们的工作基础上构建的快乐和轻松。</p>
+<p>“优秀程序员的标志不是没有错误，而是有明确的意图。”</p>
+<p>作为开发人员，我们的任务不仅仅是解决今天的问题，还要确保我们不会成为明天的问题。</p>
+<p>因此，好的代码不仅仅是一封情书，更是我们留给追随者的永久遗产。</p>
+<p><img loading="lazy" decoding="async" src="/blog/media/685d86ad63e2802fa1.webp" alt="《好代码是写给下一位维护者的信》封面"></p>
+<p>Elevate 是一本由读者支持的出版物。要接收新帖子并支持我的工作，请考虑成为免费或付费订阅者。</p>
+<p><a href="/blog/addy-osmani/">回到 Addy Osmani 中文阅读目录</a></p>
+</section></div>
+      <footer class="article-footer"><a href="/blog/">← 博客目录</a><a href="#top">回到开头 ↑</a></footer>
+    </main>
+  </div>
+  <button type="button" class="mobile-menu" aria-controls="contents" aria-expanded="false">目录</button>
+  <div class="contents-backdrop" hidden></div>
+  <script>(() => {
+  const $ = (selector) => document.querySelector(selector);
+  const read = (key) => { try { return JSON.parse(localStorage.getItem(key)); } catch { return null; } };
+  const save = (key, value) => { try { localStorage.setItem(key, JSON.stringify(value)); } catch {} };
+
+  const chapters = [...document.querySelectorAll('.toc-chapter')];
+  const links = new Map([...document.querySelectorAll('.toc-scroll a')].map(a => [decodeURIComponent(a.hash.slice(1)), a]));
+  const headings = [...document.querySelectorAll('.article-body h2[id], .article-body h3[id]')];
+  const scroller = $('.toc-scroll');
+  const filterInput = $('#toc-filter');
+  let positions = [], activeId = '', activeChapter = '', ticking = false;
+  let fontSize = Number(read('ai-learning-font-size')) || (innerWidth < 520 ? 16 : 17);
+  const progressKey = 'ai-learning-position:' + document.body.dataset.article;
+  const savedPosition = read(progressKey);
+
+  function expand(chapter, open) {
+    const children = chapter.querySelector('.toc-children');
+    if (!children) return;
+    children.hidden = !open;
+    chapter.querySelector('.toc-toggle').setAttribute('aria-expanded', String(open));
+  }
+  function closeMenu() {
+    document.body.classList.remove('toc-open');
+    $('.mobile-menu').setAttribute('aria-expanded', 'false');
+    $('.contents-backdrop').hidden = true;
+  }
+  $('.mobile-menu').addEventListener('click', () => {
+    document.body.classList.add('toc-open');
+    $('.mobile-menu').setAttribute('aria-expanded', 'true');
+    $('.contents-backdrop').hidden = false;
+    filterInput.focus();
+  });
+  $('.close-contents').addEventListener('click', closeMenu);
+  $('.contents-backdrop').addEventListener('click', closeMenu);
+  addEventListener('keydown', event => { if (event.key === 'Escape') closeMenu(); });
+  for (const chapter of chapters) {
+    chapter.querySelector('.toc-toggle')?.addEventListener('click', () => {
+      expand(chapter, chapter.querySelector('.toc-children').hidden);
+    });
+  }
+  scroller.addEventListener('click', event => {
+    if (event.target.closest('a')) closeMenu();
+  });
+
+  function measure() {
+    positions = headings.map(h => ({ id: h.id, y: h.getBoundingClientRect().top + scrollY, chapter: h.closest('.chapter')?.dataset.section }));
+    update();
+  }
+  function ensureVisible(link) {
+    if (!link || innerWidth <= 820) return;
+    const box = link.getBoundingClientRect(), frame = scroller.getBoundingClientRect();
+    if (box.top < frame.top + 8) scroller.scrollTop -= frame.top + 8 - box.top;
+    else if (box.bottom > frame.bottom - 12) scroller.scrollTop += box.bottom - frame.bottom + 12;
+  }
+  function update() {
+    ticking = false;
+    if (innerWidth > 820) {
+      const top = $('#contents').getBoundingClientRect().top;
+      $('#contents').style.maxHeight = Math.max(240, innerHeight - Math.max(26, top) - 24) + 'px';
+    } else {
+      $('#contents').style.removeProperty('max-height');
+    }
+    if (!positions.length) return;
+    let lo = 0, hi = positions.length - 1;
+    while (lo < hi) {
+      const mid = Math.ceil((lo + hi) / 2);
+      if (positions[mid].y <= scrollY + 100) lo = mid; else hi = mid - 1;
+    }
+    const current = positions[lo];
+    if (current.id !== activeId) {
+      links.get(activeId)?.removeAttribute('aria-current');
+      activeId = current.id;
+      links.get(activeId)?.setAttribute('aria-current', 'location');
+    }
+    if (current.chapter !== activeChapter && !filterInput.value) {
+      activeChapter = current.chapter;
+      for (const chapter of chapters) {
+        const isCurrent = chapter.dataset.section === activeChapter;
+        chapter.classList.toggle('is-current', isCurrent);
+        expand(chapter, isCurrent);
+      }
+      ensureVisible(links.get(activeId));
+    }
+    const progress = Math.min(100, Math.round(100 * scrollY / Math.max(1, document.documentElement.scrollHeight - innerHeight)));
+    $('#reading-label').textContent = progress < 1 ? '开篇' : `已读 ${progress}%`;
+    $('#reading-bar').style.width = progress + '%';
+  }
+  filterInput.addEventListener('input', () => {
+    const query = filterInput.value.trim().toLocaleLowerCase();
+    for (const chapter of chapters) {
+      const main = chapter.querySelector('.toc-row a');
+      const mainMatch = main.textContent.toLocaleLowerCase().includes(query);
+      let anyChild = false;
+      for (const child of chapter.querySelectorAll('.toc-children li')) {
+        const match = !query || mainMatch || child.textContent.toLocaleLowerCase().includes(query);
+        child.hidden = !match;
+        anyChild ||= match;
+      }
+      chapter.hidden = !!query && !mainMatch && !anyChild;
+      expand(chapter, !!query || chapter.dataset.section === activeChapter);
+    }
+    for (const group of document.querySelectorAll('.toc-group')) {
+      group.hidden = ![...group.querySelectorAll('.toc-chapter')].some(c => !c.hidden);
+    }
+  });
+
+  function setFont() {
+    fontSize = Math.max(15, Math.min(22, fontSize));
+    document.documentElement.style.setProperty('--body-size', fontSize + 'px');
+    $('#font-smaller').disabled = fontSize === 15;
+    $('#font-larger').disabled = fontSize === 22;
+    save('ai-learning-font-size', fontSize);
+    measure();
+  }
+  $('#font-smaller').addEventListener('click', () => { fontSize--; setFont(); });
+  $('#font-larger').addEventListener('click', () => { fontSize++; setFont(); });
+  setFont();
+  if (savedPosition?.id && savedPosition.progress > 1 && savedPosition.progress < 99 && document.getElementById(savedPosition.id)) {
+    $('#resume').hidden = false;
+    $('#resume').addEventListener('click', () => {
+      location.hash = savedPosition.id;
+      $('#resume').hidden = true;
+    });
+  }
+  function savePosition() {
+    if (!activeId) return;
+    save(progressKey, { id: activeId, progress: Math.round(100 * scrollY / Math.max(1, document.documentElement.scrollHeight - innerHeight)) });
+  }
+  addEventListener('scroll', () => { if (!ticking) { ticking = true; requestAnimationFrame(update); } }, { passive: true });
+  addEventListener('resize', measure);
+  addEventListener('load', measure);
+  addEventListener('pagehide', savePosition);
+  document.addEventListener('visibilitychange', () => { if (document.hidden) savePosition(); });
+  let saveTimer;
+  addEventListener('scroll', () => { clearTimeout(saveTimer); saveTimer = setTimeout(savePosition, 350); }, { passive: true });
+  for (const image of document.images) image.addEventListener('load', measure);
+  for (const details of document.querySelectorAll('details')) details.addEventListener('toggle', measure);
+  $('#print').addEventListener('click', () => window.print());
+  let printDetails = [];
+  addEventListener('beforeprint', () => { printDetails = [...document.querySelectorAll('details:not([open])')]; printDetails.forEach(d => { d.open = true; }); });
+  addEventListener('afterprint', () => { printDetails.forEach(d => { d.open = false; }); measure(); });
+})();
+</script>
+</body>
+</html>

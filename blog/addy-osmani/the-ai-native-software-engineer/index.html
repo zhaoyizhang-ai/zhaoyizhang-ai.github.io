@@ -1,0 +1,626 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <meta name="color-scheme" content="light">
+  <meta name="generator" content="AI 学习 · 本地阅读模板">
+  <link rel="icon" href="data:,">
+  <title>AI 原生软件工程师 · AI 学习</title>
+  <style>:root {
+  --bg: #ede9e1;
+  --paper: #fcfaf5;
+  --ink: #292a28;
+  --muted: #74756e;
+  --line: #dedbd1;
+  --accent: #923c2b;
+  --link: #316886;
+  --code: #f1eee6;
+  --body-size: 17px;
+  --body: system-ui, -apple-system, "PingFang SC", "Microsoft YaHei", sans-serif;
+  --serif: "Songti SC", "STSong", Georgia, serif;
+  --mono: "SFMono-Regular", Consolas, "Liberation Mono", monospace;
+}
+* { box-sizing: border-box; }
+html { scroll-behavior: smooth; scroll-padding-top: 32px; }
+body { margin: 0; background: var(--bg); color: var(--ink); font: var(--body-size)/1.75 var(--body); -webkit-font-smoothing: antialiased; }
+a { color: var(--link); text-underline-offset: 4px; }
+a:hover { color: var(--accent); }
+button, input { font: inherit; }
+button { cursor: pointer; }
+button, a, input, summary { -webkit-tap-highlight-color: transparent; }
+:focus-visible { outline: 2px solid #8da7af; outline-offset: 4px; }
+::selection { background: #e2dfcb; }
+[hidden] { display: none !important; }
+.sr-only { position: absolute; width: 1px; height: 1px; padding: 0; overflow: hidden; clip: rect(0,0,0,0); white-space: nowrap; }
+.skip-link { position: fixed; top: -100px; left: 20px; z-index: 20; background: var(--paper); padding: 10px; }
+.skip-link:focus { top: 10px; }
+.topbar { max-width: 1280px; margin: auto; padding: 17px 32px 15px; display: flex; align-items: center; justify-content: space-between; gap: 20px; border-bottom: 1px solid #d8d4ca; font-size: 12px; }
+.brand { color: var(--ink); font-weight: 650; letter-spacing: 1px; text-decoration: none; }
+.brand-separator { color: #bab6aa; padding: 0 16px; font-weight: 400; }
+.brand-context, .library-count { color: var(--muted); font-weight: 400; letter-spacing: .5px; }
+.toolbar { display: flex; align-items: center; gap: 24px; }
+.font-controls { display: flex; gap: 13px; }
+.quiet-button { padding: 3px 0; border: 0; background: none; color: var(--muted); font-size: 12px; }
+.quiet-button:hover { color: var(--accent); }
+.layout { display: grid; grid-template-columns: 220px minmax(0,1fr); gap: 28px; max-width: 1280px; margin: auto; padding: 26px 32px 56px; align-items: start; }
+.contents { position: sticky; top: 26px; min-width: 0; max-height: calc(100dvh - 52px); display: flex; flex-direction: column; padding: 8px 0; }
+.contents-heading { font-size: 11px; color: var(--accent); letter-spacing: 2px; display: flex; justify-content: space-between; margin: 0 0 10px; }
+.toc-filter-label { margin: 0 12px 10px 0; }
+input[type="search"] { appearance: none; min-width: 0; border: 0; border-bottom: 1px solid var(--line); background: transparent; color: var(--ink); padding: 6px 0; border-radius: 0; font-size: 12px; }
+input::placeholder { color: #94938a; }
+#toc-filter { width: 100%; }
+.toc-scroll { overflow: auto; min-height: 0; padding: 0 9px 12px 0; scrollbar-width: thin; scrollbar-color: #cbc7ba transparent; overscroll-behavior: contain; }
+.toc-group-label { font-size: 10px; letter-spacing: 1px; color: #878276; margin: 16px 0 6px 11px; }
+.toc-group-label:first-child { margin-top: 0; }
+.toc-list, .toc-children { list-style: none; padding: 0; margin: 0; }
+.toc-row { display: flex; align-items: center; border-left: 1px solid var(--line); }
+.toc-row > a { min-width: 0; flex: 1; display: grid; grid-template-columns: 23px 1fr; gap: 5px; color: var(--muted); text-decoration: none; padding: 5px 0 5px 10px; font-size: 13px; line-height: 1.55; }
+.toc-number { font: 10px/2 var(--mono); color: #a49e90; padding-top: 1px; }
+.toc-row:hover > a, .toc-chapter.is-current > .toc-row > a { color: var(--accent); }
+.toc-chapter.is-current > .toc-row { border-left: 2px solid var(--accent); background: #8f493a05; }
+.toc-chapter.is-current .toc-number { color: var(--accent); }
+.toc-toggle { flex: none; width: 23px; height: 25px; border: none; background: transparent; color: #aaa394; font: 14px/1 var(--body); padding: 0; }
+.toc-toggle[aria-expanded="true"] { transform: rotate(90deg); }
+.toc-children { padding: 2px 0 6px 38px; }
+.toc-children a { display: block; color: var(--muted); padding: 4px 0 4px 8px; border-left: 1px solid #dedbd1; text-decoration: none; font-size: 12px; line-height: 1.5; }
+.toc-children a:hover, .toc-children a[aria-current] { color: var(--accent); border-left-color: var(--accent); }
+.reading-state { padding: 13px 13px 0 10px; color: #999587; font: 10px/1.7 var(--body); }
+.reading-track { height: 1px; background: #dcd7cc; margin-top: 6px; }
+#reading-bar { display: block; height: 1px; width: 0; background: var(--accent); transition: width .12s; }
+.paper { min-width: 0; padding: 36px 50px; background: var(--paper); border: 1px solid #e0dcd2; box-shadow: 0 8px 35px #37332905; }
+.hero { margin-bottom: 26px; }
+.eyebrow { margin: 0 0 13px; color: var(--accent); font-size: 11px; letter-spacing: 1.5px; font-weight: 650; }
+.eyebrow span { color: #b9ab9d; padding: 0 6px; }
+.hero h1 { font: 600 42px/1.32 var(--serif); letter-spacing: -1px; margin: 0; text-wrap: balance; }
+.subtitle { font: 22px/1.6 var(--serif); color: var(--muted); margin: 10px 0 0; }
+.article-byline { margin: 12px 0 0; color: var(--muted); font-size: 13px; }
+.article-body > blockquote:first-child { margin: 0 0 24px; padding: 2px 0 2px 16px; border-left: 3px solid #aaa493; color: #595950; }
+.article-body > blockquote:first-child strong { font-size: .9em; }
+.source-note { margin-top: 15px; font-size: 12px; color: var(--muted); }
+.source-note summary { width: fit-content; cursor: pointer; color: #93877b; }
+.source-note blockquote { margin: 12px 0 0; padding: 2px 0 2px 15px; border-left: 1px solid var(--line); font-size: 13px; }
+.source-note p { margin: 5px 0; }
+.chapter { padding-top: 24px; border-top: 1px solid var(--line); margin-top: 28px; }
+.chapter:first-child { margin-top: 0; }
+.section-head { display: flex; gap: 12px; align-items: baseline; margin-bottom: 12px; }
+.section-number { flex: none; color: var(--accent); font: 500 14px/1.3 var(--mono); white-space: nowrap; }
+.section-head h2 { min-width: 0; font: 600 27px/1.5 var(--serif); letter-spacing: -.4px; margin: 0; text-wrap: pretty; }
+.article-body h3 { font-size: 19px; font-weight: 650; line-height: 1.6; margin: 24px 0 9px; }
+.section-head + h3 { margin-top: 14px; }
+.article-body h4 { font-size: 17px; font-weight: 650; line-height: 1.65; margin: 20px 0 8px; }
+.article-body h5 { font-size: 15px; line-height: 1.65; margin: 18px 0 8px; }
+:is(h1,h2,h3,h4,h5,h6) { scroll-margin-top: 32px; }
+.article-body p { margin: 10px 0; }
+.article-body strong { font-weight: 650; }
+.article-body ul, .article-body ol { padding-left: 24px; margin: 12px 0; }
+.article-body li { margin: 3px 0; padding-left: 2px; }
+.article-body li p { margin: 4px 0; }
+.article-body blockquote { margin: 16px 0; border-left: 2px solid #b9b7a5; padding: 2px 0 2px 16px; color: #4d564f; }
+.article-body blockquote p { margin: 5px 0; }
+.article-body hr { border: 0; border-top: 1px solid var(--line); margin: 22px 0; }
+code { font: .85em/1.65 var(--mono); background: var(--code); padding: 2px 5px; border-radius: 3px; overflow-wrap: anywhere; }
+pre { background: var(--code); border: 1px solid #e5e1d7; margin: 14px 0; padding: 14px 18px; font: 13px/1.7 var(--mono); overflow: auto; tab-size: 4; }
+pre code { padding: 0; background: none; font: inherit; border-radius: 0; overflow-wrap: normal; }
+.table-wrap { overflow-x: auto; max-width: 100%; margin: 18px 0; scrollbar-width: thin; }
+table { border-collapse: collapse; width: 100%; font-size: 13px; line-height: 1.7; }
+th { text-align: left; padding: 9px 10px; background: #f1eee5; font-weight: 600; border-bottom: 1px solid #d0cbbd; white-space: nowrap; }
+td { padding: 9px 10px; border-bottom: 1px solid var(--line); vertical-align: top; min-width: 90px; }
+td code, th code { font-size: 12px; background: none; padding: 0; }
+td:first-child { color: #5c554b; }
+table.wide-table { min-width: 780px; }
+.article-body img { display: block; max-width: 100%; height: auto; margin: 18px auto; }
+.article-body mjx-container[display="true"] { display: block; overflow-x: auto; overflow-y: hidden; padding: 3px 2px; margin: 12px 0 !important; }
+.article-body mjx-container { max-width: 100%; }
+.article-footer { display: flex; justify-content: space-between; border-top: 1px solid var(--line); padding-top: 23px; margin-top: 48px; font-size: 12px; }
+.article-footer a { color: var(--muted); text-decoration: none; }
+.mobile-menu, .close-contents { display: none; }
+.library-layout { padding-top: 30px; }
+.library-paper { min-height: 420px; padding-bottom: 44px; }
+.library-hero { margin-bottom: 32px; }
+.library-hero h1 { font-size: 42px; }
+.library-categories { padding-top: 13px; }
+.category-button { text-align: left; border: 0; border-left: 1px solid var(--line); background: none; padding: 9px 15px; color: var(--muted); font-size: 13px; display: flex; justify-content: space-between; width: 100%; }
+.category-button span { font: 10px/2 var(--mono); color: #a29b8c; }
+.category-button[aria-pressed="true"] { color: var(--accent); border-left-color: var(--accent); }
+.library-list-head { display: flex; justify-content: space-between; gap: 22px; align-items: center; border-bottom: 1px solid var(--line); padding-bottom: 12px; }
+.library-list-head h2 { margin: 0; font-size: 12px; font-weight: 500; letter-spacing: 1px; color: var(--muted); }
+.library-list-head input { border-bottom: 0; width: 160px; }
+.library-entry { display: grid; grid-template-columns: 28px minmax(0,1fr) 86px; gap: 17px; padding: 20px 0; border-bottom: 1px solid var(--line); }
+.entry-number { color: #a59b8b; font: 11px/2 var(--mono); padding-top: 6px; }
+.entry-title { font: 600 24px/1.5 var(--serif); margin: 0; }
+.entry-title a { color: var(--ink); text-decoration: none; }
+.entry-title a:hover { color: var(--accent); }
+.entry-subtitle { font-size: 13px; line-height: 1.7; color: var(--muted); margin: 6px 0 0; }
+.entry-date { color: #918b7f; font: 10px/2 var(--mono); padding-top: 7px; text-align: right; }
+.empty-message { color: var(--muted); font-size: 14px; padding: 25px 0; }
+@media(min-width:1450px) {
+  .layout, .topbar { max-width: 1300px; }
+  .layout { grid-template-columns: 224px minmax(0,1fr); gap: 32px; }
+  .paper { padding: 38px 56px; }
+  .hero h1 { font-size: 44px; }
+}
+@media(max-width:1100px) {
+  .layout { grid-template-columns: 200px minmax(0,1fr); padding: 22px 24px 44px; gap: 22px; }
+  .paper { padding: 30px 32px; }
+  .topbar { padding-right: 24px; padding-left: 24px; }
+  .hero h1 { font-size: 35px; }
+  .toc-row > a { font-size: 12px; }
+  .section-head h2 { font-size: 25px; }
+}
+@media(max-width:820px) {
+  .layout { display: block; padding: 20px 22px 44px; }
+  .paper { padding: 32px; }
+  .contents:not(.library-categories) { display: none; }
+  .toc-open .contents:not(.library-categories) { display: flex; position: fixed; inset: 0 auto 0 0; width: min(320px,85vw); max-height: 100dvh; z-index: 40; background: var(--paper); padding: 26px 20px; }
+  .toc-open { overflow: hidden; }
+  .contents-backdrop { position: fixed; inset: 0; z-index: 35; background: #25271f50; }
+  .close-contents { display: block; }
+  .mobile-menu { display: block; position: fixed; bottom: 20px; right: 20px; z-index: 30; border: 1px solid #c5bcaa; background: var(--paper); color: var(--accent); border-radius: 3px; padding: 9px 17px; font-size: 13px; box-shadow: 0 3px 16px #302a1812; }
+  .library-categories { position: static; flex-direction: row; gap: 18px; margin: 0 0 20px; padding: 0; }
+  .library-categories .contents-heading { display: none; }
+  .category-button { width: auto; border: 0; border-bottom: 1px solid transparent; padding: 3px 0; gap: 10px; }
+  .category-button[aria-pressed="true"] { border-bottom-color: var(--accent); }
+  .library-hero { margin-bottom: 28px; }
+}
+@media(max-width:520px) {
+  :root { --body-size: 16px; }
+  .topbar { padding: 17px 18px 15px; }
+  .toolbar { gap: 15px; }
+  .brand-separator { padding: 0 8px; }
+  .resume-button { display: none; }
+  .layout { padding: 14px 11px 35px; }
+  .paper { padding: 24px 22px; }
+  .hero h1 { font-size: 32px; }
+  .subtitle { font-size: 20px; }
+  .eyebrow { font-size: 10px; margin-bottom: 13px; }
+  .section-head { display: block; }
+  .section-number { display: block; margin-bottom: 6px; }
+  .section-head h2 { font-size: 24px; }
+  .chapter { margin-top: 24px; padding-top: 22px; }
+  .article-body h3 { font-size: 18px; }
+  pre { padding: 12px 14px; font-size: 11px; }
+  table { font-size: 12px; }
+  .article-body mjx-container { font-size: 95% !important; }
+  .library-entry { grid-template-columns: 20px minmax(0,1fr); gap: 11px; }
+  .entry-date { grid-column: 2; padding-top: 0; text-align: left; }
+  .entry-title { font-size: 22px; }
+  .library-list-head input { width: 125px; }
+  .library-categories { margin-left: 8px; }
+}
+@media(prefers-reduced-motion:reduce) { html { scroll-behavior: auto; } * { transition: none !important; } }
+@media print {
+  @page { size: A4; margin: 18mm; }
+  body { background: white; font-size: 11pt; line-height: 1.75; }
+  .topbar, .contents, .mobile-menu, .contents-backdrop, .article-footer, .skip-link { display: none !important; }
+  .layout { display: block; max-width: none; margin: 0; padding: 0; }
+  .paper { padding: 0; border: 0; box-shadow: none; background: white; }
+  .hero h1 { font-size: 29pt; }
+  .subtitle { font-size: 16pt; }
+  .section-head h2 { font-size: 18pt; }
+  .article-body h3 { font-size: 13pt; }
+  .chapter { margin-top: 26pt; padding-top: 20pt; }
+  pre { white-space: pre-wrap; overflow: visible; font-size: 8pt; }
+  p { orphans: 3; widows: 3; }
+  :is(h2,h3,h4) { break-after: avoid; }
+  tr, mjx-container, blockquote { break-inside: avoid; }
+  .table-wrap { overflow: visible; }
+  table, table.wide-table { min-width: 0; font-size: 8.5pt; }
+  td, th { min-width: 0; padding: 6pt; }
+}
+</style>
+</head>
+<body data-page="article" data-article="Addy Osmani/AI 原生软件工程师.md">
+  <a class="skip-link" href="#article">跳到正文</a>
+  <header class="topbar">
+    <a class="brand" href="/blog/">中文阅读<span class="brand-separator">/</span><span class="brand-context">AI 编程与工程判断</span></a>
+    <div class="toolbar">
+      <button type="button" class="quiet-button resume-button" id="resume" hidden>继续阅读</button>
+      <div class="font-controls" aria-label="正文字号">
+        <button type="button" class="quiet-button" id="font-smaller" aria-label="缩小正文字号">A−</button>
+        <button type="button" class="quiet-button" id="font-larger" aria-label="增大正文字号">A＋</button>
+      </div>
+      <button type="button" class="quiet-button" id="print">打印</button>
+    </div>
+  </header>
+  <div class="layout">
+    <aside class="contents" id="contents" aria-label="文章目录">
+      <div class="contents-heading"><span>本篇目录</span><button class="quiet-button close-contents" type="button" aria-label="关闭目录">关闭</button></div>
+      <label class="toc-filter-label"><span class="sr-only">筛选章节</span><input id="toc-filter" type="search" placeholder="筛选章节" autocomplete="off"></label>
+      <nav class="toc-scroll" aria-label="章节"><div class="toc-group"><ul class="toc-list"><li class="toc-chapter" data-section="入门---将-ai-集成到你的日常工作流程中"><div class="toc-row"><a href="#入门---将-ai-集成到你的日常工作流程中" title="入门 - 将 AI 集成到你的日常工作流程中"><span class="toc-number">·</span><span>入门 - 将 AI 集成到你的日常工作流程中</span></a></div></li><li class="toc-chapter" data-section="人工智能工具和平台---从原型设计到生产"><div class="toc-row"><a href="#人工智能工具和平台---从原型设计到生产" title="人工智能工具和平台 - 从原型设计到生产"><span class="toc-number">·</span><span>人工智能工具和平台 - 从原型设计到生产</span></a><button class="toc-toggle" type="button" aria-label="展开 人工智能工具和平台 - 从原型设计到生产" aria-controls="toc-人工智能工具和平台---从原型设计到生产" aria-expanded="false">›</button></div><ul class="toc-children" id="toc-人工智能工具和平台---从原型设计到生产" hidden><li><a href="#ide-中的-ai-编程助手">IDE 中的 AI 编程助手</a></li><li><a href="#ai-驱动的原型设计和-mvp-构建器">AI 驱动的原型设计和 MVP 构建器</a></li></ul></li><li class="toc-chapter" data-section="人工智能贯穿软件开发生命周期"><div class="toc-row"><a href="#人工智能贯穿软件开发生命周期" title="人工智能贯穿软件开发生命周期"><span class="toc-number">·</span><span>人工智能贯穿软件开发生命周期</span></a><button class="toc-toggle" type="button" aria-label="展开 人工智能贯穿软件开发生命周期" aria-controls="toc-人工智能贯穿软件开发生命周期" aria-expanded="false">›</button></div><ul class="toc-children" id="toc-人工智能贯穿软件开发生命周期" hidden><li><a href="#1-需求与构想">1. 需求与构想</a></li><li><a href="#2-系统设计与架构">2. 系统设计与架构</a></li><li><a href="#3-实现编码">3. 实现（编码）</a></li><li><a href="#4-测试和质量保证">4. 测试和质量保证</a></li><li><a href="#5调试与维护">5、调试与维护</a></li><li><a href="#6-部署与运营">6. 部署与运营</a></li></ul></li><li class="toc-chapter" data-section="有效且负责任的人工智能增强工程的最佳实践"><div class="toc-row"><a href="#有效且负责任的人工智能增强工程的最佳实践" title="有效且负责任的人工智能增强工程的最佳实践"><span class="toc-number">·</span><span>有效且负责任的人工智能增强工程的最佳实践</span></a><button class="toc-toggle" type="button" aria-label="展开 有效且负责任的人工智能增强工程的最佳实践" aria-controls="toc-有效且负责任的人工智能增强工程的最佳实践" aria-expanded="false">›</button></div><ul class="toc-children" id="toc-有效且负责任的人工智能增强工程的最佳实践" hidden><li><a href="#1-制作清晰的上下文提示">1. 制作清晰的上下文提示</a></li><li><a href="#2-始终审查和验证人工智能输出">2. 始终审查和验证人工智能输出</a></li><li><a href="#3-管理范围使用人工智能来放大而不是自动驾驶整个项目">3. 管理范围：使用人工智能来放大，而不是自动驾驶整个项目</a></li><li><a href="#4-继续学习并保持更新">4. 继续学习并保持更新</a></li><li><a href="#5-协作并建立团队实践">5. 协作并建立团队实践</a></li><li><a href="#6-负责任且合乎道德地使用人工智能">6. 负责任且合乎道德地使用人工智能</a></li><li><a href="#7-对于领导者和管理者培养人工智能优先的工程文化">7. 对于领导者和管理者：培养人工智能优先的工程文化</a></li></ul></li><li class="toc-chapter" data-section="结论拥抱未来"><div class="toc-row"><a href="#结论拥抱未来" title="结论：拥抱未来"><span class="toc-number">·</span><span>结论</span></a></div></li><li class="toc-chapter" data-section="进一步阅读"><div class="toc-row"><a href="#进一步阅读" title="进一步阅读"><span class="toc-number">·</span><span>进一步阅读</span></a></div></li></ul></div></nav>
+      <div class="reading-state"><span id="reading-label">开篇</span><div class="reading-track"><span id="reading-bar"></span></div></div>
+    </aside>
+    <main class="paper" id="article">
+      <header class="hero" id="top">
+        <p class="eyebrow">AI 编程与工程判断<span> / </span>2025.07.01</p>
+        <h1>AI 原生软件工程师</h1>
+        <p class="subtitle">工程师怎样把 AI 用到日常开发里</p>
+        <p class="article-byline">Addy Osmani · 2025-07-01 · 机器辅助中文译文。<a href="https://addyo.substack.com/p/the-ai-native-software-engineer" target="_blank" rel="noopener noreferrer">原文</a></p>
+
+      </header>
+      <div class="article-body"><blockquote>
+<p><strong>导读</strong>　从需求、设计一直读到测试与维护，看看模型介入各个阶段后，工程师在哪些地方仍然要亲自作判断。</p>
+</blockquote>
+<p>我所说的“AI 原生软件工程师”，是指已经习惯和 AI 一起做日常开发的人。遇到一个任务，他会自然地想到，哪些地方能借这个搭档的力，把事情做得更好。</p>
+<p>这需要根本性的思维转变。人工智能原生工程师不会思考“人工智能可能会取代我”，而是会询问每项任务：“人工智能能否帮助我更快、更好或以不同的方式完成这件事？”。</p>
+<p>这种心态是乐观和积极主动的——你将人工智能视为生产力和创造力的倍增器，而不是威胁。通过正确的方法，人工智能可以使工程师的产出提高 2 倍、5 倍甚至 10 倍。经验丰富的开发人员尤其发现，他们的专业知识可以让他们以产生高水平结果的方式推动人工智能；通过适当的上下文工程向人工智能提出正确的问题，高级工程师可以得到类似于同行可能提供的答案。 <a href="https://x.com/karpathy/status/1937902205765607626" target="_blank" rel="noopener noreferrer">〔1〕</a></p>
+<p><img loading="lazy" decoding="async" src="/blog/media/6bc9fefa04c6d8b00d.webp" alt="作者建议把“会不会被替代”换成更具体的问题：手里的任务哪部分可以做得更好？"></p>
+<p><em>作者建议把“会不会被替代”换成更具体的问题：手里的任务哪部分可以做得更好？</em></p>
+<p>人工智能原生意味着拥抱持续学习和适应——工程师从一开始就利用基于人工智能的辅助和自动化来构建软件。这种心态会导致对可能性的兴奋而不是恐惧。</p>
+<p>是的，可能存在不确定性和学习曲线——我们中的许多人都经历过兴奋、恐惧的情绪过山车，然后又回来——但最终的目标是抓住兴奋和机遇。人工智能原生工程师将人工智能视为一种委托开发中重复或耗时部分（例如样板编码、文档起草或测试生成）并让自己专注于更高级别问题解决和创新的方式。</p>
+<p>关键原则 - AI 作为协作者，而不是替代者：AI 原生工程师将 AI 视为知识渊博的初级结对程序员，全天候 24/7 待命。</p>
+<p>你仍然推动开发过程，但不断利用人工智能来获取想法、解决方案，甚至警告。例如，你可以使用人工智能助手集思广益架构方法，然后利用自己的专业知识完善这些想法。如果你保持监督，这种协作可以显著加快开发速度，同时提高质量。</p>
+<p>重要的是，你不会放弃对人工智能的责任。可以将其视为与阅读了所有 StackOverflow 帖子和 API 文档的初级开发人员一起工作：他们拥有大量信息并且可以快速生成代码，但你负责指导他们并验证输出。这种“信任，但验证”的心态至关重要，我们稍后会重新讨论。 <a href="https://addyo.substack.com/p/the-trust-but-verify-pattern-for" target="_blank" rel="noopener noreferrer">〔2〕</a></p>
+<p><img loading="lazy" decoding="async" src="/blog/media/e18f981b73b5827e4e.webp" alt="把 AI 当作刚入行的结对搭档：它可以提出实现办法，你来判断这个办法是否适合眼前的问题。"></p>
+<p><em>把 AI 当作刚入行的结对搭档：它可以提出实现办法，你来判断这个办法是否适合眼前的问题。</em></p>
+<p>坦白说：人工智能产生的错误是真实存在的，并不是低质量工作的借口。使用这些工具的持续风险是橡皮图章建议、微妙的幻觉和远远低于专业工程标准的简单懒惰的结合。这就是为什么口头禅中的“验证”部分是不可协商的。作为工程师，你不仅仅是工具的用户；也是工具的使用者。你是最终的保证人。你仍然对你提交的每一行代码的质量、可读性、安全性和正确性承担完全和直接的责任。 <a href="https://addyo.substack.com/p/vibe-coding-is-not-an-excuse-for" target="_blank" rel="noopener noreferrer">〔3〕</a></p>
+<p><img loading="lazy" decoding="async" src="/blog/media/1c57004fecd79b592b.webp" alt="提交之前检查生成结果，图里的放大镜代表工程师的评审。"></p>
+<p><em>提交之前检查生成结果，图里的放大镜代表工程师的评审。</em></p>
+<p>关键原则 - 现在每个工程师都是经理：工程师的角色正在发生根本性的变化。借助AI 智能体，你可以协调工作，而不是自己执行所有工作。</p>
+<p>你仍然负责对 main 的每次提交，但你更专注于定义和“分配”工作以实现目标。在不远的将来，我们可能会越来越多地说“现在每个工程师都是经理”。合法的工作可以直接交给 Jules 或 Codex 等后台智能体，或者你可以让 Claude Code/Gemini CLI/OpenCode 仔细研究分析或代码迁移项目。工程师需要有意识地塑造代码库，以便人工智能更容易使用规则文件（例如 GEMINI.md）、良好的自述文件和结构良好的代码。这使工程师扮演了主管、导师和验证者的角色。 AI 优先的团队规模更小，能够完成更多任务，并且能够压缩 SDLC 的步骤，以更快地交付更好的质量。 <a href="https://x.com/levie/status/1938647740554092586" target="_blank" rel="noopener noreferrer">〔4〕</a><a href="https://www.infoworld.com/article/3994519/the-tough-task-of-making-ai-code-production-ready.html" target="_blank" rel="noopener noreferrer">〔5〕</a><a href="https://www.forrester.com/blogs/appgen-is-here-say-goodbye-to-software-development-as-you-know-it/" target="_blank" rel="noopener noreferrer">〔6〕</a><a href="https://newsletter.getdx.com/p/how-much-does-ai-impact-development-speed" target="_blank" rel="noopener noreferrer">〔7〕</a></p>
+<p><img loading="lazy" decoding="async" src="/blog/media/fa6e026b84d8c72412.webp" alt="工程师分派多个子任务，也要把结果重新整合起来。"></p>
+<p><em>工程师分派多个子任务，也要把结果重新整合起来。</em></p>
+<p>高水平的好处：通过在工作流程中完全采用人工智能，你可以实现生产力的重大飞跃，有可能在不牺牲质量的情况下更快地交付更多功能（当然，这有细微差别，例如要牢记任务复杂性）。</p>
+<p>日常任务（从格式化代码到编写单元测试）可以在几秒钟内处理。也许更重要的是，人工智能可以增强你的理解：就像有一位随时待命的专家来解释代码或在你正常专业知识之外的领域提出解决方案。结果是，人工智能原生工程师可以承担更雄心勃勃的项目，或者用更小的团队处理相同的工作量。从本质上讲，人工智能扩展了你的能力，让你能够在更高的抽象层次上工作。需要注意的是，它需要技巧才能有效地使用——这就是正确的心态和实践的所在。</p>
+<p>示例 - 思维模式的运用：想象一下你正在调试一个棘手的问题或评估一个新技术堆栈。传统方法可能涉及大量谷歌搜索或阅读文档。人工智能原生方法是聘请支持搜索基础或深入研究的人工智能助手：描述错误或询问技术堆栈的优缺点，并让人工智能提供见解甚至代码示例。</p>
+<p>你仍然负责解释和实施，但人工智能会加速收集信息和可能的解决方案。一旦你习惯了，这种协作解决问题就会成为你的第二天性。养成问“人工智能如何帮助完成这项任务？”的习惯。直到出现条件反射。随着时间的推移，你将培养出人工智能擅长什么以及如何有效促进它的直觉。</p>
+<p>总之，人工智能原生意味着将人工智能内化为你思考解决问题和构建软件的核心部分。这是一种与机器合作的心态：利用机器的优势（速度、知识、模式识别）来补充你自己的优势（创造力、判断力、背景）。牢记这一基础，我们可以继续采取实际步骤，将人工智能集成到你的日常工作中。</p>
+<section class="chapter" data-section="入门---将-ai-集成到你的日常工作流程中"><div class="section-head"><h2 id="入门---将-ai-集成到你的日常工作流程中">入门 - 将 AI 集成到你的日常工作流程中</h2>
+</div>
+<p>如果你对 AI 原生工作流程完全陌生，那么采用它可能会让人感到畏惧。关键是从小事做起，随着时间的推移逐渐提高你对人工智能的熟练程度。在本节中，我们将提供具体指导，帮助你在日常工程任务中利用人工智能实现从零到高效的工作。</p>
+<p><img loading="lazy" decoding="async" src="/blog/media/2fce8bd5e7c4dacb43.webp" alt="从规划和设计一路到维护，每个阶段都有不同的助手用途。"></p>
+<p><em>从规划和设计一路到维护，每个阶段都有不同的助手用途。</em></p>
+<p>以上是对人工智能在软件生命周期中最终可能走向的推测。我仍然坚信，需要人机交互（工程、设计、产品、用户体验等）来确保质量不受影响。</p>
+<p>第一步：第一个改变？你经常从人工智能开始。</p>
+<p>如果 AI 只是偶尔用到的小工具，你会特地挑一件它能帮忙的活。习惯把它放进工作流程以后，顺序往往反过来：先让它试一版，再看结果、决定自己从哪里接手。有个团队这样形容： <a href="https://www.ignorance.ai/p/ai-at-pulley" target="_blank" rel="noopener noreferrer">〔8〕</a></p>
+<p>典型的工作流程包括首先将任务交给 AI 模型（通过 Cursor 或 CLI 程序）……但要知道很多任务仍然会遇到或错过。</p>
+<p>你正在研究某个领域还是竞争对手？从双子座深度研究开始。发现自己陷入了对设计某些方面无休止的争论中？当你的团队争论时，你可以用人工智能构建三个原型来证明这个想法。谷歌员工已经在使用它来构建幻灯片、调试生产事件等等。 <a href="https://x.com/rmedranollamas/status/1938305816185966898" target="_blank" rel="noopener noreferrer">〔9〕</a></p>
+<p>当你听到“但是大语言模型会产生幻觉，而聊天机器人给出的答案很糟糕”时，是时候更新你的工具链了。如今，任何认真使用人工智能进行编码的人都在使用智能体。通过适当的上下文工程和智能体反馈循环可以显著减轻和管理幻觉。思维方式的转变是根本性的：我们所有人现在都应该以人工智能为先。 <a href="https://fly.io/blog/youre-all-nuts/" target="_blank" rel="noopener noreferrer">〔10〕</a><a href="https://blog.langchain.com/the-rise-of-context-engineering/" target="_blank" rel="noopener noreferrer">〔11〕</a></p>
+<p>第 2 步：使用正确的人工智能工具。</p>
+<p>为了顺利集成人工智能，你需要在你的环境中设置至少一个编程助手。许多工程师从 VS Code 中的 GitHub Copilot 开始，它具有代码自动完成和代码生成功能。如果你使用 VS Code 等 IDE，请考虑安装 AI 扩展（例如，Cursor 是专用的 AI 增强型代码编辑器，<a href="https://addyo.substack.com/p/why-i-use-cline-for-ai-engineering" target="_blank" rel="noopener noreferrer">Cline</a> 是用于 AI 智能体的 VS Code 插件 - 稍后会详细介绍）。这些工具非常适合初学者，因为它们在后台工作，为你正在编辑的任何文件实时建议代码。在编辑器之外，你还可以在单​​独的窗口中探索 ChatGPT、Gemini 或 Claude，以获得问答式帮助。从工具开始很重要，因为它可以降低使用人工智能的阻力。一旦安装完毕，每当你想到“也许人工智能可以帮助解决这个问题”时，只需按一下键盘即可。</p>
+<p>第 3 步：学习提示基础知识 - 具体并提供上下文。</p>
+<p>有效地使用人工智能是一种技能，而该技能的核心是提示词工程。新用户常犯的一个错误是给人工智能给出过于模糊的指令，然后对结果感到失望。请记住，人工智能不是读心者，而是读心者。它会对你给出的提示做出反应。一点额外的背景或清晰度会有很大帮助。例如，如果你有一段代码并且想要对其进行解释或单元测试，请不要只是说“为此编写测试”。相反，请在提示中描述代码的预期行为和要求。比较为 React 登录表单组件编写测试的这两个提示： <a href="https://addyo.substack.com/p/the-prompt-engineering-playbook-for" target="_blank" rel="noopener noreferrer">〔12〕</a></p>
+<p>糟糕的提示：“你能为我的 React 组件编写测试吗？”</p>
+<p>更好的提示：“我有一个带有电子邮件字段、密码字段和提交按钮的 LoginForm React 组件。它通过 onSubmit 回调显示成功提交的成功消息和失败的错误消息。请编写一个 Jest 测试文件：(1) 呈现表单，(2) 填写有效和无效的输入，(3) 提交表单，(4) 断言使用正确的数据调用 onSubmit，以及 (5) 检查成功和错误状态是否正确呈现。”</p>
+<p>第二个提示较长，但它为人工智能提供了我们所需要的信息。结果将更加准确和有用，因为人工智能不会猜测我们的意图 - 我们将它们拼写出来。在实践中，多花一分钟来澄清你的提示可以节省你以后修复人工智能生成的代码的时间。</p>
+<p><img loading="lazy" decoding="async" src="/blog/media/4a643c02fac9f5af59.webp" alt="右侧明确函数、输入、输出和边界，比左侧只说“写个测试”给出了更多验收信息。"></p>
+<p><em>右侧明确函数、输入、输出和边界，比左侧只说“写个测试”给出了更多验收信息。</em></p>
+<p>有效的提示是一项非常重要的技能，以至于 Google 发布了完整的指南（请参阅 Google 的提示指南 101 作为一个很好的起点）。当你练习时，你会感受到如何表达请求。一些快速提示：明确你想要的格式（例如，“以 JSON 形式返回输出”），将复杂的任务分解为提示中的有序步骤或要点，并在可能的情况下提供示例。这些技术可以帮助人工智能更好地理解你的请求。 <a href="https://workspace.google.com/learning/content/gemini-prompt-guide" target="_blank" rel="noopener noreferrer">〔13〕</a></p>
+<p>第四步：使用AI进行代码生成和完成。</p>
+<p>设置好工具并掌握如何提示后，开始将人工智能应用到实际的编码任务中。一个好的第一个用例是生成样板或重复代码。例如，如果你需要一个函数来解析多种格式的日期字符串，请让 AI 起草它。你可能会说：“编写一个 Python 函数，它接受格式为 X、Y 或 Z 的日期字符串，并返回日期时间对象。包括对无效格式的错误处理。”</p>
+<p>人工智能将产生初步实施。不要盲目接受它——通读它并运行测试。这种实践可以让你对人工智能的可靠性产生信任。许多开发人员对人工智能如何在几秒钟内生成一个不错的解决方案感到惊喜，然后他们可以对其进行调整。随着时间的推移，你可以转向更重要的代码生成任务，例如构建整个类或模块。例如，Cursor 甚至提供了生成整个文件或根据描述重构代码的功能。早期，依靠人工智能来辅助代码——你理解但需要时间编写的东西——而不是至关重要的核心算法逻辑。这样，你就可以对人工智能执行低风险任务的能力建立信心。</p>
+<p>第 5 步：将人工智能集成到非编码任务中。</p>
+<p>把 AI 纳入日常开发，除了写代码快一点，还可以改变那些围绕代码的小事。比如准备提交时，把 <code>git diff</code> 交给它，请它起草提交说明或 PR 描述：“用适合代码评审的措辞，讲清这些改动。”它给你一个初稿，你再把意图和背景补准。</p>
+<p>这是临时用户和真正的人工智能原生工程师之间的关键区别。最优秀的工程师一直都知道，他们的主要价值不仅仅在于编写代码，还在于围绕代码进行思考、规划、研究和沟通。将人工智能应用于这些领域——加速研究、澄清文档或构建项目计划——是一个巨大的力量倍增器。将人工智能视为整个工程过程的助手，而不仅仅是编码部分，对于释放其速度和创新的全部潜力至关重要。</p>
+<p>按照这些思路，使用人工智能来记录代码：让它根据你的代码库生成文档字符串甚至技术文档的整个部分。另一个想法是使用人工智能进行规划 - 如果你不确定如何实现某个功能，请描述需求并要求人工智能概述可能的方法。这可以为你提供一个起始蓝图，然后你可以对其进行调整。不要忘记日常沟通：许多工程师使用人工智能来起草电子邮件或 Slack 消息，尤其是在传达复杂想法时。</p>
+<p>例如，如果你需要向产品经理解释为什么某个错误很棘手，你可以要求人工智能帮助清楚地阐明解释。这听起来可能微不足道，但它确实能提高生产力，并有助于确保你有效沟通。请记住，“这并不总是与代码有关”——人工智能也可以协助会议、头脑风暴和阐明想法。人工智能原生工程师会利用这些机会。</p>
+<p>第 6 步：通过反馈进行迭代和完善。</p>
+<p>当你开始日常使用人工智能时，请将其视为自己的学习过程。注意人工智能的输出需要修复的地方，并尝试推断原因。提示不完整吗？人工智能是否假设了错误的上下文？下次使用该反馈来制作更好的提示。大多数AI 编程助手都允许迭代过程：你可以说“哎呀，该函数没有正确处理空输入，请修复它”，人工智能将完善其答案。利用这种交互性——通过告诉人工智能要改变什么来纠正它的草稿通常比从头开始写作更快。</p>
+<p>随着时间的推移，你将开发出一个运行良好的提示模式库。例如，你可能会发现“像我是新团队成员一样解释 X”可以为一段代码提供非常好的高级解释，以用于文档目的。或者在提示中提供简短的输入和输出示例可以极大地改善人工智能对数据转换任务的回答。将这些发现融入你的工作流程中。</p>
+<p>第 7 步：始终验证和测试 AI 输出。</p>
+<p>这一点怎么强调都不为过：永远不要假设人工智能 100% 正确。即使代码可以编译或者答案看起来合理，也要进行尽职调查。运行代码、编写额外的测试或对推理进行健全性检查。许多人工智能生成的解决方案表面上可行，但在边缘情况下会失败或存在细微的错误。</p>
+<p>你是工程师； AI是一个助手。就像处理人类编写的代码一样，对人工智能编写的代码使用所有正常的最佳实践（代码审查、测试、静态分析）。实际上，这意味着预算一些时间来检查人工智能生成的内容。好消息是，阅读和理解代码通常比从头开始编写代码要快，因此即使进行了验证，你在生产力方面仍然领先。</p>
+<p>随着经验的积累，你还将了解人工智能在哪些类型的任务上较弱——例如，许多大语言模型在精确算术或高度特定领域的逻辑方面遇到困难——并且你会知道要格外仔细地仔细检查这些部分，或者可能避免在这些方面使用人工智能。建立这种直觉可确保当你足够信任人工智能生成的更改以提交或部署时，你已经降低了风险。一个有用的心理模型是将人工智能视为一个高效但并非绝对可靠的队友：你重视它的贡献，但总是自己进行最终审查。</p>
+<p>步骤8：逐渐扩展到更复杂的用途。</p>
+<p>一旦你熟悉了人工智能处理小任务的能力，你就可以探索更高级的集成。例如，从被动使用人工智能（想到时寻求帮助）转变为主动方式：让人工智能在你编码时进行监控。 Cursor 或 Windsurf 等工具可以在智能体模式下运行，它们会监视错误或 TODO 注释并自动建议修复。或者，你可以尝试像 Cline 提供的自主智能体模式，其中人工智能可以在每一步都经过你的批准的情况下规划多步骤任务（创建文件、在其中编写代码、运行测试等）。</p>
+<p>这些高级用途可以释放更高的生产力，但它们也需要更多的警惕（想象一下给初级开发人员更多的自主权 - 你仍然会定期检查）。</p>
+<p>一个强大的中间步骤是使用人工智能进行端到端原型设计。例如，在周末挑战自己，主要使用人工智能辅助来构建一个简单的应用程序：描述你想要的应用程序，看看像 Replit 的人工智能或 Bolt 这样的工具可以帮助你走多远，然后利用你的技能来填补空白。这种练习非常适合了解人工智能当前的局限性并学习如何更好地指导它。这很有趣 - 当你在几个小时内获得一个可能需要数天或数周手动编码的工作原型时，你会感觉自己拥有超能力。</p>
+<p>通过遵循这些步骤并逐步提升，你将从 AI 新手转变为本能地将 AI 融入其开发工作流程的人。下一节将更深入地探讨可用的工具和平台——了解哪种工具用于哪种工作是利用人工智能提高工作效率的重要组成部分。</p>
+</section>
+<section class="chapter" data-section="人工智能工具和平台---从原型设计到生产"><div class="section-head"><h2 id="人工智能工具和平台---从原型设计到生产">人工智能工具和平台 - 从原型设计到生产</h2>
+</div>
+<p>对于一名工程师来说，这是一个令人兴奋的时代，原因之一是现在可用的人工智能工具种类繁多。作为一名人工智能原生软件工程师，你的技能的一部分是知道使用哪些工具来完成哪些任务。在本节中，我们将调查人工智能编码工具和平台的概况，并提供有效选择和使用它们的指导。我们将它们大致分为两类：AI 编程助手（集成到你的开发环境中以帮助你编写代码）和 AI 驱动的原型工具（可以根据提示生成整个项目支架或应用程序）。两者都很有价值，但它们满足不同的需求。</p>
+<p>在深入研究特定工具之前，对于任何专业人士来说，采用“数据隐私防火墙”作为其思维的核心部分至关重要。总是问自己：“我对这个提示及其上下文记录在第三方服务器上感到满意吗？”这一规则对于负责任地使用这些工具至关重要。人工智能原生工程师学会区分公共云人工智能安全的任务和需要企业级、注重隐私甚至自托管本地模型的任务。</p>
+<h3 id="ide-中的-ai-编程助手">IDE 中的 AI 编程助手</h3>
+<p>这些工具就像与你的编辑器或 IDE 集成的“AI 配对程序员”。当你处理现有代码库或以传统方式（逐个文件编写代码）构建项目时，它们非常宝贵。以下是一些值得注意的示例及其细微差别：</p>
+<p>GitHub Copilot 已从自动完成工具转变为真正的编程智能体：一旦你为其分配问题或任务，它就可以自动分析你的代码库、启动环境（例如通过 GitHub Actions）、提出多文件编辑、运行命令/测试、修复错误以及提交草稿合并请求及其在日志中的推理。它基于最先进的模型而构建，支持多模型选择，并利用模型上下文协议 (MCP) 来集成外部工具和工作区上下文，使其能够导航复杂的仓库结构，包括 monorepos、CI 管道、图像资产、API 依赖项等。尽管有这些进步，但它针对中低复杂度任务进行了优化，并且仍然需要人工监督 - 特别是在安全性、深层架构和多智能体协调目的方面</p>
+<p>Cursor - AI 原生代码编辑器：Cursor 是经过修改的 VS Code 编辑器，与 AI 深度集成。与作为附加组件的 Copilot 不同，Cursor 是从头开始围绕 AI 构建的。它可以执行人工智能感知导航（要求它查找某个函数的使用位置等）和智能重构等操作。值得注意的是，Cursor 具有生成测试、解释代码的功能，甚至还有“智能体”模式，它将根据命令尝试更大的任务。 Cursor 的理念是“增强”开发人员的能力，尤其是在大型代码库中。如果你在单一仓库或企业级项目中工作，Cursor 理解项目范围上下文的能力（甚至使用 .cursorrules 文件之类的项目特定规则对其进行自定义）可能会改变游戏规则。许多开发人员首先以“询问”模式使用 Cursor - 你询问你想要的内容，获得确认，然后让它应用更改 - 这有助于确保它做正确的事情。 Cursor 的缺点是它是一个独立的编辑器（尽管 VS Code 用户很熟悉），而且目前它是一个付费产品。它非常受欢迎，有数百万开发人员使用它，包括在企业中，这说明了它的有效性。</p>
+<p>Windsurf - 用于大上下文编码的 AI 智能体：Windsurf 是另一个 AI 增强开发环境。 Windsurf 强调企业需求：它具有强大的数据隐私性（无数据保留、自托管选项），甚至还有 HIPAA 和 FedRAMP 等合规性认证，这使其对关注代码安全的公司具有吸引力。从功能上讲，Windsurf 可以执行许多相同的辅助任务（代码完成、建议更改等），但有趣的是，它在你可能向 AI 提供整个文件或大量文档的情况下特别有用。如果你正在开发一个包含数万行代码的代码库，并且需要人工智能了解其中的大部分内容（例如，对许多文件进行全面重构），那么像 Windsurf 这样的工具值得考虑。</p>
+<p>Cline - VS Code 的自主 AI 编程智能体：Cline 采用独特的方法，充当编辑器中的自主智能体。它是一个开源 VS Code 扩展，不仅可以建议代码，还可以在你的许可下创建文件、执行命令和执行多步骤任务。 Cline 以双重模式运行：在人类监督下计划（概述其打算做什么）和行动（执行这些步骤）。这个想法是让人工智能处理更复杂的杂务，比如设置一个完整的功能：它可以计划“添加一个新的 API 端点，包括路由、控制器和数据库迁移”，然后实现每个部分，要求确认。通过为开发人员提供对每个步骤的控制和可见性，将人工智能辅助与专业工程工作流程结合起来。我注意到 Cline“不仅将人工智能视为代码生成器，而且将其视为系统级工程工具”，这意味着它可以推理项目结构并连贯地协调多个变更。缺点：因为它可以运行代码或修改许多文件，所以你必须小心并检查它的计划。如果将其连接到强大的模型，也会产生成本（一些用户指出，当非常自主地运行时，它可以使用大量 token，因此需要花费$$）。但对于严肃的使用 - 比如说你想通过测试和文档在应用程序中快速构建新模块的原型 - Cline 可以非常强大。这就像一位热心的初级工程师问“我应该继续做 X 吗？”在每一步。许多开发人员欣赏这种更具协作性的风格（克莱恩在设计上“提出更多问题”），因为它减少了人工智能偏离轨道的机会。</p>
+<p>当你迭代构建或维护代码库时，请使用AI 编程助手 - 这些工具自然适合你的编辑-编译-测试周期。它们非常适合编写新函数（只需键入签名，它们通常会共同完成主体）、重构（“重构此函数以使其更具可读性”）或理解不熟悉的代码（“解释此代码” - 你会得到简洁的摘要）等任务。他们并不是为了一次性构建整个应用程序；相反，它们增强了你的日常工作流程。对于经验丰富的工程师来说，调用人工智能助手已成为第二天性 - 就像按需搜索引擎一样 - 每天使用数十次以获得快速帮助或见解。</p>
+<p>在幕后，现代异步编程智能体（例如 <a href="https://openai.com/codex/" target="_blank" rel="noopener noreferrer">OpenAI Codex</a> 和 Google 的 Jules）更进一步。 Codex 作为一个自主云智能体运行 - 在隔离的沙箱中处理并行任务：编写功能、修复错误、运行测试、生成完整的 PR - 然后提供日志和差异以供审查。 <a href="https://jules.google/" target="_blank" rel="noopener noreferrer">〔14〕</a></p>
+<p>由 Gemini 2.5 Pro 提供支持的 Google Jules 为你的 GitHub 工作流程带来了异步自治：你分配一个问题（例如升级 Next.js），它会在虚拟机中克隆你的仓库，计划其多文件编辑，执行它们，总结更改（包括音频回顾），并发出合并请求 - 所有这些都在你继续工作的同时进行。这些智能体与内联自动完成不同：它们是自主协作者，可以在后台处理定义的任务并返回已完成的工作以供你审阅，让你专注于更高级别的挑战。</p>
+<h3 id="ai-驱动的原型设计和-mvp-构建器">AI 驱动的原型设计和 MVP 构建器</h3>
+<p>与 IDE 中的助手不同，一类新的工具可以根据高级提示生成整个工作应用程序或其中的大部分。当你想要快速启动新项目或功能时，这些功能非常有用 - 本质上是通过最少的手动编码从零获得第一个版本（“v0”）。如果不进一步迭代，他们通常不会生成最终生产质量的代码，但他们创建了一个非凡的起点。</p>
+<p><a href="http://bolt.new" target="_blank" rel="noopener noreferrer">Bolt (bolt.new)</a> - 一次性全栈应用程序生成器：Bolt 的构建前提是你可以输入应用程序的自然语言描述并在几分钟内获得可部署的全栈 MVP。例如，你可能会说“带有用户登录和管理仪表板的工作板”，Bolt 将生成一个 React 前端（使用 Tailwind CSS 进行样式设计）和一个带有数据库的 Node.js/Prisma 后端，并包含工作和用户的基本模型。在测试中，Bolt 已被证明速度极快 - 通常在 15 秒左右的时间内组装一个项目。输出代码通常很干净并遵循现代实践（React 组件、REST/GraphQL API 等），因此你可以在 IDE 中打开它并继续开发。 Bolt 擅长快速迭代：你可以调整提示并重新生成，或使用其 UI 来调整其构建的内容。为了方便起见，它甚至还具有“导出到 GitHub”功能。这使其成为创始人、黑客马拉松参与者或任何想要简化应用程序初始设置的开发人员的理想选择。权衡是博尔特的创造力受到其训练的限制 - 它可能默认使用某些样式，并且在没有指导的情况下可能无法处理非常独特的要求。但作为一个起点，它往往令人印象深刻。相比之下，用户指出 Bolt 始终如一地制作出美观的 UI，并且是快速获得让用户或利益相关者“惊叹”的原型 UI 的首选。</p>
+<p>v0（Vercel 的 v0.dev）- Next.js 应用程序生成器的文本：v0 是 Vercel 的一个工具，它同样可以生成应用程序，特别关注 Next.js（因为 Vercel 是 Next.js 的幕后推手）。你向它提示你想要什么，它就会创建一个项目。关于 v0 需要注意的一件事：它具有独特的设计美感。测试人员观察到，v0 倾向于采用流行的 ShadCN UI 风格（基本上是一个流行的简约组件库）来设计所有内容，无论你是否要求。如果你喜欢开箱即用的样式，这可能很好，但这意味着如果你想要非常定制的设计，v0 可能无法完全匹配。在一项比较中，我们发现 v0 会“重新主题设计”以使其默认外观，而不是忠实地匹配给定的规格。因此，如果你的目标是快速的功能原型并且你对外观很灵活，那么 v0 可能是最好的。代码输出通常是带有你指定的任何后端的 Next.js React 代码（它可能设置一个简单的 API 或使用 Vercel 的 Edge Functions 等）。作为 Vercel 生态系统的一部分，它也面向可部署性 - 这个想法是你可以利用它提供的功能并立即在 Vercel 上进行部署。如果你是 Next.js 的粉丝，或者正在构建计划在 Vercel 上托管的 Web 产品，那么 v0 是一个自然的选择。请记住，如果你有自己的设计，你可能需要进行一些重新主题化，因为 v0 对事物的外观有“意见”。 <a href="http://v0.dev" target="_blank" rel="noopener noreferrer">〔15〕</a></p>
+<p><a href="https://lovable.dev/" target="_blank" rel="noopener noreferrer">Lovable</a> - 提示 UI 模型（带有一些代码）：Lovable 更多地针对希望通过更简单的界面构建应用程序的初学者或非工程师。它可以让你描述应用程序并提供可视化编辑器。用户注意到 Lovable 的优点是易于使用 - 它具有很好的指导性，并且具有用于组装应用程序的漂亮 UI - 但它的缺点是当你需要深入研究代码时，它可能会很麻烦。它往往会隐藏复杂性（如果你想要无代码，这很好），但如果你是一名想要调整它构建的内容的工程师，你可能会发现这种体验令人沮丧。在输出方面，Lovable 可以创建 UI 和一些逻辑，但可能不如 Bolt 或 v0 那样完整。有趣的是，在一项测试中，Lovable 在提供屏幕截图进行模仿时比提供 Figma 设计时表现更好 - 有点不一致。它的目标是快速原型设计，并可能用最少的编码构建简单的应用程序。如果你是一名技术主管，与不会编码的设计师或产品经理一起工作，那么 Lovable 可能可以让他们将想法可视化，然后你可以在代码中进行完善。然而，对于经验丰富的工程师来说，Lovable 可能会觉得有点限制。</p>
+<p><a href="http://replit.com" target="_blank" rel="noopener noreferrer">Replit</a>：Replit 的在线 IDE 有一个 AI 模式，你可以输入“创建类似 2D Zelda 的游戏”或“构建习惯跟踪应用程序”之类的提示，它将在其云环境中生成一个项目。 Replit 的优势在于它可以立即运行并托管结果，并且它通常可以无缝地处理前端和后端，因为它们都在一个环境中。一个突出的例子：当被要求制作一个简单的游戏时，Replit 的 AI 智能体不仅编写代码，而且还运行它，并通过使用屏幕截图检查自己的工作来迭代改进它。相比之下，Replit 有时会产生功能最完整的结果（例如，一个有敌人和碰撞的游戏，而其他游戏几乎无法产生移动角色）。然而，这样做可能需要更长的时间来运行并使用更多的计算资源。如果你想要一个实际上可运行并且可能更接近生产的一次性结果，Replit 是很棒的选择。这就像人工智能不仅可以编写代码，还可以实时测试代码并修复它。对于全栈应用程序，Replit 同样可以连接客户端和服务器，甚至根据要求设置数据库。输出可能不是在每种情况下都是最干净或最惯用的代码，但它通常是一个非常可行的起点。一个考虑因素是：由于 Replit 的智能体在云中运行并且可以执行代码，因此对于非常大的应用程序，你可能会遇到一些限制（如果提示它执行可能运行恶意代码的操作，则需要小心 - 尽管它是沙盒的）。总的来说，如果你的目标是“我想要一个可以立即运行并使用的应用程序，并且我不介意代码稍后是否需要重构”，Replit 是最佳选择。</p>
+<p><a href="http://firebase.studio" target="_blank" rel="noopener noreferrer">Firebase Studio</a> 是由 Gemini 构建的 Google 基于云的智能体 IDE，可让你完全在浏览器中快速构建原型并交付全栈、人工智能注入的应用程序。你可以导入现有代码库 - 或通过应用程序原型智能体使用自然语言、图像或草图提示从头开始 - 生成工作 Next.js 原型（前端、后端、Firestore、Auth、托管等）并立即实时预览，然后在由 Nix 和集成 Firebase 模拟器提供支持的 Code‑OSS (VS Code) 工作区中无缝切换到完整编码模式。 Firebase 中的 Gemini 提供内联代码建议、调试、测试生成、文档、迁移，甚至运行终端命令和解释输出，因此你可以提示“构建具有上传和身份验证的照片库应用程序”，查看应用程序端到端旋转、调整它、将其部署到 Hosting 或 Cloud Run 以及监控使用情况 - 所有这些都无需切换工具</p>
+<p>何时使用原型设计工具：当你开始一个新项目或功能并希望消除初始设置的繁重工作时，这些工具会发挥作用。例如，如果你是一名技术主管，需要快速进行概念验证以向利益相关者展示，那么使用 Bolt 或 v0 启动基础然后进行部署可以节省数天的时间。它们对于探索想法也很有用 - 你可以生成应用程序的多个变体来查看不同的方法。然而，期望迭代。想象一下这些工具产生的初稿。</p>
+<p>生成后，你可能会将代码引入你自己的 IDE（也许有人工智能助手提供帮助）并对其进行改进。在许多情况下，最好的工作流程是混合的：使用生成工具进行原型设计，然后使用 IDE 内助手进行改进。例如，你可以使用 Bolt 创建应用程序的 MVP，然后在 Cursor 中打开该项目，以通过 AI 结对编程继续开发更精细的细节。这些方法根本不是相互排斥的——它们是相辅相成的。为每个阶段使用正确的工具：用于初始脚手架和高级布局的原型工具，用于深度代码工作和集成的助手。</p>
+<p>另一个考虑因素是限制和学习：通过检查这些原型工具生成的内容，你可以学习常见模式。这几乎就像一口气阅读十几个框架教程的输出一样。但也要注意他们不做的事情 - 通常他们不会完成应用程序的最后 <a href="https://addyo.substack.com/p/beyond-the-70-maximizing-the-human" target="_blank" rel="noopener noreferrer">20-30%</a>（例如润色、性能调整、处理边缘情况业务逻辑），这将落在你的身上。</p>
+<p>这类似于人工智能辅助编码中观察到的“70% 问题”：人工智能可以帮助你完成大部分工作，但最后一英里需要人类的洞察力。了解了这一点，你就可以相应地预算时间。好消息是，最初的 70%（启动 UI 组件、设置路由、连接基本 CRUD）通常是无聊的部分 - 如果 AI 做到了这一点，你就可以将精力集中在有趣的部分（自定义逻辑、UX 技巧等）。只是不要陷入一种虚假的安全感；始终检查生成的代码的安全性（例如，它是否硬编码 API 密钥？）或正确性。 <a href="https://addyo.substack.com/p/the-70-problem-hard-truths-about" target="_blank" rel="noopener noreferrer">〔16〕</a></p>
+<p>工具与用例的总结：回顾和简化这些工具的不同之处很有帮助。简而言之：在开发或维护代码库时使用 IDE 助手；当你快速需要新的代码库或模块时，请使用生成原型工具。如果你已经有一个大型项目，插入 VS Code 的 Cursor 或 <a href="http://cline.bot" target="_blank" rel="noopener noreferrer">Cline</a> 之类的东西将成为你的日常盟友，帮助你智能地编写和修改代码。</p>
+<p>如果你从头开始一个项目，像 Bolt 或 v0 这样的工具可以完成繁重的设置工作，这样你就不需要花一天的时间来配置构建工具或创建样板文件。如果你的工作涉及这两种类型（这很常见：启动新服务和维护旧服务），你很可能会定期使用这两种类型。许多团队报告成功地将它们结合起来：例如，生成原型来启动开发，然后使用人工智能增强的 IDE 管理和扩展该代码。</p>
+<p>最后，请注意一些人可能对人工智能生成代码抱有“不是这里发明的”耻辱。在团队内部就这些工具的使用进行沟通非常重要。一些传统主义者可能会对不是他们自己编写的代码持怀疑态度。克服这个问题的最佳方法是展示好处（速度，经过审查后，可以提高代码质量）并使人工智能能够协作使用。例如，共享 PR 描述中的提示和输出（“此控制器是根据以下描述使用 v0.dev 生成的...”）。这揭开了人工智能贡献的神秘面纱，并且可以像人类生成的代码一样邀请建设性审查。</p>
+<p>现在我们已经了解了工具，在下一节中，我们将缩小范围并逐步介绍如何在从设计到部署的整个软件开发生命周期中应用人工智能。人工智能的作用不仅限于编码；它可以协助需求、测试等。</p>
+</section>
+<section class="chapter" data-section="人工智能贯穿软件开发生命周期"><div class="section-head"><h2 id="人工智能贯穿软件开发生命周期">人工智能贯穿软件开发生命周期</h2>
+</div>
+<p>人工智能原生软件工程师不仅使用人工智能来编写代码，他们还在软件开发生命周期 (SDLC) 的每个阶段都利用人工智能。本节探讨如何将人工智能务实地应用到工程工作的各个阶段，使整个过程更加高效和创新。我们将保持事物与领域无关，例如稍微偏向常见的 Web 开发场景，但这些想法适用于许多软件领域（从云服务到移动应用程序）。 <a href="https://www.geeksforgeeks.org/software-engineering/software-development-life-cycle-sdlc/" target="_blank" rel="noopener noreferrer">〔17〕</a></p>
+<h3 id="1-需求与构想">1. 需求与构想</h3>
+<p>任何项目的第一步都是弄清楚要构建什么。人工智能可以充当集思广益的合作伙伴和需求分析师。</p>
+<p>例如，如果你有一个高级产品创意（“我们需要一个 X 应用程序”），你可以要求人工智能帮助集思广益功能或用户故事。类似这样的提示：“我需要为个人财务跟踪器设计一个移动应用程序。它应该具有哪些功能才能提供出色的用户体验？”可以生成你最初可能没有考虑到的功能列表（例如预算、费用分类、图表、提醒）。</p>
+<p>人工智能可以从它所吸收的无数应用程序和文章中汇总想法。同样，你可以让人工智能编写初步的用户故事或用例：“为乘车共享服务的 MVP 列出五个用户故事。”这可以通过可以完善的结构良好的故事来启动你的计划。人工智能还可以帮助澄清需求：如果某个需求模糊，你可以问“我应该针对这个需求问什么问题来澄清它？” - 人工智能将提出需要定义的关键点（例如，对于“添加登录安全性”，人工智能可能会建议询问 2FA、密码复杂性等）。这可以确保你不会尽早忽视事情。</p>
+<p>另一种构思用途：竞争分析。你可以提示：“任务管理 Web 应用程序的常见功能和陷阱是什么？提供摘要。”人工智能将列出此类应用程序通常执行的操作以及常见的投诉或挑战（例如数据同步、离线支持）。这些信息可以确定你的需求，包括一流的功能或避免已知问题。从本质上讲，人工智能可以充当研究助手，扫描集体知识库，这样你就不必手动阅读 10 篇博客文章。</p>
+<p>当然，所有人工智能输出都需要严格评估——用你的判断来过滤哪些建议在上下文中有意义。但在早期阶段，想法的数量可能比质量更有用，因为它为你提供了与团队或利益相关者讨论的选项。具有人工智能原生思维的工程师经常带着人工智能生成的想法清单参加计划会议，然后他们用自己的见解进行补充。这加速了讨论并显示了主动性。</p>
+<p>人工智能在此阶段还可以帮助非技术利益相关者。如果你是与业务分析师等人合作的技术主管，你可能会在 AI 的帮助下生成产品需求文档 (PRD) 草案，然后共享以供审核。编辑草稿比从头开始编写要快。谷歌的提示指南甚至建议针对此类情况提供特定于角色的提示 - 例如，“充当业务分析师并概述薪资系统升级的要求”。结果给了每个人一些具体的反应。总而言之，从需求和构想来看，人工智能就是撒下一张广阔的可能性之网，组织思想，这提供了坚实的起步基础。</p>
+<h3 id="2-系统设计与架构">2. 系统设计与架构</h3>
+<p>一旦需求到位，接下来就是设计系统。在这里，人工智能可以充当建筑的参谋。例如，你可能会描述你正在考虑的高级架构 - “我们计划为用户服务使用微服务、API 网关和 React 前端” - 并询问 AI 的意见：“这种方法的优点和缺点是什么？有任何潜在的可扩展性问题吗？”精通技术的人工智能会列举一些可能与经验丰富的同事可能会说的类似的观点（例如，微服务允许独立部署，但会增加开发布营的复杂性等）。这对于验证你的想法或发现你错过的角度很有用。</p>
+<p>AI 还可以帮助解决特定的设计问题：“我们应该为这个特征存储选择 SQL 还是 NoSQL？”或“聊天应用程序中实时通知的稳健架构是什么？”它将为不同的选择提供理由。虽然你不应该将其答案视为福音，但它可以揭示指导你决策的考虑因素（延迟、一致性、成本）。有时，听到详细的推理可以帮助你向他人阐述理由或巩固你自己的理解。可以将其视为将你的架构交给人工智能 - 只不过鸭子会用相当合理的观点进行回应！</p>
+<p>另一个用途是通过文本生成图表或映射。在某些工具中，如果你描述一个架构，人工智能可以输出一个你可以可视化的伪图（例如，在 Mermaid Markdown 中）。例如：“画一个组件图：客户端 -&gt; 负载均衡器 -&gt; 3 个后端服务 -&gt; 数据库。”人工智能可以生成一个呈现为图表的美人鱼代码块。这是从概念到文档的快速方法。或者你可以询问 API 设计建议：“为图书馆系统设计一个 REST API，其中包含书籍、作者和贷款的端点。” AI 可能会列出端点（GET /书籍、POST /贷款等）以及示例有效负载，这可能是一个有用的起点，然后你可以进行调整。</p>
+<p>在此阶段，人工智能的一个特别强大的用途是通过要求其思考失败案例来验证假设。例如：“我们计划在一个数据中心使用内存缓存来存储会话数据。可能会出现什么问题？”人工智能可能会提醒你缓存崩溃、数据中心中断或扩展问题等场景。它有点像风险清单生成器。这并不能取代进行适当的设计审查，但它是尽早发现明显陷阱的一个很好的补充。</p>
+<p>另一方面，如果你在设计上遇到阻力并需要阐明你的推理，人工智能可以帮助你清晰地构建论据。你可以将上下文提供给人工智能，让它帮助阐明问题并探索替代方案。人工智能将列举问题，你可以使用它来制定尊重的、结构良好的响应。从本质上讲，人工智能可以加强围绕设计的沟通，这与团队环境中的设计本身一样重要。</p>
+<p>一个更深刻的转变是我们正在转向规范驱动的开发。这与代码优先无关；而是关于代码优先。事实上，我们实际上是在隐藏代码！现代软件工程师首先创建（或要求人工智能）实施计划。有些人通过要求工具创建技术设计（保存到 Markdown 文件）和实施计划（同样保存在本地并稍后输入）来启动项目。” <a href="https://x.com/danshipper/status/1937888424800719283" target="_blank" rel="noopener noreferrer">〔18〕</a><a href="https://x.com/_philschmid/status/1937887668710355265" target="_blank" rel="noopener noreferrer">〔19〕</a></p>
+<p>一些人指出，他们发现自己“更少考虑编写代码，而更多地考虑编写规范——将我头脑中的想法转化为清晰、可重复的人工智能指令。”这些设计规范具有巨大的后续价值；它们可用于生成 PRD、第一轮产品文档、部署清单、营销信息，甚至销售领域的培训材料。当今最好的工程师非常擅长记录意图，进而产生技术解决方案。 <a href="https://www.ignorance.ai/p/ai-at-pulley" target="_blank" rel="noopener noreferrer">〔8〕</a><a href="https://writing.nikunjk.com/p/the-work-behind-the-work-is-dead" target="_blank" rel="noopener noreferrer">〔20〕</a></p>
+<p>这也改变了我对资深工程师的理解。除了把问题解好，他们还得提早看见团队将要面对什么。可以让 AI 一起推演系统未来的状态、梳理行业变化，或比较几条技术路线，再由自己决定接下来该投什么。能这样做架构上的预判，会越来越像资深工程师的本职工作。</p>
+<h3 id="3-实现编码">3. 实现（编码）</h3>
+<p>这是大多数人立即想到的人工智能辅助阶段，实际上这是最具变革性的阶段之一。我们在前面的章节中介绍了如何在 IDE 中使用编程助手，因此这里让我们围绕典型的编码子任务来构建它：</p>
+<p>脚手架和设置：设置新模块、库或配置文件可能很乏味。 AI 可以根据描述生成样板配置（Dockerfile、CI 管道、ESLint 配置等）。例如，“为 React 应用程序提供最小的 Vite 和 TypeScript 配置”可能会产生不错的配置文件，你可能只需要稍微调整一下。同样，如果你需要使用新的库（例如身份验证或日志记录），你可以询问 AI，“展示将 Library X 集成到 Express.js 服务器中的示例。”它通常可以生成一个最小的工作示例，使你无需梳理文档来了解基础知识。</p>
+<p>功能实现：在编写功能时，使用人工智能作为合作伙伴。你可能开始编写一个函数并遇到疑问 - 你可以简单地问：“实现 X 的最佳方法是什么？”也许你需要解析复杂的数据格式 - AI 甚至可能会回忆起你需要使用的特定 API。这就像让 Stack Overflow 为你即时总结线程一样。许多人工智能原生开发人员实际上使用一种节奏：他们在注释中概述一个功能（应该采取的步骤），然后提示人工智能将其填充到代码中。这通常会产生一个几乎完整的函数，然后你可以对其进行调整。这是一种不同的编码方式：你专注于逻辑和意图，人工智能充实语法和重复部分。</p>
+<p>代码重用和引用：另一个日常场景 - 你隐约记得以前编写过类似的代码，或者知道有一个算法可以实现这一点。你可以描述它并询问人工智能。例如，“我需要从 Python 中的对象列表中删除重复项，将具有相同 id 的对象视为重复项。如何有效地做到这一点？”如果第一个答案不是你需要的，你可以改进或只是说“这不完全是这样，我需要考虑 X”，它会再次尝试。这种交互式编码问答极大地提高了生活质量。</p>
+<p>维护一致性和模式：在大型项目中，你经常遵循模式（例如处理错误或日志记录的某种方式）。如果你提供上下文（某些工具可以让你添加样式指南或让它读取你的仓库的部分内容），则可以向人工智能教授这些内容。即使没有明确的训练，如果你将 AI 指向一个现有文件作为示例，你也可以提示“创建一个与此类似的新模块，但针对 [某个新实体]”。它将模仿风格和结构，这意味着新代码自然适合。这就像有一位助手阅读你的整个代码库和文档，并始终按照这些约定编写代码（有一天，人工智能可能真正通过模型上下文协议等功能无缝地做到这一点，以插入不同的环境）。</p>
+<p>与代码一起生成测试：一个非常有效的习惯是让人工智能在编写一段代码后立即生成单元测试。许多工具（Cursor、Copilot 等）可以按需甚至自动建议测试。例如，编写函数后，你可以提示：“为上述函数生成单元测试，覆盖边缘情况。” AI 将创建测试方法或测试用例代码。这有两个目的：它为你提供快速测试，并且还可以作为你的代码的准审查（如果人工智能在测试中的预期行为与你的代码不同，则可能你的代码有问题或需求被误解）。这就像进行 TDD，其中人工智能编写测试，然后你验证它是否符合意图。即使你更喜欢自己编写测试，人工智能也可以建议你可能错过的其他情况（例如大输入、奇怪的字符等），充当安全网。</p>
+<p>调试帮助：当你遇到错误或错误消息时，人工智能可以帮助诊断。例如，你可以复制错误堆栈跟踪或异常并询问“可能导致此错误的原因是什么？”通常，它会用简单的语言解释错误的含义和常见原因。如果这是一个没有明显错误的运行时错误，你可以描述该行为：“我的函数不应该为输入 X 返回 null。这是代码片段......知道为什么吗？”人工智能可能会发现逻辑缺陷。这并不能保证，但即使只是以书面形式（向人工智能）解释你的代码有时也会让你明白解决方案 - 并且人工智能的建议可以证实这一点。一些集成到运行时中的 AI 工具（例如 Replit 中的工具）甚至可以执行代码并检查中间值，就像交互式调试器一样。你可以说，“使用 X 输入运行上面的代码，并在每一步向我显示变量 Y”，它会模拟这一点。这还为时过早，但这是调试的另一个方面将会增长。</p>
+<p>性能调整和重构：如果你怀疑一段代码速度很慢或者可以更清晰，你可以要求人工智能重构它以提高性能或可读性。例如：“重构这个函数以降低其时间复杂度”或“这段代码正在执行一个三重嵌套循环，你能提高它的效率吗？” AI 可能会发现有机会使用字典查找或更好的算法（例如，从 O(n^2) 变为 O(n log n)）。或者为了可读性：“将这个 50 行函数重构为更小的函数并添加注释。”它将尝试这样做。始终仔细检查更改（尤其是对于细微的错误），但这是快速查看替代实现的好方法。这就像拥有第二双不累的眼睛，可以在几秒钟内重写代码进行比较。</p>
+<p>在所有这些编码场景中，主题是人工智能加速编码的机械部分并提供及时的知识，而你仍然是决策者和质量控制者。插入关于版本控制和代码审查的注释很重要：像对待初级开发人员的合并请求一样对待人工智能贡献。勤奋地使用 git，比较 AI 所做的更改，在重大编辑后运行测试套件，并进行代码审查（即使你正在审查 AI 为你编写的代码！）。这确保了实施阶段的稳健性。</p>
+<h3 id="4-测试和质量保证">4. 测试和质量保证</h3>
+<p>测试是人工智能可以通过减少辛苦而发挥作用的领域。我们已经谈到了单元测试的生成，但让我们更深入地探讨一下：</p>
+<p>单元测试生成：你可以系统地使用 AI 为现有代码生成单元测试。一种方法：获取模块中的每个公共函数或类，并提示 AI 简短描述它应该做什么（如果没有明确的文档，你可能必须推断或编写一行规范）并要求进行测试。例如，“函数 normalizeName(name) 应该修剪空格并将第一个字母大写。为其编写一些 PyTest 案例。” AI 将输出测试，包括典型和边缘情况，如空字符串、全部大写输入等。这对于缺少测试的遗留代码非常有帮助 - 这就像 AI 驱动的测试改造。请记住，人工智能不知道你描述之外的确切业务逻辑，因此请验证所断言的期望是否与预期行为相匹配。但即使他们不这样做，它也能提供信息：人工智能可能会对错误的功能做出假设，这凸显了该功能的目的并不明显或可能被滥用。然后，你可以改进代码或澄清测试。</p>
+<p>基于属性和模糊测试：你可以使用 AI 为基于属性的测试建议属性。例如，“排序函数应该具备哪些属性？”可能会产生诸如“输出列表已排序，具有与输入相同的元素，如果运行两次则幂等”等答案。你可以使用假设或快速检查等框架将它们转换为属性测试。 AI甚至可以帮助编写属性测试代码。同样，为了模糊测试或生成大量输入组合，你可以要求人工智能以某种格式生成各种输入。 “给我 10 个代表边缘情况用户配置文件的 JSON 对象（一些缺少字段，一些带有额外字段等）” - 使用它们作为测试装置来查看解析器是否损坏。</p>
+<p>集成和端到端测试：对于 API 端点或 UI 流等更复杂的测试，人工智能可以通过概述测试场景来提供帮助。 “列出电子商务结账流程的一些端到端测试场景。”它可能会枚举场景：正常购买、无效付款、缺货商品等。然后你可以编写这些场景。如果你使用像 Cypress 这样的测试框架来进行 Web UI，你可以要求 AI 编写一个给定场景描述的测试脚本。它可能会生成一个伪代码，你可以将其调整为真实代码（Cypress 或 Selenium 命令）。这再次节省了样板时间，并确保你考虑各种路径。</p>
+<p>测试数据生成：创建真实的测试数据（例如复杂对象的有效 JSON）很平常。人工智能可以生成看起来真实的虚假数据。例如，“为具有院系、教授和学生的大学生成示例 JSON。”它将创建名称和数组等。然后可以在测试中使用这些数据或手动尝试 API。这就像拥有无限量的真实虚拟数据而无需自己编写。请注意任何隐私 - 如果你提示真实数据，请确保首先将其匿名。</p>
+<p>通过智能体进行探索性测试：前沿领域：使用AI 智能体来模拟用户或对抗性输入。有一些实验性工具，人工智能可以像用户一样抓取你的网络应用程序，测试不同的输入，看看它是否会破坏某些东西。 Anthropic 的 Claude Code 最佳实践讨论了多轮调试，其中人工智能迭代地发现并修复问题。你可能会说，“这是我的函数，尝试不同的输入让它失败”，人工智能会在心理上进行一个迷你模糊测试。这并不是万无一失的，但作为一个概念，它指出人工智能在静态测试用例之外的 QA 中提供帮助 - 通过像 QA 工程师一样积极尝试发现错误。</p>
+<p>检查测试覆盖率：如果你有测试并希望确保它们覆盖逻辑，你可以要求人工智能分析是否缺少某些场景。例如，提供功能或特性描述以及当前的测试，并询问“是否还有此处未涵盖的重要测试用例？”。人工智能可能会注意到，例如，“测试没有涵盖输入为空或空的情况”或“不测试负数”等。这就像对测试套件的第二意见。除非很明显，否则它不会知道是否真的缺少某些东西，但它可以发现一些差距。</p>
+<p>最终目标是以更少的手动工作实现更高的质量。测试通常是工程师知道他们应该做更多的事情，但时间压力常常限制它。人工智能通过自动创建测试或至少构建测试框架来帮助消除一些摩擦。这使得你更有可能拥有更强大的测试套件，从而减少回归并更轻松地维护。</p>
+<h3 id="5调试与维护">5、调试与维护</h3>
+<p>错误和维护任务消耗了大量的工程时间。人工智能也可以减轻这种负担：</p>
+<p>解释遗留代码：当你继承遗留代码库或重新访问你很久以前编写的代码时，理解它是第一步。你可以使用人工智能来总结或记录不够清晰的代码。例如，复制一个 100 行的函数并询问：“用简单的术语解释一下这个函数一步一步做什么。”人工智能将生成代码逻辑的叙述。这通常会加速你的理解，尤其是在代码密集或注释不充分的情况下。它还可以确定代码应该做什么与​​它实际做什么（捕获微妙的错误）。有些工具集成了此功能 - 你可以单击一个函数并获取 AI 生成的文档字符串或摘要。当你维护文档稀缺的系统时，这是非常宝贵的。</p>
+<p>确定根本原因：当面对诸如“功能 X 在条件 Y 下崩溃”之类的错误报告时，你可以让人工智能充当橡皮鸭来推理可能的原因。描述你所知道的情况和代码路径，并询问理论：“鉴于此代码片段和观察到的错误，什么可能导致空指针异常？” AI 可能会指出，“如果 data 可以为 null，那么 data.length 将抛出该异常，检查在条件 Y 中是否会发生这种情况。”这就像有一个知识渊博的同事可以向他们提出想法，即使他们看不到你的整个系统，他们也经常从已知的模式中进行概括。与在调试中走上错误的道路相比，这可以节省时间。</p>
+<p>使用人工智能建议修复代码：如果你定位了一段代码中的错误，你可以简单地告诉人工智能修复它。 “修复此函数在空输入时失败的错误。” AI 将提供补丁（例如添加空输入检查）。你仍然必须确保这是正确的修复并且不会破坏其他东西，但它比自己编写要快，尤其是对于琐碎的修复。有些 IDE 会自动执行此操作：例如，如果测试失败，AI 可以建议更改代码以使测试通过。这里必须小心 - 接受此类更改后始终运行测试以确保没有副作用。但对于升级库版本和修复已弃用的调用等维护任务，AI 可以提供巨大帮助（例如，“我们升级到 React Router v7，将此 v6 代码更新为 v7 语法” - 它将使用新 API 重写代码，节省大量时间）。</p>
+<p>重构和改进旧代码：维护通常涉及为了清晰度或性能而重构。你可以利用人工智能半自动地进行大规模重构。例如，“我们的代码使用了大量基于回调的异步。将这些示例转换为 async/await 语法。”它可以向你展示如何更新代表性片段，然后你可以跨代码应用该片段（可能通过搜索/替换或通过人工智能的帮助文件逐个文件）。或者在较小的范围内，“重构此类以使用依赖项注入，而不是对数据库连接进行硬编码。”人工智能将概述甚至实施更清晰的模式。这就是人工智能如何帮助你保持代码库现代化和干净，而无需花费过多时间进行重复的转换工作。</p>
+<p>文档和知识管理：维护软件还意味着保持文档最新。人工智能可以使记录变更变得更加容易。实施功能或修复后，你可以要求 AI 起草简短摘要或更新文档。例如，“生成变更日志条目：通过添加重试机制修复支付模块以处理过期的信用卡。”它将产生一个措辞优美的条目。如果你需要更新 API 文档，你可以向其提供新的函数签名并要求提供描述。人工智能可能不知道你整个系统的上下文，但它可以创建良好的文档初稿，然后你可以对其进行调整以使其完全准确。这降低了编写文档的激活能。</p>
+<p>与团队/用户的沟通：维护涉及沟通——向其他人解释发生了什么变化、影响是什么等。人工智能可以帮助编写发行说明或迁移指南。例如，“为从我们服务的 API v1 迁移到 v2 的开发人员编写一份简短指南，突出显示已更改的端点。”如果你给它一个更改列表，它可以将其格式化为连贯的指南。对于面向用户的注释，“以非技术术语总结这些错误修复，以供我们每月更新。”再次，你将完善它，但散文的繁重工作已经处理完毕。这确保了重要信息得到实际传达（因为当工程师忙碌时，编写这些信息通常会半途而废）。</p>
+<p>从本质上讲，人工智能可以被认为是整个维护过程中始终存在的助手。它可以比你更快地搜索代码（如果已集成），回忆某些内容应该如何工作，甚至留意潜在的问题。例如，如果你让 AI 智能体扫描你的仓库，它可能会标记可疑模式（例如在许多地方未进行错误处理的 API 调用）。</p>
+<p>Anthropic 使用 CLAUDE.md 提供有关你的仓库的 AI 上下文的方法是实现更多此功能的一种技术。随着时间的推移，我们可能会看到人工智能工具能够主动为某些类别的问题（安全或风格）创建票证或 PR。作为一名人工智能原生工程师，你会欢迎这些协助——他们处理苦差事，你处理最终判断和创造性的问题解决。 <a href="https://www.anthropic.com/engineering/claude-code-best-practices" target="_blank" rel="noopener noreferrer">〔21〕</a></p>
+<h3 id="6-部署与运营">6. 部署与运营</h3>
+<p>即使在编写和测试代码之后，部署和操作软件也是生命周期的重要组成部分。人工智能也可以在这方面提供帮助：</p>
+<p>基础设施即代码：Terraform 或 Kubernetes 清单等工具本质上是代码 - 人工智能可以生成它们。如果你需要具有特定设置的 AWS EC2 的快速 Terraform 脚本，你可以提示“使用 Ubuntu、t2.micro、在 us-west-2 中为 AWS EC2 实例编写 Terraform 配置”。它会提供你调整的合理配置。同样，“为名为 myapp 的 Node.js 应用程序创建 Kubernetes 部署和服务，图像来自 ECR，3 个副本。”它生成的 YAML 将是一个很好的起点。这可以节省大量搜索语法文档的时间。需要注意的是：验证所有凭据和安全组等，但结构将在那里。</p>
+<p>CI/CD 管道：如果你正在设置持续集成 (CI) 工作流程（例如 GitHub Actions YAML 或 Jenkins 管道），请要求 AI 起草它。例如：“编写一个 GitHub Actions 工作流程 YAML，在推送到 main 时对 Python Flask 应用进行 lint、测试和部署到 Heroku。”人工智能将很好地概述工作和步骤。它可能无法使每个键都完全正确（因为这些语法更新），但更正次要键名称比自己编写整个文件要容易得多。由于 CI 管道可能很繁琐，让 AI 处理样板文件并且你只需修复小错误就可以节省大量时间。</p>
+<p>监控和警报查询：如果你使用监控工具（例如编写 Datadog 查询或 Grafana 警报规则），你可以描述你想要的内容并让 AI 提出配置建议。例如，“在 PromQL 中，如果服务 X 上的 error_rate &gt; 5% 超过 5 分钟，我该如何编写警报？”它将制作一个你可以插入的查询。这特别方便，因为这些特定于领域的语言（如 PromQL、Splunk 查询语言等）可能很晦涩 - AI 可能已经看到了示例并可以为你调整它们。</p>
+<p>事件分析：当生产中出现问题时，你通常可以查看日志、指标和跟踪。人工智能可以帮助分析这些。例如，在发生故障时粘贴一段日志，并询问“这些日志中可能出现的问题是什么？”。它可能会查明噪声中的异常堆栈跟踪或可疑的延迟。或者描述症状并询问“半夜数据库CPU使用率高的可能根本原因是什么？”它可以列出场景（备份运行、批处理作业等），帮助你进行调查。 OpenAI 的企业指南强调使用 AI 从数据和日志中获取见解 - 这正在成为一个新兴用例：AI ops 或 AIOps。</p>
+<p>聊天操作和自动化：一些团队将人工智能集成到他们的操作聊天中。例如，一个由 LLM 支持的 Slack 机器人，你可以询问“嘿，最新部署的状态是什么？有任何错误吗？”它可以获取数据并进行汇总。虽然这需要一些设置（将 CI 或监控连接到人工智能友好的格式），但这是一个有趣的方向。即使没有，你也可以手动执行此操作：复制一些输出（例如测试结果或部署日志）并让 AI 对其进行总结或突出显示失败。它有点像一个私人助理，它会为你阅读长长的滚动文本，并说“要点是：2 个测试失败，看起来像数据库连接问题。”然后你就知道该关注哪里。</p>
+<p>扩展和容量规划：如果你需要推理扩展（例如，“如果每个用户执行 X 个请求，而我们有 Y 个用户，我们需要多少个实例？”），人工智能可以帮助进行数学计算，甚至考虑你提到的因素。这并不神奇——它只是计算和估计，但将其表述为人工智能有时可以产生格式化的计划或表格，从而减轻你的精神负担。此外，人工智能可能会回忆起已知的基准（例如“对于一个简单的应用程序，t2.micro 通常可以处理约 100 个请求/秒”），这可以帮助进行粗略的容量规划。始终从官方来源验证这些数字，但这只是一个快速的初步估计。</p>
+<p>文档和操作手册：最后，运营团队依赖操作手册 - 概述在某些情况下要做什么的文档。人工智能可以通过事件事后分析或指示起草这些内容来提供帮助。如果你解决了生产问题，你可以将步骤提供给人工智能并要求编写结构良好的程序。它将提供一系列整齐的 Markdown 步骤，你可以将其放入 Runbook 仓库中。这减少了记录操作知识的摩擦，这对于团队来说通常是一个巨大的胜利（部落知识以可访问的形式记录）。 Anthropic 的企业信任指南强调流程和人员 - 拥有清晰的人工智能辅助文档是负责任地传播知识的一种方式。</p>
+<p>通过在整个部署和运营中集成人工智能，你实际上不仅在编码方面而且在 DevOps 方面都有一个副驾驶。它减少了查找时间（我们多久搜索一次特定的 YAML 片段或 AWS CLI 命令？），提供直接可用的答案。然而，在涉及基础设施时，请务必记住仔细检查人工智能建议的任何内容 - Terraform 脚本中的一个小错误可能会付出高昂的代价。尽可能在安全的环境中进行验证。随着时间的推移，当你微调提示或使用某些经过验证的人工智能“食谱”时，你会对哪些建议是可靠的有信心。</p>
+<p>正如我们所看到的，在从概念到维护的整个生命周期中，都有机会注入人工智能的帮助。</p>
+<p>其模式是：人工智能承担繁重的工作并提供知识，而你则提供指导、监督和最终判断。</p>
+<p>这提升了你的角色——你花更多的时间在创意设计、批判性思维和决策上，而不是花在样板文件和寻找信息上。结果通常是更快的开发周期，如果管理得当，还可以提高质量和开发人员的幸福感。在下一节中，我们将讨论一些最佳实践，以确保你有效且负责任地使用人工智能，以及如何持续改进人工智能增强的工作流程。</p>
+</section>
+<section class="chapter" data-section="有效且负责任的人工智能增强工程的最佳实践"><div class="section-head"><h2 id="有效且负责任的人工智能增强工程的最佳实践">有效且负责任的人工智能增强工程的最佳实践</h2>
+</div>
+<p>在软件开发中使用人工智能可以带来变革，但要真正获得好处，必须遵循最佳实践并避免常见陷阱。在本节中，我们总结了在工程工作流程中高效利用人工智能的关键原则和指南。这些做法确保人工智能仍然是一个强大的盟友，而不是错误或虚假信心的来源。</p>
+<h3 id="1-制作清晰的上下文提示">1. 制作清晰的上下文提示</h3>
+<p>我们已经多次说过：有效的提示至关重要。将编写提示视为工具包中的一项新核心技能 - 就像编写好的代码或好的提交消息一样。精心设计的提示可能意味着准确的人工智能答案和无用或误导性的答案之间的区别。作为最佳实践，请始终为 AI 提供足够的上下文。如果你询问代码，请包含相关代码片段或函数用途的描述。而不是：“我如何优化这个？”说“鉴于此代码[包括片段]，我如何优化它的速度，特别是排序部分？”这有助于人工智能专注于你关心的事情。</p>
+<p>还要具体说明所需的输出格式。如果你想要一个 JSON，就这么说；如果你希望获得逐步解释，请提及。例如，“逐步解释此测试失败的原因”或“将结果作为带有键 X、Y 的 JSON 对象返回”。这样的指令会产生更可预测、更有用的结果。提示词工程的一项伟大技术是将任务分解为步骤或提供示例。你可能会提示：“首先，分析输入。然后提出解决方案。最后，给出解决方案代码。”这种结构可以指导人工智能完成复杂的任务。谷歌的高级提示词工程指南涵盖了诸如思路链提示和提供示例以减少猜测等方法。如果你得到完全错误的答案，请不要只是叹息 - 完善提示并重试。有时，重复提示（“实际上忽略之前有关 X 的指令，只关注 Y...”）会纠正方向。</p>
+<p>维护一个成功提示库也是值得的。如果你找到一种始终能产生良好结果的询问方式（例如，用于编写测试用例或解释代码的某种格式），请保存它。随着时间的推移，你会建立一个个人剧本。一些工程师甚至有一个用于提示的文本片段管理器。鉴于像谷歌这样的公司已经发布了广泛的提示指南，你可以看到这项技能变得多么有价值。简而言之：投资学习有效地使用人工智能的语言，因为它会带来产出质量的红利。</p>
+<h3 id="2-始终审查和验证人工智能输出">2. 始终审查和验证人工智能输出</h3>
+<p>无论人工智能的答案多么令人印象深刻，都不要盲目相信它。这个咒语怎么强调都不为过。像对待人类初级开发人员的工作一样对待人工智能输出：可能有用，但需要审查和测试。由于有人在不理解人工智能代码的情况下接受它而导致错误的轶事数不胜数。养成检查人工智能建议的更改的习惯。如果它编写了一段代码，请在心里或使用调试器浏览一遍。添加测试来验证它（正如我们所讨论的，人工智能可以帮助编写）。如果它给了你解释或分析，请交叉检查关键点。例如，如果 AI 说“这个 API 的复杂度是 O(N^2)，这会导致速度变慢”，请从官方文档中验证复杂性或自行推理。 <a href="https://addyo.substack.com/p/the-trust-but-verify-pattern-for" target="_blank" rel="noopener noreferrer">〔2〕</a></p>
+<p>尤其要警惕那些看似精确的事实陈述。人工智能倾向于对细节产生幻觉——比如看似合理但实际上并不存在的函数名称或语法。如果 AI 答案引用了 API 或配置密钥，请在官方文档中确认。在企业环境中，永远不要相信人工智能具有公司特定的事实（例如“根据我们的内部政策……”），除非你将这些信息提供给它，而它只是重新表述它们。</p>
+<p>对于代码，一个好的做法是运行你拥有的任何快速检查：linter、类型检查器、测试套件。 AI 代码可能不符合你的风格指南，或者可能使用已弃用的方法。运行 linter/formatter 不仅可以修复样式，还可以捕获某些错误（例如，未使用的变量等）。一些人工智能工具集成了这一点——例如，人工智能可能会在沙箱中运行代码，并在发现异常时进行调整，但这并不是万无一失的。所以你作为工程师必须成为安全网。</p>
+<p>在安全敏感或关键系统中，要格外小心。不要使用人工智能来生成秘密或凭证。如果人工智能提供了处理身份验证或加密的代码片段，请根据已知的安全实践仔细检查它。人工智能提出了不安全的算法，因为它针对通过测试而不是实际的安全性进行了优化。你有责任确保所有输出安全且正确。</p>
+<p>一个有用的提示：使用人工智能来验证人工智能。例如，从人工智能那里获得一段代码后，你可以询问同一个（或另一个）人工智能，“这段代码中是否存在任何错误或安全问题？”它可能会指出你错过的一些内容（例如，“它不会清理此处的输入”或“如果发生 X，这可能会溢出”）。虽然人工智能的第二意见也不能保证，但它可以是一个快速的健全性检查。 OpenAI 和 Anthropic 的编码指南甚至提出了这种迭代提示和审查的方法——本质上是在人工智能的帮助下进行调试。</p>
+<p>最后，保持健康的怀疑态度。如果输出中的某些内容让你觉得奇怪或好得令人难以置信，请进一步调查。人工智能非常擅长让声音听起来充满自信。成为人工智能原生者的一部分是了解人工智能在哪里强大以及在哪里容易出现问题。随着时间的推移，你会获得一种直觉（例如，“我知道大语言模型往往会弄乱日期数学，我会仔细检查那部分”）。这种直觉与彻底的审查相结合，让你掌握主动权。</p>
+<h3 id="3-管理范围使用人工智能来放大而不是自动驾驶整个项目">3. 管理范围：使用人工智能来放大，而不是自动驾驶整个项目</h3>
+<p>虽然点击一个按钮并让人工智能构建整个系统的想法很诱人，但实际上它很少那么简单或可取。最佳实践是使用人工智能来提高你的生产力，而不是完全自动化你不监督的事情。换句话说，让人员了解任何重要结果。如果你使用自主智能体生成应用程序（正如我们在原型设计工具中看到的那样），请将输出视为原型或草稿，而不是成品。计划自己或与你的团队一起迭代它。</p>
+<p>将大任务分解为更小的人工智能辅助块。例如，你可以不说“为我构建一个完整的电子商务网站”，而是将其分解：首先使用人工智能生成前端页面（然后你对其进行审查），然后使用人工智能创建基本后端（对其进行审查），然后进行集成和完善。这种模块化方法可确保你保持理解和控制。它还利用人工智能在重点任务上的优势，而不是期望它能够处理非常复杂的相互依赖的任务（这通常是它可能会放弃一些重要任务的地方）。请记住，人工智能并不能真正“理解”你项目的更高目标；这就是你作为工程师或技术主管的工作。你决定架构和约束，然后使用人工智能作为强大的助手来实现该愿景的部分内容。</p>
+<p>抵制过度依赖的诱惑。为了方便起见，人们很容易就向人工智能询问每一件小事，甚至是你知道的事情。虽然用它来完成重复性任务是没问题的，但要确保你仍在学习和理解。人工智能原生工程师不会关闭他们的大脑 - 恰恰相反，他们使用人工智能来释放大脑以进行更重要的思考。例如，如果人工智能为你编写了一个复杂的算法，请在部署之前花时间了解该算法（或至少验证其正确性）。否则，你可能会积累“人工智能技术债务”——代码可以工作，但没有人真正理解，这可能会在以后咬你一口。</p>
+<p>管理范围的一种方法是为AI 智能体设定明确的边界。如果你使用 Cline 或 Devin（自主编程智能体）之类的东西，请使用你的规则配置它们（例如，不要在没有询问的情况下安装新的依赖项，不要进行网络调用等）。并使用试运行或计划模式等功能。例如，让智能体向你展示其计划（就像克莱恩那样）并逐步批准。这可以确保人工智能不会偏离正题或采取你不会采取的行动。本质上，你充当人工智能工作者的项目经理——你不会让初级开发人员在没有代码审查的情况下直接提交到主干；同样，不要让人工智能这么做。</p>
+<p>通过限制人工智能的作用范围并对其进行监督，你可以避免出现某些事情出轨而未被注意到的情况。你还可以保持自己对项目的参与，这对于质量和你自己的成长至关重要。反面也是如此：一定要使用人工智能来处理所有那些耗时但不需要创造性繁重工作的小事情。让它编写 CRUD 端点的第 10 个变体或样板表单验证代码，而你则专注于棘手的集成逻辑或需要人类洞察力的性能调整。这种分工——人工智能负责繁重的工作，人类负责监督和创造性地解决问题——是当前人工智能集成的最佳点。</p>
+<h3 id="4-继续学习并保持更新">4. 继续学习并保持更新</h3>
+<p>人工智能领域和可用工具正在以惊人的速度发展。今天的“人工智能原生”与一年后的情况有所不同。所以一个关键原则是：永远不要停止学习。密切关注新工具、新模型功能和新最佳实践。订阅专栏或社区（有专门针对用于编码的 AI 工具的开发人员专栏）。与同行分享经验：哪些即时策略对他们有效，他们尝试了哪些新的智能体框架等。社区正在共同解决这个问题，积极参与将使你保持领先。</p>
+<p>一种实用的学习方法是将人工智能集成到业余项目或黑客马拉松中。风险较低，你可以自由探索能力。尝试纯粹使用人工智能辅助构建一些东西作为实验 - 你会发现它的超能力和痛点，然后你可以仔细地将其应用到你的日常工作中。也许在这样做的过程中，你会找到一个可以教给你的团队的简洁的工作流程（例如在编辑器中将提示从 GPT 链接到 Copilot）。事实上，指导团队中的其他人使用人工智能也将巩固你自己的知识。举办关于提示词工程的棕色袋子会议，或者分享人工智能如何帮助解决棘手问题的成功故事。这不仅可以帮助同事，而且他们通常会分享自己的技巧，从而提高每个人的水平。</p>
+<p>最后，还要投资于你的基本技能。人工智能可以实现很多自动化，但你在计算机科学、系统设计和解决问题方面的基础越好，你向人工智能提出的问题就越好，你就越能更好地评估它的答案。人类的创造力和对系统的深刻理解不会被取代——事实上，它们更重要，因为现在你正在指导一个强大的工具。正如我的一篇文章所建议的，重点关注最大化“人类的 30%”——人类洞察力不可替代的工作部分。包括定义问题、做出判断和关键调试等。通过不断学习来增强这些肌肉，并让 AI 处理 70% 的死记硬背。 <a href="https://news.ycombinator.com/item?id=43361801" target="_blank" rel="noopener noreferrer">〔22〕</a></p>
+<h3 id="5-协作并建立团队实践">5. 协作并建立团队实践</h3>
+<p>如果你在团队环境中工作（我们大多数人都是这样），那么就人工智能使用实践进行协作非常重要。与队友分享你学到的知识，并倾听他们的经验。也许你发现使用某种人工智能工具可以提高你的提交速度；向团队提出，看看是否每个人都愿意采用。相反，对指导方针持开放态度 - 例如，一些团队决定“在没有至少一次人工审查和测试的情况下，我们不会提交人工智能生成的代码”（一条明智的规则）。一致性有帮助；如果每个人都遵循类似的方法，代码库就会保持一致，人们就会信任彼此的人工智能增强贡献。</p>
+<p>生成代码的来源也可以写成团队约定。比如在 PR 或代码注释里注明“由 Gemini 生成，需要评审”。以前遇到 Rails 生成器搭出来的文件，我们同样会注明出处。知道某段代码从哪来，评审者就更容易判断哪里值得多看一眼。</p>
+<p>鼓励与人工智能结对编程。一个巧妙的做法是人工智能驱动的代码审查：当有人打开合并请求时，他们可能会在差异上运行人工智能以获取初始审查评论列表，然后在人类看到它之前使用它来完善 PR。作为一个团队，你可以将此作为一个步骤（请注意，人工智能可能无法捕获所有问题，也无法理解业务上下文）。另一个协作角度是文档：也许维护一个内部常见问题解答“我如何要求人工智能为我们的代码库做某事？” - 例如，如何用你的特定堆栈提示它。这可能是让新团队成员在项目中使用人工智能的一部分。</p>
+<p>另一方面，尊重那些对人工智能持谨慎或怀疑态度的人。并不是每个人都会立即感到舒服或相信。以非威胁性的方式展示结果比抽象地传播效果更好。展示它如何通过起草测试来发现错误或节省一天的工作量。对失败也要诚实（例如，“我们尝试使用人工智能来生成该模块，但它引入了我们后来发现的一个微妙的错误。这是我们学到的。”）。这建立了集体智慧。一个共同学习的团队将比各个方向不同的个人更有效地整合人工智能。</p>
+<p>从领导的角度（对于技术主管和经理），思考如何整合人工智能培训和指南。可以留出时间让团队成员进行实验和分享发现（黑客日或有关人工智能工具的闪电演讲）。此外，作为一个团队决定如何处理人工智能生成代码的许可或知识产权问题 - 例如，代码生成工具具有不同的许可证或使用条款。确保遵守这些政策和任何公司政策（一些公司限制将公共人工智能服务用于专有代码 - 在这种情况下，你可能投资内部人工智能解决方案或使用可以在本地运行的开源模型以避免数据泄露）。</p>
+<p>简而言之，将人工智能的采用视为一项团队运动。每个人都应该朝着同一个方向前进，并使用大致兼容的工具和方法，以便代码库保持可维护性，并且在整个团队中收益成倍增加。组织层面的人工智能原生可以成为强大的竞争优势，但它需要协调和集体学习。</p>
+<h3 id="6-负责任且合乎道德地使用人工智能">6. 负责任且合乎道德地使用人工智能</h3>
+<p>最后但并非最不重要的一点是，始终负责任地使用人工智能。这包括以下几件事：</p>
+<p>隐私和安全：请注意你输入人工智能服务的数据。如果你使用 OpenAI 的 API 或 IDE 插件等托管服务，则你发送的代码或文本可能会在某些条件下被提供商存储或查看。对于敏感代码（安全相关、专有算法、用户数据等），请考虑使用自托管模型或至少在提示之前删除敏感位。许多人工智能工具现在都有企业版本或本地选项来缓解这一问题。检查你公司的政策：例如，银行可能禁止使用任何外部人工智能代码。 Anthropic 的企业指南提出了一种三管齐下的方法，包括安全部署人工智能的流程和技术。你有责任遵守这些准则。此外，还要警惕网络钓鱼或恶意代码 - 具有讽刺意味的是，如果人工智能经过恶意示例的训练，它可能会插入一些东西。因此，安全问题的代码审查仍然很重要。</p>
+<p>偏见和公平：如果人工智能有助于生成面向用户的内容或决策，请注意偏见。例如，如果你使用人工智能生成面试问题或分析简历（只是假设），请记住模型可能会带有训练数据的偏差。在软件环境中，这可能不太直接，但想象一下人工智能生成无意中使用非包容性语言的代码注释或文档。你仍然应该通过 DEI（多样性、公平性、包容性）标准的常规流程运行此类输出。 OpenAI 的企业人工智能指南讨论了确保公平性和检查模型输出是否存在有偏见的假设。作为一名工程师，如果你看到人工智能产生了一些有问题的东西（即使是在一个笑话或例子中），请不要传播它。我们必须成为道德过滤器。</p>
+<p>人工智能使用的透明度：如果你的产品的一部分使用了人工智能（例如，人工智能编写的响应或由人工智能建议构建的功能），请考虑在适当的情况下对用户保持透明。这更多的是关于产品决策，但人们越来越期望用户知道他们何时正在阅读人工智能编写的内容或与机器人交互。从工程角度来看，这可能意味着检测日志以表明人工智能的参与或标记输出。它还可能意味着设置护栏：例如，如果人工智能可以自由形式回答应用程序中的用户查询，请对该输出进行检查或审核。</p>
+<p>知识产权 (IP) 问题：法律理解仍在不断发展，但在许可材料上使用人工智能时要小心。如果你要求 AI 生成“像库 X 一样”的代码，请确保你没有无意中复制许可代码（模型有时会反省训练数据）。同样，要注意归因——如果人工智能产生的结果受到特定来源的影响，除非有提示，否则它不会引用它。目前，将人工智能输出视为你自己的作品（就许可而言）是谨慎的——这意味着你承担责任，就好像你编写了它一样。由于生成代码的 IP 不确定性，一些公司甚至限制使用 Copilot。密切关注该领域的最新动态，如有疑问，请咨询法律部门或坚持使用众所周知的算法。</p>
+<p>管理期望和人类监督：从道德上讲，工程师应该防止在错误可能有害的关键领域（例如医疗软件或自动驾驶中的人工智能）过度依赖人工智能。即使你亲自开发一个简单的网络应用程序，原则仍然是：确保重要决策有人工后备。例如，如果人工智能总结了客户的需求，请人工与客户确认摘要。不要让人工智能成为重要领域真理的唯一仲裁者。这种负责任的立场可以保护你、你的用户和你的组织。</p>
+<p>总而言之，成为一名 AI 原生工程师也意味着成为一名负责任的工程师。我们构建可靠、安全和尊重用户的系统的核心职责不会改变；我们现在拥有更强大的工具。如果它们都是由你编写的，那么请以你会感到自豪的方式使用它们（因为实际上，你要对此负责）。许多公司和团体（OpenAI、Google、Anthropic）都发布了有关负责任的 AI 使用的指南和手册 - 这些可以是很好的进一步阅读，以加深你对这方面的理解（请参阅进一步阅读部分）。</p>
+<h3 id="7-对于领导者和管理者培养人工智能优先的工程文化">7. 对于领导者和管理者：培养人工智能优先的工程文化</h3>
+<p>如果你领导一个工程团队，你的角色不仅仅是允许人工智能的使用，而是从战略上支持它。这意味着要从被动接受转向主动培育，重点关注以下几个关键领域：</p>
+<p>以身作则：展示人工智能如何用于规划或起草提案等战略任务，并阐明人工智能如何使团队及其产品变得更好的清晰愿景。通过公开分享你在人工智能方面的成功和失败，对学习过程进行建模。人工智能原生文化从顶层开始，通过真实性而不仅仅是强制要求来培育。</p>
+<p>投资技能：超越单纯的许可，积极提供学习资源。赞助高级工具许可证，正式批准实验时间（例如黑客日或探索冲刺），并为团队创建论坛（演示、共享维基）来构建最佳实践和有效提示的集体库。这表明技能发展是真正的优先事项。</p>
+<p>促进心理安全：创造一个让工程师感到安全的环境，可以安全地进行实验、分享失败以及不加判断地提出基本问题。通过将人工智能的采用视为一个集体旅程，明确解决对无能的恐惧，并通过强调人工智能如何增强而不是自动化定义高级工程的批判性思维和判断来消除对替代的恐惧。</p>
+<p>重新审视路线图和流程：主动确定产品或开发周期的哪些部分对于人工智能驱动的加速来说已经成熟。准备好调整时间表、估算和团队工作流程，以反映工程工作的性质正在从编写样板文件转向指定、验证和集成。改进你的代码审查流程，更加重视对人工智能生成的输出进行关键的人工验证。</p>
+<p>遵循这些最佳实践将有助于确保将人工智能集成到工程中产生积极的结果——更高的生产力、更好的代码、更快的学习——而不会因为使用不当而产生负面影响。它是将人工智能所能做的最好的事情与技术人员所能做的最好的事情结合起来。下一部分也是最后一部分将结束我们的讨论，反思人工智能原生之旅和未来的道路，以及继续探索的额外资源。</p>
+</section>
+<section class="chapter" data-section="结论拥抱未来"><div class="section-head"><h2 id="结论拥抱未来">结论：拥抱未来</h2>
+</div>
+<p>我们已经了解了成为一名人工智能原生软件工程师的意义 - 从思维方式到实际工作流程，到工具环境，到生命周期集成和最佳实践。显然，随着人工智能能力的不断增强，软件工程师的角色也在不断发展。事实证明，人工智能并没有让工程师变得过时，而是对人类技能的强大增强。通过采用人工智能原生方法，你可以比以往更快地构建、了解更多并应对更大的挑战。</p>
+<p>总结一些关键要点：成为人工智能原生者，首先要将人工智能视为技能的倍增器，而不是神奇的黑匣子或威胁。这是关于不断问“人工智能如何帮助我解决这个问题？”然后明智地使用它来加速日常任务，探索创造性的解决方案，甚至发现错误。它涉及提示词工程和智能体编排等新技能，但也提升了架构设计、批判性思维和道德判断等永恒技能的重要性，因为这些技能指导着人工智能的应用。人工智能原生工程师总是在学习：学习如何更好地使用人工智能，并利用人工智能更快地学习其他领域（良性循环！）。</p>
+<p>实际上，我们看到有一个丰富的工具生态系统。没有一种万能的人工智能工具——你可能会根据你的工作组装一个个人工具包（IDE 助手、原型生成器等）。最好的工程师会知道何时使用哪种工具，就像工​​匠拥有储备充足的工具箱一样。随着新工具的出现，他们将使该工具箱保持最新状态。重要的是，人工智能成为各个工作阶段的协作伙伴——不仅仅是编码，还包括编写测试、调试、生成文档，甚至在设计阶段进行头脑风暴。涉及人工智能的领域越多，你就越能将自己独特的人类才能集中在最重要的地方。</p>
+<p>我们还强调谨慎和责任。人工智能能力的兴奋应该与健康的怀疑态度和严格的验证相平衡。通过遵循最佳实践——清晰的提示、代码审查、小的迭代步骤、了解限制——你可以避免陷阱并建立对使用人工智能的信任。作为一名经验丰富的专业人士（特别是如果你是 IC 或技术主管，就像你们中的许多人一样），你拥有有效指导 AI 并减少其错误的背景。从某种意义上说，你的经验比以往任何时候都更有价值：初级工程师可以从人工智能中获得提升，从而生成中级代码，但需要高级思维才能促使人工智能以稳健的方式解决复杂问题，并将其优雅地集成到更大的系统中。</p>
+<p>展望未来，我们只能预见人工智能将变得更加强大，并且更加集成到我们使用的工具中。未来的 IDE 可能会让人工智能持续运行，检查我们的工作，甚至在后台优化代码。我们可能会看到针对不同领域的专门人工智能（前端用户体验专家与数据库调优专家的人工智能）。成为人工智能原生意味着你将顺利适应这些进步 - 你将把它视为工作流程的自然进展。也许最终“AI 原生”将只是“软件工程师”，因为使用 AI 将像今天使用 Stack Overflow 或 Google 一样无处不在。在那之前，那些开创这种方法的人（像你一样，阅读和应用这些概念）将拥有优势。</p>
+<p>还有更广泛的影响：通过加速开发，人工智能可以让我们专注于更雄心勃勃的项目和更具创意的工程方面。它可能会开创一个快速原型设计和实验的时代。正如我在一篇文章中所思考的那样，我们甚至可能会看到软件构建者的转变——随着人工智能降低障碍，更多的人（甚至非传统程序员）可以将想法变为现实。作为一名人工智能原生工程师，你可能会通过构建工具或指导他人使用这些工具来实现这一目标。这是一个令人兴奋的前景：工程变得更多地涉及想象力和设计，而重复性的工作则由我们的人工智能助手处理。</p>
+<p>最后，在日常工程实践中采用人工智能不仅仅是一次性的转变，而是一个旅程。从现在开始：尝试一种新工具或将人工智能应用于下一项任务的一部分。逐渐扩大这个舒适区。庆祝胜利（比如人工智能生成的测试第一次发现你错过的错误），并从问题中学习（也许是人工智能重构破坏了某些东西的时候——这是一个改进提示的教训）。</p>
+<p>鼓励你的团队也这样做，建立人工智能友好的工程文化。通过务实使用和持续学习，你会发现人工智能不仅可以提高你的工作效率，还可以重新点燃开发的乐趣——让你专注于创造性地解决问题，并更快地看到从想法到现实的结果。</p>
+<p>人工智能辅助开发的时代已经到来，那些熟练驾驭这一浪潮的人将定义软件工程的下一个篇章。通过阅读本文并亲自尝试，你已经走上了这条道路。继续前进，保持好奇心，继续编写代码 - 新的人工智能合作伙伴就在你身边。</p>
+</section>
+<section class="chapter" data-section="进一步阅读"><div class="section-head"><h2 id="进一步阅读">进一步阅读</h2>
+</div>
+<p>为了加深你的理解并不断改进人工智能辅助工作流程，这里有一些来自领先组织的优秀免费指南和资源。这些涵盖了从提示词工程到构建智能体和负责任地部署人工智能的一切：</p>
+<p>Google - 提示指南 101（第二版） - 一本用于编写有效提示的快速入门手册，其中包含 Google Gemini 模型的提示和示例。非常适合学习提示基础知识以及如何表达查询以获得最佳结果。 <a href="https://services.google.com/fh/files/misc/gemini-for-google-workspace-prompting-guide-101.pdf" target="_blank" rel="noopener noreferrer">〔23〕</a></p>
+<p>Google - “更多信号，更少猜测”提示词工程白皮书 - 一份 68 页的 Google 白皮书，深入探讨高级提示技术（API 使用、思维链提示、使用温度/top-p 设置等）。非常适合希望在基础知识之外改进其提示词工程的工程师。 <a href="https://www.kaggle.com/whitepaper-prompt-engineering" target="_blank" rel="noopener noreferrer">〔24〕</a></p>
+<p><a href="https://cdn.openai.com/business-guides-and-resources/a-practical-guide-to-building-agents.pdf" target="_blank" rel="noopener noreferrer">OpenAI -</a> 构建智能体实用指南 - OpenAI 关于设计和实现在现实场景中工作的 AI 智能体的综合指南（约 34 页）。它涵盖智能体架构（单智能体与多智能体）、工具集成、迭代循环以及部署自主智能体时的重要安全注意事项。</p>
+<p><a href="https://www.anthropic.com/engineering/claude-code-best-practices" target="_blank" rel="noopener noreferrer">Anthropic -</a> Claude Code：智能体编码的最佳实践 - Anthropic 工程师关于在编码场景中充分利用 Claude（他们的 AI）的指南。它包括一些技巧，例如使用 CLAUDE.md 构建仓库作为上下文、用于调试和功能构建的提示格式，以及如何使用 AI 编程智能体进行迭代工作。对于在 IDE 中使用 AI 或计划将 AI 智能体与其代码库集成的任何人都很有用。</p>
+<p><a href="https://cdn.openai.com/business-guides-and-resources/identifying-and-scaling-ai-use-cases.pdf" target="_blank" rel="noopener noreferrer">OpenAI -</a> 识别和扩展人工智能用例 - 本指南帮助组织（和团队）找到人工智能的高杠杆机会并有效地扩展它们。它引入了一种方法来确定人工智能可以在哪里增加价值、如何快速构建原型以及如何在整个企业中可持续地推出人工智能解决方案。非常适合制定人工智能采用战略的技术主管和经理。</p>
+<p><a href="https://assets.anthropic.com/m/66daaa23018ab0fd/original/Anthropic-enterprise-ebook-digital.pdf" target="_blank" rel="noopener noreferrer">Anthropic -</a> 在企业中构建可信 AI（Trust in AI） - 一本以企业为中心的电子书，介绍如何负责任地部署 AI。它概述了一种三维方法（人员、流程、技术），以确保人工智能系统可靠、安全并符合组织价值观。它还专门讨论人工智能安全和治理最佳实践——这是了解人工智能项目风险管理的必读内容。</p>
+<p><a href="https://cdn.openai.com/business-guides-and-resources/ai-in-the-enterprise.pdf" target="_blank" rel="noopener noreferrer">OpenAI -</a> 企业中的人工智能 - OpenAI 的 24 页报告，介绍顶级公司如何使用人工智能以及从这些合作中吸取的经验教训。它提供了战略见解和案例研究，包括将人工智能大规模集成到产品和运营中的实际步骤。有助于了解人工智能对业务影响的全局，并获得高级人工智能集成的灵感</p>
+<p><a href="https://www.kaggle.com/whitepaper-agent-companion" target="_blank" rel="noopener noreferrer">Google -</a> 智能体伴侣白皮书 - Google 的提示指南的先进“102 级”技术伴侣，专注于 AI 智能体。本指南探讨了复杂的主题，例如智能体评估、工具使用和编排多个智能体。对于希望通过智能体开发和部署突破极限的开发人员来说，这是一次深入的探索——本质上是一个面向高级人工智能构建者的工具包。</p>
+<p>这些资源中的每一个都可以帮助你进一步发展你的人工智能原生工程技能，提供理论框架和实用技术。它们都是免费提供的（没有付费专区），阅读它们将强化本节中讨论的许多概念，同时引入行业专家的新见解。</p>
+<p>快乐学习，快乐建设！</p>
+<p>我很高兴与大家分享我正在与 O’Reilly 一起撰写一本新的AI 辅助工程书籍。如果你喜欢我在这里写的内容，你可能有兴趣查看。 <a href="https://www.oreilly.com/library/view/vibe-coding-the/9798341634749/" target="_blank" rel="noopener noreferrer">〔25〕</a></p>
+<p><img loading="lazy" decoding="async" src="/blog/media/5164e91a3f6e3c4455.webp" alt="《AI 原生软件工程师》封面"></p>
+<p><a href="/blog/addy-osmani/">回到 Addy Osmani 中文阅读目录</a></p>
+</section></div>
+      <footer class="article-footer"><a href="/blog/">← 博客目录</a><a href="#top">回到开头 ↑</a></footer>
+    </main>
+  </div>
+  <button type="button" class="mobile-menu" aria-controls="contents" aria-expanded="false">目录</button>
+  <div class="contents-backdrop" hidden></div>
+  <script>(() => {
+  const $ = (selector) => document.querySelector(selector);
+  const read = (key) => { try { return JSON.parse(localStorage.getItem(key)); } catch { return null; } };
+  const save = (key, value) => { try { localStorage.setItem(key, JSON.stringify(value)); } catch {} };
+
+  const chapters = [...document.querySelectorAll('.toc-chapter')];
+  const links = new Map([...document.querySelectorAll('.toc-scroll a')].map(a => [decodeURIComponent(a.hash.slice(1)), a]));
+  const headings = [...document.querySelectorAll('.article-body h2[id], .article-body h3[id]')];
+  const scroller = $('.toc-scroll');
+  const filterInput = $('#toc-filter');
+  let positions = [], activeId = '', activeChapter = '', ticking = false;
+  let fontSize = Number(read('ai-learning-font-size')) || (innerWidth < 520 ? 16 : 17);
+  const progressKey = 'ai-learning-position:' + document.body.dataset.article;
+  const savedPosition = read(progressKey);
+
+  function expand(chapter, open) {
+    const children = chapter.querySelector('.toc-children');
+    if (!children) return;
+    children.hidden = !open;
+    chapter.querySelector('.toc-toggle').setAttribute('aria-expanded', String(open));
+  }
+  function closeMenu() {
+    document.body.classList.remove('toc-open');
+    $('.mobile-menu').setAttribute('aria-expanded', 'false');
+    $('.contents-backdrop').hidden = true;
+  }
+  $('.mobile-menu').addEventListener('click', () => {
+    document.body.classList.add('toc-open');
+    $('.mobile-menu').setAttribute('aria-expanded', 'true');
+    $('.contents-backdrop').hidden = false;
+    filterInput.focus();
+  });
+  $('.close-contents').addEventListener('click', closeMenu);
+  $('.contents-backdrop').addEventListener('click', closeMenu);
+  addEventListener('keydown', event => { if (event.key === 'Escape') closeMenu(); });
+  for (const chapter of chapters) {
+    chapter.querySelector('.toc-toggle')?.addEventListener('click', () => {
+      expand(chapter, chapter.querySelector('.toc-children').hidden);
+    });
+  }
+  scroller.addEventListener('click', event => {
+    if (event.target.closest('a')) closeMenu();
+  });
+
+  function measure() {
+    positions = headings.map(h => ({ id: h.id, y: h.getBoundingClientRect().top + scrollY, chapter: h.closest('.chapter')?.dataset.section }));
+    update();
+  }
+  function ensureVisible(link) {
+    if (!link || innerWidth <= 820) return;
+    const box = link.getBoundingClientRect(), frame = scroller.getBoundingClientRect();
+    if (box.top < frame.top + 8) scroller.scrollTop -= frame.top + 8 - box.top;
+    else if (box.bottom > frame.bottom - 12) scroller.scrollTop += box.bottom - frame.bottom + 12;
+  }
+  function update() {
+    ticking = false;
+    if (innerWidth > 820) {
+      const top = $('#contents').getBoundingClientRect().top;
+      $('#contents').style.maxHeight = Math.max(240, innerHeight - Math.max(26, top) - 24) + 'px';
+    } else {
+      $('#contents').style.removeProperty('max-height');
+    }
+    if (!positions.length) return;
+    let lo = 0, hi = positions.length - 1;
+    while (lo < hi) {
+      const mid = Math.ceil((lo + hi) / 2);
+      if (positions[mid].y <= scrollY + 100) lo = mid; else hi = mid - 1;
+    }
+    const current = positions[lo];
+    if (current.id !== activeId) {
+      links.get(activeId)?.removeAttribute('aria-current');
+      activeId = current.id;
+      links.get(activeId)?.setAttribute('aria-current', 'location');
+    }
+    if (current.chapter !== activeChapter && !filterInput.value) {
+      activeChapter = current.chapter;
+      for (const chapter of chapters) {
+        const isCurrent = chapter.dataset.section === activeChapter;
+        chapter.classList.toggle('is-current', isCurrent);
+        expand(chapter, isCurrent);
+      }
+      ensureVisible(links.get(activeId));
+    }
+    const progress = Math.min(100, Math.round(100 * scrollY / Math.max(1, document.documentElement.scrollHeight - innerHeight)));
+    $('#reading-label').textContent = progress < 1 ? '开篇' : `已读 ${progress}%`;
+    $('#reading-bar').style.width = progress + '%';
+  }
+  filterInput.addEventListener('input', () => {
+    const query = filterInput.value.trim().toLocaleLowerCase();
+    for (const chapter of chapters) {
+      const main = chapter.querySelector('.toc-row a');
+      const mainMatch = main.textContent.toLocaleLowerCase().includes(query);
+      let anyChild = false;
+      for (const child of chapter.querySelectorAll('.toc-children li')) {
+        const match = !query || mainMatch || child.textContent.toLocaleLowerCase().includes(query);
+        child.hidden = !match;
+        anyChild ||= match;
+      }
+      chapter.hidden = !!query && !mainMatch && !anyChild;
+      expand(chapter, !!query || chapter.dataset.section === activeChapter);
+    }
+    for (const group of document.querySelectorAll('.toc-group')) {
+      group.hidden = ![...group.querySelectorAll('.toc-chapter')].some(c => !c.hidden);
+    }
+  });
+
+  function setFont() {
+    fontSize = Math.max(15, Math.min(22, fontSize));
+    document.documentElement.style.setProperty('--body-size', fontSize + 'px');
+    $('#font-smaller').disabled = fontSize === 15;
+    $('#font-larger').disabled = fontSize === 22;
+    save('ai-learning-font-size', fontSize);
+    measure();
+  }
+  $('#font-smaller').addEventListener('click', () => { fontSize--; setFont(); });
+  $('#font-larger').addEventListener('click', () => { fontSize++; setFont(); });
+  setFont();
+  if (savedPosition?.id && savedPosition.progress > 1 && savedPosition.progress < 99 && document.getElementById(savedPosition.id)) {
+    $('#resume').hidden = false;
+    $('#resume').addEventListener('click', () => {
+      location.hash = savedPosition.id;
+      $('#resume').hidden = true;
+    });
+  }
+  function savePosition() {
+    if (!activeId) return;
+    save(progressKey, { id: activeId, progress: Math.round(100 * scrollY / Math.max(1, document.documentElement.scrollHeight - innerHeight)) });
+  }
+  addEventListener('scroll', () => { if (!ticking) { ticking = true; requestAnimationFrame(update); } }, { passive: true });
+  addEventListener('resize', measure);
+  addEventListener('load', measure);
+  addEventListener('pagehide', savePosition);
+  document.addEventListener('visibilitychange', () => { if (document.hidden) savePosition(); });
+  let saveTimer;
+  addEventListener('scroll', () => { clearTimeout(saveTimer); saveTimer = setTimeout(savePosition, 350); }, { passive: true });
+  for (const image of document.images) image.addEventListener('load', measure);
+  for (const details of document.querySelectorAll('details')) details.addEventListener('toggle', measure);
+  $('#print').addEventListener('click', () => window.print());
+  let printDetails = [];
+  addEventListener('beforeprint', () => { printDetails = [...document.querySelectorAll('details:not([open])')]; printDetails.forEach(d => { d.open = true; }); });
+  addEventListener('afterprint', () => { printDetails.forEach(d => { d.open = false; }); measure(); });
+})();
+</script>
+</body>
+</html>

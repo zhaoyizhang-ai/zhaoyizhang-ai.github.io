@@ -1,0 +1,585 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <meta name="color-scheme" content="light">
+  <meta name="generator" content="AI 学习 · 本地阅读模板">
+  <link rel="icon" href="data:,">
+  <title>为什么我用 Cline 做 AI 工程 · AI 学习</title>
+  <style>:root {
+  --bg: #ede9e1;
+  --paper: #fcfaf5;
+  --ink: #292a28;
+  --muted: #74756e;
+  --line: #dedbd1;
+  --accent: #923c2b;
+  --link: #316886;
+  --code: #f1eee6;
+  --body-size: 17px;
+  --body: system-ui, -apple-system, "PingFang SC", "Microsoft YaHei", sans-serif;
+  --serif: "Songti SC", "STSong", Georgia, serif;
+  --mono: "SFMono-Regular", Consolas, "Liberation Mono", monospace;
+}
+* { box-sizing: border-box; }
+html { scroll-behavior: smooth; scroll-padding-top: 32px; }
+body { margin: 0; background: var(--bg); color: var(--ink); font: var(--body-size)/1.75 var(--body); -webkit-font-smoothing: antialiased; }
+a { color: var(--link); text-underline-offset: 4px; }
+a:hover { color: var(--accent); }
+button, input { font: inherit; }
+button { cursor: pointer; }
+button, a, input, summary { -webkit-tap-highlight-color: transparent; }
+:focus-visible { outline: 2px solid #8da7af; outline-offset: 4px; }
+::selection { background: #e2dfcb; }
+[hidden] { display: none !important; }
+.sr-only { position: absolute; width: 1px; height: 1px; padding: 0; overflow: hidden; clip: rect(0,0,0,0); white-space: nowrap; }
+.skip-link { position: fixed; top: -100px; left: 20px; z-index: 20; background: var(--paper); padding: 10px; }
+.skip-link:focus { top: 10px; }
+.topbar { max-width: 1280px; margin: auto; padding: 17px 32px 15px; display: flex; align-items: center; justify-content: space-between; gap: 20px; border-bottom: 1px solid #d8d4ca; font-size: 12px; }
+.brand { color: var(--ink); font-weight: 650; letter-spacing: 1px; text-decoration: none; }
+.brand-separator { color: #bab6aa; padding: 0 16px; font-weight: 400; }
+.brand-context, .library-count { color: var(--muted); font-weight: 400; letter-spacing: .5px; }
+.toolbar { display: flex; align-items: center; gap: 24px; }
+.font-controls { display: flex; gap: 13px; }
+.quiet-button { padding: 3px 0; border: 0; background: none; color: var(--muted); font-size: 12px; }
+.quiet-button:hover { color: var(--accent); }
+.layout { display: grid; grid-template-columns: 220px minmax(0,1fr); gap: 28px; max-width: 1280px; margin: auto; padding: 26px 32px 56px; align-items: start; }
+.contents { position: sticky; top: 26px; min-width: 0; max-height: calc(100dvh - 52px); display: flex; flex-direction: column; padding: 8px 0; }
+.contents-heading { font-size: 11px; color: var(--accent); letter-spacing: 2px; display: flex; justify-content: space-between; margin: 0 0 10px; }
+.toc-filter-label { margin: 0 12px 10px 0; }
+input[type="search"] { appearance: none; min-width: 0; border: 0; border-bottom: 1px solid var(--line); background: transparent; color: var(--ink); padding: 6px 0; border-radius: 0; font-size: 12px; }
+input::placeholder { color: #94938a; }
+#toc-filter { width: 100%; }
+.toc-scroll { overflow: auto; min-height: 0; padding: 0 9px 12px 0; scrollbar-width: thin; scrollbar-color: #cbc7ba transparent; overscroll-behavior: contain; }
+.toc-group-label { font-size: 10px; letter-spacing: 1px; color: #878276; margin: 16px 0 6px 11px; }
+.toc-group-label:first-child { margin-top: 0; }
+.toc-list, .toc-children { list-style: none; padding: 0; margin: 0; }
+.toc-row { display: flex; align-items: center; border-left: 1px solid var(--line); }
+.toc-row > a { min-width: 0; flex: 1; display: grid; grid-template-columns: 23px 1fr; gap: 5px; color: var(--muted); text-decoration: none; padding: 5px 0 5px 10px; font-size: 13px; line-height: 1.55; }
+.toc-number { font: 10px/2 var(--mono); color: #a49e90; padding-top: 1px; }
+.toc-row:hover > a, .toc-chapter.is-current > .toc-row > a { color: var(--accent); }
+.toc-chapter.is-current > .toc-row { border-left: 2px solid var(--accent); background: #8f493a05; }
+.toc-chapter.is-current .toc-number { color: var(--accent); }
+.toc-toggle { flex: none; width: 23px; height: 25px; border: none; background: transparent; color: #aaa394; font: 14px/1 var(--body); padding: 0; }
+.toc-toggle[aria-expanded="true"] { transform: rotate(90deg); }
+.toc-children { padding: 2px 0 6px 38px; }
+.toc-children a { display: block; color: var(--muted); padding: 4px 0 4px 8px; border-left: 1px solid #dedbd1; text-decoration: none; font-size: 12px; line-height: 1.5; }
+.toc-children a:hover, .toc-children a[aria-current] { color: var(--accent); border-left-color: var(--accent); }
+.reading-state { padding: 13px 13px 0 10px; color: #999587; font: 10px/1.7 var(--body); }
+.reading-track { height: 1px; background: #dcd7cc; margin-top: 6px; }
+#reading-bar { display: block; height: 1px; width: 0; background: var(--accent); transition: width .12s; }
+.paper { min-width: 0; padding: 36px 50px; background: var(--paper); border: 1px solid #e0dcd2; box-shadow: 0 8px 35px #37332905; }
+.hero { margin-bottom: 26px; }
+.eyebrow { margin: 0 0 13px; color: var(--accent); font-size: 11px; letter-spacing: 1.5px; font-weight: 650; }
+.eyebrow span { color: #b9ab9d; padding: 0 6px; }
+.hero h1 { font: 600 42px/1.32 var(--serif); letter-spacing: -1px; margin: 0; text-wrap: balance; }
+.subtitle { font: 22px/1.6 var(--serif); color: var(--muted); margin: 10px 0 0; }
+.article-byline { margin: 12px 0 0; color: var(--muted); font-size: 13px; }
+.article-body > blockquote:first-child { margin: 0 0 24px; padding: 2px 0 2px 16px; border-left: 3px solid #aaa493; color: #595950; }
+.article-body > blockquote:first-child strong { font-size: .9em; }
+.source-note { margin-top: 15px; font-size: 12px; color: var(--muted); }
+.source-note summary { width: fit-content; cursor: pointer; color: #93877b; }
+.source-note blockquote { margin: 12px 0 0; padding: 2px 0 2px 15px; border-left: 1px solid var(--line); font-size: 13px; }
+.source-note p { margin: 5px 0; }
+.chapter { padding-top: 24px; border-top: 1px solid var(--line); margin-top: 28px; }
+.chapter:first-child { margin-top: 0; }
+.section-head { display: flex; gap: 12px; align-items: baseline; margin-bottom: 12px; }
+.section-number { flex: none; color: var(--accent); font: 500 14px/1.3 var(--mono); white-space: nowrap; }
+.section-head h2 { min-width: 0; font: 600 27px/1.5 var(--serif); letter-spacing: -.4px; margin: 0; text-wrap: pretty; }
+.article-body h3 { font-size: 19px; font-weight: 650; line-height: 1.6; margin: 24px 0 9px; }
+.section-head + h3 { margin-top: 14px; }
+.article-body h4 { font-size: 17px; font-weight: 650; line-height: 1.65; margin: 20px 0 8px; }
+.article-body h5 { font-size: 15px; line-height: 1.65; margin: 18px 0 8px; }
+:is(h1,h2,h3,h4,h5,h6) { scroll-margin-top: 32px; }
+.article-body p { margin: 10px 0; }
+.article-body strong { font-weight: 650; }
+.article-body ul, .article-body ol { padding-left: 24px; margin: 12px 0; }
+.article-body li { margin: 3px 0; padding-left: 2px; }
+.article-body li p { margin: 4px 0; }
+.article-body blockquote { margin: 16px 0; border-left: 2px solid #b9b7a5; padding: 2px 0 2px 16px; color: #4d564f; }
+.article-body blockquote p { margin: 5px 0; }
+.article-body hr { border: 0; border-top: 1px solid var(--line); margin: 22px 0; }
+code { font: .85em/1.65 var(--mono); background: var(--code); padding: 2px 5px; border-radius: 3px; overflow-wrap: anywhere; }
+pre { background: var(--code); border: 1px solid #e5e1d7; margin: 14px 0; padding: 14px 18px; font: 13px/1.7 var(--mono); overflow: auto; tab-size: 4; }
+pre code { padding: 0; background: none; font: inherit; border-radius: 0; overflow-wrap: normal; }
+.table-wrap { overflow-x: auto; max-width: 100%; margin: 18px 0; scrollbar-width: thin; }
+table { border-collapse: collapse; width: 100%; font-size: 13px; line-height: 1.7; }
+th { text-align: left; padding: 9px 10px; background: #f1eee5; font-weight: 600; border-bottom: 1px solid #d0cbbd; white-space: nowrap; }
+td { padding: 9px 10px; border-bottom: 1px solid var(--line); vertical-align: top; min-width: 90px; }
+td code, th code { font-size: 12px; background: none; padding: 0; }
+td:first-child { color: #5c554b; }
+table.wide-table { min-width: 780px; }
+.article-body img { display: block; max-width: 100%; height: auto; margin: 18px auto; }
+.article-body mjx-container[display="true"] { display: block; overflow-x: auto; overflow-y: hidden; padding: 3px 2px; margin: 12px 0 !important; }
+.article-body mjx-container { max-width: 100%; }
+.article-footer { display: flex; justify-content: space-between; border-top: 1px solid var(--line); padding-top: 23px; margin-top: 48px; font-size: 12px; }
+.article-footer a { color: var(--muted); text-decoration: none; }
+.mobile-menu, .close-contents { display: none; }
+.library-layout { padding-top: 30px; }
+.library-paper { min-height: 420px; padding-bottom: 44px; }
+.library-hero { margin-bottom: 32px; }
+.library-hero h1 { font-size: 42px; }
+.library-categories { padding-top: 13px; }
+.category-button { text-align: left; border: 0; border-left: 1px solid var(--line); background: none; padding: 9px 15px; color: var(--muted); font-size: 13px; display: flex; justify-content: space-between; width: 100%; }
+.category-button span { font: 10px/2 var(--mono); color: #a29b8c; }
+.category-button[aria-pressed="true"] { color: var(--accent); border-left-color: var(--accent); }
+.library-list-head { display: flex; justify-content: space-between; gap: 22px; align-items: center; border-bottom: 1px solid var(--line); padding-bottom: 12px; }
+.library-list-head h2 { margin: 0; font-size: 12px; font-weight: 500; letter-spacing: 1px; color: var(--muted); }
+.library-list-head input { border-bottom: 0; width: 160px; }
+.library-entry { display: grid; grid-template-columns: 28px minmax(0,1fr) 86px; gap: 17px; padding: 20px 0; border-bottom: 1px solid var(--line); }
+.entry-number { color: #a59b8b; font: 11px/2 var(--mono); padding-top: 6px; }
+.entry-title { font: 600 24px/1.5 var(--serif); margin: 0; }
+.entry-title a { color: var(--ink); text-decoration: none; }
+.entry-title a:hover { color: var(--accent); }
+.entry-subtitle { font-size: 13px; line-height: 1.7; color: var(--muted); margin: 6px 0 0; }
+.entry-date { color: #918b7f; font: 10px/2 var(--mono); padding-top: 7px; text-align: right; }
+.empty-message { color: var(--muted); font-size: 14px; padding: 25px 0; }
+@media(min-width:1450px) {
+  .layout, .topbar { max-width: 1300px; }
+  .layout { grid-template-columns: 224px minmax(0,1fr); gap: 32px; }
+  .paper { padding: 38px 56px; }
+  .hero h1 { font-size: 44px; }
+}
+@media(max-width:1100px) {
+  .layout { grid-template-columns: 200px minmax(0,1fr); padding: 22px 24px 44px; gap: 22px; }
+  .paper { padding: 30px 32px; }
+  .topbar { padding-right: 24px; padding-left: 24px; }
+  .hero h1 { font-size: 35px; }
+  .toc-row > a { font-size: 12px; }
+  .section-head h2 { font-size: 25px; }
+}
+@media(max-width:820px) {
+  .layout { display: block; padding: 20px 22px 44px; }
+  .paper { padding: 32px; }
+  .contents:not(.library-categories) { display: none; }
+  .toc-open .contents:not(.library-categories) { display: flex; position: fixed; inset: 0 auto 0 0; width: min(320px,85vw); max-height: 100dvh; z-index: 40; background: var(--paper); padding: 26px 20px; }
+  .toc-open { overflow: hidden; }
+  .contents-backdrop { position: fixed; inset: 0; z-index: 35; background: #25271f50; }
+  .close-contents { display: block; }
+  .mobile-menu { display: block; position: fixed; bottom: 20px; right: 20px; z-index: 30; border: 1px solid #c5bcaa; background: var(--paper); color: var(--accent); border-radius: 3px; padding: 9px 17px; font-size: 13px; box-shadow: 0 3px 16px #302a1812; }
+  .library-categories { position: static; flex-direction: row; gap: 18px; margin: 0 0 20px; padding: 0; }
+  .library-categories .contents-heading { display: none; }
+  .category-button { width: auto; border: 0; border-bottom: 1px solid transparent; padding: 3px 0; gap: 10px; }
+  .category-button[aria-pressed="true"] { border-bottom-color: var(--accent); }
+  .library-hero { margin-bottom: 28px; }
+}
+@media(max-width:520px) {
+  :root { --body-size: 16px; }
+  .topbar { padding: 17px 18px 15px; }
+  .toolbar { gap: 15px; }
+  .brand-separator { padding: 0 8px; }
+  .resume-button { display: none; }
+  .layout { padding: 14px 11px 35px; }
+  .paper { padding: 24px 22px; }
+  .hero h1 { font-size: 32px; }
+  .subtitle { font-size: 20px; }
+  .eyebrow { font-size: 10px; margin-bottom: 13px; }
+  .section-head { display: block; }
+  .section-number { display: block; margin-bottom: 6px; }
+  .section-head h2 { font-size: 24px; }
+  .chapter { margin-top: 24px; padding-top: 22px; }
+  .article-body h3 { font-size: 18px; }
+  pre { padding: 12px 14px; font-size: 11px; }
+  table { font-size: 12px; }
+  .article-body mjx-container { font-size: 95% !important; }
+  .library-entry { grid-template-columns: 20px minmax(0,1fr); gap: 11px; }
+  .entry-date { grid-column: 2; padding-top: 0; text-align: left; }
+  .entry-title { font-size: 22px; }
+  .library-list-head input { width: 125px; }
+  .library-categories { margin-left: 8px; }
+}
+@media(prefers-reduced-motion:reduce) { html { scroll-behavior: auto; } * { transition: none !important; } }
+@media print {
+  @page { size: A4; margin: 18mm; }
+  body { background: white; font-size: 11pt; line-height: 1.75; }
+  .topbar, .contents, .mobile-menu, .contents-backdrop, .article-footer, .skip-link { display: none !important; }
+  .layout { display: block; max-width: none; margin: 0; padding: 0; }
+  .paper { padding: 0; border: 0; box-shadow: none; background: white; }
+  .hero h1 { font-size: 29pt; }
+  .subtitle { font-size: 16pt; }
+  .section-head h2 { font-size: 18pt; }
+  .article-body h3 { font-size: 13pt; }
+  .chapter { margin-top: 26pt; padding-top: 20pt; }
+  pre { white-space: pre-wrap; overflow: visible; font-size: 8pt; }
+  p { orphans: 3; widows: 3; }
+  :is(h2,h3,h4) { break-after: avoid; }
+  tr, mjx-container, blockquote { break-inside: avoid; }
+  .table-wrap { overflow: visible; }
+  table, table.wide-table { min-width: 0; font-size: 8.5pt; }
+  td, th { min-width: 0; padding: 6pt; }
+}
+</style>
+</head>
+<body data-page="article" data-article="Addy Osmani/为什么我用 Cline 做 AI 工程.md">
+  <a class="skip-link" href="#article">跳到正文</a>
+  <header class="topbar">
+    <a class="brand" href="/blog/">中文阅读<span class="brand-separator">/</span><span class="brand-context">AI 编程与工程判断</span></a>
+    <div class="toolbar">
+      <button type="button" class="quiet-button resume-button" id="resume" hidden>继续阅读</button>
+      <div class="font-controls" aria-label="正文字号">
+        <button type="button" class="quiet-button" id="font-smaller" aria-label="缩小正文字号">A−</button>
+        <button type="button" class="quiet-button" id="font-larger" aria-label="增大正文字号">A＋</button>
+      </div>
+      <button type="button" class="quiet-button" id="print">打印</button>
+    </div>
+  </header>
+  <div class="layout">
+    <aside class="contents" id="contents" aria-label="文章目录">
+      <div class="contents-heading"><span>本篇目录</span><button class="quiet-button close-contents" type="button" aria-label="关闭目录">关闭</button></div>
+      <label class="toc-filter-label"><span class="sr-only">筛选章节</span><input id="toc-filter" type="search" placeholder="筛选章节" autocomplete="off"></label>
+      <nav class="toc-scroll" aria-label="章节"><div class="toc-group"><ul class="toc-list"><li class="toc-chapter" data-section="核心理念人工智能作为系统工具"><div class="toc-row"><a href="#核心理念人工智能作为系统工具" title="核心理念：人工智能作为系统工具"><span class="toc-number">·</span><span>核心理念</span></a></div></li><li class="toc-chapter" data-section="重要的关键能力"><div class="toc-row"><a href="#重要的关键能力" title="重要的关键能力"><span class="toc-number">·</span><span>重要的关键能力</span></a><button class="toc-toggle" type="button" aria-label="展开 重要的关键能力" aria-controls="toc-重要的关键能力" aria-expanded="false">›</button></div><ul class="toc-children" id="toc-重要的关键能力" hidden><li><a href="#灵活的上下文管理">灵活的上下文管理</a></li><li><a href="#模式灵活性和战略切换">模式灵活性和战略切换</a></li><li><a href="#检查点git-之外的版本控制">检查点：git 之外的版本控制</a></li><li><a href="#计算机使用运行时意识">计算机使用：运行时意识</a></li><li><a href="#计划行动模式在最重要的时候进行控制">计划/行动模式：在最重要的时候进行控制</a></li><li><a href="#模型上下文协议mcp实践中的可扩展性">模型上下文协议（MCP）：实践中的可扩展性</a></li><li><a href="#fork-生态系统roocode">Fork 生态系统：RooCode</a></li></ul></li><li class="toc-chapter" data-section="与当前工具的比较"><div class="toc-row"><a href="#与当前工具的比较" title="与当前工具的比较"><span class="toc-number">·</span><span>与当前工具的比较</span></a><button class="toc-toggle" type="button" aria-label="展开 与当前工具的比较" aria-controls="toc-与当前工具的比较" aria-expanded="false">›</button></div><ul class="toc-children" id="toc-与当前工具的比较" hidden><li><a href="#光标">光标</a></li><li><a href="#风帆">风帆</a></li><li><a href="#github-copilot">GitHub Copilot</a></li><li><a href="#艾德尔">艾德尔</a></li><li><a href="#继续">继续</a></li><li><a href="#为什么克莱恩脱颖而出">为什么克莱恩脱颖而出</a></li></ul></li><li class="toc-chapter" data-section="结论为什么-cline-对于严肃的工程有意义"><div class="toc-row"><a href="#结论为什么-cline-对于严肃的工程有意义" title="结论：为什么 Cline 对于严肃的工程有意义"><span class="toc-number">·</span><span>结论</span></a></div></li></ul></div></nav>
+      <div class="reading-state"><span id="reading-label">开篇</span><div class="reading-track"><span id="reading-bar"></span></div></div>
+    </aside>
+    <main class="paper" id="article">
+      <header class="hero" id="top">
+        <p class="eyebrow">AI 编程与工程判断<span> / </span>2025.01.30</p>
+        <h1>为什么我用 Cline 做 AI 工程</h1>
+        <p class="subtitle">评估景观后的评估</p>
+        <p class="article-byline">Addy Osmani · 2025-01-30 · 机器辅助中文译文。<a href="https://addyo.substack.com/p/why-i-use-cline-for-ai-engineering" target="_blank" rel="noopener noreferrer">原文</a></p>
+
+      </header>
+      <div class="article-body"><blockquote>
+<p><strong>导读</strong>　通过 Cline 的界面和具体工作过程理解上下文、模型选择及计划与执行之间的切换。</p>
+</blockquote>
+<p>做复杂系统这些年，我听过不少工具许诺要彻底改变开发方式，所以碰到这种说法，一般都愿意先用一阵子再下判断。Cursor、Windsurf、GitHub Copilot 等主要工具我都认真试过。真在工程项目里用下来，我格外看重 <a href="https://github.com/cline/cline" target="_blank" rel="noopener noreferrer">Cline</a> 这个免费的 VS Code 扩展。下面讲它好在哪里，也讲选择它要付出的代价。本文更新于 2025 年 7 月 21 日。 <a href="https://cline.bot/" target="_blank" rel="noopener noreferrer">〔1〕</a></p>
+<section class="chapter" data-section="核心理念人工智能作为系统工具"><div class="section-head"><h2 id="核心理念人工智能作为系统工具">核心理念：人工智能作为系统工具</h2>
+</div>
+<p>Cline 处理人工智能辅助的方式与市场上大多数工具不同。它不是仅仅关注代码生成或完成，而是作为一个系统级工具运行，可以与整个开发环境交互。在处理复杂的调试场景、大规模重构或集成测试时，这变得特别有价值。</p>
+</section>
+<section class="chapter" data-section="重要的关键能力"><div class="section-head"><h2 id="重要的关键能力">重要的关键能力</h2>
+</div>
+<h3 id="灵活的上下文管理">灵活的上下文管理</h3>
+<p>Cline 最强大的功能之一是它能够有效地整合不同类型的上下文。系统提供了几种添加上下文的方法：</p>
+<p>@file：通过智能解析直接包含文件内容</p>
+<p>@folder：通过智能过滤批量导入目录内容</p>
+<p>@url：文档的自动获取和转成 Markdown</p>
+<p>@problems：工作区诊断信息的集成</p>
+<p>在处理大型代码库或复杂的调试场景时，这种灵活性变得特别有价值。你可以有选择地包含相关文件和文档，而不是用不必要的信息淹没上下文窗口。系统的智能解析可确保所包含内容的格式适合所选模型。</p>
+<p><img loading="lazy" decoding="async" src="/blog/media/aa2b137e93e53faf4d.webp" alt="Cline 界面可以显式加入有关文件，让这轮请求获得所需上下文。"></p>
+<p><em>Cline 界面可以显式加入有关文件，让这轮请求获得所需上下文。</em></p>
+<p>这些功能非常适合上下文工程，为所选模型提供成功完成任务所需的所有信息和工具 <a href="https://addyo.substack.com/p/context-engineering-bringing-engineering" target="_blank" rel="noopener noreferrer">〔2〕</a></p>
+<h3 id="模式灵活性和战略切换">模式灵活性和战略切换</h3>
+<p>与锁定特定提供商的工具不同，Cline 的模型灵活性支持复杂的工作流程，利用不同人工智能模型的优势。它支持全系列模型，包括来自 Anthropic、OpenAI、Google Gemini、DeepSeek 的模型以及通过 LM Studio/Ollama 的本地模型：</p>
+<p><img loading="lazy" decoding="async" src="/blog/media/c463033471533c0ca2.webp" alt="同一个界面可以选择不同模型提供商。"></p>
+<p><em>同一个界面可以选择不同模型提供商。</em></p>
+<p>对于本地/离线模型用户来说，Cline 与 LM Studio 的集成带来了重要的升级。 Cline 删除了 LM Studio API 调用的硬编码温度设置，允许用户自定义本地模型的生成温度（实现确定性较低或更具创造性的输出）。它还在响应中添加了对 LM Studio 推理内容的支持 - 这意味着如果本地模型提供了思想链或推理跟踪，Cline 可以捕获并利用它​​。此增强功能为用户在通过 LM Studio 使用本地模型时提供了更大的灵活性和洞察力。</p>
+<p>我还非常赞赏克莱恩在会议期间积极主动地核算成本。在模型提供者之间切换时，这一点最为显著：</p>
+<p><img loading="lazy" decoding="async" src="/blog/media/004b332faefebd56aa.webp" alt="Cline 在编辑器中的任务面板"></p>
+<p>Cline 还添加了上下文大小的实时视觉指示。此进度条会在你即将达到限制时向你显示，对于在模型约束内管理工作非常有用：</p>
+<p>虽然拥有多个可用模型很有用，但真正的力量来自于战略性地组合它们。新兴的 DeepSeek-R1 + Claude 3.5 Sonnet 工作流程完美地证明了这一点。</p>
+<p>在最近的更新中，Cline 改进了上下文窗口的可视化，以便你知道它何时填满。当你使用 Cline 时，上下文窗口会被填满（包含你的提示、Cline 的响应、文件内容、工具输出）。</p>
+<p><img loading="lazy" decoding="async" src="/blog/media/89d0cb9d9b649bcc39.webp" alt="上下文窗口占用示意图提醒读者留意容量和有效信息的比例。"></p>
+<p><em>上下文窗口占用示意图提醒读者留意容量和有效信息的比例。</em></p>
+<p>模型可能很难在很长的上下文中保持焦点。 Cline 甚至使用内置的上下文感知来自动触发 new_task 工具，以保持最佳性能。 <a href="https://x.com/cline/status/1922054519736934648/photo/1" target="_blank" rel="noopener noreferrer">〔3〕</a></p>
+<h4 id="deepseek-r1-sonnet-混合方法">DeepSeek-R1 + Sonnet 混合方法</h4>
+<p>最近的基准测试和用户体验表明，将用于规划的 DeepSeek-R1 与用于实施的 Claude 3.5 Sonnet 相结合，可以降低高达 97% 的成本，同时提高总体输出质量。</p>
+<p>这就是为什么这种组合如此有效的原因：</p>
+<p>DeepSeek-R1 for Planning（0.55 美元/M token）或 Gemini 等模型</p>
+<p>擅长逻辑推理和架构分析</p>
+<p>允许定制的开源模型</p>
+<p>成本显著降低（输入 token 比 Sonnet 便宜 5.45 倍，输出 token 便宜 6.85 倍）</p>
+<p>对以下情况特别有效：</p>
+<p>了解复杂的代码库</p>
+<p>创建序列图</p>
+<p>映射依赖关系</p>
+<p>识别潜在的边缘情况</p>
+<p>生成架构文档</p>
+<p>Claude 3.5 实施十四行诗（“法案”）</p>
+<p>卓越的运行时调试和代码生成能力</p>
+<p>出色的浏览器自动化功能</p>
+<p>迭代开发的快速响应时间</p>
+<p>对以下情况特别有效：</p>
+<p>编写和完善代码</p>
+<p>测试实施</p>
+<p>调试运行时问题</p>
+<p>基于浏览器的测试</p>
+<p>系统交互</p>
+<p>这种方法的成本效率是惊人的。对于规划繁重的任务，使用 DeepSeek-R1 而不是高级模型可以将成本降低一个数量级，同时保持甚至提高输出质量。工程师报告称，现在可以依靠 DeepSeek-R1 来完成大约 70% 以前需要更昂贵模型的任务。</p>
+<p>如前所述，你还可以使用 Gemini（例如 2.0 Flash Thinking）通过 Cline 及其新的 1M token 上下文窗口进行规划。这是一个实际的例子：</p>
+<p>Cline 在模型之间无缝切换的能力使这种混合方法变得实用。通过 v3.2.6 更新，系统甚至会记住每种模式的首选模型，从而轻松地为不同类型的任务保持最佳模型选择。你不必纠结于单一模型的权衡 - 你可以根据手头的具体任务来优化成本、功能或速度。</p>
+<h3 id="检查点git-之外的版本控制">检查点：git 之外的版本控制</h3>
+<p>Cline 的检查点系统在每次 AI 操作后自动捕获工作空间状态。</p>
+<p>与传统版本控制不同：</p>
+<p>每个检查点都包含完整的环境状态</p>
+<p>可以对更改进行细粒度比较和回滚</p>
+<p>浏览器会话和终端状态被保留</p>
+<p>在以下情况下，这变得特别有价值：</p>
+<p>同时探索多种解决方案</p>
+<p>调试复杂的运行时问题</p>
+<p>跨多个文件重构</p>
+<p>测试不同的依赖配置</p>
+<p>该系统独立于常规 git 工作流程运行，从而无需通过实验性更改污染提交历史记录。</p>
+<h3 id="计算机使用运行时意识">计算机使用：运行时意识</h3>
+<p>也许 Cline 最显著的特点是它与正在运行的系统交互的能力。利用Claude的计算机使用能力，它可以：</p>
+<p>启动浏览器并与浏览器交互（甚至验证交互是否有效！）</p>
+<p>执行并监控终端命令</p>
+<p>捕获并分析运行时行为</p>
+<p>实时响应系统输出</p>
+<p><img loading="lazy" decoding="async" src="/blog/media/c0379ebc0067e59b11.webp" alt="Cline 的编辑器界面与预览窗口"></p>
+<p>上面，Cline 能够连接并启动 Chrome，以验证一组更改是否正确呈现。它注意到存在 Next.js 错误，并且可以主动解决此问题，而无需我来回复制/粘贴问题。这是一个游戏规则的改变者。</p>
+<p>这弥合了静态代码分析和运行时行为之间的关键差距——这在处理复杂的 Web 应用程序或分布式系统时特别有价值。</p>
+<p>如上面的演示所示，计算机的使用使 Cline 在运行时调试、端到端测试和一般 Web 使用方面拥有更多自主权。</p>
+<h3 id="计划行动模式在最重要的时候进行控制">计划/行动模式：在最重要的时候进行控制</h3>
+<p>计划/行动切换从根本上改变了你与人工智能辅助交互的方式：</p>
+<p>计划模式：在执行之前设计和审查解决方案，并持续选择模型</p>
+<p>Act模式：直接执行简单的任务，保持自己的模型偏好</p>
+<p>这种分离为关键变更提供了必要的控制，同时保持了日常任务的效率。当需求在实施过程中发生变化时，在任务中切换模式的能力尤其有价值。</p>
+<h4 id="全局计划行动模式设置更新">全局计划/行动模式设置更新</h4>
+<p>克莱恩的计划/行动模式（其标志性功能之一）的生活质量得到了提升。以前，人们可能需要在每次会话中重新选择“计划”与“行动”的首选模型；现在，Cline 在全球范围内存储计划/行动模型偏好。在实践中，如果你更喜欢 DeepSeek 或 Gemini 等进行规划并采用不同的执行模型，Cline 会持久地记住这些选择。</p>
+<p><img loading="lazy" decoding="async" src="/blog/media/77d497977e5d7e68af.webp" alt="Plan 与 Act 对应先讨论方案和实际执行两种工作模式。"></p>
+<p><em>Plan 与 Act 对应先讨论方案和实际执行两种工作模式。</em></p>
+<p>这可确保跨项目的工作流程保持一致，而无需每次都手动切换设置。对于普通用户和 Cursor 移民来说，这使得 Cline 的计划/行动系统更加无缝——以更少的摩擦连接战略规划和直接执行。</p>
+<h3 id="模型上下文协议mcp实践中的可扩展性">模型上下文协议（MCP）：实践中的可扩展性</h3>
+<p>模型上下文协议从根本上改变了人工智能辅助的可能性。你可以通过自定义工具扩展 Cline 的功能，而不是局限于预定义的集成。一些实际应用：</p>
+<p>与内部监控系统集成</p>
+<p>自定义安全扫描工作流程</p>
+<p>自动生成文档</p>
+<p>遗留系统现代化管道</p>
+<p>该协议的简单性（基于 JSON 的 API）使其易于访问，同时保持足够强大的功能来进行复杂的集成，而不需要专门的提示或角色。这种可扩展性在企业环境中特别有价值，在企业环境中，自定义工具是常态而不是例外。</p>
+<p>Cline 的最新版本添加了 <a href="https://x.com/cline/status/1892358732161384605" target="_blank" rel="noopener noreferrer">MCP Marketplace</a>。这就像 Cline 的 App Store，支持一键安装、自动配置，无需更复杂的设置。</p>
+<p>下面是 Cline 使用 MCP 创建和添加工具的示例，例如“添加一个提取最新 npm 文档的工具”。它处理从创建 MCP 服务器到安装的所有事务，为将来的任务做好准备。</p>
+<h3 id="fork-生态系统roocode">Fork 生态系统：RooCode</h3>
+<p>虽然 Cline 启发了 RooCode（以前称为 RooCline）和 Blackbox 等多个分支，但每个分支在人工智能辅助开发方法上都采取了不同的方向。 RooCode 强调基于角色的提示和专门的工作流程，而 Cline 则保持其成为有能力的多面手的愿景，无需明确的角色选择即可处理任何任务。这一理念体现在计划/行动模式等功能中，该模式简化了常见的交互模式，而不需要用户管理复杂的提示策略。</p>
+<p>不同的方法凸显了人工智能工具设计中的一个有趣的张力：虽然专门的模式看起来很有吸引力，但它们通常会增加用户体验的复杂性。 Cline 的方法侧重于减少即时疲劳并使交互更加自然，即将推出的功能旨在进一步简化开发人员向人工智能助手传达其意图的方式。</p>
+<p>Cline 的快速发展意味着今天的限制明天可能会得到解决。最近的更新建议重点关注：</p>
+<p>改进的性能优化</p>
+<p>与现有开发工作流程更好地集成</p>
+<p>更复杂的运行时分析功能</p>
+</section>
+<section class="chapter" data-section="与当前工具的比较"><div class="section-head"><h2 id="与当前工具的比较">与当前工具的比较</h2>
+</div>
+<p>AI 编程助手领域正在迅速发展，每种工具都提供独特的优势和权衡。以下是 Cline 与该领域其他主要参与者的比较：</p>
+<h3 id="光标">光标</h3>
+<p>（完成 2K 次免费，否则每月 20 美元）</p>
+<p>优势：</p>
+<p>基于 Visual Studio Code 构建以提高熟悉度</p>
+<p>稳定且全面的功能集</p>
+<p>通过 Composer 进行有效的多文件操作</p>
+<p>强大的团队环境支持</p>
+<p>限制：</p>
+<p>最近的性能问题和错误</p>
+<p>系统级集成较少</p>
+<p>有限的运行时调试</p>
+<h3 id="风帆">风帆</h3>
+<p>（50 次高级提示免费，否则每月 15 美元）</p>
+<p>优势：</p>
+<p>适用于中型到大型代码库的卓越上下文感知</p>
+<p>干净、优美的用户界面</p>
+<p>具有成本效益的定价模型</p>
+<p>强大的项目背景理解</p>
+<p>限制：</p>
+<p>与竞争对手相比，功能较少</p>
+<p>没有浏览器自动化</p>
+<p>令人困惑的“模型流程动作学分”系统</p>
+<h3 id="github-copilot">GitHub Copilot</h3>
+<p>（Copilot Pro 每位用户每月 10 美元）</p>
+<p>优势：</p>
+<p>付费级别无限制使用</p>
+<p>无缝 VS Code 集成</p>
+<p>强大的内嵌建议</p>
+<p>原生 GitHub 生态系统集成</p>
+<p>限制：</p>
+<p>基本的多文件编辑功能</p>
+<p>受限于编辑器环境</p>
+<p>复杂任务的性能较慢</p>
+<p>无系统级操作</p>
+<p>基本模型支持</p>
+<h3 id="艾德尔">艾德尔</h3>
+<p>优势：</p>
+<p>优秀的基于终端的工作流程</p>
+<p>强大的 CLI 集成</p>
+<p>开源灵活性</p>
+<p>直接解决任务的方法</p>
+<p>限制：</p>
+<p>IDE 集成有限</p>
+<p>基本运行时功能</p>
+<p>针对 GUI 开发人员的更陡峭的学习曲线</p>
+<h3 id="继续">继续</h3>
+<p>优势：</p>
+<p>强大的情境意识</p>
+<p>良好的版本控制集成</p>
+<p>简洁的界面设计</p>
+<p>重点功能集</p>
+<p>限制：</p>
+<p>受限于编辑器环境</p>
+<p>无系统级操作</p>
+<p>基本模型支持</p>
+<p>复杂工作流程灵活性较差</p>
+<h3 id="为什么克莱恩脱颖而出">为什么克莱恩脱颖而出</h3>
+<p>Cline 的与众不同之处在于它的组合：</p>
+<p>模型灵活性：战略性地利用不同模型的能力（例如 DeepSeek-R1 + Sonnet 工作流程）可以将成本降低高达 97%，同时提高输出质量。我一直在有效地利用这一点。</p>
+<p>系统集成。接入浏览器、终端和开发工具后，助手可以从头到尾操作一个真实流程。</p>
+<p>控制和可见性：具有明确批准和检查点的人机交互方法为关键系统提供了必要的监督。</p>
+<p>可扩展性。MCP 允许接入自定义工具和工作流，以适应不同项目。</p>
+<p>这些能力也有成本。例如按 token 计费时，选哪个模型会显著影响支出。</p>
+<p>最终要看你需要什么。</p>
+<p>关注成本的团队可以比较 Cursor 和 Windsurf。当时它们的功能覆盖略窄；Cline 也可以通过 OpenRouter、本地模型或 RooCline 等分支降低成本。</p>
+<p>工作主要围绕 GitHub 展开时，GitHub Copilot 的集成比较顺手。</p>
+<p>喜欢终端的人可以看看 Aider，它专注于终端里的协作体验。</p>
+<p>希望灵活控制多个环节时，Cline 能组织较复杂的工作流程。</p>
+<p>Cline 的方法特别适合处理复杂系统的团队，在这些系统中，控制、灵活性和系统级集成比即时便利性更重要。</p>
+</section>
+<section class="chapter" data-section="结论为什么-cline-对于严肃的工程有意义"><div class="section-head"><h2 id="结论为什么-cline-对于严肃的工程有意义">结论：为什么 Cline 对于严肃的工程有意义</h2>
+</div>
+<p>对构建复杂系统的团队来说，Cline 的做法与已有工程实践有几个契合点。</p>
+<p>它能配合原有工作流。</p>
+<p>在重要的环节，人能看到发生了什么，也能介入。</p>
+<p>需求变化后，还可以扩展和定制。</p>
+<p>它将人工智能视为一种工具，而不是一种神奇的解决方案</p>
+<p>对于严肃的开发工作来说，以额外的复杂性换取更强的控制和能力是有意义的。虽然更简单的工具可能足以完成基本任务，但 Cline 的系统级方法为复杂的工程挑战提供了独特的价值。</p>
+<p>Cline 是否适合你的团队取决于你的具体需求和限制。</p>
+<p>然而，如果你正在构建复杂的系统并需要尊重工程原理的人工智能帮助，那么 Cline 值得认真考虑。</p>
+<p><em>我和 Cline 的关系只是用户与工具。文中的判断来自我在生产环境中的使用经历。</em></p>
+<p><img loading="lazy" decoding="async" src="/blog/media/0eda5694086a78d389.webp" alt="《为什么我用 Cline 做 AI 工程》封面"></p>
+<p><a href="/blog/addy-osmani/">回到 Addy Osmani 中文阅读目录</a></p>
+</section></div>
+      <footer class="article-footer"><a href="/blog/">← 博客目录</a><a href="#top">回到开头 ↑</a></footer>
+    </main>
+  </div>
+  <button type="button" class="mobile-menu" aria-controls="contents" aria-expanded="false">目录</button>
+  <div class="contents-backdrop" hidden></div>
+  <script>(() => {
+  const $ = (selector) => document.querySelector(selector);
+  const read = (key) => { try { return JSON.parse(localStorage.getItem(key)); } catch { return null; } };
+  const save = (key, value) => { try { localStorage.setItem(key, JSON.stringify(value)); } catch {} };
+
+  const chapters = [...document.querySelectorAll('.toc-chapter')];
+  const links = new Map([...document.querySelectorAll('.toc-scroll a')].map(a => [decodeURIComponent(a.hash.slice(1)), a]));
+  const headings = [...document.querySelectorAll('.article-body h2[id], .article-body h3[id]')];
+  const scroller = $('.toc-scroll');
+  const filterInput = $('#toc-filter');
+  let positions = [], activeId = '', activeChapter = '', ticking = false;
+  let fontSize = Number(read('ai-learning-font-size')) || (innerWidth < 520 ? 16 : 17);
+  const progressKey = 'ai-learning-position:' + document.body.dataset.article;
+  const savedPosition = read(progressKey);
+
+  function expand(chapter, open) {
+    const children = chapter.querySelector('.toc-children');
+    if (!children) return;
+    children.hidden = !open;
+    chapter.querySelector('.toc-toggle').setAttribute('aria-expanded', String(open));
+  }
+  function closeMenu() {
+    document.body.classList.remove('toc-open');
+    $('.mobile-menu').setAttribute('aria-expanded', 'false');
+    $('.contents-backdrop').hidden = true;
+  }
+  $('.mobile-menu').addEventListener('click', () => {
+    document.body.classList.add('toc-open');
+    $('.mobile-menu').setAttribute('aria-expanded', 'true');
+    $('.contents-backdrop').hidden = false;
+    filterInput.focus();
+  });
+  $('.close-contents').addEventListener('click', closeMenu);
+  $('.contents-backdrop').addEventListener('click', closeMenu);
+  addEventListener('keydown', event => { if (event.key === 'Escape') closeMenu(); });
+  for (const chapter of chapters) {
+    chapter.querySelector('.toc-toggle')?.addEventListener('click', () => {
+      expand(chapter, chapter.querySelector('.toc-children').hidden);
+    });
+  }
+  scroller.addEventListener('click', event => {
+    if (event.target.closest('a')) closeMenu();
+  });
+
+  function measure() {
+    positions = headings.map(h => ({ id: h.id, y: h.getBoundingClientRect().top + scrollY, chapter: h.closest('.chapter')?.dataset.section }));
+    update();
+  }
+  function ensureVisible(link) {
+    if (!link || innerWidth <= 820) return;
+    const box = link.getBoundingClientRect(), frame = scroller.getBoundingClientRect();
+    if (box.top < frame.top + 8) scroller.scrollTop -= frame.top + 8 - box.top;
+    else if (box.bottom > frame.bottom - 12) scroller.scrollTop += box.bottom - frame.bottom + 12;
+  }
+  function update() {
+    ticking = false;
+    if (innerWidth > 820) {
+      const top = $('#contents').getBoundingClientRect().top;
+      $('#contents').style.maxHeight = Math.max(240, innerHeight - Math.max(26, top) - 24) + 'px';
+    } else {
+      $('#contents').style.removeProperty('max-height');
+    }
+    if (!positions.length) return;
+    let lo = 0, hi = positions.length - 1;
+    while (lo < hi) {
+      const mid = Math.ceil((lo + hi) / 2);
+      if (positions[mid].y <= scrollY + 100) lo = mid; else hi = mid - 1;
+    }
+    const current = positions[lo];
+    if (current.id !== activeId) {
+      links.get(activeId)?.removeAttribute('aria-current');
+      activeId = current.id;
+      links.get(activeId)?.setAttribute('aria-current', 'location');
+    }
+    if (current.chapter !== activeChapter && !filterInput.value) {
+      activeChapter = current.chapter;
+      for (const chapter of chapters) {
+        const isCurrent = chapter.dataset.section === activeChapter;
+        chapter.classList.toggle('is-current', isCurrent);
+        expand(chapter, isCurrent);
+      }
+      ensureVisible(links.get(activeId));
+    }
+    const progress = Math.min(100, Math.round(100 * scrollY / Math.max(1, document.documentElement.scrollHeight - innerHeight)));
+    $('#reading-label').textContent = progress < 1 ? '开篇' : `已读 ${progress}%`;
+    $('#reading-bar').style.width = progress + '%';
+  }
+  filterInput.addEventListener('input', () => {
+    const query = filterInput.value.trim().toLocaleLowerCase();
+    for (const chapter of chapters) {
+      const main = chapter.querySelector('.toc-row a');
+      const mainMatch = main.textContent.toLocaleLowerCase().includes(query);
+      let anyChild = false;
+      for (const child of chapter.querySelectorAll('.toc-children li')) {
+        const match = !query || mainMatch || child.textContent.toLocaleLowerCase().includes(query);
+        child.hidden = !match;
+        anyChild ||= match;
+      }
+      chapter.hidden = !!query && !mainMatch && !anyChild;
+      expand(chapter, !!query || chapter.dataset.section === activeChapter);
+    }
+    for (const group of document.querySelectorAll('.toc-group')) {
+      group.hidden = ![...group.querySelectorAll('.toc-chapter')].some(c => !c.hidden);
+    }
+  });
+
+  function setFont() {
+    fontSize = Math.max(15, Math.min(22, fontSize));
+    document.documentElement.style.setProperty('--body-size', fontSize + 'px');
+    $('#font-smaller').disabled = fontSize === 15;
+    $('#font-larger').disabled = fontSize === 22;
+    save('ai-learning-font-size', fontSize);
+    measure();
+  }
+  $('#font-smaller').addEventListener('click', () => { fontSize--; setFont(); });
+  $('#font-larger').addEventListener('click', () => { fontSize++; setFont(); });
+  setFont();
+  if (savedPosition?.id && savedPosition.progress > 1 && savedPosition.progress < 99 && document.getElementById(savedPosition.id)) {
+    $('#resume').hidden = false;
+    $('#resume').addEventListener('click', () => {
+      location.hash = savedPosition.id;
+      $('#resume').hidden = true;
+    });
+  }
+  function savePosition() {
+    if (!activeId) return;
+    save(progressKey, { id: activeId, progress: Math.round(100 * scrollY / Math.max(1, document.documentElement.scrollHeight - innerHeight)) });
+  }
+  addEventListener('scroll', () => { if (!ticking) { ticking = true; requestAnimationFrame(update); } }, { passive: true });
+  addEventListener('resize', measure);
+  addEventListener('load', measure);
+  addEventListener('pagehide', savePosition);
+  document.addEventListener('visibilitychange', () => { if (document.hidden) savePosition(); });
+  let saveTimer;
+  addEventListener('scroll', () => { clearTimeout(saveTimer); saveTimer = setTimeout(savePosition, 350); }, { passive: true });
+  for (const image of document.images) image.addEventListener('load', measure);
+  for (const details of document.querySelectorAll('details')) details.addEventListener('toggle', measure);
+  $('#print').addEventListener('click', () => window.print());
+  let printDetails = [];
+  addEventListener('beforeprint', () => { printDetails = [...document.querySelectorAll('details:not([open])')]; printDetails.forEach(d => { d.open = true; }); });
+  addEventListener('afterprint', () => { printDetails.forEach(d => { d.open = false; }); measure(); });
+})();
+</script>
+</body>
+</html>

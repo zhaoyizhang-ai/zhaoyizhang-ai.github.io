@@ -1,0 +1,489 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <meta name="color-scheme" content="light">
+  <meta name="generator" content="AI 学习 · 本地阅读模板">
+  <link rel="icon" href="data:,">
+  <title>在 Google 工作十二年的 10 条经验 · AI 学习</title>
+  <style>:root {
+  --bg: #ede9e1;
+  --paper: #fcfaf5;
+  --ink: #292a28;
+  --muted: #74756e;
+  --line: #dedbd1;
+  --accent: #923c2b;
+  --link: #316886;
+  --code: #f1eee6;
+  --body-size: 17px;
+  --body: system-ui, -apple-system, "PingFang SC", "Microsoft YaHei", sans-serif;
+  --serif: "Songti SC", "STSong", Georgia, serif;
+  --mono: "SFMono-Regular", Consolas, "Liberation Mono", monospace;
+}
+* { box-sizing: border-box; }
+html { scroll-behavior: smooth; scroll-padding-top: 32px; }
+body { margin: 0; background: var(--bg); color: var(--ink); font: var(--body-size)/1.75 var(--body); -webkit-font-smoothing: antialiased; }
+a { color: var(--link); text-underline-offset: 4px; }
+a:hover { color: var(--accent); }
+button, input { font: inherit; }
+button { cursor: pointer; }
+button, a, input, summary { -webkit-tap-highlight-color: transparent; }
+:focus-visible { outline: 2px solid #8da7af; outline-offset: 4px; }
+::selection { background: #e2dfcb; }
+[hidden] { display: none !important; }
+.sr-only { position: absolute; width: 1px; height: 1px; padding: 0; overflow: hidden; clip: rect(0,0,0,0); white-space: nowrap; }
+.skip-link { position: fixed; top: -100px; left: 20px; z-index: 20; background: var(--paper); padding: 10px; }
+.skip-link:focus { top: 10px; }
+.topbar { max-width: 1280px; margin: auto; padding: 17px 32px 15px; display: flex; align-items: center; justify-content: space-between; gap: 20px; border-bottom: 1px solid #d8d4ca; font-size: 12px; }
+.brand { color: var(--ink); font-weight: 650; letter-spacing: 1px; text-decoration: none; }
+.brand-separator { color: #bab6aa; padding: 0 16px; font-weight: 400; }
+.brand-context, .library-count { color: var(--muted); font-weight: 400; letter-spacing: .5px; }
+.toolbar { display: flex; align-items: center; gap: 24px; }
+.font-controls { display: flex; gap: 13px; }
+.quiet-button { padding: 3px 0; border: 0; background: none; color: var(--muted); font-size: 12px; }
+.quiet-button:hover { color: var(--accent); }
+.layout { display: grid; grid-template-columns: 220px minmax(0,1fr); gap: 28px; max-width: 1280px; margin: auto; padding: 26px 32px 56px; align-items: start; }
+.contents { position: sticky; top: 26px; min-width: 0; max-height: calc(100dvh - 52px); display: flex; flex-direction: column; padding: 8px 0; }
+.contents-heading { font-size: 11px; color: var(--accent); letter-spacing: 2px; display: flex; justify-content: space-between; margin: 0 0 10px; }
+.toc-filter-label { margin: 0 12px 10px 0; }
+input[type="search"] { appearance: none; min-width: 0; border: 0; border-bottom: 1px solid var(--line); background: transparent; color: var(--ink); padding: 6px 0; border-radius: 0; font-size: 12px; }
+input::placeholder { color: #94938a; }
+#toc-filter { width: 100%; }
+.toc-scroll { overflow: auto; min-height: 0; padding: 0 9px 12px 0; scrollbar-width: thin; scrollbar-color: #cbc7ba transparent; overscroll-behavior: contain; }
+.toc-group-label { font-size: 10px; letter-spacing: 1px; color: #878276; margin: 16px 0 6px 11px; }
+.toc-group-label:first-child { margin-top: 0; }
+.toc-list, .toc-children { list-style: none; padding: 0; margin: 0; }
+.toc-row { display: flex; align-items: center; border-left: 1px solid var(--line); }
+.toc-row > a { min-width: 0; flex: 1; display: grid; grid-template-columns: 23px 1fr; gap: 5px; color: var(--muted); text-decoration: none; padding: 5px 0 5px 10px; font-size: 13px; line-height: 1.55; }
+.toc-number { font: 10px/2 var(--mono); color: #a49e90; padding-top: 1px; }
+.toc-row:hover > a, .toc-chapter.is-current > .toc-row > a { color: var(--accent); }
+.toc-chapter.is-current > .toc-row { border-left: 2px solid var(--accent); background: #8f493a05; }
+.toc-chapter.is-current .toc-number { color: var(--accent); }
+.toc-toggle { flex: none; width: 23px; height: 25px; border: none; background: transparent; color: #aaa394; font: 14px/1 var(--body); padding: 0; }
+.toc-toggle[aria-expanded="true"] { transform: rotate(90deg); }
+.toc-children { padding: 2px 0 6px 38px; }
+.toc-children a { display: block; color: var(--muted); padding: 4px 0 4px 8px; border-left: 1px solid #dedbd1; text-decoration: none; font-size: 12px; line-height: 1.5; }
+.toc-children a:hover, .toc-children a[aria-current] { color: var(--accent); border-left-color: var(--accent); }
+.reading-state { padding: 13px 13px 0 10px; color: #999587; font: 10px/1.7 var(--body); }
+.reading-track { height: 1px; background: #dcd7cc; margin-top: 6px; }
+#reading-bar { display: block; height: 1px; width: 0; background: var(--accent); transition: width .12s; }
+.paper { min-width: 0; padding: 36px 50px; background: var(--paper); border: 1px solid #e0dcd2; box-shadow: 0 8px 35px #37332905; }
+.hero { margin-bottom: 26px; }
+.eyebrow { margin: 0 0 13px; color: var(--accent); font-size: 11px; letter-spacing: 1.5px; font-weight: 650; }
+.eyebrow span { color: #b9ab9d; padding: 0 6px; }
+.hero h1 { font: 600 42px/1.32 var(--serif); letter-spacing: -1px; margin: 0; text-wrap: balance; }
+.subtitle { font: 22px/1.6 var(--serif); color: var(--muted); margin: 10px 0 0; }
+.article-byline { margin: 12px 0 0; color: var(--muted); font-size: 13px; }
+.article-body > blockquote:first-child { margin: 0 0 24px; padding: 2px 0 2px 16px; border-left: 3px solid #aaa493; color: #595950; }
+.article-body > blockquote:first-child strong { font-size: .9em; }
+.source-note { margin-top: 15px; font-size: 12px; color: var(--muted); }
+.source-note summary { width: fit-content; cursor: pointer; color: #93877b; }
+.source-note blockquote { margin: 12px 0 0; padding: 2px 0 2px 15px; border-left: 1px solid var(--line); font-size: 13px; }
+.source-note p { margin: 5px 0; }
+.chapter { padding-top: 24px; border-top: 1px solid var(--line); margin-top: 28px; }
+.chapter:first-child { margin-top: 0; }
+.section-head { display: flex; gap: 12px; align-items: baseline; margin-bottom: 12px; }
+.section-number { flex: none; color: var(--accent); font: 500 14px/1.3 var(--mono); white-space: nowrap; }
+.section-head h2 { min-width: 0; font: 600 27px/1.5 var(--serif); letter-spacing: -.4px; margin: 0; text-wrap: pretty; }
+.article-body h3 { font-size: 19px; font-weight: 650; line-height: 1.6; margin: 24px 0 9px; }
+.section-head + h3 { margin-top: 14px; }
+.article-body h4 { font-size: 17px; font-weight: 650; line-height: 1.65; margin: 20px 0 8px; }
+.article-body h5 { font-size: 15px; line-height: 1.65; margin: 18px 0 8px; }
+:is(h1,h2,h3,h4,h5,h6) { scroll-margin-top: 32px; }
+.article-body p { margin: 10px 0; }
+.article-body strong { font-weight: 650; }
+.article-body ul, .article-body ol { padding-left: 24px; margin: 12px 0; }
+.article-body li { margin: 3px 0; padding-left: 2px; }
+.article-body li p { margin: 4px 0; }
+.article-body blockquote { margin: 16px 0; border-left: 2px solid #b9b7a5; padding: 2px 0 2px 16px; color: #4d564f; }
+.article-body blockquote p { margin: 5px 0; }
+.article-body hr { border: 0; border-top: 1px solid var(--line); margin: 22px 0; }
+code { font: .85em/1.65 var(--mono); background: var(--code); padding: 2px 5px; border-radius: 3px; overflow-wrap: anywhere; }
+pre { background: var(--code); border: 1px solid #e5e1d7; margin: 14px 0; padding: 14px 18px; font: 13px/1.7 var(--mono); overflow: auto; tab-size: 4; }
+pre code { padding: 0; background: none; font: inherit; border-radius: 0; overflow-wrap: normal; }
+.table-wrap { overflow-x: auto; max-width: 100%; margin: 18px 0; scrollbar-width: thin; }
+table { border-collapse: collapse; width: 100%; font-size: 13px; line-height: 1.7; }
+th { text-align: left; padding: 9px 10px; background: #f1eee5; font-weight: 600; border-bottom: 1px solid #d0cbbd; white-space: nowrap; }
+td { padding: 9px 10px; border-bottom: 1px solid var(--line); vertical-align: top; min-width: 90px; }
+td code, th code { font-size: 12px; background: none; padding: 0; }
+td:first-child { color: #5c554b; }
+table.wide-table { min-width: 780px; }
+.article-body img { display: block; max-width: 100%; height: auto; margin: 18px auto; }
+.article-body mjx-container[display="true"] { display: block; overflow-x: auto; overflow-y: hidden; padding: 3px 2px; margin: 12px 0 !important; }
+.article-body mjx-container { max-width: 100%; }
+.article-footer { display: flex; justify-content: space-between; border-top: 1px solid var(--line); padding-top: 23px; margin-top: 48px; font-size: 12px; }
+.article-footer a { color: var(--muted); text-decoration: none; }
+.mobile-menu, .close-contents { display: none; }
+.library-layout { padding-top: 30px; }
+.library-paper { min-height: 420px; padding-bottom: 44px; }
+.library-hero { margin-bottom: 32px; }
+.library-hero h1 { font-size: 42px; }
+.library-categories { padding-top: 13px; }
+.category-button { text-align: left; border: 0; border-left: 1px solid var(--line); background: none; padding: 9px 15px; color: var(--muted); font-size: 13px; display: flex; justify-content: space-between; width: 100%; }
+.category-button span { font: 10px/2 var(--mono); color: #a29b8c; }
+.category-button[aria-pressed="true"] { color: var(--accent); border-left-color: var(--accent); }
+.library-list-head { display: flex; justify-content: space-between; gap: 22px; align-items: center; border-bottom: 1px solid var(--line); padding-bottom: 12px; }
+.library-list-head h2 { margin: 0; font-size: 12px; font-weight: 500; letter-spacing: 1px; color: var(--muted); }
+.library-list-head input { border-bottom: 0; width: 160px; }
+.library-entry { display: grid; grid-template-columns: 28px minmax(0,1fr) 86px; gap: 17px; padding: 20px 0; border-bottom: 1px solid var(--line); }
+.entry-number { color: #a59b8b; font: 11px/2 var(--mono); padding-top: 6px; }
+.entry-title { font: 600 24px/1.5 var(--serif); margin: 0; }
+.entry-title a { color: var(--ink); text-decoration: none; }
+.entry-title a:hover { color: var(--accent); }
+.entry-subtitle { font-size: 13px; line-height: 1.7; color: var(--muted); margin: 6px 0 0; }
+.entry-date { color: #918b7f; font: 10px/2 var(--mono); padding-top: 7px; text-align: right; }
+.empty-message { color: var(--muted); font-size: 14px; padding: 25px 0; }
+@media(min-width:1450px) {
+  .layout, .topbar { max-width: 1300px; }
+  .layout { grid-template-columns: 224px minmax(0,1fr); gap: 32px; }
+  .paper { padding: 38px 56px; }
+  .hero h1 { font-size: 44px; }
+}
+@media(max-width:1100px) {
+  .layout { grid-template-columns: 200px minmax(0,1fr); padding: 22px 24px 44px; gap: 22px; }
+  .paper { padding: 30px 32px; }
+  .topbar { padding-right: 24px; padding-left: 24px; }
+  .hero h1 { font-size: 35px; }
+  .toc-row > a { font-size: 12px; }
+  .section-head h2 { font-size: 25px; }
+}
+@media(max-width:820px) {
+  .layout { display: block; padding: 20px 22px 44px; }
+  .paper { padding: 32px; }
+  .contents:not(.library-categories) { display: none; }
+  .toc-open .contents:not(.library-categories) { display: flex; position: fixed; inset: 0 auto 0 0; width: min(320px,85vw); max-height: 100dvh; z-index: 40; background: var(--paper); padding: 26px 20px; }
+  .toc-open { overflow: hidden; }
+  .contents-backdrop { position: fixed; inset: 0; z-index: 35; background: #25271f50; }
+  .close-contents { display: block; }
+  .mobile-menu { display: block; position: fixed; bottom: 20px; right: 20px; z-index: 30; border: 1px solid #c5bcaa; background: var(--paper); color: var(--accent); border-radius: 3px; padding: 9px 17px; font-size: 13px; box-shadow: 0 3px 16px #302a1812; }
+  .library-categories { position: static; flex-direction: row; gap: 18px; margin: 0 0 20px; padding: 0; }
+  .library-categories .contents-heading { display: none; }
+  .category-button { width: auto; border: 0; border-bottom: 1px solid transparent; padding: 3px 0; gap: 10px; }
+  .category-button[aria-pressed="true"] { border-bottom-color: var(--accent); }
+  .library-hero { margin-bottom: 28px; }
+}
+@media(max-width:520px) {
+  :root { --body-size: 16px; }
+  .topbar { padding: 17px 18px 15px; }
+  .toolbar { gap: 15px; }
+  .brand-separator { padding: 0 8px; }
+  .resume-button { display: none; }
+  .layout { padding: 14px 11px 35px; }
+  .paper { padding: 24px 22px; }
+  .hero h1 { font-size: 32px; }
+  .subtitle { font-size: 20px; }
+  .eyebrow { font-size: 10px; margin-bottom: 13px; }
+  .section-head { display: block; }
+  .section-number { display: block; margin-bottom: 6px; }
+  .section-head h2 { font-size: 24px; }
+  .chapter { margin-top: 24px; padding-top: 22px; }
+  .article-body h3 { font-size: 18px; }
+  pre { padding: 12px 14px; font-size: 11px; }
+  table { font-size: 12px; }
+  .article-body mjx-container { font-size: 95% !important; }
+  .library-entry { grid-template-columns: 20px minmax(0,1fr); gap: 11px; }
+  .entry-date { grid-column: 2; padding-top: 0; text-align: left; }
+  .entry-title { font-size: 22px; }
+  .library-list-head input { width: 125px; }
+  .library-categories { margin-left: 8px; }
+}
+@media(prefers-reduced-motion:reduce) { html { scroll-behavior: auto; } * { transition: none !important; } }
+@media print {
+  @page { size: A4; margin: 18mm; }
+  body { background: white; font-size: 11pt; line-height: 1.75; }
+  .topbar, .contents, .mobile-menu, .contents-backdrop, .article-footer, .skip-link { display: none !important; }
+  .layout { display: block; max-width: none; margin: 0; padding: 0; }
+  .paper { padding: 0; border: 0; box-shadow: none; background: white; }
+  .hero h1 { font-size: 29pt; }
+  .subtitle { font-size: 16pt; }
+  .section-head h2 { font-size: 18pt; }
+  .article-body h3 { font-size: 13pt; }
+  .chapter { margin-top: 26pt; padding-top: 20pt; }
+  pre { white-space: pre-wrap; overflow: visible; font-size: 8pt; }
+  p { orphans: 3; widows: 3; }
+  :is(h2,h3,h4) { break-after: avoid; }
+  tr, mjx-container, blockquote { break-inside: avoid; }
+  .table-wrap { overflow: visible; }
+  table, table.wide-table { min-width: 0; font-size: 8.5pt; }
+  td, th { min-width: 0; padding: 6pt; }
+}
+</style>
+</head>
+<body data-page="article" data-article="Addy Osmani/在 Google 工作十二年的 10 条经验.md">
+  <a class="skip-link" href="#article">跳到正文</a>
+  <header class="topbar">
+    <a class="brand" href="/blog/">中文阅读<span class="brand-separator">/</span><span class="brand-context">软件工程与团队</span></a>
+    <div class="toolbar">
+      <button type="button" class="quiet-button resume-button" id="resume" hidden>继续阅读</button>
+      <div class="font-controls" aria-label="正文字号">
+        <button type="button" class="quiet-button" id="font-smaller" aria-label="缩小正文字号">A−</button>
+        <button type="button" class="quiet-button" id="font-larger" aria-label="增大正文字号">A＋</button>
+      </div>
+      <button type="button" class="quiet-button" id="print">打印</button>
+    </div>
+  </header>
+  <div class="layout">
+    <aside class="contents" id="contents" aria-label="文章目录">
+      <div class="contents-heading"><span>本篇目录</span><button class="quiet-button close-contents" type="button" aria-label="关闭目录">关闭</button></div>
+      <label class="toc-filter-label"><span class="sr-only">筛选章节</span><input id="toc-filter" type="search" placeholder="筛选章节" autocomplete="off"></label>
+      <nav class="toc-scroll" aria-label="章节"><div class="toc-group"><ul class="toc-list"><li class="toc-chapter" data-section="第一课拥抱终身学习"><div class="toc-row"><a href="#第一课拥抱终身学习" title="第一课：拥抱终身学习"><span class="toc-number">·</span><span>第一课</span></a></div></li><li class="toc-chapter" data-section="第-2-课将用户放在首位"><div class="toc-row"><a href="#第-2-课将用户放在首位" title="第 2 课：将用户放在首位"><span class="toc-number">·</span><span>第 2 课</span></a></div></li><li class="toc-chapter" data-section="第-3-课合作扩大影响"><div class="toc-row"><a href="#第-3-课合作扩大影响" title="第 3 课：合作扩大影响"><span class="toc-number">·</span><span>第 3 课</span></a></div></li><li class="toc-chapter" data-section="第四课开始吧你可以编辑损坏的页面但不能编辑空白页面"><div class="toc-row"><a href="#第四课开始吧你可以编辑损坏的页面但不能编辑空白页面" title="第四课：开始吧。你可以编辑损坏的页面，但不能编辑空白页面。"><span class="toc-number">·</span><span>第四课</span></a></div></li><li class="toc-chapter" data-section="第五课掌握影响力的艺术"><div class="toc-row"><a href="#第五课掌握影响力的艺术" title="第五课：掌握影响力的艺术"><span class="toc-number">·</span><span>第五课</span></a></div></li><li class="toc-chapter" data-section="第六课战略性思考"><div class="toc-row"><a href="#第六课战略性思考" title="第六课：战略性思考"><span class="toc-number">·</span><span>第六课</span></a></div></li><li class="toc-chapter" data-section="第七课专注于你能控制的事情"><div class="toc-row"><a href="#第七课专注于你能控制的事情" title="第七课：专注于你能控制的事情"><span class="toc-number">·</span><span>第七课</span></a></div></li><li class="toc-chapter" data-section="第-8-课清晰沟通"><div class="toc-row"><a href="#第-8-课清晰沟通" title="第 8 课：清晰沟通"><span class="toc-number">·</span><span>第 8 课</span></a></div></li><li class="toc-chapter" data-section="第九课搭建桥梁而不是孤岛"><div class="toc-row"><a href="#第九课搭建桥梁而不是孤岛" title="第九课：搭建桥梁，而不是孤岛"><span class="toc-number">·</span><span>第九课</span></a></div></li><li class="toc-chapter" data-section="第-10-课投资于你的福祉"><div class="toc-row"><a href="#第-10-课投资于你的福祉" title="第 10 课：投资于你的福祉"><span class="toc-number">·</span><span>第 10 课</span></a></div></li></ul></div></nav>
+      <div class="reading-state"><span id="reading-label">开篇</span><div class="reading-track"><span id="reading-bar"></span></div></div>
+    </aside>
+    <main class="paper" id="article">
+      <header class="hero" id="top">
+        <p class="eyebrow">软件工程与团队<span> / </span>2024.05.13</p>
+        <h1>在 Google 工作十二年的 10 条经验</h1>
+        <p class="subtitle">十二年里，哪些事改变了我的工作方式</p>
+        <p class="article-byline">Addy Osmani · 2024-05-13 · 机器辅助中文译文。<a href="https://addyo.substack.com/p/10-lessons-from-12-years-at-google" target="_blank" rel="noopener noreferrer">原文</a></p>
+
+      </header>
+      <div class="article-body"><blockquote>
+<p><strong>导读</strong>　两年前那次回望更集中在持续学习、面向用户、简化系统和带团队。和十四年版对读，可以看到关注点的变化。</p>
+</blockquote>
+<p>在 Google 工作满十二年，我回头想了想这些年碰到的难题。有些事改变了我写软件的方式，有些教会我怎样带团队，还有一些影响了我在工作之外怎样做人。</p>
+<p>下面是对我影响最大的十件事。无论你在做工程、开始带人，还是单纯想在工作里再走远一点，希望能有几条帮得上忙。</p>
+<section class="chapter" data-section="第一课拥抱终身学习"><div class="section-head"><h2 id="第一课拥抱终身学习">第一课：拥抱终身学习</h2>
+</div>
+<p>我学到的第一课是，持续学习是职业生涯蓬勃发展的命脉。在许多行业，保持停滞状态并不是一种选择。拥抱终身学习的心态对我的成长至关重要。</p>
+<p>我发现最有效的学习方法之一就是写下我正在学习的内容。向他人解释概念的过程迫使我加深自己的理解并发现我的知识差距。这是一次令人谦卑的经历，它提醒我要始终保持好奇心，永远不要认为我知道一切。</p>
+<p>作为一名高级领导者，我还意识到为我的团队树立成长心态的重要性。通过承认自己不知道某些事情并积极寻找新的学习机会，我可以为其他人做同样的事情创造心理安全感。它培育了一种可以提出问题、犯错误并不断改进的文化。</p>
+<p>作为领导者，投资于自己的成长并激励他人也这样做是最有影响力的事情之一。它产生学习和发展的连锁反应，不仅使个人受益，而且使整个组织受益。</p>
+</section>
+<section class="chapter" data-section="第-2-课将用户放在首位"><div class="section-head"><h2 id="第-2-课将用户放在首位">第 2 课：将用户放在首位</h2>
+</div>
+<p>我学到的第二个教训是，将用户置于我们所做的一切事情的核心的重要性。人们很容易沉迷于新技术的兴奋之中，而忽视了我们真正为谁而构建。但最好的工程师专注于理解和服务用户。</p>
+<p>将用户放在首位意味着从同理心开始。它涉及深入了解用户面临的问题以及我们的工作可能对他们的生活产生的影响。定期的用户研究、反馈会议以及对我们自己的产品进行测试对于让我了解用户需求非常宝贵。</p>
+<p>它还涉及在开发过程的每个阶段做出以用户为中心的决策。从构思到设计再到实施，每一个选择都应该以这样的问题为指导：“这对我们的用户有何好处？”定期退后一步，将日常任务和用户影响之间的点联系起来，可以保持全局的焦点。</p>
+<p>通过以用户为中心作为北极星，你可以确保你不仅构建很酷的东西，而且构建对人们的生活产生有意义的影响的正确的东西。</p>
+</section>
+<section class="chapter" data-section="第-3-课合作扩大影响"><div class="section-head"><h2 id="第-3-课合作扩大影响">第 3 课：合作扩大影响</h2>
+</div>
+<p>我学到的第三个教训是，没有工程师是一座孤岛。我们领域最令人印象深刻的成就是由团队而不是个人完成的。从“我”心态转变为“我们”心态改变了我职业生涯的游戏规则。</p>
+<p>有效协作意味着慷慨地展示你的技能、知识和见解。它包括积极寻找机会分享你的知识并向他人学习，无论他们的资历级别如何。指导和被指导对我来说都是同样宝贵的经历。</p>
+<p>当你专注于提升周围的人并通过团队合作扩大你的影响力时，你自己和影响力就会呈指数级增长。你创造的成长和成功的网络效应远远超出你单独所能实现的目标。</p>
+<p>协作也超越了你的直属团队。跨职能和部门建立牢固的关系为影响力和创新开辟了新的机会。它使你能够利用不同的观点和专业知识，将你的工作提升到一个新的水平。</p>
+</section>
+<section class="chapter" data-section="第四课开始吧你可以编辑损坏的页面但不能编辑空白页面"><div class="section-head"><h2 id="第四课开始吧你可以编辑损坏的页面但不能编辑空白页面">第四课：开始吧。你可以编辑损坏的页面，但不能编辑空白页面。</h2>
+</div>
+<p>我学到的第四个教训是迭代的力量。这是一个概括在口头禅中的教训：“首先做，然后做对，然后做得更好。”这种方法对我作为一名工程师的工作来说是变革性的。</p>
+<p>通常，对完美的追求可能会让人陷入瘫痪。我们陷入分析瘫痪，在采取任何行动之前无休止地争论最佳方法。但现实是，完美的解决方案很少能完全形成。我们通过做事的过程来学习和进步。</p>
+<p>第一步就是简单地开始。采取行动，即使它并不完美。将你的最小可行产品交付到用户手中。这使你可以收集现实世界的反馈并尽早验证你的假设。</p>
+<p>接下来，集中精力把事情做好。根据你所学到的知识完善你的方法。修复错误、优化性能并改善用户体验。这是你开始在产品中构建质量和可靠性的地方。</p>
+<p>最后，不断寻求做得更好的方法。永远不要安于现状。不断迭代、创新并突破可能的界限。对新的想法和技术保持开放的态度，这些可以将你的产品提升到一个新的水平。</p>
+<p>通过拥抱迭代的力量，你可以培养持续改进的心态。你学会拥抱不完美，并将失败视为成长的机会。随着时间的推移，这种方法可以让你增强影响力并创造出真正卓越的产品。</p>
+</section>
+<section class="chapter" data-section="第五课掌握影响力的艺术"><div class="section-head"><h2 id="第五课掌握影响力的艺术">第五课：掌握影响力的艺术</h2>
+</div>
+<p>我学到的第五个教训是，最高效的工程师也是熟练的影响者。仅凭技术才华不足以产生大规模影响。你需要能够有效地传达你的想法、协调利益相关者并激发行动。</p>
+<p>掌握影响力的艺术从同理心开始。努力了解周围人的观点、动机和担忧。积极倾听并提出问题，以更深入地了解他们的需求和目标。</p>
+<p>根据受众定制你的沟通方式。向高管展示时，请重点关注你的工作的战略影响和商业价值。与跨职能合作伙伴合作时，强调你的努力如何与他们的优先事项保持一致。在向非技术利益相关者解释复杂的技术概念时，请使用类比和视觉效果使信息易于理解。</p>
+<p>建立影响力还涉及建立信任和信誉。履行你的承诺，承认错误，并给予应得的信任。不断地展示你的专业知识和可靠性将使其他人更容易接受你的想法。</p>
+<p>请记住，影响力不是操纵或强制。它是关于建立真正的关系，找到共同点，并通过真诚的沟通和协作激励他人采取行动。</p>
+</section>
+<section class="chapter" data-section="第六课战略性思考"><div class="section-head"><h2 id="第六课战略性思考">第六课：战略性思考</h2>
+</div>
+<p>我学到的第六课是在职业发展过程中进行战略性思考的重要性。随着你的范围和影响力不断扩大，你需要培养纵观全局并在做出决策时着眼于长期成功的能力。</p>
+<p>战略性思考意味着了解你工作运作的完整背景。它不仅涉及考虑眼前的问题，还涉及影响你环境的更广泛的系统、利益相关者和行业趋势。</p>
+<p>通过预测你的选择的下游影响来培养远见。考虑你今天的技术决策可能如何影响可扩展性、可维护性和用户体验。主动识别潜在风险和机遇，并制定相应计划。</p>
+<p>战略性思考还意味着将你的努力与组织的总体目标和优先事项保持一致。了解你的工作如何适应更大的前景，并做出推动公司前进的决策。</p>
+<p>有效的战略思维需要创造力和严谨分析的结合。它涉及产生创新想法，同时将其置于数据和实际限制的基础上。不断寻求不同的观点和反馈，以挑战你的假设并增强你的战略愿景。</p>
+<p>随着你发展战略思维技能，你将能够更好地应对复杂性、做出权衡并带领你的团队和组织取得长期成功。</p>
+</section>
+<section class="chapter" data-section="第七课专注于你能控制的事情"><div class="section-head"><h2 id="第七课专注于你能控制的事情">第七课：专注于你能控制的事情</h2>
+</div>
+<p>我学到的第七个教训是专注于你可以控制的事情的力量，特别是在面对不确定性或挑战时。作为工程师，我们经常处理复杂的问题，其中有许多变量超出了我们的直接影响。我们很容易因为无法改变的事情而陷入沮丧或焦虑之中。</p>
+<p>然而，我发现最有效的方法是将你控制范围内的事情归零。虽然你无法控制外部环境，但你始终可以控制自己的反应和行动。</p>
+<p>面对挑战时，将其分解为可管理的部分。确定你可以采取的向前推进的具体行动，无论多么小。根据影响和可行性确定优先级，并将精力集中在可以直接影响的事情上。</p>
+<p>这种积极主动、以解决方案为导向的心态在变化或不确定时期尤其重要。不要被假设或最坏的情况所困扰，而是将你的精力投入到在你的控制范围内创造积极的结果。</p>
+<p>专注于你可以控制的事情也意味着放弃完美主义并拥抱适应能力。认识到总会有一些因素是你无法控制的，这没关系。重要的是你如何以坚韧和优雅的态度驾驭它们。</p>
+<p>通过专注于你可以控制的事情，你可以培养一种代理感和赋权感。即使面对挫折，你也能积蓄动力并保持积极的态度。随着时间的推移，这种方法可以让你一步一步地稳步进步并实现你的目标。</p>
+</section>
+<section class="chapter" data-section="第-8-课清晰沟通"><div class="section-head"><h2 id="第-8-课清晰沟通">第 8 课：清晰沟通</h2>
+</div>
+<p>我学到的第八个教训是，沟通是工程师的超能力。以清晰、简洁和令人信服的方式表达复杂想法的能力是真正有效的技术领导者的标志。</p>
+<p>清晰的沟通始于了解你的听众。考虑他们的背景、专业知识和目标，并相应地定制你的信息。使用易于理解且不含不必要行话的语言。</p>
+<p>编写代码注释或技术文档时，应力求简单和连贯。不仅要解释代码的作用，还要解释它为什么这样做。提供示例和上下文以帮助读者了解更大的情况。</p>
+<p>当向他人展示你的作品时，使用视觉、类比和讲故事的方式让你的想法更有吸引力、更令人难忘。分享你工作的基本原则、权衡和影响，而不仅仅是技术细节。</p>
+<p>请记住，沟通是双向的。积极倾听他人的意见，并在做出回应之前尝试了解他们的观点。提出澄清问题并提供对话和反馈的空间。</p>
+<p>有效的沟通还意味着透明和直接，即使在传递困难的消息或反馈时也是如此。避免糖衣或含糊不清。相反，应专注于以同理心和尊重的方式提供具体的、可操作的见解。</p>
+<p>通过掌握清晰沟通的艺术，你可以扩大作为工程师的影响力和影响力。你将变得更有能力在团队内部和整个组织内进行协作、说服和领导。</p>
+</section>
+<section class="chapter" data-section="第九课搭建桥梁而不是孤岛"><div class="section-head"><h2 id="第九课搭建桥梁而不是孤岛">第九课：搭建桥梁，而不是孤岛</h2>
+</div>
+<p>我学到的第九个教训是搭建桥梁而不是孤岛的重要性。在当今复杂且相互关联的世界中，最具影响力的工作发生在学科、团队和观点之间的交叉点。</p>
+<p>作为工程师，很容易陷入我们自己的技术泡沫中。我们可能会与其他职能隔离，而忽视更大的前景。然而，我发现积极培养跨界关系和协作才是奇迹发生的地方。</p>
+<p>搭建桥梁始于好奇心和同理心。努力了解其他角色和部门的观点、需求和限制。设身处地为他们着想，寻找方法来协调你的努力以实现共同的目标。</p>
+<p>主动联系其他团队和职能部门的同事。邀请他们分享对你工作的见解和反馈。寻找跨职能项目的合作机会，为整个组织创造价值。</p>
+<p>当出现冲突或误解时，以开放的心态处理它们，并专注于寻找双赢的解决方案。积极倾听，提出问题，并寻求理解不同观点背后的根本原因。共同努力寻找共同点并建立一致。</p>
+<p>搭建桥梁还意味着培育心理安全和包容的文化。鼓励不同的观点，为每个人贡献自己的想法和专业知识创造空间。作为一个团队，一起庆祝成功并从失败中学习。</p>
+<p>通过打破孤岛和搭建桥梁，你可以发挥组织的集体智慧和创造力。你创造了一种更具协作性、创新性和影响力的工作场所文化，让每个人都受益。</p>
+</section>
+<section class="chapter" data-section="第-10-课投资于你的福祉"><div class="section-head"><h2 id="第-10-课投资于你的福祉">第 10 课：投资于你的福祉</h2>
+</div>
+<p>我学到的最后一课是投资于自己的福祉的重要性。作为工程师，我们常常为自己努力工作和应对挑战的能力感到自豪。然而，可持续的高性能需要的不仅仅是技术技能。它需要有意识的自我护理和更新。</p>
+<p>投资于你的福祉意味着设定明确的界限和优先事项。这意味着知道何时对不符合你的价值观或目标的项目或承诺说不。这意味着在工作之外留出时间休息、放松和个人追求。</p>
+<p>优先考虑那些可以补充能量并给你带来快乐的活动。无论是与亲人共度时光、追求爱好，还是只是在大自然中散步，都要为滋养你灵魂的事物腾出空间。</p>
+<p>投资于你的福祉还意味着培养韧性和适应能力。将挑战视为成长和学习的机会。建立一个由导师、同事和朋友组成的支持网络，他们可以在困难时期提供指导和鼓励。</p>
+<p>作为领导者，为你的团队树立健康的工作与生活融合的榜样。鼓励他们优先考虑自己的福祉，并创造一种重视自我保健和个人成长的文化。认识到快乐、健康的团队是可持续成功的基础。</p>
+<p>请记住，你作为一个人的价值并不取决于你作为工程师的产出。你的价值在于你独特的品质、热情和对世界的贡献。通过投资于自己的幸福，你可以在工作和生活中展现出最好的自己。</p>
+<p>结论</p>
+<p>当我回顾自己在 Google 工作的 12 年时，我对这段旅程充满感激之情。我在软技能、领导力和个人成长方面学到的经验教训与我获得的技术技能一样具有变革性。</p>
+<p><img loading="lazy" decoding="async" src="/blog/media/44ed907bef8ac591bf.webp" alt="作者在 Google 办公室"></p>
+<p>对于所有的工程师、领导者和终身学习者，我邀请你们反思一下自己的旅程以及一路上学到的教训。与他人分享你的见解和经验，永不停息成长。我们可以共同创造一个技术服务于更大福祉、工程的人性一面得到赞扬和培育的世界。</p>
+<p>这是为了拥抱未来增长和影响的无限可能性。</p>
+<p>愿我们继续学习、领导和激励，一步一个脚印。</p>
+<p>〜阿迪</p>
+<p><img loading="lazy" decoding="async" src="/blog/media/215a629cb0778ca594.webp" alt="《在 Google 工作十二年的 10 条经验》封面"></p>
+<p><a href="/blog/addy-osmani/">回到 Addy Osmani 中文阅读目录</a></p>
+</section></div>
+      <footer class="article-footer"><a href="/blog/">← 博客目录</a><a href="#top">回到开头 ↑</a></footer>
+    </main>
+  </div>
+  <button type="button" class="mobile-menu" aria-controls="contents" aria-expanded="false">目录</button>
+  <div class="contents-backdrop" hidden></div>
+  <script>(() => {
+  const $ = (selector) => document.querySelector(selector);
+  const read = (key) => { try { return JSON.parse(localStorage.getItem(key)); } catch { return null; } };
+  const save = (key, value) => { try { localStorage.setItem(key, JSON.stringify(value)); } catch {} };
+
+  const chapters = [...document.querySelectorAll('.toc-chapter')];
+  const links = new Map([...document.querySelectorAll('.toc-scroll a')].map(a => [decodeURIComponent(a.hash.slice(1)), a]));
+  const headings = [...document.querySelectorAll('.article-body h2[id], .article-body h3[id]')];
+  const scroller = $('.toc-scroll');
+  const filterInput = $('#toc-filter');
+  let positions = [], activeId = '', activeChapter = '', ticking = false;
+  let fontSize = Number(read('ai-learning-font-size')) || (innerWidth < 520 ? 16 : 17);
+  const progressKey = 'ai-learning-position:' + document.body.dataset.article;
+  const savedPosition = read(progressKey);
+
+  function expand(chapter, open) {
+    const children = chapter.querySelector('.toc-children');
+    if (!children) return;
+    children.hidden = !open;
+    chapter.querySelector('.toc-toggle').setAttribute('aria-expanded', String(open));
+  }
+  function closeMenu() {
+    document.body.classList.remove('toc-open');
+    $('.mobile-menu').setAttribute('aria-expanded', 'false');
+    $('.contents-backdrop').hidden = true;
+  }
+  $('.mobile-menu').addEventListener('click', () => {
+    document.body.classList.add('toc-open');
+    $('.mobile-menu').setAttribute('aria-expanded', 'true');
+    $('.contents-backdrop').hidden = false;
+    filterInput.focus();
+  });
+  $('.close-contents').addEventListener('click', closeMenu);
+  $('.contents-backdrop').addEventListener('click', closeMenu);
+  addEventListener('keydown', event => { if (event.key === 'Escape') closeMenu(); });
+  for (const chapter of chapters) {
+    chapter.querySelector('.toc-toggle')?.addEventListener('click', () => {
+      expand(chapter, chapter.querySelector('.toc-children').hidden);
+    });
+  }
+  scroller.addEventListener('click', event => {
+    if (event.target.closest('a')) closeMenu();
+  });
+
+  function measure() {
+    positions = headings.map(h => ({ id: h.id, y: h.getBoundingClientRect().top + scrollY, chapter: h.closest('.chapter')?.dataset.section }));
+    update();
+  }
+  function ensureVisible(link) {
+    if (!link || innerWidth <= 820) return;
+    const box = link.getBoundingClientRect(), frame = scroller.getBoundingClientRect();
+    if (box.top < frame.top + 8) scroller.scrollTop -= frame.top + 8 - box.top;
+    else if (box.bottom > frame.bottom - 12) scroller.scrollTop += box.bottom - frame.bottom + 12;
+  }
+  function update() {
+    ticking = false;
+    if (innerWidth > 820) {
+      const top = $('#contents').getBoundingClientRect().top;
+      $('#contents').style.maxHeight = Math.max(240, innerHeight - Math.max(26, top) - 24) + 'px';
+    } else {
+      $('#contents').style.removeProperty('max-height');
+    }
+    if (!positions.length) return;
+    let lo = 0, hi = positions.length - 1;
+    while (lo < hi) {
+      const mid = Math.ceil((lo + hi) / 2);
+      if (positions[mid].y <= scrollY + 100) lo = mid; else hi = mid - 1;
+    }
+    const current = positions[lo];
+    if (current.id !== activeId) {
+      links.get(activeId)?.removeAttribute('aria-current');
+      activeId = current.id;
+      links.get(activeId)?.setAttribute('aria-current', 'location');
+    }
+    if (current.chapter !== activeChapter && !filterInput.value) {
+      activeChapter = current.chapter;
+      for (const chapter of chapters) {
+        const isCurrent = chapter.dataset.section === activeChapter;
+        chapter.classList.toggle('is-current', isCurrent);
+        expand(chapter, isCurrent);
+      }
+      ensureVisible(links.get(activeId));
+    }
+    const progress = Math.min(100, Math.round(100 * scrollY / Math.max(1, document.documentElement.scrollHeight - innerHeight)));
+    $('#reading-label').textContent = progress < 1 ? '开篇' : `已读 ${progress}%`;
+    $('#reading-bar').style.width = progress + '%';
+  }
+  filterInput.addEventListener('input', () => {
+    const query = filterInput.value.trim().toLocaleLowerCase();
+    for (const chapter of chapters) {
+      const main = chapter.querySelector('.toc-row a');
+      const mainMatch = main.textContent.toLocaleLowerCase().includes(query);
+      let anyChild = false;
+      for (const child of chapter.querySelectorAll('.toc-children li')) {
+        const match = !query || mainMatch || child.textContent.toLocaleLowerCase().includes(query);
+        child.hidden = !match;
+        anyChild ||= match;
+      }
+      chapter.hidden = !!query && !mainMatch && !anyChild;
+      expand(chapter, !!query || chapter.dataset.section === activeChapter);
+    }
+    for (const group of document.querySelectorAll('.toc-group')) {
+      group.hidden = ![...group.querySelectorAll('.toc-chapter')].some(c => !c.hidden);
+    }
+  });
+
+  function setFont() {
+    fontSize = Math.max(15, Math.min(22, fontSize));
+    document.documentElement.style.setProperty('--body-size', fontSize + 'px');
+    $('#font-smaller').disabled = fontSize === 15;
+    $('#font-larger').disabled = fontSize === 22;
+    save('ai-learning-font-size', fontSize);
+    measure();
+  }
+  $('#font-smaller').addEventListener('click', () => { fontSize--; setFont(); });
+  $('#font-larger').addEventListener('click', () => { fontSize++; setFont(); });
+  setFont();
+  if (savedPosition?.id && savedPosition.progress > 1 && savedPosition.progress < 99 && document.getElementById(savedPosition.id)) {
+    $('#resume').hidden = false;
+    $('#resume').addEventListener('click', () => {
+      location.hash = savedPosition.id;
+      $('#resume').hidden = true;
+    });
+  }
+  function savePosition() {
+    if (!activeId) return;
+    save(progressKey, { id: activeId, progress: Math.round(100 * scrollY / Math.max(1, document.documentElement.scrollHeight - innerHeight)) });
+  }
+  addEventListener('scroll', () => { if (!ticking) { ticking = true; requestAnimationFrame(update); } }, { passive: true });
+  addEventListener('resize', measure);
+  addEventListener('load', measure);
+  addEventListener('pagehide', savePosition);
+  document.addEventListener('visibilitychange', () => { if (document.hidden) savePosition(); });
+  let saveTimer;
+  addEventListener('scroll', () => { clearTimeout(saveTimer); saveTimer = setTimeout(savePosition, 350); }, { passive: true });
+  for (const image of document.images) image.addEventListener('load', measure);
+  for (const details of document.querySelectorAll('details')) details.addEventListener('toggle', measure);
+  $('#print').addEventListener('click', () => window.print());
+  let printDetails = [];
+  addEventListener('beforeprint', () => { printDetails = [...document.querySelectorAll('details:not([open])')]; printDetails.forEach(d => { d.open = true; }); });
+  addEventListener('afterprint', () => { printDetails.forEach(d => { d.open = false; }); measure(); });
+})();
+</script>
+</body>
+</html>

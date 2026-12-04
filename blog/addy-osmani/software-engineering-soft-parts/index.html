@@ -1,0 +1,768 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <meta name="color-scheme" content="light">
+  <meta name="generator" content="AI 学习 · 本地阅读模板">
+  <link rel="icon" href="data:,">
+  <title>软件工程中与人有关的那一半 · AI 学习</title>
+  <style>:root {
+  --bg: #ede9e1;
+  --paper: #fcfaf5;
+  --ink: #292a28;
+  --muted: #74756e;
+  --line: #dedbd1;
+  --accent: #923c2b;
+  --link: #316886;
+  --code: #f1eee6;
+  --body-size: 17px;
+  --body: system-ui, -apple-system, "PingFang SC", "Microsoft YaHei", sans-serif;
+  --serif: "Songti SC", "STSong", Georgia, serif;
+  --mono: "SFMono-Regular", Consolas, "Liberation Mono", monospace;
+}
+* { box-sizing: border-box; }
+html { scroll-behavior: smooth; scroll-padding-top: 32px; }
+body { margin: 0; background: var(--bg); color: var(--ink); font: var(--body-size)/1.75 var(--body); -webkit-font-smoothing: antialiased; }
+a { color: var(--link); text-underline-offset: 4px; }
+a:hover { color: var(--accent); }
+button, input { font: inherit; }
+button { cursor: pointer; }
+button, a, input, summary { -webkit-tap-highlight-color: transparent; }
+:focus-visible { outline: 2px solid #8da7af; outline-offset: 4px; }
+::selection { background: #e2dfcb; }
+[hidden] { display: none !important; }
+.sr-only { position: absolute; width: 1px; height: 1px; padding: 0; overflow: hidden; clip: rect(0,0,0,0); white-space: nowrap; }
+.skip-link { position: fixed; top: -100px; left: 20px; z-index: 20; background: var(--paper); padding: 10px; }
+.skip-link:focus { top: 10px; }
+.topbar { max-width: 1280px; margin: auto; padding: 17px 32px 15px; display: flex; align-items: center; justify-content: space-between; gap: 20px; border-bottom: 1px solid #d8d4ca; font-size: 12px; }
+.brand { color: var(--ink); font-weight: 650; letter-spacing: 1px; text-decoration: none; }
+.brand-separator { color: #bab6aa; padding: 0 16px; font-weight: 400; }
+.brand-context, .library-count { color: var(--muted); font-weight: 400; letter-spacing: .5px; }
+.toolbar { display: flex; align-items: center; gap: 24px; }
+.font-controls { display: flex; gap: 13px; }
+.quiet-button { padding: 3px 0; border: 0; background: none; color: var(--muted); font-size: 12px; }
+.quiet-button:hover { color: var(--accent); }
+.layout { display: grid; grid-template-columns: 220px minmax(0,1fr); gap: 28px; max-width: 1280px; margin: auto; padding: 26px 32px 56px; align-items: start; }
+.contents { position: sticky; top: 26px; min-width: 0; max-height: calc(100dvh - 52px); display: flex; flex-direction: column; padding: 8px 0; }
+.contents-heading { font-size: 11px; color: var(--accent); letter-spacing: 2px; display: flex; justify-content: space-between; margin: 0 0 10px; }
+.toc-filter-label { margin: 0 12px 10px 0; }
+input[type="search"] { appearance: none; min-width: 0; border: 0; border-bottom: 1px solid var(--line); background: transparent; color: var(--ink); padding: 6px 0; border-radius: 0; font-size: 12px; }
+input::placeholder { color: #94938a; }
+#toc-filter { width: 100%; }
+.toc-scroll { overflow: auto; min-height: 0; padding: 0 9px 12px 0; scrollbar-width: thin; scrollbar-color: #cbc7ba transparent; overscroll-behavior: contain; }
+.toc-group-label { font-size: 10px; letter-spacing: 1px; color: #878276; margin: 16px 0 6px 11px; }
+.toc-group-label:first-child { margin-top: 0; }
+.toc-list, .toc-children { list-style: none; padding: 0; margin: 0; }
+.toc-row { display: flex; align-items: center; border-left: 1px solid var(--line); }
+.toc-row > a { min-width: 0; flex: 1; display: grid; grid-template-columns: 23px 1fr; gap: 5px; color: var(--muted); text-decoration: none; padding: 5px 0 5px 10px; font-size: 13px; line-height: 1.55; }
+.toc-number { font: 10px/2 var(--mono); color: #a49e90; padding-top: 1px; }
+.toc-row:hover > a, .toc-chapter.is-current > .toc-row > a { color: var(--accent); }
+.toc-chapter.is-current > .toc-row { border-left: 2px solid var(--accent); background: #8f493a05; }
+.toc-chapter.is-current .toc-number { color: var(--accent); }
+.toc-toggle { flex: none; width: 23px; height: 25px; border: none; background: transparent; color: #aaa394; font: 14px/1 var(--body); padding: 0; }
+.toc-toggle[aria-expanded="true"] { transform: rotate(90deg); }
+.toc-children { padding: 2px 0 6px 38px; }
+.toc-children a { display: block; color: var(--muted); padding: 4px 0 4px 8px; border-left: 1px solid #dedbd1; text-decoration: none; font-size: 12px; line-height: 1.5; }
+.toc-children a:hover, .toc-children a[aria-current] { color: var(--accent); border-left-color: var(--accent); }
+.reading-state { padding: 13px 13px 0 10px; color: #999587; font: 10px/1.7 var(--body); }
+.reading-track { height: 1px; background: #dcd7cc; margin-top: 6px; }
+#reading-bar { display: block; height: 1px; width: 0; background: var(--accent); transition: width .12s; }
+.paper { min-width: 0; padding: 36px 50px; background: var(--paper); border: 1px solid #e0dcd2; box-shadow: 0 8px 35px #37332905; }
+.hero { margin-bottom: 26px; }
+.eyebrow { margin: 0 0 13px; color: var(--accent); font-size: 11px; letter-spacing: 1.5px; font-weight: 650; }
+.eyebrow span { color: #b9ab9d; padding: 0 6px; }
+.hero h1 { font: 600 42px/1.32 var(--serif); letter-spacing: -1px; margin: 0; text-wrap: balance; }
+.subtitle { font: 22px/1.6 var(--serif); color: var(--muted); margin: 10px 0 0; }
+.article-byline { margin: 12px 0 0; color: var(--muted); font-size: 13px; }
+.article-body > blockquote:first-child { margin: 0 0 24px; padding: 2px 0 2px 16px; border-left: 3px solid #aaa493; color: #595950; }
+.article-body > blockquote:first-child strong { font-size: .9em; }
+.source-note { margin-top: 15px; font-size: 12px; color: var(--muted); }
+.source-note summary { width: fit-content; cursor: pointer; color: #93877b; }
+.source-note blockquote { margin: 12px 0 0; padding: 2px 0 2px 15px; border-left: 1px solid var(--line); font-size: 13px; }
+.source-note p { margin: 5px 0; }
+.chapter { padding-top: 24px; border-top: 1px solid var(--line); margin-top: 28px; }
+.chapter:first-child { margin-top: 0; }
+.section-head { display: flex; gap: 12px; align-items: baseline; margin-bottom: 12px; }
+.section-number { flex: none; color: var(--accent); font: 500 14px/1.3 var(--mono); white-space: nowrap; }
+.section-head h2 { min-width: 0; font: 600 27px/1.5 var(--serif); letter-spacing: -.4px; margin: 0; text-wrap: pretty; }
+.article-body h3 { font-size: 19px; font-weight: 650; line-height: 1.6; margin: 24px 0 9px; }
+.section-head + h3 { margin-top: 14px; }
+.article-body h4 { font-size: 17px; font-weight: 650; line-height: 1.65; margin: 20px 0 8px; }
+.article-body h5 { font-size: 15px; line-height: 1.65; margin: 18px 0 8px; }
+:is(h1,h2,h3,h4,h5,h6) { scroll-margin-top: 32px; }
+.article-body p { margin: 10px 0; }
+.article-body strong { font-weight: 650; }
+.article-body ul, .article-body ol { padding-left: 24px; margin: 12px 0; }
+.article-body li { margin: 3px 0; padding-left: 2px; }
+.article-body li p { margin: 4px 0; }
+.article-body blockquote { margin: 16px 0; border-left: 2px solid #b9b7a5; padding: 2px 0 2px 16px; color: #4d564f; }
+.article-body blockquote p { margin: 5px 0; }
+.article-body hr { border: 0; border-top: 1px solid var(--line); margin: 22px 0; }
+code { font: .85em/1.65 var(--mono); background: var(--code); padding: 2px 5px; border-radius: 3px; overflow-wrap: anywhere; }
+pre { background: var(--code); border: 1px solid #e5e1d7; margin: 14px 0; padding: 14px 18px; font: 13px/1.7 var(--mono); overflow: auto; tab-size: 4; }
+pre code { padding: 0; background: none; font: inherit; border-radius: 0; overflow-wrap: normal; }
+.table-wrap { overflow-x: auto; max-width: 100%; margin: 18px 0; scrollbar-width: thin; }
+table { border-collapse: collapse; width: 100%; font-size: 13px; line-height: 1.7; }
+th { text-align: left; padding: 9px 10px; background: #f1eee5; font-weight: 600; border-bottom: 1px solid #d0cbbd; white-space: nowrap; }
+td { padding: 9px 10px; border-bottom: 1px solid var(--line); vertical-align: top; min-width: 90px; }
+td code, th code { font-size: 12px; background: none; padding: 0; }
+td:first-child { color: #5c554b; }
+table.wide-table { min-width: 780px; }
+.article-body img { display: block; max-width: 100%; height: auto; margin: 18px auto; }
+.article-body mjx-container[display="true"] { display: block; overflow-x: auto; overflow-y: hidden; padding: 3px 2px; margin: 12px 0 !important; }
+.article-body mjx-container { max-width: 100%; }
+.article-footer { display: flex; justify-content: space-between; border-top: 1px solid var(--line); padding-top: 23px; margin-top: 48px; font-size: 12px; }
+.article-footer a { color: var(--muted); text-decoration: none; }
+.mobile-menu, .close-contents { display: none; }
+.library-layout { padding-top: 30px; }
+.library-paper { min-height: 420px; padding-bottom: 44px; }
+.library-hero { margin-bottom: 32px; }
+.library-hero h1 { font-size: 42px; }
+.library-categories { padding-top: 13px; }
+.category-button { text-align: left; border: 0; border-left: 1px solid var(--line); background: none; padding: 9px 15px; color: var(--muted); font-size: 13px; display: flex; justify-content: space-between; width: 100%; }
+.category-button span { font: 10px/2 var(--mono); color: #a29b8c; }
+.category-button[aria-pressed="true"] { color: var(--accent); border-left-color: var(--accent); }
+.library-list-head { display: flex; justify-content: space-between; gap: 22px; align-items: center; border-bottom: 1px solid var(--line); padding-bottom: 12px; }
+.library-list-head h2 { margin: 0; font-size: 12px; font-weight: 500; letter-spacing: 1px; color: var(--muted); }
+.library-list-head input { border-bottom: 0; width: 160px; }
+.library-entry { display: grid; grid-template-columns: 28px minmax(0,1fr) 86px; gap: 17px; padding: 20px 0; border-bottom: 1px solid var(--line); }
+.entry-number { color: #a59b8b; font: 11px/2 var(--mono); padding-top: 6px; }
+.entry-title { font: 600 24px/1.5 var(--serif); margin: 0; }
+.entry-title a { color: var(--ink); text-decoration: none; }
+.entry-title a:hover { color: var(--accent); }
+.entry-subtitle { font-size: 13px; line-height: 1.7; color: var(--muted); margin: 6px 0 0; }
+.entry-date { color: #918b7f; font: 10px/2 var(--mono); padding-top: 7px; text-align: right; }
+.empty-message { color: var(--muted); font-size: 14px; padding: 25px 0; }
+@media(min-width:1450px) {
+  .layout, .topbar { max-width: 1300px; }
+  .layout { grid-template-columns: 224px minmax(0,1fr); gap: 32px; }
+  .paper { padding: 38px 56px; }
+  .hero h1 { font-size: 44px; }
+}
+@media(max-width:1100px) {
+  .layout { grid-template-columns: 200px minmax(0,1fr); padding: 22px 24px 44px; gap: 22px; }
+  .paper { padding: 30px 32px; }
+  .topbar { padding-right: 24px; padding-left: 24px; }
+  .hero h1 { font-size: 35px; }
+  .toc-row > a { font-size: 12px; }
+  .section-head h2 { font-size: 25px; }
+}
+@media(max-width:820px) {
+  .layout { display: block; padding: 20px 22px 44px; }
+  .paper { padding: 32px; }
+  .contents:not(.library-categories) { display: none; }
+  .toc-open .contents:not(.library-categories) { display: flex; position: fixed; inset: 0 auto 0 0; width: min(320px,85vw); max-height: 100dvh; z-index: 40; background: var(--paper); padding: 26px 20px; }
+  .toc-open { overflow: hidden; }
+  .contents-backdrop { position: fixed; inset: 0; z-index: 35; background: #25271f50; }
+  .close-contents { display: block; }
+  .mobile-menu { display: block; position: fixed; bottom: 20px; right: 20px; z-index: 30; border: 1px solid #c5bcaa; background: var(--paper); color: var(--accent); border-radius: 3px; padding: 9px 17px; font-size: 13px; box-shadow: 0 3px 16px #302a1812; }
+  .library-categories { position: static; flex-direction: row; gap: 18px; margin: 0 0 20px; padding: 0; }
+  .library-categories .contents-heading { display: none; }
+  .category-button { width: auto; border: 0; border-bottom: 1px solid transparent; padding: 3px 0; gap: 10px; }
+  .category-button[aria-pressed="true"] { border-bottom-color: var(--accent); }
+  .library-hero { margin-bottom: 28px; }
+}
+@media(max-width:520px) {
+  :root { --body-size: 16px; }
+  .topbar { padding: 17px 18px 15px; }
+  .toolbar { gap: 15px; }
+  .brand-separator { padding: 0 8px; }
+  .resume-button { display: none; }
+  .layout { padding: 14px 11px 35px; }
+  .paper { padding: 24px 22px; }
+  .hero h1 { font-size: 32px; }
+  .subtitle { font-size: 20px; }
+  .eyebrow { font-size: 10px; margin-bottom: 13px; }
+  .section-head { display: block; }
+  .section-number { display: block; margin-bottom: 6px; }
+  .section-head h2 { font-size: 24px; }
+  .chapter { margin-top: 24px; padding-top: 22px; }
+  .article-body h3 { font-size: 18px; }
+  pre { padding: 12px 14px; font-size: 11px; }
+  table { font-size: 12px; }
+  .article-body mjx-container { font-size: 95% !important; }
+  .library-entry { grid-template-columns: 20px minmax(0,1fr); gap: 11px; }
+  .entry-date { grid-column: 2; padding-top: 0; text-align: left; }
+  .entry-title { font-size: 22px; }
+  .library-list-head input { width: 125px; }
+  .library-categories { margin-left: 8px; }
+}
+@media(prefers-reduced-motion:reduce) { html { scroll-behavior: auto; } * { transition: none !important; } }
+@media print {
+  @page { size: A4; margin: 18mm; }
+  body { background: white; font-size: 11pt; line-height: 1.75; }
+  .topbar, .contents, .mobile-menu, .contents-backdrop, .article-footer, .skip-link { display: none !important; }
+  .layout { display: block; max-width: none; margin: 0; padding: 0; }
+  .paper { padding: 0; border: 0; box-shadow: none; background: white; }
+  .hero h1 { font-size: 29pt; }
+  .subtitle { font-size: 16pt; }
+  .section-head h2 { font-size: 18pt; }
+  .article-body h3 { font-size: 13pt; }
+  .chapter { margin-top: 26pt; padding-top: 20pt; }
+  pre { white-space: pre-wrap; overflow: visible; font-size: 8pt; }
+  p { orphans: 3; widows: 3; }
+  :is(h2,h3,h4) { break-after: avoid; }
+  tr, mjx-container, blockquote { break-inside: avoid; }
+  .table-wrap { overflow: visible; }
+  table, table.wide-table { min-width: 0; font-size: 8.5pt; }
+  td, th { min-width: 0; padding: 6pt; }
+}
+</style>
+</head>
+<body data-page="article" data-article="Addy Osmani/软件工程中与人有关的那一半.md">
+  <a class="skip-link" href="#article">跳到正文</a>
+  <header class="topbar">
+    <a class="brand" href="/blog/">中文阅读<span class="brand-separator">/</span><span class="brand-context">软件工程与团队</span></a>
+    <div class="toolbar">
+      <button type="button" class="quiet-button resume-button" id="resume" hidden>继续阅读</button>
+      <div class="font-controls" aria-label="正文字号">
+        <button type="button" class="quiet-button" id="font-smaller" aria-label="缩小正文字号">A−</button>
+        <button type="button" class="quiet-button" id="font-larger" aria-label="增大正文字号">A＋</button>
+      </div>
+      <button type="button" class="quiet-button" id="print">打印</button>
+    </div>
+  </header>
+  <div class="layout">
+    <aside class="contents" id="contents" aria-label="文章目录">
+      <div class="contents-heading"><span>本篇目录</span><button class="quiet-button close-contents" type="button" aria-label="关闭目录">关闭</button></div>
+      <label class="toc-filter-label"><span class="sr-only">筛选章节</span><input id="toc-filter" type="search" placeholder="筛选章节" autocomplete="off"></label>
+      <nav class="toc-scroll" aria-label="章节"><div class="toc-group"><ul class="toc-list"><li class="toc-chapter" data-section="选择格式"><div class="toc-row"><a href="#选择格式" title="选择格式"><span class="toc-number">·</span><span>选择格式</span></a></div></li><li class="toc-chapter" data-section="下载本书约-50-页"><div class="toc-row"><a href="#下载本书约-50-页" title="下载本书（约 50 页）"><span class="toc-number">·</span><span>下载本书（约 50 页）</span></a></div></li><li class="toc-chapter" data-section="学习新事物"><div class="toc-row"><a href="#学习新事物" title="学习新事物"><span class="toc-number">·</span><span>学习新事物</span></a><button class="toc-toggle" type="button" aria-label="展开 学习新事物" aria-controls="toc-学习新事物" aria-expanded="false">›</button></div><ul class="toc-children" id="toc-学习新事物" hidden><li><a href="#精通">精通</a></li><li><a href="#批判性思考并提出合理的论点">批判性思考并提出合理的论点</a></li><li><a href="#建立坚实的基础">建立坚实的基础</a></li><li><a href="#可转移技能">可转移技能</a></li><li><a href="#效率">效率</a></li><li><a href="#更好的决策">更好的决策</a></li><li><a href="#专注于用户其余的都会随之而来">专注于用户，其余的都会随之而来</a></li><li><a href="#提升你的技能">提升你的技能</a></li><li><a href="#技能的深度和广度">技能的深度和广度</a></li><li><a href="#体验就是学习">体验就是学习</a></li></ul></li><li class="toc-chapter" data-section="技术复杂性"><div class="toc-row"><a href="#技术复杂性" title="技术复杂性"><span class="toc-number">·</span><span>技术复杂性</span></a><button class="toc-toggle" type="button" aria-label="展开 技术复杂性" aria-controls="toc-技术复杂性" aria-expanded="false">›</button></div><ul class="toc-children" id="toc-技术复杂性" hidden><li><a href="#通用代码与特定代码">通用代码与特定代码</a></li><li><a href="#深层模块">深层模块</a></li><li><a href="#学习维护项目">学习维护项目</a></li><li><a href="#在从零开始的新项目里学习">在从零开始的新项目里学习</a></li><li><a href="#完成的定义">完成的定义</a></li><li><a href="#分阶段推出">分阶段推出</a></li><li><a href="#系统调试">系统调试</a></li></ul></li><li class="toc-chapter" data-section="设计文档"><div class="toc-row"><a href="#设计文档" title="设计文档"><span class="toc-number">·</span><span>设计文档</span></a><button class="toc-toggle" type="button" aria-label="展开 设计文档" aria-controls="toc-设计文档" aria-expanded="false">›</button></div><ul class="toc-children" id="toc-设计文档" hidden><li><a href="#设计文档的重要性">设计文档的重要性</a></li><li><a href="#文件处理流程">文件处理流程</a></li></ul></li><li class="toc-chapter" data-section="通讯"><div class="toc-row"><a href="#通讯" title="通讯"><span class="toc-number">·</span><span>通讯</span></a><button class="toc-toggle" type="button" aria-label="展开 通讯" aria-controls="toc-通讯" aria-expanded="false">›</button></div><ul class="toc-children" id="toc-通讯" hidden><li><a href="#定制化沟通">定制化沟通</a></li><li><a href="#友善体贴">友善体贴</a></li><li><a href="#no的力量">NO的力量</a></li><li><a href="#接受和尊重">接受和尊重</a></li><li><a href="#信息共享">信息共享</a></li><li><a href="#灵活性">灵活性</a></li><li><a href="#保持记录">保持记录</a></li><li><a href="#诚信">诚信</a></li></ul></li><li class="toc-chapter" data-section="资历"><div class="toc-row"><a href="#资历" title="资历"><span class="toc-number">·</span><span>资历</span></a><button class="toc-toggle" type="button" aria-label="展开 资历" aria-controls="toc-资历" aria-expanded="false">›</button></div><ul class="toc-children" id="toc-资历" hidden><li><a href="#资历和战略思维">资历和战略思维</a></li><li><a href="#以身作则">以身作则</a></li><li><a href="#扩大你的效率">扩大你的效率。</a></li><li><a href="#冒名顶替综合症">冒名顶替综合症</a></li></ul></li><li class="toc-chapter" data-section="辅导"><div class="toc-row"><a href="#辅导" title="辅导"><span class="toc-number">·</span><span>辅导</span></a><button class="toc-toggle" type="button" aria-label="展开 辅导" aria-controls="toc-辅导" aria-expanded="false">›</button></div><ul class="toc-children" id="toc-辅导" hidden><li><a href="#指导他人">指导他人</a></li><li><a href="#全组织范围内的指导">全组织范围内的指导</a></li><li><a href="#受训者的角色">受训者的角色</a></li></ul></li><li class="toc-chapter" data-section="高效的团队"><div class="toc-row"><a href="#高效的团队" title="高效的团队"><span class="toc-number">·</span><span>高效的团队</span></a><button class="toc-toggle" type="button" aria-label="展开 高效的团队" aria-controls="toc-高效的团队" aria-expanded="false">›</button></div><ul class="toc-children" id="toc-高效的团队" hidden><li><a href="#建立信任">建立信任</a></li><li><a href="#了解商业模式">了解商业模式</a></li><li><a href="#增加你的影响力">增加你的影响力</a></li></ul></li><li class="toc-chapter" data-section="工作生活平衡"><div class="toc-row"><a href="#工作生活平衡" title="工作/生活平衡"><span class="toc-number">·</span><span>工作/生活平衡</span></a><button class="toc-toggle" type="button" aria-label="展开 工作/生活平衡" aria-controls="toc-工作生活平衡" aria-expanded="false">›</button></div><ul class="toc-children" id="toc-工作生活平衡" hidden><li><a href="#时间管理">时间管理</a></li></ul></li><li class="toc-chapter" data-section="结论"><div class="toc-row"><a href="#结论" title="结论"><span class="toc-number">·</span><span>结论</span></a></div></li></ul></div></nav>
+      <div class="reading-state"><span id="reading-label">开篇</span><div class="reading-track"><span id="reading-bar"></span></div></div>
+    </aside>
+    <main class="paper" id="article">
+      <header class="hero" id="top">
+        <p class="eyebrow">软件工程与团队<span> / </span>2022.06.14</p>
+        <h1>软件工程中与人有关的那一半</h1>
+
+        <p class="article-byline">Addy Osmani · 2022-06-14 · 机器辅助中文译文。<a href="https://addyosmani.com/blog/software-engineering-soft-parts/" target="_blank" rel="noopener noreferrer">原文</a></p>
+
+      </header>
+      <div class="article-body"><blockquote>
+<p><strong>导读</strong>　这是作者公开的长篇网页读本。沿资深工程师、复杂度、指导新人和沟通四条线，理解技术之外的工程工作。</p>
+</blockquote>
+<p><img loading="lazy" decoding="async" src="/blog/media/f2038059016b6a6e64.jpg" alt="作者 Addy Osmani 的肖像"></p>
+<p>阿迪·奥斯马尼</p>
+<p>@addyosmani</p>
+<section class="chapter" data-section="选择格式"><div class="section-head"><h2 id="选择格式">选择格式</h2>
+</div>
+</section>
+<section class="chapter" data-section="下载本书约-50-页"><div class="section-head"><h2 id="下载本书约-50-页">下载本书（约 50 页）</h2>
+</div>
+<p>Apple Books 上免费</p>
+<p>Google Play 免费</p>
+<p>LeanPub 上的 ePub/PDF</p>
+<p>实体书（露露）</p>
+<p>获取免费的有声读物</p>
+<p>在“软件工程 - 软部分”中，Addy Osmani 分享了他在 Google 的前 10 年中关于“软技能”的经验教训，这些技能可以帮助工程师提高效率并扩大其效率。本指南应帮助初级、职业中期甚至高级开发人员前进，应对不断变化的技术，并构建重要的系统。</p>
+<p><img loading="lazy" decoding="async" src="/blog/media/f736603d2ed28cab23.webp" alt="《软件工程中与人有关的那一半》书籍封面"></p>
+<p><img loading="lazy" decoding="async" src="/blog/media/91a460874a601d9d06.jpg" alt="纸质书的封面与封底"></p>
+<p><img loading="lazy" decoding="async" src="/blog/media/3397745c522f3e8a6c.jpg" alt="纸质书的扉页与目录"></p>
+<p><img loading="lazy" decoding="async" src="/blog/media/6556def09790b26733.jpg" alt="书中讨论工程师资历的章节"></p>
+<p><img loading="lazy" decoding="async" src="/blog/media/229dd43d8c81c54271.jpg" alt="书中讨论复杂度的章节"></p>
+<p><img loading="lazy" decoding="async" src="/blog/media/9263603c6ad3d7eef6.jpg" alt="书中讨论怎样带新人的章节"></p>
+<p><img loading="lazy" decoding="async" src="/blog/media/d129829912b95edae9.jpg" alt="书中讨论沟通的章节"></p>
+<p><img loading="lazy" decoding="async" src="/blog/media/e38d86b2c0083f41cc.png" alt="团队围在电脑旁庆祝"></p>
+<p>今天，我将分享我在使用 Google Chrome 的前 10 年中学到的一些软件工程“软技能”，当时我是 Google Chrome 的高级工程经理。在我成立十周年之际，我想反思一些一直伴随着我的教训。我希望这些对你的职业生涯有用。 <a href="https://www.glassdoor.com/blog/guide/soft-skills-vs-hard-skills/" target="_blank" rel="noopener noreferrer">〔1〕</a></p>
+<p>成为一名优秀的工程师需要积累经验。每个项目，即使是小项目，都是向你的工具箱添加新技术和工具的机会。当你可以通过将在一个项目中学到的技术与在另一个项目中学到的工具结合起来解决问题时，这会带来更大的价值。这一切加起来。</p>
+<p>我会先说我不重要、不明智、缺乏原创性。嗯嗯:)</p>
+<p>跳至与领导者/经理最相关的课程 <a href="https://addyosmani.com/blog/software-engineering-soft-parts/#hardest-lessons" target="_blank" rel="noopener noreferrer">〔2〕</a></p>
+<p>目录</p>
+</section>
+<section class="chapter" data-section="学习新事物"><div class="section-head"><h2 id="学习新事物">学习新事物</h2>
+</div>
+<p>以下建议应该可以帮助大多数初级或中期职业开发人员前进，应对不断变化的技术，并构建复杂的系统，同时遵循软件工程范例中的标准流程并发现新的最佳实践。尽可能应用首要原则。学习将问题分解成更小的部分是生活中最重要的技能之一。 <a href="https://en.wikipedia.org/wiki/First_principle" target="_blank" rel="noopener noreferrer">〔3〕</a></p>
+<h3 id="精通">精通</h3>
+<h4 id="技术熟练的一个标志是在相同工时里能为用户交付更多有用的东西">技术熟练的一个标志，是在相同工时里能为用户交付更多有用的东西。</h4>
+<p>这意味着你可以识别能够增加价值的任务，并帮助你的团队将精力集中在这个方向上。这也意味着你知道如何避免无法为团队/公司提供价值的工作 - 最好的工程师甚至可以引导整个团队放弃没有多大用处的工作。做最重要的事情。</p>
+<p>我经常被问到，“我怎么知道我是否充分利用了我的时间？”。几乎总会有一些任务可以让你打发时间，让你“感觉”忙碌。这里真正的技巧是确保你正在做正确的事情。如果你想移山，就专注于那些能带来重大改变的任务，即使这个改变很小。</p>
+<p>你可以问自己一些问题：</p>
+<ul>
+<li>
+<p>我的目标是什么？我关注的任务与这些目标相符吗？</p>
+</li>
+<li>
+<p>我可以做一些不同或更好的事情吗？</p>
+</li>
+</ul>
+<p>即使问自己这样的问题也会非常有力量。</p>
+<h3 id="批判性思考并提出合理的论点">批判性思考并提出合理的论点</h3>
+<h4 id="批判性思维是使用认知技能独立思考以做出深思熟虑的决定的能力投资这项技能可以提高你的思维清晰度">批判性思维是使用认知技能独立思考以做出深思熟虑的决定的能力。投资这项技能可以提高你的思维清晰度。</h4>
+<p>作为工程师，我们有时会急于立即解决问题，因此感觉我们正在取得进展，或者看起来我们正在对利益相关者做出回应。如果我们没有充分考虑原因和后果，这可能会带来风险。换句话说，批判性思维是有目的地思考并形成自己的结论。这种以目标为导向的思维可以帮助你专注于根本原因问题，从而避免因不牢记原因和后果而导致未来出现问题。</p>
+<p>概括地说，我喜欢基于批判性思维提出的一些问题是：</p>
+<ul>
+<li>
+<p>我们如何知道我们正在解决正确的问题？</p>
+</li>
+<li>
+<p>我们如何知道我们正在以正确的方式解决问题？ （即根据我们对问题和约束的理解，平衡严谨性和效率）</p>
+</li>
+<li>
+<p>如果我们不知道问题的根源，我们如何确定根本原因？</p>
+</li>
+<li>
+<p>我们如何才能将关键问题分解为可以进一步分析的小问题？</p>
+</li>
+<li>
+<p>一旦我们有了一个或多个假设，我们如何构建工作来评估它们？</p>
+</li>
+<li>
+<p>如果我们受到限制（时间压力），而又不会过度损害我们对问题的分析严谨性，我们可以采取哪些捷径？</p>
+</li>
+<li>
+<p>证据是否充分支持结论？</p>
+</li>
+<li>
+<p>我们怎么知道什么时候完成了？什么时候解决方案“足够好”？</p>
+</li>
+<li>
+<p>如何向所有利益相关者清晰、逻辑地传达解决方案？</p>
+</li>
+</ul>
+<p>我发现这些问题通常很有帮助。有时我们会解决问题的症状，却发现还会出现其他症状。有时，我们可能会快速发布一个解决方案，但随后会产生更多问题。通过批判性思维的视角，我们可能会挑战假设，更仔细地审视风险/收益，寻找矛盾的证据，评估可信度并寻找更多数据来建立我们正在做正确事情的信心。</p>
+<p>例如，我见过工程师犯的一个常见错误是假设相关性意味着因果关系（即仅仅因为两件事相关并不一定意味着其中一件事会导致另一件事）。批判性思考者可能会反驳此类假设，询问为什么我们相信它们是正确的。</p>
+<p>批判性思考者：</p>
+<ul>
+<li>
+<p>提出深思熟虑的问题，清晰准确地提出问题</p>
+</li>
+<li>
+<p>收集并评估相关信息，验证他们如何回答问题</p>
+</li>
+<li>
+<p>得出合理的结论和解决方案，并根据相关标准和标准对其进行测试</p>
+</li>
+<li>
+<p>在不同的思想体系中进行开放的思考，根据需要识别和评估它们的假设、含义和实际后果</p>
+</li>
+<li>
+<p>与他人有效沟通，找出复杂问题的解决方案</p>
+</li>
+</ul>
+<p>注意：批判性思维具有“软技能”和“硬技能”两个方面，因此包含在本文中。 <a href="https://www.learningscientists.org/blog/2021/3/25-1" target="_blank" rel="noopener noreferrer">〔4〕</a></p>
+<h3 id="建立坚实的基础">建立坚实的基础</h3>
+<h4 id="掌握基础知识并反复应用它们以获得新技能">掌握基础知识并反复应用它们以获得新技能。</h4>
+<p>学习基础知识的长期价值在于它们是可迁移的。短期而言，它们可以帮助你做出更好的决策，并使代码更加高效。</p>
+<h3 id="可转移技能">可转移技能</h3>
+<p>可转移技能是指你可以从一个项目转移到另一个项目的技能。让我们谈谈它们的基本原理。</p>
+<p>基础知识是任何软件工程职业的基础。它们有两个层次——宏观和微观。宏观层是软件工程的核心，微观层是实现（例如技术堆栈、库、框架等）。</p>
+<p>在宏观层面上，你学习的编程概念在很大程度上可以转移，而与语言无关。语法可能有所不同，但核心思想仍然相同。这可以包括：数据结构（数组、对象、模块、哈希）、算法（搜索、排序）、架构（设计模式、状态管理）甚至性能优化（例如急切与惰性求值、记忆、缓存、延迟加载等）。这些是你会经常使用的概念，向后了解它们会非常有价值。</p>
+<p>在微观层面上，你将学习这些概念的实现。这可以包括：你使用的语言（JavaScript、Python、Ruby 等）、你使用的框架（例如 React、Angular、Vue 等）、你使用的后端（例如 Django、Rails 等）以及你使用的技术堆栈（例如 Google App Engine、Google Cloud Platform 等）。其中涉及的细节对于获得有效的专业知识可能很有价值，但并不总是可转移的。</p>
+<h4 id="通过学习基础知识你可以获得技能和工具然后忽略基础知识并成长">通过学习基础知识，你可以获得技能和工具，然后忽略基础知识并成长。</h4>
+<p>也就是说，实际上，没有人有时间在职业生涯初期学习所有内容。到了某个时候，你不应该过度关注基础知识并了解为现实世界实际构建应用程序所需的内容。这就是“边做边学”方法的用武之地。</p>
+<h3 id="效率">效率</h3>
+<p>充分理解基础知识可以帮助你编写更高效的代码。这包括时间复杂度（运行代码所需的时间）、内存使用以及性能和可维护性之间的权衡等概念。这些想法使你能够做出权衡，这在构建任何相当大的应用程序时很有帮助。速度对于现代应用程序来说通常至关重要，并且通常会显著影响最终用户体验。</p>
+<h3 id="更好的决策">更好的决策</h3>
+<h4 id="充分了解宏观和微观基本面可以帮助你做出更好的决策">充分了解宏观和微观基本面可以帮助你做出更好的决策。</h4>
+<p>你可以利用所获得的知识，根据任何项目的目标和限制，更好地决定使用哪些技术以及避免哪些技术。这可以帮助你避免为工作选择错误的技术或错误的工具的陷阱。</p>
+<p>“除非你明白什么时候不应该使用一种工具，否则你还没有掌握它。” - @kelseyhightower</p>
+<p>软件工程涉及考虑许多不同的层面——核心语言、实现、基础设施、工具和人员。仅对这些层有表面的了解绝对可以让你构建得更快。但真正了解基础知识（包括 O(n) 时间复杂度）可以帮助你走得更远，尤其是当语言和框架的情况随着时间的推移而变化时。</p>
+<p>相关阅读：</p>
+<ul>
+<li>
+<p>软件工程基础知识的价值 <a href="https://skorks.com/2010/04/on-the-value-of-fundamentals-in-software-development/" target="_blank" rel="noopener noreferrer">〔5〕</a></p>
+</li>
+<li>
+<p>为什么学习基础知识很重要 <a href="https://medium.com/@felixthedev/why-learning-the-programming-fundamentals-matters-67e5dbbdee8f" target="_blank" rel="noopener noreferrer">〔6〕</a></p>
+</li>
+<li>
+<p>了解良好开发人员心态的基础知识 <a href="https://www.freecodecamp.org/news/learn-the-fundamentals-of-a-good-developer-mindset-in-15-minutes-81321ab8a682/" target="_blank" rel="noopener noreferrer">〔7〕</a></p>
+</li>
+</ul>
+<h3 id="专注于用户其余的都会随之而来">专注于用户，其余的都会随之而来</h3>
+<h4 id="从用户体验开始然后倒推到你需要的技术">从用户体验开始，然后倒推到你需要的技术。</h4>
+<p>史蒂夫·乔布斯曾经说过一句名言：“你必须从客户体验开始，然后倒退到技术。你不能从技术开始，然后试图弄清楚在哪里销售它。”。</p>
+<p>这句话一直困扰着我，因为作为工程师，从想要使用特定解决方案的地方开始（无论是由于受欢迎程度、开发人员经验还是只是个人喜好）并尝试找到一种合理使用它们的方法太容易了。相反，我们应该关注我们正在为谁构建、他们有什么问题以及当前可用的选项有何不足。</p>
+<p><img loading="lazy" decoding="async" src="/blog/media/08bdb77c184ad75fc9.png" alt="用户看到喜欢的新功能"></p>
+<p>出色的用户体验来自于客户和技术两种观点的结合。向人们展示你认为他们想要的东西，并注意他们所说的话。当然，这个问题空间存在巨大的细微差别 - 哪些工程选择将使你能够在移动硬件上提供出色的体验？哪些选择会影响工程速度？或规模？或招聘？最终，我们受益于对客户的不懈关注，然后在我们必须处理的限制范围内解决他们的需求。</p>
+<h4 id="最好的软件是由对用户有同理心的工程师构建的">最好的软件是由对用户有同理心的工程师构建的。</h4>
+<p>业务成功取决于客户满意度，就软件而言，客户满意度通常转化为用户体验。了解最终用户如何体验产品或服务。确保你的解决方案不会妨碍他们高效完成工作的能力。如果你能够直接与最终用户互动，请尝试更好地了解他们的需求和痛点。</p>
+<h3 id="提升你的技能">提升你的技能</h3>
+<h4 id="选择适合你的用例的内容而不是当月的风格">选择适合你的用例的内容，而不是当月的风格。</h4>
+<p>使用“无聊”技术（经过尝试和测试的技术）与炒作火车相比是可以的。语言、框架和库经常发展。选择有助于交付出色的最终产品的因素。当开始一个新项目时，从“无聊”的技术（但很好理解）开始，然后有意识地从中决定选择解决问题的最佳工具。</p>
+<p>在选择学习或使用新技能时，不要害怕选择无聊且不在新闻中的技能。当涉及到技术时，无论是语言、框架、库还是工具，FOMO 可能不会产生生产力。虽然知道使用什么很重要，但你的主要目标是提供出色的最终产品。请不要追逐新的、闪亮的技术，除非你认为它们可以为你的解决方案增加价值。同时，不要因为某件事被讨论得不够而回避它。</p>
+<h4 id="利用新项目来学习新技术">利用新项目来学习新技术。</h4>
+<p>与此同时，个人和黑客马拉松项目可能是学习新技术的绝佳机会。与在已经做出许多决定的现有代码库上工作相比，我们中的许多人很少有机会开始全新的事情。此类项目可以是一种低风险的方式来研究新技术、评估其优缺点（小规模）并积累一些对你将来可能有价值的第一手知识。</p>
+<h4 id="保持好奇心永不停止学习">保持好奇心，永不停止学习</h4>
+<h4 id="写下你学到的东西它会促使你更好地理解主题有时只有当你尝试向他人解释事情时你的知识差距才会变得清晰如果没有人读你写的东西也没关系只要为你做这件事你就会得到很多">写下你学到的东西。它会促使你更好地理解主题。有时，只有当你尝试向他人解释事情时，你的知识差距才会变得清晰。如果没有人读你写的东西也没关系。只要为你做这件事，你就会得到很多。</h4>
+<p>学习应该是一个持续的过程——声称了解某项特定技术的一切的人通常不是专家。真正的专家精通技术，但意识到总有学习和改进的空间。好奇心推动学习 - 因此，如果你对新框架感到好奇，请用谷歌搜索，阅读文档，尝试教程，阅读源代码！学习不一定要在教室里进行。它可以随时随地发生。每天花半小时阅读教科书上的一章、收听技术播客、阅读开发博客或学习一门新的编程语言。</p>
+<h4 id="当领导者不知道某些事情时承认自己的不足是非常有力量的">当领导者不知道某些事情时，承认自己的不足是非常有力量的。</h4>
+<p>拥有这种信心会降低高级工程师必须了解一切的期望。你绝对不需要知道所有的答案，但能够承认你是人并致力于找出如何与你的团队解决问题是重要的部分。</p>
+<h4 id="领导者犯错误时也会承认">领导者犯错误时也会承认。</h4>
+<p>教导你的团队如何以谦逊的态度以及学习和改进的愿望处理错误非常重要。现实世界并不完美，向你的团队展示它并不完美，让他们做好准备是完全可以的。</p>
+<h4 id="做一个看护者而不是主人">做一个看护者，而不是主人。</h4>
+<p>在开源项目的早期阶段，像所有者一样思考是很常见的。你通常直接承担证明价值、开发功能、回答问题和倡导的责任。这对于获得采用非常有用，但当人员变动或你自己的时间受到限制时，这可能不是以后扩展项目的最佳方式。</p>
+<p>在最初的紧缩之后，考虑发展你的角色的另一种方式是成为一个看护者，而不是一个所有者。看护者可能会专注于扩展自己。这可以通过与其他维护者、贡献者和社区共享尽可能多的知识来完成（通过设计文档、代码注释和其他记录的最佳实践）。它还有助于扩大具有足够背景的审阅者库，以便在你不再参与时做出正确的决定。</p>
+<p>这通常是项目需要在未来多年持续发展的。</p>
+<h3 id="技能的深度和广度">技能的深度和广度</h3>
+<h4 id="考虑成为万事通和一门高手是否适合你">考虑成为万事通和一门高手是否适合你。</h4>
+<p>你能掌握的最伟大的技能之一就是学会如何学习。这应该优先于深入研究特定的编程语言或框架。保持好奇心很有帮助。一旦你有了这方面的经验，你可能会问自己是否应该以成为专家或万事通为目标。</p>
+<p>我个人很喜欢T型工程师的想法。这些工程师是一种或少数技能（T 的垂直条）的资深专家，但对构建和运行产品所需的许多其他技能（水平条）有基本的了解。有些团队喜欢通过一系列不同的专业轮换团队成员，以建立更多的 T 型团队成员。 <a href="https://itrevolution.com/why-the-full-stack-engineer-is-problematic/" target="_blank" rel="noopener noreferrer">〔8〕</a></p>
+<p>我发现，在大中型团队中，让那些在某一领域拥有专门技能的人以及在必要时具备技能、多才多艺和协作能力的人来填补其他人的空缺是很有效的。</p>
+<h3 id="体验就是学习">体验就是学习</h3>
+<h4 id="当学习一门新语言时专注于用它构建一些有形的东西为你提供第一手的经验">当学习一门新语言时，专注于用它构建一些有形的东西，为你提供第一手的经验。</h4>
+<p>如果你正在学习一门新语言，则无需记住其所有语法或文档即可成为一名优秀的开发人员。更重要的是知道如何解决问题。通过编写大量相关代码或学习现有代码来获得经验。结果应该可以帮助你用该语言编写有效的代码。正如这里提到的，“软件的主要价值不是生成的代码，而是生成代码的人积累的知识”。但是，在尝试新技术时请不要在生产中进行实验。 <a href="https://www.csc.gov.sg/articles/how-to-build-good-software" target="_blank" rel="noopener noreferrer">〔9〕</a></p>
+</section>
+<section class="chapter" data-section="技术复杂性"><div class="section-head"><h2 id="技术复杂性">技术复杂性</h2>
+</div>
+<h3 id="通用代码与特定代码">通用代码与特定代码</h3>
+<h4 id="专门针对手头的问题编写代码但尝试找出可以使其变得通用的地方">专门针对手头的问题编写代码，但尝试找出可以使其变得通用的地方。</h4>
+<p>通常，我们尝试尽可能通用地编写代码，但最终会编写出无助于解决问题的有效代码汤。相反，专门针对这个问题进行构建，但试图找出可以使其变得更通用的地方，这完全消除了我知道如果我没有想到的话稍后我将不得不再次重构的时间。</p>
+<p>有几个常见的原则讨论了设计的复杂性。在极限编程世界中，你拥有：</p>
+<ul>
+<li>
+<p><a href="https://en.wikipedia.org/wiki/You_aren%27t_gonna_need_it" target="_blank" rel="noopener noreferrer">YAGNI</a> 是一句提醒：等到真的需要某个功能时再写。提前为设想中的需求开发，很容易做出用不上的东西。</p>
+</li>
+<li>
+<p>做最简单、可行的事情——快速进步，而不是为未来做计划。 <a href="https://ronjeffries.com/xprog/articles/practices/pracsimplest/" target="_blank" rel="noopener noreferrer">〔10〕</a></p>
+</li>
+</ul>
+<p>这两个原则都旨在防止过度设计。然而，这些原则可能会被滥用来创建多个不能很好集成的简单解决方案。 <a href="https://en.wikipedia.org/wiki/Overengineering" target="_blank" rel="noopener noreferrer">〔11〕</a></p>
+<p>另一方面，抽象原则旨在通过抽象和泛化来减少代码中的重复结构。我更喜欢通过使代码变得稍微通用来在极端抽象和极端简单之间采取中间立场。 <a href="https://en.wikipedia.org/wiki/Don%27t_repeat_yourself#AHA" target="_blank" rel="noopener noreferrer">AHA</a>（避免仓促抽象）原则也提倡类似的想法。 <a href="https://en.wikipedia.org/wiki/Abstraction_principle_%28computer_programming%29" target="_blank" rel="noopener noreferrer">〔12〕</a></p>
+<h3 id="深层模块">深层模块</h3>
+<h4 id="编写为其他开发人员解决复杂问题的代码但通过清晰的界面公开功能">编写为其他开发人员解决复杂问题的代码，但通过清晰的界面公开功能。</h4>
+<p>如果你是 API 设计者或开发人员 - 你的责任是提供一个接口来简化其他开发人员的复杂功能。如果接口太难理解并且给使用它的程序员带来了成本，那么目的就落空了。这一思想体现在深度模块的概念中——“最好的模块是那些效益最大、成本最低的模块。模块提供的效益是它的功能，而模块的成本是它的接口。” <a href="https://medium.com/@nathan.fooo/4-notes-modules-should-be-deep-ba5671c4288c#:~:text=greatest%20benefit%20and%20the%20least%20cost" target="_blank" rel="noopener noreferrer">〔13〕</a></p>
+<p>虽然界面的简单性是可取的，但复杂的问题有时需要复杂的代码来解决（这虽然不是通用规则，但通常是正确的）。这种复杂性最好嵌入代码中。当复杂的功能被抽象出来时，为最终用户或界面用户提供的价值更高。</p>
+<p>与使用较少公共函数/类实现的具有相同功能的另一个 API 相比，包含多个可见函数和包含某些功能的类的 API 更加复杂，搜索起来也更具挑战性。新函数和类增加了维护程序员和库用户的接口成本。</p>
+<h3 id="学习维护项目">学习维护项目</h3>
+<h4 id="在旧系统中处理遗留代码时请了解应该保留的代码和应该删除的代码之间的区别">在旧系统中处理遗留代码时，请了解应该保留的代码和应该删除的代码之间的区别。</h4>
+<p>任何高级工程师都应该努力理解应该保留的代码和应该删除的代码之间的区别。</p>
+<p>大型、长期的生产系统将会有一些糟糕的代码或没有充分理由继续保留的代码。理解某事物为何存在是健康的（好的理由？坏的理由？）。删除坏代码并保留好代码。</p>
+<p>我曾在许多公司工作过，那里的人们认为遗留代码是不可触及的，或者是有充分理由设计的，但已经消失在时间的沙子中。这可能会导致你对变化的恐惧，因为你只是不断地在薄弱的基础上添加抽象。</p>
+<p>软件行业已经达到了许多项目都涉及旧系统或遗留系统的维护和迁移的阶段。如果你发现自己属于这样的团队，请不要感到沮丧。通过查看旧代码，你可以获得许多特定领域的知识。虽然生产中存在较旧的代码/验证可能有充分的理由，但最好不要假设每一行仍然相关。</p>
+<p>一些软件工程师对接触生产中的代码持谨慎态度，担心引入错误。因此，它们包含条件并为新用例重复一些代码。这样的解决方法可能会节省当时的时间，但随着时间的推移，它们会成为维护的噩梦。不要假设现有的代码是受祝福的或绝对正确的。你可能可以解决以前忽视的可扩展性或效率的某些方面。</p>
+<h3 id="在从零开始的新项目里学习">在从零开始的新项目里学习</h3>
+<h4 id="实验创新快速失败并更好地解决问题">实验、创新、快速失败并更好地解决问题。</h4>
+<p>当你的任务是从头开始构建系统时，你的学习之旅将完全不同。当你开始迭代地设计原型或实现功能时，你会了解哪些有效，哪些无效。敏捷方法和快速失败原则可帮助你用更少的资源更早地验证你的想法。它们使你能够分而治之，解决复杂的问题。 <a href="https://www.asbresources.com/blog/pros-and-cons-of-failing-fast-with-agile" target="_blank" rel="noopener noreferrer">〔14〕</a></p>
+<h3 id="完成的定义">完成的定义</h3>
+<h4 id="定义完成的内容可以节省时间因为它可以帮助你估计所需的工作量规划开发并避免以后不必要的修改">定义“完成”的内容可以节省时间，因为它可以帮助你估计所需的工作量、规划开发并避免以后不必要的修改。</h4>
+<p>处理复杂性时派上用场的另一个敏捷原则是就“完成”的定义达成一致。除了满足用户要求和验收标准之外，这还可能包括其他条件，例如代码审查、测试、文档等。 <a href="https://www.productplan.com/learn/agile-definition-of-done/" target="_blank" rel="noopener noreferrer">〔15〕</a></p>
+<h3 id="分阶段推出">分阶段推出</h3>
+<h4 id="单个大型版本可以分为一系列风险较低易于理解的发布">单个大型版本可以分为一系列风险较低、易于理解的发布。</h4>
+<p>在规划大规模生产系统的发布时，推出计划与架构和代码一样重要。分阶段发布和迭代开发可帮助你更好地管理因重大变更而带来的风险。你还可以使用开发和测试策略创建发布策略，以便为复杂的发布制定端到端计划。</p>
+<h3 id="系统调试">系统调试</h3>
+<h4 id="调试时应尝试系统严格地解决问题以满足所有测试条件">调试时，应尝试系统、严格地解决问题，以满足所有测试条件。</h4>
+<p>始终阅读错误消息（和堆栈跟踪）。其中可能包含有价值的信息，可以帮助你隔离问题，以便解决问题。数量惊人的工程师在寻求调试帮助之前忽略了错误消息可以提供的见解。假设你的机器告诉你出了什么问题并且可能是正确的，而不是假设进行小的编辑并不断重新运行代码会更快地解决问题。如果你编写一个引发异常的解决方案并且没有仔细阅读异常，那么你可能会浪费时间。通常，错误或异常消息可以很好地提示实际错误所在。</p>
+</section>
+<section class="chapter" data-section="设计文档"><div class="section-head"><h2 id="设计文档">设计文档</h2>
+</div>
+<h3 id="设计文档的重要性">设计文档的重要性</h3>
+<h4 id="设计文档不应该是事后的想法而应该是软件工程过程中不可或缺的一部分">设计文档不应该是事后的想法，而应该是软件工程过程中不可或缺的一部分。</h4>
+<p>设计文档是一种无处不在的工具，可以帮助你从需要与你的系统部分进行交互的同行或其他团队中获得共识。来自其他人的反馈使你能够发现差距并完善你的设计。设计文档还可以为未来加入团队的工程师提供宝贵的帮助。这将帮助他们了解问题空间以及设计解决方案时考虑的权衡和替代方案。设计文档提供了一个空间来记录参与设计的所有参与者及其贡献，作为文档历史的一部分。这有助于其他人了解谁推动了具体决策以及与谁联系以进行进一步的阐述。</p>
+<h3 id="文件处理流程">文件处理流程</h3>
+<h4 id="协调设计文档的审查并将设计的演变与原始文档进行比较以验证所有相关约束都得到解决">协调设计文档的审查，并将设计的演变与原始文档进行比较，以验证所有相关约束都得到解决。</h4>
+<p>虽然一个人可以记录设计，但实际的设计过程发生在一系列白板会议、随机的面对面讨论、松弛线程或电子邮件/电话讨论中。只有当你把它写在纸上之后，你才能识别出相互矛盾的承诺，并看看你所讨论的不同部分是否能够结合在一起。创建初稿后，协调审查可确保所有相关方都参与进来。然而，由于过程中发生了一些变化，实现的设计可能与记录的内容不匹配。</p>
+</section>
+<section class="chapter" data-section="通讯"><div class="section-head"><h2 id="通讯">通讯</h2>
+</div>
+<h4 id="保持谦虚清晰沟通并尊重他人行善不需任何成本但其影响却是无价的有些人可能会说良好的沟通需要精力和体贴应该有更多的能量去慈悲">保持谦虚、清晰沟通并尊重他人。行善不需任何成本，但其影响却是无价的。有些人可能会说良好的沟通需要精力和体贴。应该有更多的能量去慈悲。</h4>
+<p>沟通是成为一名高效、高效的软件工程师所需的软技能或人际交往能力的关键部分。沟通不畅可能会导致功能不正确、代码不兼容或团队充满攻击性。沟通可以帮助人们更好地理解需求并防止问题升级。</p>
+<p>人们可能会想象软件工程师是整天写代码的人。然而，为了确保我们的产品对他人有帮助，我们必须在团队以及业务和用户期望方面与其他人同步我们的努力。这使得协作和沟通成为我们工作的关键支柱。</p>
+<p>初级开发人员主要与其他团队成员、测试工程师和团队领导进行交流，分享想法并讨论解决问题的替代方案。随着我们职业生涯的发展，有效完成工作所需的沟通量也会增加。电子邮件、会议和公开演讲的数量增加。我们必须与企业领导者、经理、利益相关者和团队成员进行沟通。你的工作越专业，别人不容易理解你的风险就越大。</p>
+<h3 id="定制化沟通">定制化沟通</h3>
+<h4 id="使用与受众相关的语言概念和详细程度">使用与受众相关的语言、概念和详细程度。</h4>
+<p>无论我们对问题或情况的理解程度如何，当我们与他人讨论时，我们都必须调整我们的措辞，以便他们能够快速掌握与他们相关的内容：</p>
+<ul>
+<li>
+<p>与业务人员交谈时，谈论你正在做的事情对业务的影响。避免使用过于技术性的术语。</p>
+</li>
+<li>
+<p>与工程管理人员交谈时，传达技术影响或挑战。</p>
+</li>
+<li>
+<p>当与决策者交谈时，你描述可用的选项及其影响和风险，而不是选项如何运作的细节。</p>
+</li>
+<li>
+<p>提供状态更新时，请注意还发生了什么以及你的更新与项目目标的相关性。</p>
+</li>
+</ul>
+<p>同样的原则也适用于撰写电子邮件并向更多受众展示时。写下与接收消息的人相关的内容。演示时你可能必须捍卫自己的想法。以深思熟虑的方式表达问题和回答。下意识的反应通常不利于沟通。</p>
+<h3 id="友善体贴">友善体贴</h3>
+<h4 id="友善是一种超能力运用它">友善是一种超能力——运用它。</h4>
+<p>保持冷静、友善和乐于助人比切断某人的联系可以让你走得更远。善待团队中的人，因为这将有助于使团队变得更强大和成功。对团队之外的人也要友好。平等对待组织中的所有职能（人力资源、财务或营销）。你可能无法直接帮助他们，但你总能理解他们的工作并同情他们。当他人表现出色或获得赞誉时，表示祝贺或赞赏。善良是会传染的。你曾经友善的人将来更有可能回应任何帮助请求。 <a href="http://webcache.googleusercontent.com/search?q=cache:osWBw4JqsRsJ:https://www.worldtribune.org/2016/02/is-kindness-contagious/&amp;hl=en&amp;gl=us&amp;strip=1&amp;vwsrc=0" target="_blank" rel="noopener noreferrer">〔16〕</a></p>
+<h4 id="慷慨地告诉人们他们做得很好">慷慨地告诉人们他们做得很好。</h4>
+<p>虽然在需要改进时提供反馈很重要，但如果事情进展顺利，给人们积极的反馈也很重要。这可以帮助你的团队知道他们正在做出贡献并且受到重视。</p>
+<h3 id="no的力量">NO的力量</h3>
+<h4 id="说不比过度承诺更好">说“不”比过度承诺更好。</h4>
+<p>对于更多的工作，我们大多数人都不擅长说“不”。要么是因为他们没有意识到“不”是一种选择，要么是因为我们喜欢挑战。然而，过度承诺是一种负担，因为它可能导致延误。让对方知道你的盘子里已经有什么，并合理估计需要多长时间，这是尊重的表现。它让其他人有机会考虑他们的选择 - 询问其他人或延长他们的时间表。如果管理层知道某些产品会严重影响产品质量，他们就不会要求你在创纪录的时间内交付产品。如果你是高级经理，请授权你的团队对不好的想法说不。 <a href="https://hbr.org/2017/06/help-your-team-stop-overcommitting-by-empowering-them-to-say-no" target="_blank" rel="noopener noreferrer">〔17〕</a></p>
+<p>“高级开发人员（或任何高效的人员）善于说不。人们会要求你投入比你所能抽出的更多的时间。你可以温和但坚定地说不，将人们引导到其他地方（委派），或者要求人们与你的经理讨论是否可以分配更多的时间来帮助他们。” [<a href="https://news.ycombinator.com/item?id=18131722" target="_blank" rel="noopener noreferrer">1</a>]</p>
+<h4 id="你不可能取悦所有人在说是和不时要格外小心">你不可能取悦所有人——在说“是”和“不”时要格外小心。</h4>
+<p>领导者对一切都说“不”，对应的就是对一切都说“是”，但没有设定明确的界限。承担超出当前资源实际执行范围的范围可能会导致你、你的团队乃至你的客户心痛。这对于领导者来说尤其重要，因为其他人会指望你制定规范，告诉他们何时应该说“是”或温和地予以拒绝。</p>
+<h3 id="接受和尊重">接受和尊重</h3>
+<h4 id="当你不知道某些事情时要承认并愿意寻求帮助即使是向初级人员寻求帮助">当你不知道某些事情时要承认，并愿意寻求帮助，即使是向初级人员寻求帮助。</h4>
+<p>当你不知道某件事时，承认是可以的。软件中最重要的技能之一是能够找到答案并从中学习</p>
+<p>作为一名高级领导者，要学会接受周围的后辈可能更了解项目的技术细微差别。当你不知道的时候，承认并让初级工程师解释是可以的。他们会因为你的诚实和学习兴趣而更加尊重你，你也会更好地了解正在发生的事情并为其增加价值。作为一名初级工程师，你应该根据高级工程师的舒适程度，公开或闭门向他们解释技术概念。</p>
+<h3 id="信息共享">信息共享</h3>
+<h4 id="利用会议和问答环节提出正确的问题交流知识并向团队通报情况">利用会议和问答环节提出正确的问题、交流知识并向团队通报情况。</h4>
+<p>召开会议时，不要成为唯一说话的人。会议是其他人分享想法和提供诚实反馈的机会 - 因此要倾听并为其他人贡献贡献的空间。</p>
+<p>初级工程师可能会回避问太多问题。如果你是高年级学生，你可以通过提供上下文来提示他们提出正确的问题。回答问题时，让提问者知道你很高兴他们提出这个问题。</p>
+<h3 id="灵活性">灵活性</h3>
+<h4 id="坚决捍卫你的观点但每当你有新的证据与它们相矛盾时也要重新审视它们">坚决捍卫你的观点，但每当你有新的证据与它们相矛盾时，也要重新审视它们。</h4>
+<p>倾听他人的意见是沟通的一个重要部分。这很重要，因为一个问题可能有不止一种解决方案。不要坚持自己的观点，而是倾听并评估其他选择。也许他们会提出你之前忽视的一个方面。保罗·萨福（Paul Saffo）的“强观点弱观点”原则告诉我们要坚决捍卫自己的观点，但每当我们有新的证据与它们相矛盾时也要对其进行审查。这是一种基于科学证据的方法，不考虑提出想法或意见的人。 <a href="https://www.saffo.com/02008/07/26/strong-opinions-weakly-held/" target="_blank" rel="noopener noreferrer">〔18〕</a></p>
+<h3 id="保持记录">保持记录</h3>
+<h4 id="非正式会议后一封友好的电子邮件有助于重申讨论期间做出的要点或承诺">非正式会议后一封友好的电子邮件有助于重申讨论期间做出的要点或承诺。</h4>
+<p>完全口头交流的缺点是它可能会被遗忘或误记。记录发生的一切并获得相关讨论的签字可以消除这种风险。如果你或其他人同意帮助完成某项任务，请通过电子邮件确认截止日期，以确保包括你的主管在内的每个人都达成共识。在评估讨论期间保留此类计划外工作的记录也会很有帮助。</p>
+<h3 id="诚信">诚信</h3>
+<h4 id="知道何时保持安静并观察动态">知道何时保持安静并观察动态。</h4>
+<p>在某些情况下，你可能不理解某些决策，或者它们由于技术和业务原因而没有意义。这可能会发生在多团队讨论中。善意参与并假设人们不会冒公开恶意的风险。可能你没有全面了解，或者他们有不同的优先事项。提出问题并陈述你的意见，不要对最终决定感到愤怒或沮丧。</p>
+</section>
+<section class="chapter" data-section="资历"><div class="section-head"><h2 id="资历">资历</h2>
+</div>
+<p>我们渴望在我们的职业生涯中，无论是在我们的角色还是在能力方面得到成长。有些人对高级技术职位感兴趣，而另一些人则希望担任领导或管理职位。无论哪种情况，资历较高的人都会表现出一些关键特征。在你的整个旅程中，你可能会有导师来指导你的成长。这是我培养你为担任高级职位做好准备的素质的方法。</p>
+<h3 id="资历和战略思维">资历和战略思维</h3>
+<h4 id="考虑到不确定性不要不做出决定或采取行动">考虑到不确定性，不要不做出决定或采取行动。</h4>
+<p>很多时候你会发现做出任何决定都比不做决定要好。它至少可以让别人知道你倾向于什么方向。有时，作为领导者，我们没有花足够的时间来思考我们的团队期望我们做出哪些决策，但实际上却没有，因为我们不能 100% 确定我们掌握了所有事实。我们可以而且应该尝试尽可能完整地了解做出自信决策所需的细节，但这并不总是可能的（例如在时间紧迫的情况下）。这可能会导致团队长时间等待/不确定，但即使信息有限，这也有助于积极改善自己如何做出决策。</p>
+<h4 id="领导者是那些拓宽视野进行战略思考并为他人制定路线图的人">领导者是那些拓宽视野、进行战略思考并为他人制定路线图的人。</h4>
+<p>理想情况下，你的战略思考和计划以及将你的思维应用到更大范围的能力应该随着经验的增长而增强。作为个人贡献者，你可以专注于分配的任务或你正在开发的功能。当你晋升时，你的工作的影响会超越特定的任务和项目。在权衡各种选择时，你要学会从利益和限制的角度着眼全局。软技能的应用范围也随之扩大。例如，如果你之前为团队做出决策或向团队中的其他工程师发表讲话，那么随着你的成长，你的选择和沟通会影响多个团队。</p>
+<h3 id="以身作则">以身作则</h3>
+<h4 id="教你的团队钓鱼不要总是为他们解决问题而是温和地引导他们培养自己解决问题的技能">教你的团队钓鱼。不要总是为他们解决问题，而是温和地引导他们培养自己解决问题的技能。</h4>
+<p>工程领导者赋予权力。随着你的资历越来越高，放弃你的玩具、指导、委派任务并让你的团队取得成功会有所帮助。这就是你衡量效率的方式。这可以通过提出好问题而不仅仅是给出答案来实现。</p>
+<h4 id="在评估具有挑战性的问题时你以身作则并在有人提供解决方案时提出相关问题">在评估具有挑战性的问题时，你以身作则，并在有人提供解决方案时提出相关问题。</h4>
+<p>技术部门的高层负责团队内外的协调、谈判和建立共识。他们有助于提高整个团队的产出，而不仅仅是他们自己的产出。作为一名高级工程师，你偶尔可能会通过编码来获得新技能或了解实际情况，但这不是你工作描述的一部分。相反，你需要确保架构图中没有任何遗漏或代码中没有任何漏洞。你应该能够用证据或理由来解释你的决定，说明它们将如何提供技术或业务价值。</p>
+<p>高级工程师应该擅长构建软件系统和人类系统或团队。你可以领导不同的工程师团队，向他们委派任务，指导他们关心代码质量/性能/简单性。你可以在需要时提供反馈并在必要时捍卫它们。同时，你应该能够推销自己、你的工作以及解决挑战性问题的能力，以获得组织中的知名度。总体而言，你应该管理与团队内人员和管理层的关系。</p>
+<h3 id="扩大你的效率">扩大你的效率。</h3>
+<p>世界上最好的工程壮举是由工程师团队而不是个人完成的。因此，如果你想完成更多任务，或者表明你已准备好在公司中变得更加“资深”，请通过协作和指导来提高你的效率。展示这如何不仅为你自己，而且为团队的其他成员增加价值。</p>
+<p>当我意识到要扩大自己的规模时，我必须将自己的思维方式从“我”转变为“我们”，我感觉自己正在成为谷歌高级工程师。通过与他人合作，分享我所学到的知识，并专注于提升周围人的技能和专业知识，我们开始完成更多的工作。</p>
+<p>当你开始作为个人贡献者时，你可能没有领导一个专门的“团队”，但你可以找到志同道合的人进行协作（也许与你的目标一致），并共同完成比你单独完成的更多的事情。随着你的职位越来越高，你的这种思维会逐渐发展到建立团队和不断提高你的效率。</p>
+<h3 id="冒名顶替综合症">冒名顶替综合症</h3>
+<h4 id="承认犯错误不知道答案或寻求指导是可以的这有助于克服冒名顶替综合症">承认犯错误、不知道答案或寻求指导是可以的，这有助于克服冒名顶替综合症。</h4>
+<p>我们所有人都曾在某个时刻感到自己不适合某个特定的角色或工作。冒名顶替综合症是真实存在的，而且很常见。它甚至会影响那些明显成功的人。即使其他人向你寻求建议，你也可能会觉得自己像个冒名顶替者。你可能永远无法治愈这种综合症，但它会促使你保持好奇心并学习新事物。</p>
+</section>
+<section class="chapter" data-section="辅导"><div class="section-head"><h2 id="辅导">辅导</h2>
+</div>
+<h3 id="指导他人">指导他人</h3>
+<h4 id="通过提供及时的信息来成为护栏这样你的学员就不会陷入完全错误的境地而是通过自己做事来掌握">通过提供及时的信息来成为护栏，这样你的学员就不会陷入完全错误的境地，而是通过自己做事来掌握。</h4>
+<p>你可能会发现自己在职业生涯的不同时期担任导师或受训者的角色。指导不一定是一个正式的过程。你可以寻找机会指导他人，或者让自己接受非正式的指导。指导他人让你有机会自己学习人际交往能力。以下是指导时需要记住的一些要点。</p>
+<p>指导是引导人们自己发现答案，而不是给他们现成的解决方案。让学员在解决问题时进行实验。他们最有能力评估风险和收益。但是，请为他们提供寻找答案所需的工具。如果是技术问题，请提出尝试的想法和选项，但让他们做实际的跑腿工作。让他们分享自己的想法，仔细倾听，提出问题，并进行对话。</p>
+<p>如果有人无法自己找出解决方案，请向他们展示你将如何处理该问题以及为什么选择特定模式来解决它。教他们如何分析结果或调试问题。分享你在诊断问题、尝试解决方案、实施和调试时的思考过程。分享你解决问题的技巧，而不仅仅是答案。</p>
+<h3 id="全组织范围内的指导">全组织范围内的指导</h3>
+<h4 id="确保指导成为高级工程师角色的一部分还有助于在有人调到另一个团队职位或组织时保留关键的领域知识">确保指导成为高级工程师角色的一部分，还有助于在有人调到另一个团队、职位或组织时保留关键的领域知识。</h4>
+<p>假设你真诚地想要指导某人，并且这也是你工作描述的一部分。在这种情况下，你必须在日程安排中腾出时间进行指导活动。这将使你能够正确地做到这一点，并为学员的生活带来改变。一些组织可能还根据职业发展阶梯和每个步骤的要求制定了导师/受训者讨论的明确流程。</p>
+<h3 id="受训者的角色">受训者的角色</h3>
+<h4 id="导师可以为你提供建议但你是唯一一个能够采取主动并根据任何建议采取行动来管理你的职业和成长的人">导师可以为你提供建议，但你是唯一一个能够采取主动并根据任何建议采取行动来管理你的职业和成长的人。</h4>
+<p>假设你是一名初级工程师，希望在组织中成长。在这种情况下，只有一条建议给你。寻找可以帮助你攀登成长阶梯的强大导师。</p>
+<p>在你的职业生涯中，你会遇到你尊敬的教练、导师或同事。他们可以为你提供有关如何发展你的技能的建议，但你是可以付诸行动的人。在吸收建议时，请注意有关技术的笼统陈述。不同的情况需要不同的原则，对一个项目有效的方法可能不适用于另一个项目。</p>
+</section>
+<section class="chapter" data-section="高效的团队"><div class="section-head"><h2 id="高效的团队">高效的团队</h2>
+</div>
+<h3 id="建立信任">建立信任</h3>
+<h4 id="信任可以团结团队成员为共同的目标而努力而官僚主义则会分裂他们">信任可以团结团队成员，为共同的目标而努力，而官僚主义则会分裂他们。</h4>
+<p>当工程师聚集在一起进行开放、公正的头脑风暴时，就会为推动创新的新想法和不同观点铺平道路。这会带来高效且富有成效的团队。然而，只有团队成员之间的沟通和关系健康，团队成员之间的有效协作才有可能。以下是一些关于建立、维护和成为高效团队的一部分的建议。</p>
+<p>建立信任是团队建设中最关键的组成部分。整个层次结构中的团队成员之间的信任对于快速完成工作和团队高效工作至关重要。团队成员可以使用不同的软件工程流程，例如审查和测试来审查项目的运行状况。然而，如果没有信任，这些过程就会变得乏味且官僚化。例如，如果你信任工程师负责某些代码，那么你在代码审查期间可能会更少挑剔。</p>
+<h3 id="了解商业模式">了解商业模式</h3>
+<h4 id="了解变革对业务的影响">了解变革对业务的影响。</h4>
+<p>当你收到一组新的要求时，请了解它们背后的动机。不要略过需求文档的“目的”或“业务目标”部分。提出问题以了解业务模式及其与这些要求的关系。现有的代码库或与主题专家 (SME) 的交谈可以提供有关领域和架构的见解。请参阅文档或将功能和用例映射到系统流程和数据流。</p>
+<p>“很多软件工程师喜欢通过技术挑战来解决问题。了解事物的业务方面并能够提出具有成本效益的解决方案可能会更有价值。请记住，你的用户/客户也是努力做好自己的工作的人，并且像你一样度过一天或一周。尽量不要让他们的生活变得比现在更困难。” [<a href="https://news.ycombinator.com/item?id=26177680" target="_blank" rel="noopener noreferrer">1</a>]</p>
+<h3 id="增加你的影响力">增加你的影响力</h3>
+<h4 id="对商业软件方程式的洞察力和敏锐度会增加你工作的影响力">对商业软件方程式的洞察力和敏锐度会增加你工作的影响力。</h4>
+<p>360 度全方位了解业务和产品有助于你为团队和项目做出积极贡献。如果你了解销售或营销的思维方式，你就能更好地做出正确的决策并开展高影响力的工作。随着你对团队成功的影响力的增加，你的工作满意度和薪酬也会提高。你的上级将认识到你作为一个自我启动者的能力，可以在没有监督的情况下独立工作，并通过做适合团队、项目和业务的事情来提高整体效率。</p>
+</section>
+<section class="chapter" data-section="工作生活平衡"><div class="section-head"><h2 id="工作生活平衡">工作/生活平衡</h2>
+</div>
+<p>如果你掌握了技术能力、人为因素和领域知识，那么你作为软件工程师的技能总是会受到欢迎。你的团队和组织中的人员会向你咨询。除了你的工程承诺之外，你还将成为协作过载的受害者。临时请求会占用你的时间并阻止你做自己热衷的事情。 <a href="https://hbr.org/2016/01/collaborative-overload" target="_blank" rel="noopener noreferrer">〔19〕</a></p>
+<h3 id="时间管理">时间管理</h3>
+<h4 id="优化深度工作的日历">优化深度工作的日历</h4>
+<p>在日历上留出时间来专注于深度工作。我已经这样做了很多年，发现它对于编写设计或策略文档或只是解决困难的技术问题非常有效。深度工作是一种无干扰、高度集中的工作，可以在短时间内创造大量价值。加州纽波特的深度工作很好地涵盖了这个主题。</p>
+<p>卡尔谈到的一个想法是“注意力残留”，这就是为什么长时间深度工作如此有益。每次你从一项任务切换到另一项任务时，你的剩余注意力都会停留在前一项任务上。这使得我们很难将注意力集中在真正重要的事情上。</p>
+<p>深度工作可以通过专注于单一任务来最大限度地提高你在有限时间内的生产力。没有干扰，没有 Twitter，没有聊天或电子邮件。你将深度工作留给认知繁重的任务。我强烈建议尝试一下。</p>
+<p>我还发现，改变工作地点有时有助于深入工作。有时，我们可能会陷入将特定地点（例如桌子、房间或建筑物）与特定类型的任务联系起来的陷阱，而添加一点变化可以帮助我们重新焕发活力。</p>
+<h4 id="避免破坏你的工作时间">避免破坏你的工作时间</h4>
+<p>当一个小时的工作因分心而被分解为几分钟时，你就会感到压力。找出分心的原因（无论是你还是其他人）并解决它。否则你的一天不会那么富有成效。</p>
+<h4 id="过度工作并不是良好职业道德的一部分">过度工作并不是良好职业道德的一部分。</h4>
+<p>你永远不可能比世界上每个人都更努力。许多公司以员工过度劳累为“标准”，错误地认为这与拥有良好的职业道德是一样的。成功来自于很多因素，而不仅仅是过度工作。</p>
+<h4 id="不断地试图超越你的标准是不现实的">不断地试图超越你的标准是不现实的。</h4>
+<p>我对此感到内疚很多。如果你想培养冷静并避免疯狂的工作环境，你必须适应足够的舒适。作为经理或领导者，你的团队可能会在你的指导下决定如何解决这个问题。满足足够的要求可以树立一个很好的榜样。</p>
+<h4 id="时间是有限的与其试图寻求更多时间不如消除不必要的任务">时间是有限的。与其试图寻求更多时间，不如消除不必要的任务。</h4>
+<p>许多指导都谈到如何更好地重新安排工作。真正的问题是一开始就试图完成太多事情。无情地消除不必要和浪费时间的工作，而不是试图管理有限的时间。</p>
+<h4 id="你不必知道发生的每一件事">你不必知道发生的每一件事。</h4>
+<p>我们中的许多人都害怕错过每一个新故事或更新。这是人们痴迷于每小时查看 Twitter、Reddit、Instagram 等的原因之一。我当然经历过这个。事实上，大部分信息并不那么重要。相反，请尝试切换到此新闻的摘要视图或对查看新闻的频率设置限制。</p>
+<p>贾森·弗里德 (Jason Fried) 的《工作不必疯狂》中对此主题有进一步的思考。 <a href="https://www.amazon.com/Doesnt-Have-Be-Crazy-Work/dp/0062874780" target="_blank" rel="noopener noreferrer">〔20〕</a></p>
+<h4 id="最好通过学会说不知道何时停止以及计划工作之间的休息时间来主动避免疲惫">最好通过学会说“不”、知道何时停止以及计划工作之间的休息时间来主动避免疲惫。</h4>
+<p>时间管理和保持良好的工作与生活平衡对于各个级别的工程师都至关重要。经常加班会导致倦怠和压力。压力会导致其他身心健康并发症。在一天结束之前解决问题可能很诱人，但随着时间的推移，它可能会成为一种习惯。 <a href="https://www.apa.org/topics/stress/body" target="_blank" rel="noopener noreferrer">〔21〕</a></p>
+<h4 id="鼓励你自己和你的团队休息休假和休假">鼓励你自己和你的团队休息、休假和休假。</h4>
+<p>你的健康和家庭至关重要。如果你作为一名高级工程师意识到这一点，并为团队中的其他人树立了良好的榜样，这将促进整体的幸福感和幸福感。另一方面，疲惫和倦怠可能会导致工作场所中毒。</p>
+<p>随着你对问题的理解的加深而更新估计</p>
+<p>你的工作几乎总会有客户或利益相关者想知道项目或任务何时可以交付以及这笔成本是否值得。这是完全合理的。有时他们想要匹配最后期限，或者在其他地方存在需要支持需要规划的工程工作的依赖项。</p>
+<p>众所周知，软件的截止日期很难准确预测。仅当项目处于特定阶段时才应给出基于估计的截止日期。随着时间的推移，随着我们更多地了解团队解决问题的能力（“知情”估计），估计应该得到更新。第一个估计（“大小调整”）通常是最不可靠的，但它是一个可以随着时间的推移而完善的起点。这个初始估计通常非常保守——如果产品需求、用户体验或依赖关系不清楚，更大的保守估计通常对第一个“大小”有帮助。当与 PM 合作进行此类估算时，我经常会取得最大的成功，因此我们在改进它们方面都达成了共识。</p>
+<p>软件估算的问题在于，第一次粗略估算被确定为记录计划而不是初稿。当关键路径上的团队采用它，但将估计的调整视为工程上的小问题（相对于知情估计的步骤 1/n）时，这可能是一个问题。一旦项目获得批准，就可以更好地弄清楚细节——这可能意味着根据对满足需求的内容的更深入了解，三个月的估计时间会变成两个月（或四个月）。</p>
+<p>你几乎总是希望估算驱动你的日程安排，而不是尽可能让日程安排驱动估算。在我的团队中，虽然我们有时确实有不可更改的最后期限（例如会议），但如果估计超出了这些日期，那（通常）很好 - 改变消息（例如“预览”）、框架（“在不久的将来”）或展望未来始终是我们可以与领导层讨论的选择。我当然承认这并不总是微不足道的。当计划确实要拉紧时，你可以将工作分为必须具备的工作和可有可无的工作（并将这些工作移至未来的冲刺），然后检查必须具备的工作是否能在截止日期前完成。</p>
+<p>如果日程安排仍然太紧，你还可以提出其他问题，例如“我们可以为该项目添加更多工程师吗？”以及“范围的大幅缩小是否仍能让按时交付变得有吸引力？”。</p>
+<p>取消项目有时是正确的（如果不舒服的话）。</p>
+<p>我讨厌这个，但取消项目有时对于你的团队和组织来说可能是最健康的长期决定。如果它在有机会启动之前被取消，获得吸引力，然后最终不得不被弃用，因为它的人员配置无法再维持，则尤其如此。如果人们想知道，是的，我读过《被谷歌杀死》。旨在尽可能减少项目被取消的情况。我最近取消了一个为期多年的项目，这很艰难。 <a href="https://killedbygoogle.com/" target="_blank" rel="noopener noreferrer">〔22〕</a></p>
+<p>什么时候可以发生这种情况？你可以做出适合某个时间点的新项目投资决策。到那时，明星们很可能已经一致（市场契合、组织支持、人员配置承诺），使其完全有意义。一年后，事情可能会发生变化——市场、领导力、项目的重要性。定期检查项目开始时所做的假设在其整个生命周期中是否仍然正确，这一点至关重要。</p>
+<p>你对假设仍然成立的信心越强，项目成功启动并继续获得支持的机会就越大。由于多种原因，取消是很困难的，尤其是有一些真正的人有真实的情感，他们投资建设了他们希望推出的东西。作为领导者，引导人们从一个被取消的项目转向其他成功启动的项目是很复杂的，但对于让人们回到心理安全、信任和幸福的状态很重要。在客户方面，请注意用户信任以及你的长期决策如何影响此。</p>
+<p>关于技术债务：一分预防胜于一分治疗</p>
+<p>Titus Winters 将技术债务定义为“我们今天拥有的代码和系统与我们希望拥有的代码和系统之间的差异”，某些类型的债务比其他类型的债务具有更大的影响。有些债务可能是由于未及早发现的错误（疏忽）造成的，另一些则是由于事后了解到的情况（事后诸葛亮）造成的，还有一些是由于技术系统环境变化（背景）造成的。</p>
+<p>我发现，始终如一地优先解决技术债务有时很困难，因为你无法总是量化未显现的错误或由于“偿还了足够的债务”而未发生的中断。保持团队对此类工作的兴趣并在绩效评估期间给予奖励也非常重要。然而，一旦问题真正开始随着时间的推移而堆积起来，“治疗”的成本可能会高得多。与污染类似，在多年的过程中，预防技术债务是比以后缓解技术债务更便宜的策略。</p>
+<p>你可以采取什么措施来防止债务积累？除了构建新功能之外，技术主管还应该定期在冲刺中投入时间进行清理和偿还债务。评审者应该认识到短期速度的推动实际上可能会导致进一步的问题。经理和董事应注意批准与现有项目重叠的新项目，除非你确定权衡是值得的（例如，与构建新项目相比，解决现有系统中的债务不值得）。最重要的是，监控项目的健康状况非常重要。</p>
+<p>如果没有休息和良好的工作/生活平衡，你或你的团队可能会精疲力尽。</p>
+<p>倦怠是由于工作压力未得到成功管理而导致的一种疲惫形式。我见过许多工程师在疫情期间因工作压力而陷入倦怠，但这种情况在科技领域一直存在。这些天，我会问我的报告：“你的压力水平怎么样？我能做些什么来帮助你？”每个 1:1。</p>
+<p>我对倦怠的经验是，它发生得很缓慢，最终以冷漠告终。当你试图尽力应对工作压力时，你会慢慢开始感到精力不足、没有动力、筋疲力尽。你怀疑自己是否出了什么问题，但却没有意识到你的身体正在加班加点地工作以弥补你能量的不足。你不断地逼自己一把，但最终感觉自己已经没有什么可以付出的了。</p>
+<p>大约 5 年前，我陷入了倦怠，但我很高兴地说我扭转了局面。是什么导致了它？这是一场雪崩般的事情。多年来我一直把工作放在第一位，工作时间越来越长，而且说“不”的次数还不够。我从来没有享受过足够的休息或假期。我平均每晚睡 5 个小时。当我在家时，我的精力非常低，以至于我几乎没有为家人提供应有的“陪伴”。 “解决办法”是做与这些事情相反的事情：休息一下，多睡觉，从工作时间中榨取更多价值，更好地委派任务，并有一个明确的工作“停止时间”。</p>
+<p>作为管理者，为了避免我们的报告被耗尽，我认为鼓励我们的团队利用假期时间、休息一下并定期检查人们在压力方面是否确实做得很好很重要。</p>
+<p>在大型组织中执行可能会感觉很慢。有一些方法可以解决这个问题。</p>
+<p>我与工程师进行过多次对话，归结为“为什么在（大组织）中实现 X 登月计划如此困难？”。 Alex Komoroske 有一个很好的类比，将大型组织比作粘菌。也就是说，由于协调方面的阻力，即使是简单的事情执行起来也会比你想象的要慢得多。组织具有复杂的系统、结构和动态，当必须协调项目的人数增加时，阻力就会增加。 <a href="https://komoroske.com/slime-mold/" target="_blank" rel="noopener noreferrer">〔23〕</a></p>
+<p>这里有很多因素在起作用，包括低估其他任务的难度（例如，如果他们正在建立依赖关系）。你不能忽视这些问题，因为它会使功能障碍蔓延。克服这些不利因素的一种方法是尽可能地解耦事物，以便它们能够落在一个好的时间表上，并最终朝着交付 X 方向收敛。</p>
+<p>你不必从一开始就解决所有 X 问题，而是可以避免仅仅进行登月计划（高风险工作），而是定义屋顶计划（释放价值的安全步骤），让你更接近目标。如果这个问题听起来很熟悉，我强烈建议你阅读 Alex 的套牌。</p>
+<p>关注问题与项目</p>
+<p>让我们假设你的用户有一个未解决的需求（例如问题）。当你是参与特定项目的工程师时，通常会询问你的特定项目将如何解决这个问题（局部最大值）。在具有类似形状项目的大型组织中，很可能会看到多个工程师试图以这种方式独立思考（“我的项目如何解决这个问题？”）。然而，当你拥有一个项目组合时，这可能不太明确。如果用户可能一起​​使用你的许多项目怎么办？如果他们各自以稍微不同的方式解决问题而不知道彼此的方法，那不是很奇怪吗？相反，你想问“这个问题的正确端到端解决方案是什么？”并回过头来思考哪些项目或一系列项目的变更能够最好地全面满足这一需求。它可能需要让从事多个相关项目的人员进行更深入的合作。然而，这最终可以为你的用户带来更好、更少混乱的故事。</p>
+</section>
+<section class="chapter" data-section="结论"><div class="section-head"><h2 id="结论">结论</h2>
+</div>
+<p>“让自己置身于卓越之中，与最擅长该领域的人一起工作”——Brian Staufenbiel</p>
+<p>投资于与你可以学习的人的友谊和关系。对他们的指导、指导、成功和失败持开放态度。永远不要害怕寻求帮助或见解。在很多情况下，这只是一个问题。</p>
+<p><img loading="lazy" decoding="async" src="/blog/media/f64d5b92b78663268c.png" alt="团队成员庆祝的插画"></p>
+<p>在每个阶段，请记住，对特定组织的技术、业务领域和人力资源的掌握必须随着时间的推移而培养。一个组织不能从另一个组织聘请大师并期望他们从第一天起就富有成效。如果你是一名优秀的工程师，你将为组织的发展做出贡献。作为回报，你将获得新的途径，让你获得新技能并成长。</p>
+<p>感谢 Leena Sohoni、Joshua Cruz、Kara Erickson、Jeff Posnick、Houssein Djirdeh 和 Sriram Krishnan 的友好反馈和贡献。</p>
+<p><a href="/blog/addy-osmani/">回到 Addy Osmani 中文阅读目录</a></p>
+</section></div>
+      <footer class="article-footer"><a href="/blog/">← 博客目录</a><a href="#top">回到开头 ↑</a></footer>
+    </main>
+  </div>
+  <button type="button" class="mobile-menu" aria-controls="contents" aria-expanded="false">目录</button>
+  <div class="contents-backdrop" hidden></div>
+  <script>(() => {
+  const $ = (selector) => document.querySelector(selector);
+  const read = (key) => { try { return JSON.parse(localStorage.getItem(key)); } catch { return null; } };
+  const save = (key, value) => { try { localStorage.setItem(key, JSON.stringify(value)); } catch {} };
+
+  const chapters = [...document.querySelectorAll('.toc-chapter')];
+  const links = new Map([...document.querySelectorAll('.toc-scroll a')].map(a => [decodeURIComponent(a.hash.slice(1)), a]));
+  const headings = [...document.querySelectorAll('.article-body h2[id], .article-body h3[id]')];
+  const scroller = $('.toc-scroll');
+  const filterInput = $('#toc-filter');
+  let positions = [], activeId = '', activeChapter = '', ticking = false;
+  let fontSize = Number(read('ai-learning-font-size')) || (innerWidth < 520 ? 16 : 17);
+  const progressKey = 'ai-learning-position:' + document.body.dataset.article;
+  const savedPosition = read(progressKey);
+
+  function expand(chapter, open) {
+    const children = chapter.querySelector('.toc-children');
+    if (!children) return;
+    children.hidden = !open;
+    chapter.querySelector('.toc-toggle').setAttribute('aria-expanded', String(open));
+  }
+  function closeMenu() {
+    document.body.classList.remove('toc-open');
+    $('.mobile-menu').setAttribute('aria-expanded', 'false');
+    $('.contents-backdrop').hidden = true;
+  }
+  $('.mobile-menu').addEventListener('click', () => {
+    document.body.classList.add('toc-open');
+    $('.mobile-menu').setAttribute('aria-expanded', 'true');
+    $('.contents-backdrop').hidden = false;
+    filterInput.focus();
+  });
+  $('.close-contents').addEventListener('click', closeMenu);
+  $('.contents-backdrop').addEventListener('click', closeMenu);
+  addEventListener('keydown', event => { if (event.key === 'Escape') closeMenu(); });
+  for (const chapter of chapters) {
+    chapter.querySelector('.toc-toggle')?.addEventListener('click', () => {
+      expand(chapter, chapter.querySelector('.toc-children').hidden);
+    });
+  }
+  scroller.addEventListener('click', event => {
+    if (event.target.closest('a')) closeMenu();
+  });
+
+  function measure() {
+    positions = headings.map(h => ({ id: h.id, y: h.getBoundingClientRect().top + scrollY, chapter: h.closest('.chapter')?.dataset.section }));
+    update();
+  }
+  function ensureVisible(link) {
+    if (!link || innerWidth <= 820) return;
+    const box = link.getBoundingClientRect(), frame = scroller.getBoundingClientRect();
+    if (box.top < frame.top + 8) scroller.scrollTop -= frame.top + 8 - box.top;
+    else if (box.bottom > frame.bottom - 12) scroller.scrollTop += box.bottom - frame.bottom + 12;
+  }
+  function update() {
+    ticking = false;
+    if (innerWidth > 820) {
+      const top = $('#contents').getBoundingClientRect().top;
+      $('#contents').style.maxHeight = Math.max(240, innerHeight - Math.max(26, top) - 24) + 'px';
+    } else {
+      $('#contents').style.removeProperty('max-height');
+    }
+    if (!positions.length) return;
+    let lo = 0, hi = positions.length - 1;
+    while (lo < hi) {
+      const mid = Math.ceil((lo + hi) / 2);
+      if (positions[mid].y <= scrollY + 100) lo = mid; else hi = mid - 1;
+    }
+    const current = positions[lo];
+    if (current.id !== activeId) {
+      links.get(activeId)?.removeAttribute('aria-current');
+      activeId = current.id;
+      links.get(activeId)?.setAttribute('aria-current', 'location');
+    }
+    if (current.chapter !== activeChapter && !filterInput.value) {
+      activeChapter = current.chapter;
+      for (const chapter of chapters) {
+        const isCurrent = chapter.dataset.section === activeChapter;
+        chapter.classList.toggle('is-current', isCurrent);
+        expand(chapter, isCurrent);
+      }
+      ensureVisible(links.get(activeId));
+    }
+    const progress = Math.min(100, Math.round(100 * scrollY / Math.max(1, document.documentElement.scrollHeight - innerHeight)));
+    $('#reading-label').textContent = progress < 1 ? '开篇' : `已读 ${progress}%`;
+    $('#reading-bar').style.width = progress + '%';
+  }
+  filterInput.addEventListener('input', () => {
+    const query = filterInput.value.trim().toLocaleLowerCase();
+    for (const chapter of chapters) {
+      const main = chapter.querySelector('.toc-row a');
+      const mainMatch = main.textContent.toLocaleLowerCase().includes(query);
+      let anyChild = false;
+      for (const child of chapter.querySelectorAll('.toc-children li')) {
+        const match = !query || mainMatch || child.textContent.toLocaleLowerCase().includes(query);
+        child.hidden = !match;
+        anyChild ||= match;
+      }
+      chapter.hidden = !!query && !mainMatch && !anyChild;
+      expand(chapter, !!query || chapter.dataset.section === activeChapter);
+    }
+    for (const group of document.querySelectorAll('.toc-group')) {
+      group.hidden = ![...group.querySelectorAll('.toc-chapter')].some(c => !c.hidden);
+    }
+  });
+
+  function setFont() {
+    fontSize = Math.max(15, Math.min(22, fontSize));
+    document.documentElement.style.setProperty('--body-size', fontSize + 'px');
+    $('#font-smaller').disabled = fontSize === 15;
+    $('#font-larger').disabled = fontSize === 22;
+    save('ai-learning-font-size', fontSize);
+    measure();
+  }
+  $('#font-smaller').addEventListener('click', () => { fontSize--; setFont(); });
+  $('#font-larger').addEventListener('click', () => { fontSize++; setFont(); });
+  setFont();
+  if (savedPosition?.id && savedPosition.progress > 1 && savedPosition.progress < 99 && document.getElementById(savedPosition.id)) {
+    $('#resume').hidden = false;
+    $('#resume').addEventListener('click', () => {
+      location.hash = savedPosition.id;
+      $('#resume').hidden = true;
+    });
+  }
+  function savePosition() {
+    if (!activeId) return;
+    save(progressKey, { id: activeId, progress: Math.round(100 * scrollY / Math.max(1, document.documentElement.scrollHeight - innerHeight)) });
+  }
+  addEventListener('scroll', () => { if (!ticking) { ticking = true; requestAnimationFrame(update); } }, { passive: true });
+  addEventListener('resize', measure);
+  addEventListener('load', measure);
+  addEventListener('pagehide', savePosition);
+  document.addEventListener('visibilitychange', () => { if (document.hidden) savePosition(); });
+  let saveTimer;
+  addEventListener('scroll', () => { clearTimeout(saveTimer); saveTimer = setTimeout(savePosition, 350); }, { passive: true });
+  for (const image of document.images) image.addEventListener('load', measure);
+  for (const details of document.querySelectorAll('details')) details.addEventListener('toggle', measure);
+  $('#print').addEventListener('click', () => window.print());
+  let printDetails = [];
+  addEventListener('beforeprint', () => { printDetails = [...document.querySelectorAll('details:not([open])')]; printDetails.forEach(d => { d.open = true; }); });
+  addEventListener('afterprint', () => { printDetails.forEach(d => { d.open = false; }); measure(); });
+})();
+</script>
+</body>
+</html>

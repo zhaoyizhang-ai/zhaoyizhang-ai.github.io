@@ -1,0 +1,532 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <meta name="color-scheme" content="light">
+  <meta name="generator" content="AI 学习 · 本地阅读模板">
+  <link rel="icon" href="data:,">
+  <title>上下文工程：怎样组织模型需要的信息 · AI 学习</title>
+  <style>:root {
+  --bg: #ede9e1;
+  --paper: #fcfaf5;
+  --ink: #292a28;
+  --muted: #74756e;
+  --line: #dedbd1;
+  --accent: #923c2b;
+  --link: #316886;
+  --code: #f1eee6;
+  --body-size: 17px;
+  --body: system-ui, -apple-system, "PingFang SC", "Microsoft YaHei", sans-serif;
+  --serif: "Songti SC", "STSong", Georgia, serif;
+  --mono: "SFMono-Regular", Consolas, "Liberation Mono", monospace;
+}
+* { box-sizing: border-box; }
+html { scroll-behavior: smooth; scroll-padding-top: 32px; }
+body { margin: 0; background: var(--bg); color: var(--ink); font: var(--body-size)/1.75 var(--body); -webkit-font-smoothing: antialiased; }
+a { color: var(--link); text-underline-offset: 4px; }
+a:hover { color: var(--accent); }
+button, input { font: inherit; }
+button { cursor: pointer; }
+button, a, input, summary { -webkit-tap-highlight-color: transparent; }
+:focus-visible { outline: 2px solid #8da7af; outline-offset: 4px; }
+::selection { background: #e2dfcb; }
+[hidden] { display: none !important; }
+.sr-only { position: absolute; width: 1px; height: 1px; padding: 0; overflow: hidden; clip: rect(0,0,0,0); white-space: nowrap; }
+.skip-link { position: fixed; top: -100px; left: 20px; z-index: 20; background: var(--paper); padding: 10px; }
+.skip-link:focus { top: 10px; }
+.topbar { max-width: 1280px; margin: auto; padding: 17px 32px 15px; display: flex; align-items: center; justify-content: space-between; gap: 20px; border-bottom: 1px solid #d8d4ca; font-size: 12px; }
+.brand { color: var(--ink); font-weight: 650; letter-spacing: 1px; text-decoration: none; }
+.brand-separator { color: #bab6aa; padding: 0 16px; font-weight: 400; }
+.brand-context, .library-count { color: var(--muted); font-weight: 400; letter-spacing: .5px; }
+.toolbar { display: flex; align-items: center; gap: 24px; }
+.font-controls { display: flex; gap: 13px; }
+.quiet-button { padding: 3px 0; border: 0; background: none; color: var(--muted); font-size: 12px; }
+.quiet-button:hover { color: var(--accent); }
+.layout { display: grid; grid-template-columns: 220px minmax(0,1fr); gap: 28px; max-width: 1280px; margin: auto; padding: 26px 32px 56px; align-items: start; }
+.contents { position: sticky; top: 26px; min-width: 0; max-height: calc(100dvh - 52px); display: flex; flex-direction: column; padding: 8px 0; }
+.contents-heading { font-size: 11px; color: var(--accent); letter-spacing: 2px; display: flex; justify-content: space-between; margin: 0 0 10px; }
+.toc-filter-label { margin: 0 12px 10px 0; }
+input[type="search"] { appearance: none; min-width: 0; border: 0; border-bottom: 1px solid var(--line); background: transparent; color: var(--ink); padding: 6px 0; border-radius: 0; font-size: 12px; }
+input::placeholder { color: #94938a; }
+#toc-filter { width: 100%; }
+.toc-scroll { overflow: auto; min-height: 0; padding: 0 9px 12px 0; scrollbar-width: thin; scrollbar-color: #cbc7ba transparent; overscroll-behavior: contain; }
+.toc-group-label { font-size: 10px; letter-spacing: 1px; color: #878276; margin: 16px 0 6px 11px; }
+.toc-group-label:first-child { margin-top: 0; }
+.toc-list, .toc-children { list-style: none; padding: 0; margin: 0; }
+.toc-row { display: flex; align-items: center; border-left: 1px solid var(--line); }
+.toc-row > a { min-width: 0; flex: 1; display: grid; grid-template-columns: 23px 1fr; gap: 5px; color: var(--muted); text-decoration: none; padding: 5px 0 5px 10px; font-size: 13px; line-height: 1.55; }
+.toc-number { font: 10px/2 var(--mono); color: #a49e90; padding-top: 1px; }
+.toc-row:hover > a, .toc-chapter.is-current > .toc-row > a { color: var(--accent); }
+.toc-chapter.is-current > .toc-row { border-left: 2px solid var(--accent); background: #8f493a05; }
+.toc-chapter.is-current .toc-number { color: var(--accent); }
+.toc-toggle { flex: none; width: 23px; height: 25px; border: none; background: transparent; color: #aaa394; font: 14px/1 var(--body); padding: 0; }
+.toc-toggle[aria-expanded="true"] { transform: rotate(90deg); }
+.toc-children { padding: 2px 0 6px 38px; }
+.toc-children a { display: block; color: var(--muted); padding: 4px 0 4px 8px; border-left: 1px solid #dedbd1; text-decoration: none; font-size: 12px; line-height: 1.5; }
+.toc-children a:hover, .toc-children a[aria-current] { color: var(--accent); border-left-color: var(--accent); }
+.reading-state { padding: 13px 13px 0 10px; color: #999587; font: 10px/1.7 var(--body); }
+.reading-track { height: 1px; background: #dcd7cc; margin-top: 6px; }
+#reading-bar { display: block; height: 1px; width: 0; background: var(--accent); transition: width .12s; }
+.paper { min-width: 0; padding: 36px 50px; background: var(--paper); border: 1px solid #e0dcd2; box-shadow: 0 8px 35px #37332905; }
+.hero { margin-bottom: 26px; }
+.eyebrow { margin: 0 0 13px; color: var(--accent); font-size: 11px; letter-spacing: 1.5px; font-weight: 650; }
+.eyebrow span { color: #b9ab9d; padding: 0 6px; }
+.hero h1 { font: 600 42px/1.32 var(--serif); letter-spacing: -1px; margin: 0; text-wrap: balance; }
+.subtitle { font: 22px/1.6 var(--serif); color: var(--muted); margin: 10px 0 0; }
+.article-byline { margin: 12px 0 0; color: var(--muted); font-size: 13px; }
+.article-body > blockquote:first-child { margin: 0 0 24px; padding: 2px 0 2px 16px; border-left: 3px solid #aaa493; color: #595950; }
+.article-body > blockquote:first-child strong { font-size: .9em; }
+.source-note { margin-top: 15px; font-size: 12px; color: var(--muted); }
+.source-note summary { width: fit-content; cursor: pointer; color: #93877b; }
+.source-note blockquote { margin: 12px 0 0; padding: 2px 0 2px 15px; border-left: 1px solid var(--line); font-size: 13px; }
+.source-note p { margin: 5px 0; }
+.chapter { padding-top: 24px; border-top: 1px solid var(--line); margin-top: 28px; }
+.chapter:first-child { margin-top: 0; }
+.section-head { display: flex; gap: 12px; align-items: baseline; margin-bottom: 12px; }
+.section-number { flex: none; color: var(--accent); font: 500 14px/1.3 var(--mono); white-space: nowrap; }
+.section-head h2 { min-width: 0; font: 600 27px/1.5 var(--serif); letter-spacing: -.4px; margin: 0; text-wrap: pretty; }
+.article-body h3 { font-size: 19px; font-weight: 650; line-height: 1.6; margin: 24px 0 9px; }
+.section-head + h3 { margin-top: 14px; }
+.article-body h4 { font-size: 17px; font-weight: 650; line-height: 1.65; margin: 20px 0 8px; }
+.article-body h5 { font-size: 15px; line-height: 1.65; margin: 18px 0 8px; }
+:is(h1,h2,h3,h4,h5,h6) { scroll-margin-top: 32px; }
+.article-body p { margin: 10px 0; }
+.article-body strong { font-weight: 650; }
+.article-body ul, .article-body ol { padding-left: 24px; margin: 12px 0; }
+.article-body li { margin: 3px 0; padding-left: 2px; }
+.article-body li p { margin: 4px 0; }
+.article-body blockquote { margin: 16px 0; border-left: 2px solid #b9b7a5; padding: 2px 0 2px 16px; color: #4d564f; }
+.article-body blockquote p { margin: 5px 0; }
+.article-body hr { border: 0; border-top: 1px solid var(--line); margin: 22px 0; }
+code { font: .85em/1.65 var(--mono); background: var(--code); padding: 2px 5px; border-radius: 3px; overflow-wrap: anywhere; }
+pre { background: var(--code); border: 1px solid #e5e1d7; margin: 14px 0; padding: 14px 18px; font: 13px/1.7 var(--mono); overflow: auto; tab-size: 4; }
+pre code { padding: 0; background: none; font: inherit; border-radius: 0; overflow-wrap: normal; }
+.table-wrap { overflow-x: auto; max-width: 100%; margin: 18px 0; scrollbar-width: thin; }
+table { border-collapse: collapse; width: 100%; font-size: 13px; line-height: 1.7; }
+th { text-align: left; padding: 9px 10px; background: #f1eee5; font-weight: 600; border-bottom: 1px solid #d0cbbd; white-space: nowrap; }
+td { padding: 9px 10px; border-bottom: 1px solid var(--line); vertical-align: top; min-width: 90px; }
+td code, th code { font-size: 12px; background: none; padding: 0; }
+td:first-child { color: #5c554b; }
+table.wide-table { min-width: 780px; }
+.article-body img { display: block; max-width: 100%; height: auto; margin: 18px auto; }
+.article-body mjx-container[display="true"] { display: block; overflow-x: auto; overflow-y: hidden; padding: 3px 2px; margin: 12px 0 !important; }
+.article-body mjx-container { max-width: 100%; }
+.article-footer { display: flex; justify-content: space-between; border-top: 1px solid var(--line); padding-top: 23px; margin-top: 48px; font-size: 12px; }
+.article-footer a { color: var(--muted); text-decoration: none; }
+.mobile-menu, .close-contents { display: none; }
+.library-layout { padding-top: 30px; }
+.library-paper { min-height: 420px; padding-bottom: 44px; }
+.library-hero { margin-bottom: 32px; }
+.library-hero h1 { font-size: 42px; }
+.library-categories { padding-top: 13px; }
+.category-button { text-align: left; border: 0; border-left: 1px solid var(--line); background: none; padding: 9px 15px; color: var(--muted); font-size: 13px; display: flex; justify-content: space-between; width: 100%; }
+.category-button span { font: 10px/2 var(--mono); color: #a29b8c; }
+.category-button[aria-pressed="true"] { color: var(--accent); border-left-color: var(--accent); }
+.library-list-head { display: flex; justify-content: space-between; gap: 22px; align-items: center; border-bottom: 1px solid var(--line); padding-bottom: 12px; }
+.library-list-head h2 { margin: 0; font-size: 12px; font-weight: 500; letter-spacing: 1px; color: var(--muted); }
+.library-list-head input { border-bottom: 0; width: 160px; }
+.library-entry { display: grid; grid-template-columns: 28px minmax(0,1fr) 86px; gap: 17px; padding: 20px 0; border-bottom: 1px solid var(--line); }
+.entry-number { color: #a59b8b; font: 11px/2 var(--mono); padding-top: 6px; }
+.entry-title { font: 600 24px/1.5 var(--serif); margin: 0; }
+.entry-title a { color: var(--ink); text-decoration: none; }
+.entry-title a:hover { color: var(--accent); }
+.entry-subtitle { font-size: 13px; line-height: 1.7; color: var(--muted); margin: 6px 0 0; }
+.entry-date { color: #918b7f; font: 10px/2 var(--mono); padding-top: 7px; text-align: right; }
+.empty-message { color: var(--muted); font-size: 14px; padding: 25px 0; }
+@media(min-width:1450px) {
+  .layout, .topbar { max-width: 1300px; }
+  .layout { grid-template-columns: 224px minmax(0,1fr); gap: 32px; }
+  .paper { padding: 38px 56px; }
+  .hero h1 { font-size: 44px; }
+}
+@media(max-width:1100px) {
+  .layout { grid-template-columns: 200px minmax(0,1fr); padding: 22px 24px 44px; gap: 22px; }
+  .paper { padding: 30px 32px; }
+  .topbar { padding-right: 24px; padding-left: 24px; }
+  .hero h1 { font-size: 35px; }
+  .toc-row > a { font-size: 12px; }
+  .section-head h2 { font-size: 25px; }
+}
+@media(max-width:820px) {
+  .layout { display: block; padding: 20px 22px 44px; }
+  .paper { padding: 32px; }
+  .contents:not(.library-categories) { display: none; }
+  .toc-open .contents:not(.library-categories) { display: flex; position: fixed; inset: 0 auto 0 0; width: min(320px,85vw); max-height: 100dvh; z-index: 40; background: var(--paper); padding: 26px 20px; }
+  .toc-open { overflow: hidden; }
+  .contents-backdrop { position: fixed; inset: 0; z-index: 35; background: #25271f50; }
+  .close-contents { display: block; }
+  .mobile-menu { display: block; position: fixed; bottom: 20px; right: 20px; z-index: 30; border: 1px solid #c5bcaa; background: var(--paper); color: var(--accent); border-radius: 3px; padding: 9px 17px; font-size: 13px; box-shadow: 0 3px 16px #302a1812; }
+  .library-categories { position: static; flex-direction: row; gap: 18px; margin: 0 0 20px; padding: 0; }
+  .library-categories .contents-heading { display: none; }
+  .category-button { width: auto; border: 0; border-bottom: 1px solid transparent; padding: 3px 0; gap: 10px; }
+  .category-button[aria-pressed="true"] { border-bottom-color: var(--accent); }
+  .library-hero { margin-bottom: 28px; }
+}
+@media(max-width:520px) {
+  :root { --body-size: 16px; }
+  .topbar { padding: 17px 18px 15px; }
+  .toolbar { gap: 15px; }
+  .brand-separator { padding: 0 8px; }
+  .resume-button { display: none; }
+  .layout { padding: 14px 11px 35px; }
+  .paper { padding: 24px 22px; }
+  .hero h1 { font-size: 32px; }
+  .subtitle { font-size: 20px; }
+  .eyebrow { font-size: 10px; margin-bottom: 13px; }
+  .section-head { display: block; }
+  .section-number { display: block; margin-bottom: 6px; }
+  .section-head h2 { font-size: 24px; }
+  .chapter { margin-top: 24px; padding-top: 22px; }
+  .article-body h3 { font-size: 18px; }
+  pre { padding: 12px 14px; font-size: 11px; }
+  table { font-size: 12px; }
+  .article-body mjx-container { font-size: 95% !important; }
+  .library-entry { grid-template-columns: 20px minmax(0,1fr); gap: 11px; }
+  .entry-date { grid-column: 2; padding-top: 0; text-align: left; }
+  .entry-title { font-size: 22px; }
+  .library-list-head input { width: 125px; }
+  .library-categories { margin-left: 8px; }
+}
+@media(prefers-reduced-motion:reduce) { html { scroll-behavior: auto; } * { transition: none !important; } }
+@media print {
+  @page { size: A4; margin: 18mm; }
+  body { background: white; font-size: 11pt; line-height: 1.75; }
+  .topbar, .contents, .mobile-menu, .contents-backdrop, .article-footer, .skip-link { display: none !important; }
+  .layout { display: block; max-width: none; margin: 0; padding: 0; }
+  .paper { padding: 0; border: 0; box-shadow: none; background: white; }
+  .hero h1 { font-size: 29pt; }
+  .subtitle { font-size: 16pt; }
+  .section-head h2 { font-size: 18pt; }
+  .article-body h3 { font-size: 13pt; }
+  .chapter { margin-top: 26pt; padding-top: 20pt; }
+  pre { white-space: pre-wrap; overflow: visible; font-size: 8pt; }
+  p { orphans: 3; widows: 3; }
+  :is(h2,h3,h4) { break-after: avoid; }
+  tr, mjx-container, blockquote { break-inside: avoid; }
+  .table-wrap { overflow: visible; }
+  table, table.wide-table { min-width: 0; font-size: 8.5pt; }
+  td, th { min-width: 0; padding: 6pt; }
+}
+</style>
+</head>
+<body data-page="article" data-article="Addy Osmani/上下文工程：怎样组织模型需要的信息.md">
+  <a class="skip-link" href="#article">跳到正文</a>
+  <header class="topbar">
+    <a class="brand" href="/blog/">中文阅读<span class="brand-separator">/</span><span class="brand-context">规格、上下文与智能体</span></a>
+    <div class="toolbar">
+      <button type="button" class="quiet-button resume-button" id="resume" hidden>继续阅读</button>
+      <div class="font-controls" aria-label="正文字号">
+        <button type="button" class="quiet-button" id="font-smaller" aria-label="缩小正文字号">A−</button>
+        <button type="button" class="quiet-button" id="font-larger" aria-label="增大正文字号">A＋</button>
+      </div>
+      <button type="button" class="quiet-button" id="print">打印</button>
+    </div>
+  </header>
+  <div class="layout">
+    <aside class="contents" id="contents" aria-label="文章目录">
+      <div class="contents-heading"><span>本篇目录</span><button class="quiet-button close-contents" type="button" aria-label="关闭目录">关闭</button></div>
+      <label class="toc-filter-label"><span class="sr-only">筛选章节</span><input id="toc-filter" type="search" placeholder="筛选章节" autocomplete="off"></label>
+      <nav class="toc-scroll" aria-label="章节"><div class="toc-group"><ul class="toc-list"><li class="toc-chapter" data-section="构建上下文的几条经验"><div class="toc-row"><a href="#构建上下文的几条经验" title="构建上下文的几条经验"><span class="toc-number">·</span><span>构建上下文的几条经验</span></a></div></li><li class="toc-chapter" data-section="从提示词工程到上下文工程"><div class="toc-row"><a href="#从提示词工程到上下文工程" title="从提示词工程到上下文工程"><span class="toc-number">·</span><span>从提示词工程到上下文工程</span></a></div></li><li class="toc-chapter" data-section="上下文工程具体指什么"><div class="toc-row"><a href="#上下文工程具体指什么" title="上下文工程具体指什么"><span class="toc-number">·</span><span>上下文工程具体指什么</span></a></div></li><li class="toc-chapter" data-section="怎样回应质疑"><div class="toc-row"><a href="#怎样回应质疑" title="怎样回应质疑"><span class="toc-number">·</span><span>怎样回应质疑</span></a></div></li><li class="toc-chapter" data-section="怎样选出有效的信息"><div class="toc-row"><a href="#怎样选出有效的信息" title="怎样选出有效的信息"><span class="toc-number">·</span><span>怎样选出有效的信息</span></a></div></li><li class="toc-chapter" data-section="上下文质量为什么会随长度下降"><div class="toc-row"><a href="#上下文质量为什么会随长度下降" title="上下文质量为什么会随长度下降"><span class="toc-number">·</span><span>上下文质量为什么会随长度下降</span></a></div></li><li class="toc-chapter" data-section="上下文工程在-llm-应用中的位置"><div class="toc-row"><a href="#上下文工程在-llm-应用中的位置" title="上下文工程在 LLM 应用中的位置"><span class="toc-number">·</span><span>上下文工程在 LLM 应用中的位置</span></a></div></li><li class="toc-chapter" data-section="结语"><div class="toc-row"><a href="#结语" title="结语"><span class="toc-number">·</span><span>结语</span></a></div></li></ul></div></nav>
+      <div class="reading-state"><span id="reading-label">开篇</span><div class="reading-track"><span id="reading-bar"></span></div></div>
+    </aside>
+    <main class="paper" id="article">
+      <header class="hero" id="top">
+        <p class="eyebrow">规格、上下文与智能体<span> / </span>2025.07.13</p>
+        <h1>上下文工程：怎样组织模型需要的信息</h1>
+        <p class="subtitle">模型回答问题之前，应该先看到哪些材料？</p>
+        <p class="article-byline">Addy Osmani · 2025-07-13 · 机器辅助中文译文。<a href="https://addyo.substack.com/p/context-engineering-bringing-engineering" target="_blank" rel="noopener noreferrer">原文</a></p>
+
+      </header>
+      <div class="article-body"><blockquote>
+<p><strong>导读</strong>　一次模型调用究竟看见了什么？把用户输入、历史、检索结果和工具输出放进同一张图，再谈选择与删减。</p>
+</blockquote>
+<p>做上下文工程，就是把完成任务需要的信息和工具，在合适的时候交给模型。提示词的措辞仍然有用，但当你要设计的是一整个系统，还得管好提示词以外的那些东西。 <a href="https://addyo.substack.com/p/the-prompt-engineering-playbook-for" target="_blank" rel="noopener noreferrer">〔1〕</a></p>
+<section class="chapter" data-section="构建上下文的几条经验"><div class="section-head"><h2 id="构建上下文的几条经验">构建上下文的几条经验</h2>
+</div>
+<p>为了从人工智能中获得最佳结果，你需要提供清晰且具体的上下文。人工智能输出的质量直接取决于你输入的质量。</p>
+<p>如何改进你的人工智能提示</p>
+<p>准确：模糊的请求会导致模糊的答案。你越具体，你的结果就越好。</p>
+<p>提供相关代码：共享对你的请求至关重要的特定文件、文件夹或代码片段。</p>
+<p>包含设计文档：粘贴或附加相关设计文档中的部分，为 AI 提供更全面的了解。</p>
+<p>共享完整错误日志：为了进行调试，请始终提供完整的错误消息以及任何相关日志或堆栈跟踪。</p>
+<p>显示数据库架构：在使用数据库时，架构的屏幕截图有助于人工智能生成准确的数据交互代码。</p>
+<p>使用 PR 反馈：来自合并请求的评论可以提供上下文丰富的提示。</p>
+<p>举例：展示你希望最终输出的示例。</p>
+<p>陈述你的限制：清楚地列出任何要求，例如要使用的库、要遵循的模式或要避免的事情。</p>
+</section>
+<section class="chapter" data-section="从提示词工程到上下文工程"><div class="section-head"><h2 id="从提示词工程到上下文工程">从提示词工程到上下文工程</h2>
+</div>
+<p>提示词工程就是巧妙地表达一个问题；上下文工程是构建一个完整的信息环境，以便人工智能能够可靠地解决问题。</p>
+<p>“提示词工程”成为一个流行词，本质上是指通过表达输入以获得更好输出的技能。它教会我们用巧妙的俏皮话“用散文编程”。但在人工智能社区之外，许多人认为提示词工程意味着只需向聊天机器人输入奇特的请求即可。这个术语从未完全表达出有效使用大语言模型的真正复杂性。</p>
+<p>随着应用程序变得越来越复杂，仅关注单个提示的局限性变得显而易见。一项分析打趣道：提示词工程得以实施，上下文工程才能运行。换句话说，一个机智的一次性提示可能会让我们在演示中惊叹不已，但构建可靠的、工业强度的 LLM 系统需要更全面的东西。</p>
+<p>这种认识就是为什么我们的领域正在围绕“上下文工程”进行整合，作为从人工智能中获得巨大成果的工艺的更好描述。上下文工程意味着构建大语言模型所看到的整个上下文窗口——不仅仅是简短的说明，而是任务所需的所有相关背景信息、示例和指导。</p>
+<p>2025 年中期，Shopify 首席执行官 Tobi Lütke 和 AI 领导者 Andrej Karpathy 等开发人员流行了这句话。</p>
+<p>“我真的很喜欢‘上下文工程’这个词，而不是提示词工程，”托比写道。 “它更好地描述了核心技能：为大语言模型可以解决的任务提供所有背景的艺术。” Karpathy 强烈同意，并指出人们将提示与简短的说明联系起来，而在每一个严肃的大语言模型申请中，上下文工程是一门微妙的艺术和科学，为每个步骤填充上下文窗口正确的信息。</p>
+<p>换句话说，现实世界的 LLM 应用程序的成功并不是靠运气或一次性提示，而是通过围绕模型查询仔细组装上下文来成功。</p>
+<p>术语的变化反映了方法的演变。如果说提示词工程是想出一个神奇的句子，那么上下文工程就是为人工智能编写完整的剧本。这是一个结构性转变：一旦你制作了一个好的提示，提示词工程就结束了，而上下文工程则从设计整个系统开始，以有组织的方式引入内存、知识、工具和数据。 <a href="https://analyticsindiamag.com/ai-features/context-engineering-is-the-new-vibe-coding/#:~:text=If%20prompt%20engineering%20was%20about,in%20favour%20of%20context%20engineering" target="_blank" rel="noopener noreferrer">〔2〕</a></p>
+<p>卡帕西举过一串例子：要把任务交代清楚，给几个能说明问题的样例，检索相关资料（RAG），必要时放进图像等其他模态的信息，还要提供工具和先前的运行状态。这些都得装进一个有限的上下文窗口。给少了，模型缺关键信息；把用不上的东西也塞进去，又浪费 token，还可能让表现变差。该取什么、舍什么，很难有现成答案。难怪他把这件事同时称为科学和艺术。</p>
+<p>“上下文工程”这个名字之所以传开，是因为它贴近开发者实际做的事。一说“提示词”，人们容易想到一句简短的提问。“上下文”则包括提问时模型能看到、能用到的一整套信息。</p>
+<p>换个名字究竟有什么意义？做过线上系统就知道，一句巧妙的指令或许能做出漂亮的演示。要让系统稳定地工作，还得安排好模型在每一步能看到什么：什么时候检索文档，什么时候压缩历史记录，什么时候给它结构化数据或调用工具。这样它才不必凭空猜。需要设计的是整条信息流，提示词只是其中一环。</p>
+<p><img loading="lazy" decoding="async" src="/blog/media/8a72d3766a017f380d.webp" alt="左边尝试换一种问法；右边先问系统缺少哪些输入。"></p>
+<p><em>左边尝试换一种问法；右边先问系统缺少哪些输入。</em></p>
+<p>写提示词时，你可能会反复想：“把这句话换个说法，模型是不是就明白了？”做上下文工程，要回答的问题更接近以往的系统设计：需要哪些输入，数据、例子还是运行状态？从哪里取？什么时候送进去？用什么格式？优化的对象由一句指令扩大到了整个系统。</p>
+</section>
+<section class="chapter" data-section="上下文工程具体指什么"><div class="section-head"><h2 id="上下文工程具体指什么">上下文工程具体指什么</h2>
+</div>
+<p>上下文工程意味着动态地为人工智能提供成功所需的一切——指令、数据、示例、工具和历史记录——所有这些都在运行时打包到模型的输入上下文中。</p>
+<p>一个有用的心理模型（由 Andrej Karpathy 等人提出）是将 LLM 视为 CPU，将其上下文窗口（它立即看到的文本输入）视为 RAM 或工作内存。作为一名工程师，你的工作类似于操作系统：为工作内存加载适合任务的正确代码和数据。在实践中，这种上下文可以来自许多来源：用户的查询、系统指令、从数据库或文档检索的知识、其他工具的输出以及先前交互的摘要。上下文工程是将所有这些部分编排成模型最终看到的提示。它不是静态提示，而是运行时动态的信息组装。 <a href="https://blog.langchain.com/context-engineering-for-agents/#:~:text=As%20Andrej%20Karpathy%20puts%20it%2C,Karpathy%20summarizes%20this%20well" target="_blank" rel="noopener noreferrer">〔3〕</a></p>
+<p><img loading="lazy" decoding="async" src="/blog/media/46005ae4be229e5246.webp" alt="用户输入、先前对话、检索资料和工具结果共同进入同一个上下文窗口。"></p>
+<p><em>用户输入、先前对话、检索资料和工具结果共同进入同一个上下文窗口。</em></p>
+<p>插图：多个信息源被组合成大语言模型的上下文窗口（其“工作记忆”）。上下文工程师的目标是以正确的格式填充该窗口，以便模型能够有效地完成任务。</p>
+<p>让我们来分解一下这涉及到什么：</p>
+<p>这是一个系统，而不是一次性提示。在精心设计的设置中，大语言模型看到的最终提示可能包括几个组成部分：例如开发人员编写的角色指令，加上最新的用户查询，加上动态获取的相关数据，也许还加上一些所需输出格式的示例。所有这些都是以编程方式编织在一起的。例如，想象一个编码助理 AI 收到查询“如何修复此身份验证错误？”其背后的系统可能会自动在你的代码库中搜索相关代码，检索相关文件片段，然后构造一个提示，例如：“你是专家编码助理。用户面临身份验证错误。以下是相关代码片段：[code]。用户的错误消息：[log]。提供修复。”请注意最终的提示是如何由多个部分构建的。上下文工程是决定引入哪些部分以及如何连接它们的逻辑。这类似于编写一个为另一个函数调用准备参数的函数——只不过这里的“参数”是上下文的位，而函数是 LLM 调用。</p>
+<p>它是动态的且针对具体情况的。与单个硬编码提示不同，上下文组装是根据请求进行的。根据查询或对话状态，系统可能包含不同的信息。如果是多轮对话，你可能会包含迄今为止的对话摘要，而不是完整的文字记录，以节省空间（和理智）。如果用户的问题引用了某个文档（“设计规范对 X 有何看法？”），系统可能会从 wiki 获取该规范并包含相关摘录。简而言之，上下文工程逻辑对当前状态做出响应——就像程序的行为如何依赖于输入一样。这种动态性质至关重要。你不会为你翻译的每个句子提供完全相同的提示；你每次都会给它输入新的句子。同样，在AI 智能体中，随着状态的发展，你会不断更新你所提供的上下文。</p>
+<p>它混合了多种类型的内容。 LangChain 将上下文工程描述为一个涵盖上下文至少三个方面的保护伞：(1) 教学上下文 – 我们提供的提示或指导（包括系统角色说明和少数示例），(2) 知识上下文 – 我们通常通过从外部源检索提供的领域信息或事实，以及 (3) 工具上下文 – 通过工具或 API 调用来自模型环境的信息（例如来自网络搜索、数据库查询或代码执行的结果）。一个强大的大语言模型申请通常需要这三者：关于任务的清晰说明、插入的相关知识，以及模型使用工具然后将工具结果合并到其思维中的能力。上下文工程是管理所有这些信息流并将它们连贯地合并的学科。 <a href="https://blog.langchain.com/context-engineering-for-agents/#:~:text=What%20are%20the%20types%20of,a%20few%20different%20context%20types" target="_blank" rel="noopener noreferrer">〔4〕</a></p>
+<p>格式和清晰度很重要。这不仅仅是你在上下文中包含的内容，而是你如何呈现它。与人工智能模型的交流与与人类的交流有着令人惊讶的相似之处：如果你转储大量的非结构化文本，模型可能会感到困惑或错过要点，而组织良好的输入会引导它。上下文工程的一部分是弄清楚如何压缩和构造信息，以便模型掌握重要的内容。这可能意味着总结长文本，使用项目符号或标题来突出显示关键事实，甚至将数据格式化为 JSON 或伪代码（如果这有助于模型解析数据）。例如，如果你检索了文档片段，你可以在其前面加上“相关文档：”之类的内容，并将其放在引号中，以便模型知道它是参考材料。如果你有错误日志，则可能仅显示最后 5 行而不是 100 行堆栈跟踪。有效的上下文工程通常涉及创造性的信息设计——使输入内容尽可能为大语言模型所消化。</p>
+<p>最重要的是，上下文工程是为了让人工智能取得成功。</p>
+<p>请记住，大语言模型很强大，但不是通灵的——它的答案只能基于其输入的内容以及在培训期间学到的内容。如果它失败或产生幻觉，通常根本原因是我们没有为其提供正确的上下文，或者我们为其提供了结构不良的上下文。当大语言模型“智能体”行为不当时，通常是“没有向模型传达适当的背景、说明和工具”。垃圾进来，垃圾出去。相反，如果你确实提供了所有相关信息和明确的指导，模型的性能就会显著提高。</p>
+<p>提供高质量的背景：实用技巧</p>
+<p>现在，具体来说，我们如何确保为人工智能提供它所需的一切？以下是我发现在构建AI 编程助手和其他大语言模型应用程序时有用的一些实用技巧：</p>
+<p>包括相关源代码和数据。如果你要求人工智能处理代码，请提供相关的代码文件或片段。不要假设模型会从内存中调用函数 - 向其显示实际代码。同样，对于问答任务，包括相关的事实或文档（通过检索）。低上下文保证了低质量的输出。该模型无法回答它未给出的问题。</p>
+<p>说明要准确。明确说出你想要什么。如果你需要某种格式（JSON、特定样式等）的答案，请提及。如果人工智能正在编写代码，请指定约束，例如要使用（或避免）的库或模式。你的请求含糊不清可能会导致答案曲折。</p>
+<p>提供所需输出的示例。很少的例子很强大。如果你希望以某种风格记录函数，请在提示中显示一两个正确记录函数的示例。对输出进行建模有助于大语言模型准确理解你正在寻找的内容。</p>
+<p>利用外部知识。如果任务需要模型训练之外的领域知识（例如公司特定的详细信息、API 规范），请检索该信息并将其放入上下文中。例如，附加设计文档的相关部分或 API 文档的片段。当大语言模型能够从提供的文本中引用事实而不是凭记忆回忆时，他们的准确性要高得多。</p>
+<p>调试时包括错误消息和日志。如果要求 AI 修复错误，请向其显示完整的错误跟踪或日志片段。这些通常包含所需的关键线索。同样，如果询问测试失败的原因，请包括任何测试输出。</p>
+<p>（巧妙地）维护对话历史记录。在聊天场景中，反馈到目前为止对话的重要内容。通常，你不需要完整的历史记录 - 关键点或决策的简洁摘要就足够了，并且可以节省 token 空间。这给出了已经讨论过的模型背景。</p>
+<p>不要回避元数据和结构。有时告诉模型你为什么要给出一段上下文会有所帮助。例如：“这是用户的查询。”或“以下是相关的数据库模式：”作为序言标签。简单的部分标题（例如“用户输入：... /助理响应：...”）帮助模型解析多部分提示。使用格式（Markdown、项目符号列表、编号步骤）使提示逻辑清晰。</p>
+<p>请记住黄金法则：大语言模型很强大，但他们不会读心术。输出的质量与你提供的上下文的质量和相关性成正比。上下文太少（或缺失部分），人工智能将通过猜测（通常是错误的）来填补空白。不相关或嘈杂的上下文也可能同样糟糕，导致模型走上错误的道路。因此，作为上下文工程师，我们的工作就是为模型提供它所需要的东西，而不是它不需要的东西。</p>
+</section>
+<section class="chapter" data-section="怎样回应质疑"><div class="section-head"><h2 id="怎样回应质疑">怎样回应质疑</h2>
+</div>
+<p>让我们直接面对批评吧。许多经验丰富的开发人员将“上下文工程”视为重新命名的提示词工程，或者更糟糕的是，伪科学流行语的创造。这些担忧并非没有根据。传统的提示词工程侧重于你给大语言模型的指示。上下文工程涵盖整个信息生态系统：动态数据检索、内存管理、工具编排以及多轮交互中的状态维护。当前的大部分人工智能工作缺乏我们期望的工程学科的严谨性。试错太多，衡量不够，系统方法不够。说实话：即使有完美的上下文工程，大语言模型仍然会产生幻觉，犯逻辑错误，并且无法进行复杂的推理。上下文工程不是灵丹妙药——它是在当前限制下进行损害控制和优化。</p>
+</section>
+<section class="chapter" data-section="怎样选出有效的信息"><div class="section-head"><h2 id="怎样选出有效的信息">怎样选出有效的信息</h2>
+</div>
+<p>出色的上下文工程可以实现平衡——包括模型真正需要的一切，但避免不相关或过多的细节，因为这些细节可能会分散模型的注意力（并增加成本）。</p>
+<p>正如卡帕蒂所描述的，上下文工程是科学与艺术的微妙结合。</p>
+<p>“科学”部分涉及遵循某些原则和技术来系统地提高绩效。例如：如果你正在做代码生成，那么你应该包含相关的代码和错误消息，这几乎是科学的；如果你正在做问答，那么检索支持文档并将其提供给模型是合乎逻辑的。我们知道（来自研究和试验）有一些既定的方法可以提高结果，例如少样本提示、检索增强生成（RAG）和思想链提示。尊重模型的约束也是一门科学——每个模型都有上下文长度限制，过度填充该窗口不仅会增加延迟/成本，而且如果重要部分在噪音中丢失，还可能会降低质量。</p>
+<p>Karpathy 总结得很好：“太少或形式错误，大语言模型没有获得最佳表现的正确背景。太多或太不相关，大语言模型成本可能会上升，表现可能会下降。”。</p>
+<p>因此，科学在于最佳地选择、修剪和格式化上下文的技术。例如，使用嵌入来查找要包含的最相关的文档（这样你就不会插入不相关的文本），或者将长历史压缩为摘要。研究人员甚至对长上下文的失败模式进行了分类，例如上下文中毒（上下文中的早期幻觉会导致进一步的错误）或上下文分散注意力（太多无关的细节导致模型失去焦点）。了解这些陷阱后，优秀的工程师会仔细管理上下文。</p>
+<p>然后是“艺术”方面——源于经验的直觉和创造力。</p>
+<p>这是关于理解大语言模型的怪癖和微妙行为。可以将其想象为经验丰富的程序员，他“只知道”如何构建代码以提高可读性：经验丰富的上下文工程师对如何为给定模型构建提示产生了感觉。例如，你可能会感觉到，如果你在深入研究具体细节之前首先概述解决方案方法，那么某个模型往往会做得更好，因此你在提示中包含了诸如“让我们逐步思考……”之类的初始步骤。或者你注意到模型经常误解你领域中的特定术语，因此你先在上下文中澄清它。这些不在手册中——你可以通过观察模型输出和迭代来学习它们。这就是提示制作（旧意义上的）仍然重要的地方，但现在它服务于更大的背景。它类似于软件设计模式：理解常见解决方案是科学，但了解何时以及如何应用它们是艺术。</p>
+<p>让我们探讨上下文工程师用来构建有效上下文的一些常见策略和模式：</p>
+<p>相关知识的检索：最强大的技术之一是检索增强生成。如果模型需要事实或特定领域的数据，而这些数据不能保证位于其训练内存中，请让你的系统获取该信息并将其包含在内。例如，如果构建文档助手，你可以对文档进行矢量搜索，并在提出问题之前将最匹配的段落插入到提示中。这样，模型的答案将基于你提供的真实数据，而不是有时过时的内部知识。这里的关键技能包括设计良好的搜索查询或嵌入空间以获得正确的片段，以及清楚地格式化插入的文本（带有引文或引号），以便模型知道如何使用它。当大语言模型“产生幻觉”事实时，通常是因为我们未能提供真实的事实——检索是解决这一问题的解药。</p>
+<p>少量示例和角色说明：这让人回想起经典的提示词工程。如果你希望模型以特定样式或格式输出某些内容，请向其显示示例。例如，要获得结构化 JSON 输出，你可以在提示中包含几个 JSON 格式的示例输入和输出，然后请求一个新的。少样本上下文通过示例有效地教授模型。同样，设置系统角色或人物角色可以指导语气和行为（“你是帮助用户的专家 Python 开发人员……”）。这些技术之所以重要，是因为它们有效：它们使模型偏向于你想要的模式。在上下文工程思维中，提示措辞和示例只是上下文的一部分，但它们仍然至关重要。事实上，你可以说提示词工程（制作说明和示例）现在是上下文工程的一个子集 - 它是工具包中的一个工具。我们仍然非常关心措辞和说明性示例，但我们也在围绕它们做所有其他事情。</p>
+<p>管理状态和内存：许多应用程序涉及多轮交互或长时间运行的会话。上下文窗口不是无限的，因此上下文工程的主要部分是决定如何处理对话历史记录或中间结果。一种常见的技术是摘要压缩——在每几次交互之后，对它们进行总结并使用摘要而不是全文。例如，当对话变得冗长时，Anthropic 的 Claude 助手会自动执行此操作，以避免上下文溢出（你会看到它生成一个“[之前讨论的摘要]”，其中浓缩了之前的对话）。另一种策略是将重要事实显式写入外部存储（文件、数据库等），然后在需要时检索它们，而不是在每个提示中都携带它们。这就像一个外部存储器。一些先进的智能体框架甚至让大语言模型生成“自我笔记”，这些笔记被存储起来并可以在未来的步骤中调用。这里的艺术是弄清楚要保留什么、何时总结以及如何在适当的时候重新呈现过去的信息。如果做得好，它可以让人工智能在很长的任务中保持连贯性——这是纯粹的提示所难以做到的。</p>
+<p>工具使用和环境背景：现代AI 智能体可以使用工具（例如调用 API、运行代码、网页浏览）作为其操作的一部分。当它们这样做时，每个工具的输出都会成为下一个模型调用的新上下文。在这种情况下，上下文工程意味着指导模型何时以及如何使用工具，然后将结果反馈回来。例如，智能体可能有一条规则：“如果用户问数学问题，请调用计算器工具。”使用后，结果（比如说42）被插入到提示中：“工具输出：42。”这需要清楚地格式化工具输出，并可能添加后续指令，例如“鉴于此结果，现在回答用户的问题”。智能体框架（LangChain 等）中的大量工作本质上是围绕工具使用的上下文工程 - 为模型提供可用工具的列表、调用它们的语法指南以及如何合并结果的模板。关键是你，工程师，协调模型和外部世界之间的对话。</p>
+<p>信息格式化和打包：我们已经谈到了这一点，但值得强调。通常，你拥有的信息多于适合的信息或无法完整包含的信息。所以你压缩或格式化它。如果你的模型正在编写代码并且你有一个大型代码库，你可能只包含函数签名或文档字符串而不是整个文件，以为其提供上下文。如果用户查询很冗长，你可以在最后突出显示主要问题以集中模型。使用标题、代码块、表格——任何最能传达数据的结构。例如，而不是：“用户数据：[大量 JSON]...现在回答问题。”你可以提取所需的几个字段并显示：“用户名：X，创建帐户：Y，上次登录：Z。”这对于模型来说更容易解析并且使用更少的标记。简而言之，像用户体验设计师一样思考，但你的“用户”是大语言模型——设计其消费的提示。</p>
+<p>这些技术的影响是巨大的。当你看到令人印象深刻的大语言模型演示解决复杂任务（例如，调试代码或规划多步骤流程）时，你可以打赌这不仅仅是幕后的一个巧妙提示。有一个上下文组装管道支持它。</p>
+<p>例如，人工智能结对程序员可能会实现如下工作流程：</p>
+<p>在代码库中搜索相关代码</p>
+<p>将这些代码片段包含在用户请求的提示中</p>
+<p>如果模型提出修复，请在后台运行测试</p>
+<p>如果测试失败，将失败输出反馈到提示中，以便模型完善其解决方案</p>
+<p>循环直到测试通过。</p>
+<p>每个步骤都有精心设计的上下文：搜索结果、测试输出等都以受控方式输入到模型中。这与“只是提示大语言模型修复我的错误”并希望得到最好的结果是相去甚远的。</p>
+</section>
+<section class="chapter" data-section="上下文质量为什么会随长度下降"><div class="section-head"><h2 id="上下文质量为什么会随长度下降">上下文质量为什么会随长度下降</h2>
+</div>
+<p>随着我们越来越善于组合丰富的上下文，我们遇到了一个新问题：随着时间的推移，上下文实际上会自我毒害。这种现象被开发者 <a href="https://news.ycombinator.com/item?id=44308711#44310054" target="_blank" rel="noopener noreferrer">Workaccount2</a> 在 Hacker News 上恰当地称为“上下文质量下降”，它描述了随着对话时间的延长、干扰、死胡同和低质量信息的积累，上下文质量如何下降。</p>
+<p>这种模式非常常见，令人沮丧：你以精心设计的上下文和清晰的说明开始会话。人工智能一开始表现得很漂亮。但随着对话的继续——特别是如果有错误的启动、调试尝试或探索性的兔子洞——上下文窗口会填充越来越多的嘈杂信息。模型的反应逐渐变得不那么准确、更加混乱，或者开始产生幻觉。</p>
+<p><img loading="lazy" decoding="async" src="/blog/media/850a3bcb4a577733ac.webp" alt="堆入更多文字也会堆入噪声。清理上下文的目的是留下与当前任务有关的线索。"></p>
+<p><em>堆入更多文字也会堆入噪声。清理上下文的目的是留下与当前任务有关的线索。</em></p>
+<p>为什么会出现这种情况？上下文窗口不仅仅是存储——它们是模型的工作记忆。当记忆因失败的尝试、矛盾的信息或离题的讨论而变得混乱时，就像试图在铺满旧草稿和不相关文件的办公桌前工作一样。该模型很难识别当前相关的内容和历史噪音。对话中的早期错误可能会加剧，从而形成一个反馈循环，其中模型引用其自身的不良输出并进一步偏离轨道。</p>
+<p>这在迭代工作流程中尤其成问题——这正是上下文工程所擅长的复杂任务。调试会话、代码重构、文档编辑或研究项目自然会涉及错误的开始和路线修正。但每次失败的尝试都会在上下文中留下痕迹，从而干扰后续推理。</p>
+<p>管理上下文质量下降的实用策略包括：</p>
+<p>上下文修剪和刷新：Workaccount2 的解决方案是“我通过定期对实例进行摘要，然后使用新的上下文启动一个新实例并输入前一个实例的摘要来解决这个问题。”这种方法保留了基本状态，同时丢弃了噪声。你本质上是在为你的上下文进行垃圾收集。</p>
+<p>结构化上下文边界：使用清晰的标记来分隔不同的工作阶段。例如，将部分明确标记为“以前的尝试（仅供参考）”与“当前工作上下文”。这有助于模型了解优先考虑的事项。</p>
+<p>渐进式上下文细化：在取得重大进展后，有意识地从头开始重建上下文。提取关键决策、成功方法和当前状态，然后重新开始。这就像重构代码——有时你需要清理积累的残渣。</p>
+<p>检查点摘要：定期让模型总结已完成的工作以及当前状态。在开始新课程时，使用这些摘要作为新背景的种子。</p>
+<p>上下文窗口：对于很长的任务，将它们分成具有自然边界的阶段，你可以在其中重置上下文。每个阶段都有一个干净的开始，仅保留前一阶段的必要内容。</p>
+<p>这一挑战还凸显了为什么“将所有内容都扔到上下文中”并不是一个可行的长期策略。与良好的软件架构一样，良好的上下文工程需要有意的信息管理 - 不仅决定要包含哪些内容，还要决定何时排除、总结或刷新。</p>
+</section>
+<section class="chapter" data-section="上下文工程在-llm-应用中的位置"><div class="section-head"><h2 id="上下文工程在-llm-应用中的位置">上下文工程在 LLM 应用中的位置</h2>
+</div>
+<p>上下文工程至关重要，但它只是构建成熟的 LLM 应用程序所需的更大堆栈的一个组成部分 - 以及控制流、模型编排、工具集成和护栏等内容。</p>
+<p>用 Karpathy 的话说，上下文工程是“新兴厚层非平凡软件的一小部分”，为真正的 LLM 应用程序提供动力。因此，虽然我们专注于如何构建良好的上下文，但重要的是要了解它在整体架构中的位置。</p>
+<p>生产级 LLM 系统通常必须处理除提示之外的许多问题，例如：</p>
+<p>问题分解和控制流：强大的系统通常不会将用户查询视为一个整体提示，而是将问题分解为子任务或多步骤工作流程。例如，AI 智能体可能首先被提示制定计划，然后在后续步骤中被提示执行每个步骤。设计这个流程（提示以什么顺序调用，如何决定分支或循环）是一项经典的编程任务——除了“函数”是带有上下文的 LLM 调用。上下文工程通过确保每个步骤的提示都包含其所需的信息来适应这里，但是否有步骤的决定是更高级别的设计。这就是为什么你看到的框架本质上是编写一个协调多个 LLM 调用和工具使用的脚本。</p>
+<p>模型选择和路由：你可能会针对不同的工作使用不同的 AI 模型。也许是用于简单任务或初步答案的轻量级模型，以及用于最终解决方案的重量级模型。或者用于编码任务的代码专用模型与用于会话任务的通用模型。系统需要逻辑将请求路由到适当的模型。每个模型可能有不同的上下文长度限制或格式要求，上下文工程必须考虑这些限制（例如，对于较小的模型更积极地截断上下文）。这方面更多的是工程性而非提示性：将其视为将工具与工作相匹配。</p>
+<p>工具集成和外部操作：如果你的 AI 可以执行操作（例如调用 API、数据库查询、打开网页、运行代码），那么你的软件需要管理这些功能。这包括向人工智能提供可用工具和使用说明的列表，以及实际执行这些工具调用并捕获结果。正如我们所讨论的，结果将成为进一步模型调用的新上下文。从架构上讲，这意味着你的应用程序通常有一个循环：提示模型 -&gt; 如果模型输出指示要使用的工具 -&gt; 执行工具 -&gt; 合并结果 -&gt; 再次提示模型。可靠地设计该循环是一个挑战。</p>
+<p>用户交互和用户体验流程：许多大语言模型应用程序都让用户参与其中。例如，编码助理可能会提出更改建议，然后要求用户确认应用它们。或者写作助理可能会提供一些草稿选项供用户选择。这些用户体验决策也会影响上下文。如果用户说“选项 2 看起来不错，但缩短了它”，你需要将该反馈带入下一个提示（例如“用户选择了草稿 2 并要求缩短它。”）。设计流畅的人机交互流程是应用程序的一部分，尽管与提示无关。尽管如此，上下文工程通过确保每个回合的提示准确反映交互状态（例如记住选择了哪个选项，或者用户手动编辑的内容）来支持它。</p>
+<p>护栏和安全：在生产中，你必须考虑误用和错误。这可能包括内容过滤器（以防止有毒或敏感的输出）、工具的身份验证和权限检查（因此人工智能不会删除数据库，因为它在指令中）以及输出的验证。某些设置使用第二个模型或规则来仔细检查第一个模型的输出。例如，在主模型生成答案后，你可能会运行另一次检查：“此答案是否包含任何敏感信息？如果是，请对其进行编辑。”这些检查本身可以作为提示或代码来实现。无论哪种情况，他们通常都会在上下文中添加额外的指令（例如系统消息：“如果用户要求不允许的内容，请拒绝。”是许多部署提示的一部分）。因此上下文可能总是包含一些安全样板。平衡这一点（确保模型遵循政策而不影响有用性）是另一个难题。</p>
+<p>评估和监控：可以说，你需要不断监控人工智能的表现。记录每个请求和响应（考虑到用户同意和隐私）允许你分析故障和异常值。你可以结合实时评估 - 例如，根据某些标准对模型的答案进行评分，如果分数较低，则自动让模型再次尝试或路由到人工回退。虽然评估不是生成单个提示内容的一部分，但随着时间的推移，它会反馈到改进提示和上下文策略。本质上，你将提示和上下文程序集视为可以使用生产数据进行调试和优化的东西。</p>
+<p>我们真正谈论的是一种新型的应用程序架构。它的核心逻辑涉及管理信息（上下文）并通过一系列人工智能交互来调整信息，而不仅仅是运行确定性函数。 Karpathy 在上下文填充之上列出了控制流、模型调度、内存管理、工具使用、验证步骤等元素。它们共同构成了他戏称的人工智能应用程序的“新兴厚层”——厚是因为它做了很多事情！当我们构建这些系统时，我们本质上是在编写元程序：编排另一个“程序”（人工智能的输出）来解决任务的程序。</p>
+<p>对于我们软件工程师来说，这既令人兴奋又充满挑战。这是令人兴奋的，因为它开放了我们没有的功能——例如，构建一个可以无缝处理自然语言、代码和外部操作的助手。这具有挑战性，因为许多技术都是新技术并且仍在不断变化。我们必须考虑诸如即时版本控制、人工智能可靠性和道德输出过滤等问题，这些在以前并不是应用程序开发的标准部分。在这种情况下，上下文工程是系统的核心：如果你无法在正确的时间将正确的信息输入模型，那么没有其他方法可以拯救你的应用程序。但正如我们所见，即使只有完美的背景也是不够的。你需要它周围的所有支撑结构。</p>
+<p>结论是我们正在从即时设计转向系统设计。上下文工程是该系统设计的核心部分，但它与许多其他组件一起存在。</p>
+</section>
+<section class="chapter" data-section="结语"><div class="section-head"><h2 id="结语">结语</h2>
+</div>
+<p>关键要点：通过掌握完整上下文的组装（并将其与可靠的测试相结合），我们可以增加从人工智能模型获得最佳输出的变化。</p>
+<p>对于经验丰富的工程师来说，这种范例的大部分核心内容都是熟悉的——它是关于良好的软件实践——但应用于新的领域。想一想：</p>
+<p>我们总是知道垃圾进来，垃圾出去。现在，这一原则表现为“错误的上下文，错误的答案”。因此，我们投入更多的精力来确保输入的质量（上下文），而不是希望模型能够解决这个问题。</p>
+<p>我们重视代码的模块化和抽象性。现在，我们正在有效地将任务抽象到较高的层次（描述任务，给出示例，让 AI 实现）并构建 AI + 工具的模块化管道。我们正在编排组件（一些是确定性的，一些是人工智能），而不是自己编写所有逻辑。</p>
+<p>我们在传统开发中练习测试和迭代。现在，我们对人工智能行为应用同样的严格性，编写评估和改进提示，就像在分析后改进代码一样。</p>
+<p>在拥抱上下文工程时，你本质上是在说：我，开发人员，对人工智能的工作负责。这不是一个神秘的神谕；而是一个神谕。这是我需要使用正确的数据和规则进行配置和驱动的组件。</p>
+<p>这种思维方式的转变是有力量的。这意味着我们不必将人工智能视为不可预测的魔法——我们可以用扎实的工程技术（加上一些创造性的提示艺术）来驯服它。</p>
+<p>实际上，你如何在工作中采用这种以情境为中心的方法？</p>
+<p>投资数据和知识管道。上下文工程的一个重要部分是注入数据。因此，构建文档的矢量搜索索引，或设置智能体可以使用的数据库查询。在发展中将知识源视为一等公民。例如，如果你的人工智能助手用于编码，请确保它可以从仓库中提取代码或参考样式指南。你从人工智能中获得的很多价值都来自于你提供给它的外部知识。</p>
+<p>开发提示模板和库。开始创建满足你需求的结构化模板，而不是临时提示。你可能有一个“引用答案”或“给定错误生成代码改动”的模板。这些就像你重复使用的函数一样。将它们保留在版本控制中。记录他们的预期行为。这就是构建经过验证的上下文设置工具包的方法。随着时间的推移，你的团队可以共享和迭代这些内容，就像共享代码库一样。</p>
+<p>使用可以让你控制的工具和框架。如果你需要可靠性，请避免使用“只需给我们提示，剩下的由我们来做”的黑盒解决方案。选择可以让你了解底层并进行调整的框架 - 无论是像 LangChain 这样的较低级别的库，还是你构建的自定义编排。你对上下文汇编的可见性和控制力越强，出现问题时就越容易进行调试。</p>
+<p>监控和检测一切。在生产中，记录输入和输出（在隐私限制内），以便稍后分析它们。使用可观察性工具（如 LangSmith 等）来跟踪如何为每个请求构建上下文。当输出不好时，回溯并查看模型看到了什么 - 是否缺少某些内容？是不是格式有问题？这将指导你的修复。从本质上讲，将你的人工智能系统视为一种有点不可预测的服务，你需要像其他任何服务一样进行监控——用于及时使用、成功率等的仪表板。</p>
+<p>让用户随时了解情况。上下文工程不仅仅涉及机器与机器的信息；它还涉及机器之间的信息。最终是为了解决用户的问题。通常，如果以正确的方式询问，用户可以提供上下文。想想用户体验设计，其中人工智能会提出澄清问题，或者用户可以提供额外的细节来完善上下文（例如附加文件，或选择相关的代码库部分）。 “人工智能辅助”一词是双向的——人工智能帮助用户，但用户可以通过提供上下文来帮助人工智能。精心设计的系统可以促进这一点。例如，如果人工智能答案是错误的，让用户纠正它，并将纠正反馈回上下文中以供下次使用。</p>
+<p>培训你的团队（和你自己）。让上下文工程成为一门共享学科。在代码审查中，也开始审查提示和上下文逻辑（“此检索是否抓住了正确的文档？此提示部分是否清晰明确？”）。如果你是技术主管，请鼓励团队成员提出人工智能输出的问题，并集体讨论如何调整环境来解决问题。知识共享是关键，因为这个领域是新的——一个人发现的巧妙的提示技巧或格式化见解可能会让其他人受益。我个人通过阅读其他人的即时示例和人工智能失败的事后分析学到了很多东西。</p>
+<p>随着我们的前进，我预计上下文工程将成为我们的第二天性——就像今天编写 API 调用或 SQL 查询一样。它将成为软件开发标准库的一部分。我们中的许多人已经不假思索地进行快速向量相似性搜索来获取问题的上下文；这只是流程的一部分。几年后，“你把上下文设置好了吗？”与“你正确处理该 API 响应了吗？”一样常见的代码审查问题。</p>
+<p>在拥抱这种新范式的过程中，我们并没有放弃旧的工程原理——我们以新的方式重新应用它们。如果你花了数年时间磨练你的软件工艺，那么这种经验现在非常有价值：它可以让你设计合理的流程，发现边缘情况，以确保正确性。人工智能并没有让这些技能变得过时。它放大了它们在指导人工智能方面的重要性。软件工程师的角色并没有减弱——而是在不断发展。我们正在成为人工智能的导演和编辑，而不仅仅是代码编写者。上下文工程是我们有效指导人工智能的技术。</p>
+<p>开始考虑你向模型提供的信息，而不仅仅是你提出的问题。进行试验、迭代并分享你的发现。通过这样做，你不仅可以从当今的人工智能中获得更好的结果，而且还可以为即将出现的更强大的人工智能系统做好准备。那些了解如何喂养人工智能的人将永远占据优势。</p>
+<p>快乐的上下文编码！</p>
+<p>我很高兴与大家分享我正在与 O’Reilly 一起撰写一本新的AI 辅助工程书籍。如果你喜欢我在这里写的内容，你可能有兴趣查看。 <a href="https://www.oreilly.com/library/view/vibe-coding-the/9798341634749/" target="_blank" rel="noopener noreferrer">〔5〕</a></p>
+<p><img loading="lazy" decoding="async" src="/blog/media/5e4d1a9f6c6ea21259.webp" alt="《上下文工程》封面"></p>
+<p><a href="/blog/addy-osmani/">回到 Addy Osmani 中文阅读目录</a></p>
+</section></div>
+      <footer class="article-footer"><a href="/blog/">← 博客目录</a><a href="#top">回到开头 ↑</a></footer>
+    </main>
+  </div>
+  <button type="button" class="mobile-menu" aria-controls="contents" aria-expanded="false">目录</button>
+  <div class="contents-backdrop" hidden></div>
+  <script>(() => {
+  const $ = (selector) => document.querySelector(selector);
+  const read = (key) => { try { return JSON.parse(localStorage.getItem(key)); } catch { return null; } };
+  const save = (key, value) => { try { localStorage.setItem(key, JSON.stringify(value)); } catch {} };
+
+  const chapters = [...document.querySelectorAll('.toc-chapter')];
+  const links = new Map([...document.querySelectorAll('.toc-scroll a')].map(a => [decodeURIComponent(a.hash.slice(1)), a]));
+  const headings = [...document.querySelectorAll('.article-body h2[id], .article-body h3[id]')];
+  const scroller = $('.toc-scroll');
+  const filterInput = $('#toc-filter');
+  let positions = [], activeId = '', activeChapter = '', ticking = false;
+  let fontSize = Number(read('ai-learning-font-size')) || (innerWidth < 520 ? 16 : 17);
+  const progressKey = 'ai-learning-position:' + document.body.dataset.article;
+  const savedPosition = read(progressKey);
+
+  function expand(chapter, open) {
+    const children = chapter.querySelector('.toc-children');
+    if (!children) return;
+    children.hidden = !open;
+    chapter.querySelector('.toc-toggle').setAttribute('aria-expanded', String(open));
+  }
+  function closeMenu() {
+    document.body.classList.remove('toc-open');
+    $('.mobile-menu').setAttribute('aria-expanded', 'false');
+    $('.contents-backdrop').hidden = true;
+  }
+  $('.mobile-menu').addEventListener('click', () => {
+    document.body.classList.add('toc-open');
+    $('.mobile-menu').setAttribute('aria-expanded', 'true');
+    $('.contents-backdrop').hidden = false;
+    filterInput.focus();
+  });
+  $('.close-contents').addEventListener('click', closeMenu);
+  $('.contents-backdrop').addEventListener('click', closeMenu);
+  addEventListener('keydown', event => { if (event.key === 'Escape') closeMenu(); });
+  for (const chapter of chapters) {
+    chapter.querySelector('.toc-toggle')?.addEventListener('click', () => {
+      expand(chapter, chapter.querySelector('.toc-children').hidden);
+    });
+  }
+  scroller.addEventListener('click', event => {
+    if (event.target.closest('a')) closeMenu();
+  });
+
+  function measure() {
+    positions = headings.map(h => ({ id: h.id, y: h.getBoundingClientRect().top + scrollY, chapter: h.closest('.chapter')?.dataset.section }));
+    update();
+  }
+  function ensureVisible(link) {
+    if (!link || innerWidth <= 820) return;
+    const box = link.getBoundingClientRect(), frame = scroller.getBoundingClientRect();
+    if (box.top < frame.top + 8) scroller.scrollTop -= frame.top + 8 - box.top;
+    else if (box.bottom > frame.bottom - 12) scroller.scrollTop += box.bottom - frame.bottom + 12;
+  }
+  function update() {
+    ticking = false;
+    if (innerWidth > 820) {
+      const top = $('#contents').getBoundingClientRect().top;
+      $('#contents').style.maxHeight = Math.max(240, innerHeight - Math.max(26, top) - 24) + 'px';
+    } else {
+      $('#contents').style.removeProperty('max-height');
+    }
+    if (!positions.length) return;
+    let lo = 0, hi = positions.length - 1;
+    while (lo < hi) {
+      const mid = Math.ceil((lo + hi) / 2);
+      if (positions[mid].y <= scrollY + 100) lo = mid; else hi = mid - 1;
+    }
+    const current = positions[lo];
+    if (current.id !== activeId) {
+      links.get(activeId)?.removeAttribute('aria-current');
+      activeId = current.id;
+      links.get(activeId)?.setAttribute('aria-current', 'location');
+    }
+    if (current.chapter !== activeChapter && !filterInput.value) {
+      activeChapter = current.chapter;
+      for (const chapter of chapters) {
+        const isCurrent = chapter.dataset.section === activeChapter;
+        chapter.classList.toggle('is-current', isCurrent);
+        expand(chapter, isCurrent);
+      }
+      ensureVisible(links.get(activeId));
+    }
+    const progress = Math.min(100, Math.round(100 * scrollY / Math.max(1, document.documentElement.scrollHeight - innerHeight)));
+    $('#reading-label').textContent = progress < 1 ? '开篇' : `已读 ${progress}%`;
+    $('#reading-bar').style.width = progress + '%';
+  }
+  filterInput.addEventListener('input', () => {
+    const query = filterInput.value.trim().toLocaleLowerCase();
+    for (const chapter of chapters) {
+      const main = chapter.querySelector('.toc-row a');
+      const mainMatch = main.textContent.toLocaleLowerCase().includes(query);
+      let anyChild = false;
+      for (const child of chapter.querySelectorAll('.toc-children li')) {
+        const match = !query || mainMatch || child.textContent.toLocaleLowerCase().includes(query);
+        child.hidden = !match;
+        anyChild ||= match;
+      }
+      chapter.hidden = !!query && !mainMatch && !anyChild;
+      expand(chapter, !!query || chapter.dataset.section === activeChapter);
+    }
+    for (const group of document.querySelectorAll('.toc-group')) {
+      group.hidden = ![...group.querySelectorAll('.toc-chapter')].some(c => !c.hidden);
+    }
+  });
+
+  function setFont() {
+    fontSize = Math.max(15, Math.min(22, fontSize));
+    document.documentElement.style.setProperty('--body-size', fontSize + 'px');
+    $('#font-smaller').disabled = fontSize === 15;
+    $('#font-larger').disabled = fontSize === 22;
+    save('ai-learning-font-size', fontSize);
+    measure();
+  }
+  $('#font-smaller').addEventListener('click', () => { fontSize--; setFont(); });
+  $('#font-larger').addEventListener('click', () => { fontSize++; setFont(); });
+  setFont();
+  if (savedPosition?.id && savedPosition.progress > 1 && savedPosition.progress < 99 && document.getElementById(savedPosition.id)) {
+    $('#resume').hidden = false;
+    $('#resume').addEventListener('click', () => {
+      location.hash = savedPosition.id;
+      $('#resume').hidden = true;
+    });
+  }
+  function savePosition() {
+    if (!activeId) return;
+    save(progressKey, { id: activeId, progress: Math.round(100 * scrollY / Math.max(1, document.documentElement.scrollHeight - innerHeight)) });
+  }
+  addEventListener('scroll', () => { if (!ticking) { ticking = true; requestAnimationFrame(update); } }, { passive: true });
+  addEventListener('resize', measure);
+  addEventListener('load', measure);
+  addEventListener('pagehide', savePosition);
+  document.addEventListener('visibilitychange', () => { if (document.hidden) savePosition(); });
+  let saveTimer;
+  addEventListener('scroll', () => { clearTimeout(saveTimer); saveTimer = setTimeout(savePosition, 350); }, { passive: true });
+  for (const image of document.images) image.addEventListener('load', measure);
+  for (const details of document.querySelectorAll('details')) details.addEventListener('toggle', measure);
+  $('#print').addEventListener('click', () => window.print());
+  let printDetails = [];
+  addEventListener('beforeprint', () => { printDetails = [...document.querySelectorAll('details:not([open])')]; printDetails.forEach(d => { d.open = true; }); });
+  addEventListener('afterprint', () => { printDetails.forEach(d => { d.open = false; }); measure(); });
+})();
+</script>
+</body>
+</html>

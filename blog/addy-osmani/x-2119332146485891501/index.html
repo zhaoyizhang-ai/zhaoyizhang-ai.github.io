@@ -1,0 +1,595 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <meta name="color-scheme" content="light">
+  <meta name="generator" content="AI 学习 · 本地阅读模板">
+  <link rel="icon" href="data:,">
+  <title>编程智能体让你成了管理者 · AI 学习</title>
+  <style>:root {
+  --bg: #ede9e1;
+  --paper: #fcfaf5;
+  --ink: #292a28;
+  --muted: #74756e;
+  --line: #dedbd1;
+  --accent: #923c2b;
+  --link: #316886;
+  --code: #f1eee6;
+  --body-size: 17px;
+  --body: system-ui, -apple-system, "PingFang SC", "Microsoft YaHei", sans-serif;
+  --serif: "Songti SC", "STSong", Georgia, serif;
+  --mono: "SFMono-Regular", Consolas, "Liberation Mono", monospace;
+}
+* { box-sizing: border-box; }
+html { scroll-behavior: smooth; scroll-padding-top: 32px; }
+body { margin: 0; background: var(--bg); color: var(--ink); font: var(--body-size)/1.75 var(--body); -webkit-font-smoothing: antialiased; }
+a { color: var(--link); text-underline-offset: 4px; }
+a:hover { color: var(--accent); }
+button, input { font: inherit; }
+button { cursor: pointer; }
+button, a, input, summary { -webkit-tap-highlight-color: transparent; }
+:focus-visible { outline: 2px solid #8da7af; outline-offset: 4px; }
+::selection { background: #e2dfcb; }
+[hidden] { display: none !important; }
+.sr-only { position: absolute; width: 1px; height: 1px; padding: 0; overflow: hidden; clip: rect(0,0,0,0); white-space: nowrap; }
+.skip-link { position: fixed; top: -100px; left: 20px; z-index: 20; background: var(--paper); padding: 10px; }
+.skip-link:focus { top: 10px; }
+.topbar { max-width: 1280px; margin: auto; padding: 17px 32px 15px; display: flex; align-items: center; justify-content: space-between; gap: 20px; border-bottom: 1px solid #d8d4ca; font-size: 12px; }
+.brand { color: var(--ink); font-weight: 650; letter-spacing: 1px; text-decoration: none; }
+.brand-separator { color: #bab6aa; padding: 0 16px; font-weight: 400; }
+.brand-context, .library-count { color: var(--muted); font-weight: 400; letter-spacing: .5px; }
+.toolbar { display: flex; align-items: center; gap: 24px; }
+.font-controls { display: flex; gap: 13px; }
+.quiet-button { padding: 3px 0; border: 0; background: none; color: var(--muted); font-size: 12px; }
+.quiet-button:hover { color: var(--accent); }
+.layout { display: grid; grid-template-columns: 220px minmax(0,1fr); gap: 28px; max-width: 1280px; margin: auto; padding: 26px 32px 56px; align-items: start; }
+.contents { position: sticky; top: 26px; min-width: 0; max-height: calc(100dvh - 52px); display: flex; flex-direction: column; padding: 8px 0; }
+.contents-heading { font-size: 11px; color: var(--accent); letter-spacing: 2px; display: flex; justify-content: space-between; margin: 0 0 10px; }
+.toc-filter-label { margin: 0 12px 10px 0; }
+input[type="search"] { appearance: none; min-width: 0; border: 0; border-bottom: 1px solid var(--line); background: transparent; color: var(--ink); padding: 6px 0; border-radius: 0; font-size: 12px; }
+input::placeholder { color: #94938a; }
+#toc-filter { width: 100%; }
+.toc-scroll { overflow: auto; min-height: 0; padding: 0 9px 12px 0; scrollbar-width: thin; scrollbar-color: #cbc7ba transparent; overscroll-behavior: contain; }
+.toc-group-label { font-size: 10px; letter-spacing: 1px; color: #878276; margin: 16px 0 6px 11px; }
+.toc-group-label:first-child { margin-top: 0; }
+.toc-list, .toc-children { list-style: none; padding: 0; margin: 0; }
+.toc-row { display: flex; align-items: center; border-left: 1px solid var(--line); }
+.toc-row > a { min-width: 0; flex: 1; display: grid; grid-template-columns: 23px 1fr; gap: 5px; color: var(--muted); text-decoration: none; padding: 5px 0 5px 10px; font-size: 13px; line-height: 1.55; }
+.toc-number { font: 10px/2 var(--mono); color: #a49e90; padding-top: 1px; }
+.toc-row:hover > a, .toc-chapter.is-current > .toc-row > a { color: var(--accent); }
+.toc-chapter.is-current > .toc-row { border-left: 2px solid var(--accent); background: #8f493a05; }
+.toc-chapter.is-current .toc-number { color: var(--accent); }
+.toc-toggle { flex: none; width: 23px; height: 25px; border: none; background: transparent; color: #aaa394; font: 14px/1 var(--body); padding: 0; }
+.toc-toggle[aria-expanded="true"] { transform: rotate(90deg); }
+.toc-children { padding: 2px 0 6px 38px; }
+.toc-children a { display: block; color: var(--muted); padding: 4px 0 4px 8px; border-left: 1px solid #dedbd1; text-decoration: none; font-size: 12px; line-height: 1.5; }
+.toc-children a:hover, .toc-children a[aria-current] { color: var(--accent); border-left-color: var(--accent); }
+.reading-state { padding: 13px 13px 0 10px; color: #999587; font: 10px/1.7 var(--body); }
+.reading-track { height: 1px; background: #dcd7cc; margin-top: 6px; }
+#reading-bar { display: block; height: 1px; width: 0; background: var(--accent); transition: width .12s; }
+.paper { min-width: 0; padding: 36px 50px; background: var(--paper); border: 1px solid #e0dcd2; box-shadow: 0 8px 35px #37332905; }
+.hero { margin-bottom: 26px; }
+.eyebrow { margin: 0 0 13px; color: var(--accent); font-size: 11px; letter-spacing: 1.5px; font-weight: 650; }
+.eyebrow span { color: #b9ab9d; padding: 0 6px; }
+.hero h1 { font: 600 42px/1.32 var(--serif); letter-spacing: -1px; margin: 0; text-wrap: balance; }
+.subtitle { font: 22px/1.6 var(--serif); color: var(--muted); margin: 10px 0 0; }
+.article-byline { margin: 12px 0 0; color: var(--muted); font-size: 13px; }
+.article-body > blockquote:first-child { margin: 0 0 24px; padding: 2px 0 2px 16px; border-left: 3px solid #aaa493; color: #595950; }
+.article-body > blockquote:first-child strong { font-size: .9em; }
+.source-note { margin-top: 15px; font-size: 12px; color: var(--muted); }
+.source-note summary { width: fit-content; cursor: pointer; color: #93877b; }
+.source-note blockquote { margin: 12px 0 0; padding: 2px 0 2px 15px; border-left: 1px solid var(--line); font-size: 13px; }
+.source-note p { margin: 5px 0; }
+.chapter { padding-top: 24px; border-top: 1px solid var(--line); margin-top: 28px; }
+.chapter:first-child { margin-top: 0; }
+.section-head { display: flex; gap: 12px; align-items: baseline; margin-bottom: 12px; }
+.section-number { flex: none; color: var(--accent); font: 500 14px/1.3 var(--mono); white-space: nowrap; }
+.section-head h2 { min-width: 0; font: 600 27px/1.5 var(--serif); letter-spacing: -.4px; margin: 0; text-wrap: pretty; }
+.article-body h3 { font-size: 19px; font-weight: 650; line-height: 1.6; margin: 24px 0 9px; }
+.section-head + h3 { margin-top: 14px; }
+.article-body h4 { font-size: 17px; font-weight: 650; line-height: 1.65; margin: 20px 0 8px; }
+.article-body h5 { font-size: 15px; line-height: 1.65; margin: 18px 0 8px; }
+:is(h1,h2,h3,h4,h5,h6) { scroll-margin-top: 32px; }
+.article-body p { margin: 10px 0; }
+.article-body strong { font-weight: 650; }
+.article-body ul, .article-body ol { padding-left: 24px; margin: 12px 0; }
+.article-body li { margin: 3px 0; padding-left: 2px; }
+.article-body li p { margin: 4px 0; }
+.article-body blockquote { margin: 16px 0; border-left: 2px solid #b9b7a5; padding: 2px 0 2px 16px; color: #4d564f; }
+.article-body blockquote p { margin: 5px 0; }
+.article-body hr { border: 0; border-top: 1px solid var(--line); margin: 22px 0; }
+code { font: .85em/1.65 var(--mono); background: var(--code); padding: 2px 5px; border-radius: 3px; overflow-wrap: anywhere; }
+pre { background: var(--code); border: 1px solid #e5e1d7; margin: 14px 0; padding: 14px 18px; font: 13px/1.7 var(--mono); overflow: auto; tab-size: 4; }
+pre code { padding: 0; background: none; font: inherit; border-radius: 0; overflow-wrap: normal; }
+.table-wrap { overflow-x: auto; max-width: 100%; margin: 18px 0; scrollbar-width: thin; }
+table { border-collapse: collapse; width: 100%; font-size: 13px; line-height: 1.7; }
+th { text-align: left; padding: 9px 10px; background: #f1eee5; font-weight: 600; border-bottom: 1px solid #d0cbbd; white-space: nowrap; }
+td { padding: 9px 10px; border-bottom: 1px solid var(--line); vertical-align: top; min-width: 90px; }
+td code, th code { font-size: 12px; background: none; padding: 0; }
+td:first-child { color: #5c554b; }
+table.wide-table { min-width: 780px; }
+.article-body img { display: block; max-width: 100%; height: auto; margin: 18px auto; }
+.article-body mjx-container[display="true"] { display: block; overflow-x: auto; overflow-y: hidden; padding: 3px 2px; margin: 12px 0 !important; }
+.article-body mjx-container { max-width: 100%; }
+.article-footer { display: flex; justify-content: space-between; border-top: 1px solid var(--line); padding-top: 23px; margin-top: 48px; font-size: 12px; }
+.article-footer a { color: var(--muted); text-decoration: none; }
+.mobile-menu, .close-contents { display: none; }
+.library-layout { padding-top: 30px; }
+.library-paper { min-height: 420px; padding-bottom: 44px; }
+.library-hero { margin-bottom: 32px; }
+.library-hero h1 { font-size: 42px; }
+.library-categories { padding-top: 13px; }
+.category-button { text-align: left; border: 0; border-left: 1px solid var(--line); background: none; padding: 9px 15px; color: var(--muted); font-size: 13px; display: flex; justify-content: space-between; width: 100%; }
+.category-button span { font: 10px/2 var(--mono); color: #a29b8c; }
+.category-button[aria-pressed="true"] { color: var(--accent); border-left-color: var(--accent); }
+.library-list-head { display: flex; justify-content: space-between; gap: 22px; align-items: center; border-bottom: 1px solid var(--line); padding-bottom: 12px; }
+.library-list-head h2 { margin: 0; font-size: 12px; font-weight: 500; letter-spacing: 1px; color: var(--muted); }
+.library-list-head input { border-bottom: 0; width: 160px; }
+.library-entry { display: grid; grid-template-columns: 28px minmax(0,1fr) 86px; gap: 17px; padding: 20px 0; border-bottom: 1px solid var(--line); }
+.entry-number { color: #a59b8b; font: 11px/2 var(--mono); padding-top: 6px; }
+.entry-title { font: 600 24px/1.5 var(--serif); margin: 0; }
+.entry-title a { color: var(--ink); text-decoration: none; }
+.entry-title a:hover { color: var(--accent); }
+.entry-subtitle { font-size: 13px; line-height: 1.7; color: var(--muted); margin: 6px 0 0; }
+.entry-date { color: #918b7f; font: 10px/2 var(--mono); padding-top: 7px; text-align: right; }
+.empty-message { color: var(--muted); font-size: 14px; padding: 25px 0; }
+@media(min-width:1450px) {
+  .layout, .topbar { max-width: 1300px; }
+  .layout { grid-template-columns: 224px minmax(0,1fr); gap: 32px; }
+  .paper { padding: 38px 56px; }
+  .hero h1 { font-size: 44px; }
+}
+@media(max-width:1100px) {
+  .layout { grid-template-columns: 200px minmax(0,1fr); padding: 22px 24px 44px; gap: 22px; }
+  .paper { padding: 30px 32px; }
+  .topbar { padding-right: 24px; padding-left: 24px; }
+  .hero h1 { font-size: 35px; }
+  .toc-row > a { font-size: 12px; }
+  .section-head h2 { font-size: 25px; }
+}
+@media(max-width:820px) {
+  .layout { display: block; padding: 20px 22px 44px; }
+  .paper { padding: 32px; }
+  .contents:not(.library-categories) { display: none; }
+  .toc-open .contents:not(.library-categories) { display: flex; position: fixed; inset: 0 auto 0 0; width: min(320px,85vw); max-height: 100dvh; z-index: 40; background: var(--paper); padding: 26px 20px; }
+  .toc-open { overflow: hidden; }
+  .contents-backdrop { position: fixed; inset: 0; z-index: 35; background: #25271f50; }
+  .close-contents { display: block; }
+  .mobile-menu { display: block; position: fixed; bottom: 20px; right: 20px; z-index: 30; border: 1px solid #c5bcaa; background: var(--paper); color: var(--accent); border-radius: 3px; padding: 9px 17px; font-size: 13px; box-shadow: 0 3px 16px #302a1812; }
+  .library-categories { position: static; flex-direction: row; gap: 18px; margin: 0 0 20px; padding: 0; }
+  .library-categories .contents-heading { display: none; }
+  .category-button { width: auto; border: 0; border-bottom: 1px solid transparent; padding: 3px 0; gap: 10px; }
+  .category-button[aria-pressed="true"] { border-bottom-color: var(--accent); }
+  .library-hero { margin-bottom: 28px; }
+}
+@media(max-width:520px) {
+  :root { --body-size: 16px; }
+  .topbar { padding: 17px 18px 15px; }
+  .toolbar { gap: 15px; }
+  .brand-separator { padding: 0 8px; }
+  .resume-button { display: none; }
+  .layout { padding: 14px 11px 35px; }
+  .paper { padding: 24px 22px; }
+  .hero h1 { font-size: 32px; }
+  .subtitle { font-size: 20px; }
+  .eyebrow { font-size: 10px; margin-bottom: 13px; }
+  .section-head { display: block; }
+  .section-number { display: block; margin-bottom: 6px; }
+  .section-head h2 { font-size: 24px; }
+  .chapter { margin-top: 24px; padding-top: 22px; }
+  .article-body h3 { font-size: 18px; }
+  pre { padding: 12px 14px; font-size: 11px; }
+  table { font-size: 12px; }
+  .article-body mjx-container { font-size: 95% !important; }
+  .library-entry { grid-template-columns: 20px minmax(0,1fr); gap: 11px; }
+  .entry-date { grid-column: 2; padding-top: 0; text-align: left; }
+  .entry-title { font-size: 22px; }
+  .library-list-head input { width: 125px; }
+  .library-categories { margin-left: 8px; }
+}
+@media(prefers-reduced-motion:reduce) { html { scroll-behavior: auto; } * { transition: none !important; } }
+@media print {
+  @page { size: A4; margin: 18mm; }
+  body { background: white; font-size: 11pt; line-height: 1.75; }
+  .topbar, .contents, .mobile-menu, .contents-backdrop, .article-footer, .skip-link { display: none !important; }
+  .layout { display: block; max-width: none; margin: 0; padding: 0; }
+  .paper { padding: 0; border: 0; box-shadow: none; background: white; }
+  .hero h1 { font-size: 29pt; }
+  .subtitle { font-size: 16pt; }
+  .section-head h2 { font-size: 18pt; }
+  .article-body h3 { font-size: 13pt; }
+  .chapter { margin-top: 26pt; padding-top: 20pt; }
+  pre { white-space: pre-wrap; overflow: visible; font-size: 8pt; }
+  p { orphans: 3; widows: 3; }
+  :is(h2,h3,h4) { break-after: avoid; }
+  tr, mjx-container, blockquote { break-inside: avoid; }
+  .table-wrap { overflow: visible; }
+  table, table.wide-table { min-width: 0; font-size: 8.5pt; }
+  td, th { min-width: 0; padding: 6pt; }
+}
+</style>
+</head>
+<body data-page="article" data-article="Addy Osmani/编程智能体让你成了管理者.md">
+  <a class="skip-link" href="#article">跳到正文</a>
+  <header class="topbar">
+    <a class="brand" href="/blog/">中文阅读<span class="brand-separator">/</span><span class="brand-context">规格、上下文与智能体</span></a>
+    <div class="toolbar">
+      <button type="button" class="quiet-button resume-button" id="resume" hidden>继续阅读</button>
+      <div class="font-controls" aria-label="正文字号">
+        <button type="button" class="quiet-button" id="font-smaller" aria-label="缩小正文字号">A−</button>
+        <button type="button" class="quiet-button" id="font-larger" aria-label="增大正文字号">A＋</button>
+      </div>
+      <button type="button" class="quiet-button" id="print">打印</button>
+    </div>
+  </header>
+  <div class="layout">
+    <aside class="contents" id="contents" aria-label="文章目录">
+      <div class="contents-heading"><span>本篇目录</span><button class="quiet-button close-contents" type="button" aria-label="关闭目录">关闭</button></div>
+      <label class="toc-filter-label"><span class="sr-only">筛选章节</span><input id="toc-filter" type="search" placeholder="筛选章节" autocomplete="off"></label>
+      <nav class="toc-scroll" aria-label="章节"><div class="toc-group"><ul class="toc-list"><li class="toc-chapter" data-section="给智能体一个可运行的检查"><div class="toc-row"><a href="#给智能体一个可运行的检查" title="给智能体一个可运行的检查"><span class="toc-number">·</span><span>给智能体一个可运行的检查</span></a></div></li><li class="toc-chapter" data-section="说清它看不到的背景"><div class="toc-row"><a href="#说清它看不到的背景" title="说清它看不到的背景"><span class="toc-number">·</span><span>说清它看不到的背景</span></a></div></li><li class="toc-chapter" data-section="让每次纠正都能在下次生效"><div class="toc-row"><a href="#让每次纠正都能在下次生效" title="让每次纠正都能在下次生效"><span class="toc-number">·</span><span>让每次纠正都能在下次生效</span></a></div></li><li class="toc-chapter" data-section="把日常决定交给它明确哪些规则不可破例"><div class="toc-row"><a href="#把日常决定交给它明确哪些规则不可破例" title="把日常决定交给它，明确哪些规则不可破例"><span class="toc-number">·</span><span>把日常决定交给它，明确哪些规则不可破例</span></a></div></li><li class="toc-chapter" data-section="实现之前先商定计划"><div class="toc-row"><a href="#实现之前先商定计划" title="实现之前先商定计划"><span class="toc-number">·</span><span>实现之前先商定计划</span></a></div></li><li class="toc-chapter" data-section="尽早纠偏必要时重新开始"><div class="toc-row"><a href="#尽早纠偏必要时重新开始" title="尽早纠偏，必要时重新开始"><span class="toc-number">·</span><span>尽早纠偏，必要时重新开始</span></a></div></li><li class="toc-chapter" data-section="委派任务自己保留判断"><div class="toc-row"><a href="#委派任务自己保留判断" title="委派任务，自己保留判断"><span class="toc-number">·</span><span>委派任务，自己保留判断</span></a></div></li><li class="toc-chapter" data-section="怎样让一次运行不需要你一直盯着"><div class="toc-row"><a href="#怎样让一次运行不需要你一直盯着" title="怎样让一次运行不需要你一直盯着"><span class="toc-number">·</span><span>怎样让一次运行不需要你一直盯着</span></a></div></li><li class="toc-chapter" data-section="扩大验证能力减少人工盯场"><div class="toc-row"><a href="#扩大验证能力减少人工盯场" title="扩大验证能力，减少人工盯场"><span class="toc-number">·</span><span>扩大验证能力，减少人工盯场</span></a></div></li><li class="toc-chapter" data-section="决定哪些东西不值得做"><div class="toc-row"><a href="#决定哪些东西不值得做" title="决定哪些东西不值得做"><span class="toc-number">·</span><span>决定哪些东西不值得做</span></a></div></li><li class="toc-chapter" data-section="这个管理类比在哪里失效"><div class="toc-row"><a href="#这个管理类比在哪里失效" title="这个管理类比在哪里失效"><span class="toc-number">·</span><span>这个管理类比在哪里失效</span></a></div></li><li class="toc-chapter" data-section="学会管理不需要管理头衔"><div class="toc-row"><a href="#学会管理不需要管理头衔" title="学会管理不需要管理头衔"><span class="toc-number">·</span><span>学会管理不需要管理头衔</span></a></div></li></ul></div></nav>
+      <div class="reading-state"><span id="reading-label">开篇</span><div class="reading-track"><span id="reading-bar"></span></div></div>
+    </aside>
+    <main class="paper" id="article">
+      <header class="hero" id="top">
+        <p class="eyebrow">规格、上下文与智能体<span> / </span>2026.11.08</p>
+        <h1>编程智能体让你成了管理者</h1>
+
+        <p class="article-byline">Addy Osmani · 2026-11-08 · 机器辅助中文译文。<a href="https://x.com/addyosmani/status/2119332146485891501" target="_blank" rel="noopener noreferrer">原文</a></p>
+
+      </header>
+      <div class="article-body"><blockquote>
+<p><strong>导读</strong>　同时委派几个任务，很快就会碰到管理问题：目标说清了吗、结果拿什么证明、负责人有多少评审时间？</p>
+</blockquote>
+<p><img loading="lazy" decoding="async" src="/blog/media/9277f2a6c8ac300e2d.webp" alt="多个智能体都向同一个人汇报，委派之后的检查与决策就容易成为瓶颈。"></p>
+<p><em>多个智能体都向同一个人汇报，委派之后的检查与决策就容易成为瓶颈。</em></p>
+<p>管理智能体需要的本事，和带团队很相似。即使没有经理头衔，你也可以学会。</p>
+<p>如果你整天与编程智能体打交道，那么你就是在管理。你不断地选择任务、编写指令、委派、跟进、评估结果并决定发布什么。充分利用智能体的工程师不一定是最擅长提示词工程的工程师。他们是那些有意或无意地学会了如何管理的人。</p>
+<p>这可能是一个不受欢迎的想法。我敬佩的许多工程师都选择了个人贡献者 (IC) 职业道路，因为他们希望与工作保持密切联系。他们看到朋友成为经理并消失在他们的日历中。但我并不是要你成为那样的经理。我在特定意义上使用“管理”：通过支持他人的工作来产生良好的结果。我当然不是说智能体可以替代经理或同事。</p>
+<p>你对糟糕的经理的每一个抱怨都是与智能体互动的错误报告。考虑一下交接。如果你经历过一次糟糕的经历，你可能会收到一个感觉模糊、缺乏背景或只是期望发生很大变化的问题。对于 IC 来说，好消息是，由于你多年来一直处于交接的接收端，因此你可能知道好的交接是什么样的。</p>
+<p>我之前写过，你的编程智能体需要一名经理。我还写过关于授权和认知放弃的无声风险。本文将优秀工程经理的实践与我们从使用和创建 Claude Code 中学到的知识进行了比较。这些部分大致按影响排序，因此影响力最大的习惯排在第一位。 <a href="https://addyosmani.com/blog/coding-agents-manager/" target="_blank" rel="noopener noreferrer">〔1〕</a><a href="https://addyosmani.com/blog/cognitive-surrender/" target="_blank" rel="noopener noreferrer">〔2〕</a></p>
+<section class="chapter" data-section="给智能体一个可运行的检查"><div class="section-head"><h2 id="给智能体一个可运行的检查">给智能体一个可运行的检查</h2>
+</div>
+<p>最佳实践：为智能体提供验证其工作的机制，例如测试套件、构建或屏幕截图，并让它向你显示结果作为证据。</p>
+<p>反模式：以“看起来完成”作为确认。这迫使你进行所有验证，成为智能体的测试套件。</p>
+<p>如果问一位经验丰富的经理，如何在不阅读所有内容的情况下确信自己的团队能够出色完成工作，他们会谈论护栏。 CI、代码审查、仪表板、随叫随到等。没有建立护栏的缺乏经验的经理最终会自己验证所有内容，并在一个季度内成为瓶颈。对于智能体来说也是如此。正如Claude Code最佳实践指南所解释的那样，当工作看起来完成时，智能体就会停止。如果没有验证，“看起来完成”是智能体拥有的唯一验证。提供一种验证工作的机制允许智能体完成工作、运行验证器、查看失败并自行纠正。对于 UI 更改，这可能意味着实际上在浏览器中打开页面并进行迭代，直到它工作并且看起来不错。 <a href="https://code.claude.com/docs/en/best-practices" target="_blank" rel="noopener noreferrer">〔3〕</a></p>
+<p>验证机制几乎可以是任何东西，只要它能产生明确的通过/失败结果即可。思考测试、构建退出代码、linter、diff 脚本和屏幕截图。该指南指出，运行这些验证的命令是 CLAUDE.md 中最有用的一行，即智能体启动每个会话的说明文件。拥有验证机制后，你可以通过以下几种方式将其引入你的工作流程：</p>
+<ul>
+<li>
+<p>问。 “之后运行身份验证测试，并继续直到它们通过。”</p>
+</li>
+<li>
+<p>设定一个目标。使用 /goal，一个单独的模型会在每轮后运行条件检查，这在进行长时间的后台工作时最有用。</p>
+</li>
+<li>
+<p>强制执行。停止钩子可以阻止转弯完成，直到类型检查通过。</p>
+</li>
+<li>
+<p>请对其进行审查。 /code-review 将差异发送到新的子智能体（它没有看到你的对话）进行审查，就像作者不批准自己的 PR 的方式一样。</p>
+</li>
+</ul>
+<p>你甚至可以控制审核的范围。如果你要求它发现问题，它总会找到一些东西。但如果你要求它查找正确性问题并忽略样式，它就会这样做。这也是优秀管理者学会寻求反馈的方式。 Claude Code 工具包中的大部分功能都是为了收紧这个循环。技能、挂钩、子智能体和 MCP 的存在都是为了弥合执行工作和验证工作之间的差距，因此你只需关注智能体无法验证的事情。这就是经验丰富的工程经理所做的事情。</p>
+</section>
+<section class="chapter" data-section="说清它看不到的背景"><div class="section-head"><h2 id="说清它看不到的背景">说清它看不到的背景</h2>
+</div>
+<p>最佳实践：提供智能体通过检查仓库无法了解的信息的清晰摘要，包括：任务的目标及其重要性、限制、超出范围的项目和成功标准。</p>
+<p>反模式：传递一行任务，而真正的期望却存在于你的脑海中，或者在概要中填充智能体通过阅读代码会发现的内容。</p>
+<p>有效的管理者能够清晰地描述期望的结果、限制和目标。他们阐明工作应该完成什么，但让工作人员自由地弄清楚如何去做。在军队中，他们称之为指挥官的意图。在 Netflix，他们称之为“环境，而不是控制”。</p>
+<p>与智能体合作的挑战在于很难知道智能体缺少什么上下文。编程智能体在每项任务中所做的第一件事就是读取你的代码。当前的模型在识别你的文件夹结构、约定和测试设置方面非常出色，速度比你描述的速度要快得多。</p>
+<p>在写下任何内容之前，请考虑智能体可以自己弄清楚什么。如果智能体可以在你的代码中读取它，并且它实际上会读取它，那么你无需说什么。把你的话花在仓库中没有的部分上 - 例如会议决定、某人的内部部署流程、为什么这项任务很重要以及这次完成意味着什么。</p>
+<p>让我们以一个模糊任务“让仪表板更快”为例，并将其变成提示。这里的数字只是举例。</p>
+<pre><code>Get p95 load time for the /team dashboard under 2s for orgs with 10k+ members.
+
+Why: enterprise admins open it daily, and slow loads are their top support ticket.
+
+Constraints: no schema changes; keep the API response shape.
+
+Out of scope: UI changes; caching the whole page.
+Check: run scripts/perf/team.sh and show before and after numbers.
+</code></pre>
+<p>你不需要对每项任务都执行此操作。如果你正在进行发现工作，那么编写通用提示完全没问题。当你继续前进时，你只会再完善一点。如果你还没有准备好编写提示，请让智能体与你面谈，直到它可以编写规范，将该规范保存到文件中，然后与智能体启动新会话以根据该规范进行构建。你可以使用该规范来稍后进行审核。</p>
+<p>你可能还需要允许智能体访问其他工具，例如问题跟踪器、错误仪表板或团队聊天。像对待团队中的新员工一样对待你的智能体。如果它是一个它已经知道的 CLI 工具，比如 gh，那么你通常不需要告诉它任何东西。</p>
+</section>
+<section class="chapter" data-section="让每次纠正都能在下次生效"><div class="section-head"><h2 id="让每次纠正都能在下次生效">让每次纠正都能在下次生效</h2>
+</div>
+<p>最佳实践：当你多次纠正同一件事时，请将其记录在团队的 <a href="http://claude.md/" target="_blank" rel="noopener noreferrer">CLAUDE.md</a> 中或将其转变为共享技能。随着时间的推移，检查较新的模型是否会减少这些修正的需要。</p>
+<p>反模式：每次会话都手动纠正相同的事情，或者依赖仅存在于你自己的计算机上的隐性知识。</p>
+<p>最大化 CLAUDE.md 价值的团队经常更新它，并写下从值得预防的错误中吸取的教训。有些团队甚至在代码审查中提到@claude，将反馈变成永久政策。保持 CLAUDE.md 简洁。以下是属于其中的事物类型：</p>
+<ul>
+<li>
+<p>如何验证某些内容（确切的命令）</p>
+</li>
+<li>
+<p>代码中的误导性区域</p>
+</li>
+<li>
+<p>仓库中不存在的决策</p>
+</li>
+<li>
+<p>任何你已更正两次的内容</p>
+</li>
+</ul>
+<p>这些都是书面信息复合性质的例子。它比人们更换团队和更换模型更持久。</p>
+</section>
+<section class="chapter" data-section="把日常决定交给它明确哪些规则不可破例"><div class="section-head"><h2 id="把日常决定交给它明确哪些规则不可破例">把日常决定交给它，明确哪些规则不可破例</h2>
+</div>
+<p>最佳实践：让智能体默认决定，并且仅对必须始终或永远不会发生的少数事情使用强制执行（例如挂钩、拒绝规则）。</p>
+<p>反模式：你用全部大写字母编写规则，定义可选首选项的挂钩，或者在新模型超出旧模型很久之后仍保留旧模型的习惯。</p>
+<p>安迪·格罗夫（Andy Grove）的高产出管理将其描述为与任务相关的成熟度：监督水平应取决于一个人在该特定任务中的表现历史，而不是他们的整体能力。</p>
+<p>一条给新管理者的古老建议也说了同样的事情：在支持他们并让他们承担责任的同时，给予人们比你感到舒服的更多的自由度。</p>
+<p>Claude Code 接受了这一点并明确表示：提示、CLAUDE.md 和技能是模型可以考虑并选择采取行动的请求；挂钩、拒绝规则和托管设置是始终强制执行的要求。在大多数情况下，你希望智能体拨打电话。在很多情况下，模型在查看真实代码时能够更好地判断指南是否适用，而不是你提前设置的规则。使用强制措施来设置硬性要求，例如“从不编辑生成的客户端”或“始终运行许可证头脚本”。特别是，新的终端和 VS Code 会话以自动模式启动，并带有一个分类器，该分类器将过滤掉不安全的行为，例如部署到生产或强制推送某人的工作。</p>
+<p>该指南的建议有两个方面。如果你更加重视 CLAUDE.md 行，而智能体仍然没有接听它，那么它应该是一个钩子。如果挂钩表达的是偏好而不是要求，则应将其删除，以便让智能体发号施令。这就像你的团队决定淘汰不再有用的流程。这也意味着当你有新模型时要进行调整。该指南列出了你可以戒掉的习惯：全部大写指示、“更加努力地思考”（努力现在是一个设置）和“不要懒惰”。在当前的模式下，这些往往会导致过度执行规则和过度劳累。对于智能体来说，过度处理是新的微观管理。</p>
+</section>
+<section class="chapter" data-section="实现之前先商定计划"><div class="section-head"><h2 id="实现之前先商定计划">实现之前先商定计划</h2>
+</div>
+<p>最佳实践：在智能体开始编码之前制定商定的计划，阅读基本假设，并将任务划分为不重叠的并行工作。</p>
+<p>反模式：允许多个智能体同时处理重叠的任务，然后花下午的时间解决合并冲突和重复的决策。</p>
+<p>一个好的工作流程是首先进入计划模式并迭代你的计划，直到找到正确的计划，然后委派编码。有了好的计划，模型通常可以一次性构建所有内容。对于较大的任务，请像工程师一样使用第二次会议来查看计划；这是一次设计审查，这是走错路的最便宜的地方。在审查计划时，寻找潜在的假设（在 1:1 中，这会问“你不确定什么？”）。</p>
+<p>分解工作越来越多地委托给智能体。 Claude Code 中的 /batch 进行了很大的机械更改，创建了 5 到 30 个任务，显示计划，在单独的工作树中执行它们（单独签出仓库），并为每个任务创建一个 PR。你不再需要划分工作，只需检查切片是否重叠并确保共享接口首先落地。如果没有这个，你可能会得到错误的并行度。五个智能体承担重叠的任务不会导致输出五倍，它会导致与五个作者的一次合并冲突。</p>
+</section>
+<section class="chapter" data-section="尽早纠偏必要时重新开始"><div class="section-head"><h2 id="尽早纠偏必要时重新开始">尽早纠偏，必要时重新开始</h2>
+</div>
+<p>最佳实践：观察第一分钟并引导智能体。一旦你发现它偏离了方向，就纠正。如果你已经两次尝试纠正智能体失败，请使用新的会话和更好的提示重新开始。</p>
+<p>反模式：添加第三次或第四次尝试来纠正智能体，而不是纠正请求。</p>
+<p>经验丰富的经理知道，如果一个有能力的人多次失误，问题可能出在指令、上下文或范围的上游。智能体版本很明确：一旦智能体偏离航线，就按 Esc。如果你已经两次尝试纠正智能体失败，请清除会话并编写更好的提示，并结合你学到的​​经验教训。纠正智能体的第三次尝试主要只是模型必须不断重新读取和重新处理（包括失败的尝试）的更多信息。</p>
+<p>廉价的回滚也在改变游戏规则。 /rewind 将代码和对话滚动到较早的点，使得首先尝试更雄心勃勃的方法的风险较低。优秀的管理者也会对员工做同样的事情：如果纠正错误的成本很低，那就让他们尝试雄心勃勃的方法。然后运行retro，并将修复归纳到 CLAUDE.md（如果适用）中。</p>
+</section>
+<section class="chapter" data-section="委派任务自己保留判断"><div class="section-head"><h2 id="委派任务自己保留判断">委派任务，自己保留判断</h2>
+</div>
+<p>最佳实践：智能体完成工作，你决定重要的事情：产品调用、安全边界、上线内容。对待每一个差异，就像你会被传呼一样。</p>
+<p>反模式：批准较大的差异，因为测试是绿色的并且名称看起来合理。这不是代码审查，这是代码批准。</p>
+<p>没有哪个经理可以说“是我的报告传达了这一点，而不是我”。对于你运行的每个智能体来说也是如此。我自己就掉进了这个陷阱。我告诉一位智能体研究与竞争对手的差距，并撰写本地 PR 来缩小这些差距。我阅读了研究报告，浏览了代码，几乎直接推动了一些改变，这些改变增加了用户的复杂性，但收效甚微。我已经委托了工作，几乎也委托了决定。这是一个很容易陷入的陷阱：这是一个 600 行的 diff，名称看起来很合理，测试是绿色的，批准。</p>
+<p>以这种方式划分任务是有意义的：让智能体进行样式、linting、评论跟进、典型错误和单元测试，但让人类处理安全边界、合规性和产品决策。</p>
+<p>协调也以同样的方式进行。智能体可以跟踪交接情况，但在相互竞争的请求之间做出决定并让人们真正做出承诺仍然是一项人类工作。</p>
+<p>你不需要处于每次更改的内部循环中。你需要拥有的是外层循环：约束是什么、你实际读取了多少输出、你保留了哪些证据以及人类必须签署的内容。并且保持较小的变化，因为复习的单位就是理解的单位。</p>
+</section>
+<section class="chapter" data-section="怎样让一次运行不需要你一直盯着"><div class="section-head"><h2 id="怎样让一次运行不需要你一直盯着">怎样让一次运行不需要你一直盯着</h2>
+</div>
+<p>最佳实践：在部署自主任务之前，定义完成、自我验证、边界、护栏和人工批准。</p>
+<p>反模式：在睡觉前开始一个长时间运行的过程，没有完成的定义或停止点，第二天早上醒来发现你的模型已经在一个错误的前提下工作了一整夜。</p>
+<p>越级经理不管理单个工程师的工作；他们管理目标、护栏、检查站和线索的工作。AI 智能体也遵循类似的轨迹。他们已经将部分任务委托给子智能体，并且在 CI 失败或打开新的合并请求后，他们可以按计划自主运行。前沿是自治系统，可以自主启动、自我验证，并且仅在需要决策时才需要人工干预。</p>
+<p>角色从控制会话转变为设计循环。设计无人值守运行时要问自己的五个问题与优秀经理在给高级工程师一个项目并去度假之前提出的问题相同：</p>
+<ul>
+<li>
+<p>它知道完成的样子吗？ （目标条件、规格文件或失败的测试必须变成绿色。）</p>
+</li>
+<li>
+<p>它有自我验证机制吗？ （测试套件、停止挂钩或检查步骤。）</p>
+</li>
+<li>
+<p>它的界限是什么？ （权限控制、沙箱、工作树或允许推送到的一个分支。）</p>
+</li>
+<li>
+<p>它的护栏是什么？ （转动限额或支出限额。）</p>
+</li>
+<li>
+<p>它在哪里产生输出，谁批准它？ （PR 或摘要，以及对任何不可逆转操作的人工批准。）</p>
+</li>
+</ul>
+<p>该指南还有两个习惯，经理们将其视为良好实践：试点，即让批处理作业在三个文件上运行，迭代提示，然后运行其余部分；在你相信任何新东西无人看管之前，先观察它的前几次运行。将其视为试用期。</p>
+</section>
+<section class="chapter" data-section="扩大验证能力减少人工盯场"><div class="section-head"><h2 id="扩大验证能力减少人工盯场">扩大验证能力，减少人工盯场</h2>
+</div>
+<p>最佳实践：只有在检查、目标和新审阅者能够接管监视并衡量吞吐量之外的质量时，才能扩大智能体的使用。</p>
+<p>反模式：打开的会话数量超出了你能够很好地回顾的数量，并通过人工智能编写的代码量来衡量成功。</p>
+<p>管理者很快就能了解自己的控制范围。直接下属数量超过一定数量后，每个人对经理的了解都会减少，质量也会下降。对于智能体来说也是如此。这就是我所说的编排税：除了前几个智能体之外，每个额外的智能体都比前一个需要更多的关注。大多数时候，我运行四到五个后台智能体和一些本地会话，有时甚至太多了。</p>
+<p>管理大量会议并不是要高度集中注意力，而是将大部分监控工作委托给自我评估、目标和新背景审核者，并保留对决策的注意力。它还有助于使用通知而不是轮询以及后台作业的集中视图。你无法通过监视更多来扩展智能体数量，只能通过需要监视更少来扩展智能体的数量。然后测量系统而不是活动。有用的指标包括 PR 周期时间、新员工的提升时间以及恢复或返工的频率。衡量人工智能编写的代码的百分比并不是一个有用的目标，因为你的目标是质量和可靠性。 Grove 的衡量对策规则适用于此：如果你衡量合并的 PR 数量，那么还要衡量恢复和返工。</p>
+</section>
+<section class="chapter" data-section="决定哪些东西不值得做"><div class="section-head"><h2 id="决定哪些东西不值得做">决定哪些东西不值得做</h2>
+</div>
+<p>最佳实践：询问谁需要它，你如何知道它有效，什么会让你停止，并限制 WIP。</p>
+<p>反模式：只是将每一个看似合理的想法都投入PR中；毕竟建造起来很便宜。现在，你将拥有一个团队需要检查、保护和维护的垃圾抽屉。</p>
+<p>经理说的最重要的一句话通常是“不”。对于智能体来说，很难说不。开始工作几乎是免费的，你可以在午餐时将任何看似合理的想法放入PR中。但现在你将拥有大量 PR，团队需要对其进行审查、保护、支持和维护。审查和验证是现在的稀缺资源。</p>
+<p>事实上，旧的管理问题现在比以前更重要。谁要求的？我们如何衡量成功？我们如何知道何时停止？如果建造成本低廉，那么困难的问题就不是“我们可以吗？”但“我们应该吗？”</p>
+</section>
+<section class="chapter" data-section="这个管理类比在哪里失效"><div class="section-head"><h2 id="这个管理类比在哪里失效">这个管理类比在哪里失效</h2>
+</div>
+<p>最佳实践：遵循管理最佳实践，但要考虑智能体模型的差异，例如廉价的返工、他们达成一致的速度以及随着每个模型发布而变化的优势。</p>
+<p>反模式：认为智能体就像初级开发人员，或者你准备管理五个人，因为你可以运行五个智能体。</p>
+<p>这个类比是一个有用但不完美的类比，这项工作的最佳实践者知道它的不完美之处：</p>
+<ul>
+<li>
+<p>管理人员更加困难，而且技能也无法转移。你不准备管理五个人，因为你已经管理了五个智能体。动机、冲突、职业发展或长达数月的信任建立是没有等价物的。</p>
+</li>
+<li>
+<p>返工几乎是免费的。你可以向智能体询问一些你永远不会向其他人询问的事情。如果在白板上发生技术辩论，智能体可以构建两个或三个选项，你可以对它们进行比较。</p>
+</li>
+<li>
+<p>智能体没有经验，只有一个笔记本。自动记忆仅在一台机器上记录笔记。他们不会转移到你队友的会话中。它们不是你在职业生涯中积累的经验和判断力，你需要为整个团队写下这些教训。</p>
+</li>
+<li>
+<p>智能体们热情高涨，信心十足。如果你要求一位优秀的工程师做错事，他们会反对。智能体更有可能按照你的要求行事，而你可能会过度信任他们。在沃顿商学院关于认知投降的研究中，参与者大部分时间都接受了错误的人工智能答案，并变得更加自信。你可以通过要求智能体反对自己的答案来对抗过度自信。</p>
+</li>
+<li>
+<p>你只有一种智能体原型，并且每隔几个月就会发生变化。人类团队拥有不同的技能和优势。你的所有智能体都有相同的优点和缺点，这些优点和缺点随着每个模型的发布而变化。</p>
+</li>
+<li>
+<p>你仍然需要培训你的初级开发人员。当智能体接手初级开发人员需要学习技术基础知识的起始工作时，你必须作为经理有意识地创建这些代表。</p>
+</li>
+<li>
+<p>人类团队仍然很重要。有时，你可能花了一天的时间来管理智能体，却没有意识到你已经浪费了建立一支有凝聚力的团队所需的时间。不要这样做。</p>
+</li>
+</ul>
+</section>
+<section class="chapter" data-section="学会管理不需要管理头衔"><div class="section-head"><h2 id="学会管理不需要管理头衔">学会管理不需要管理头衔</h2>
+</div>
+<p>最佳实践：集中精力打造优秀的软件：设置背景、定义完成并进行良好审查。</p>
+<p>反模式：在运行不了解情况、未经检查的智能体时，通过代码行来评估自己。</p>
+<p>优秀的工程师一直都是这样。他们编写设计文档。他们设定了背景。他们会进行彻底的审查。他们让周围的人变得更好。智能体让所有工程师在第一天就这样做。他们为你提供管理速成课程。你在几分钟内即可获得反馈，而不是几分钟。你可以弥补自己的错误。这项工作不再是编写代码，而是成为编写好代码的原因。</p>
+<p>没有人天生就是伟大的经理（或伟大的工程师）。你可以像往常一样通过练习来培养技能。但对于智能体来说，练习的成本很低。</p>
+<p>尝试这些想法：</p>
+<ul>
+<li>
+<p>每个任务都需要检查它是否可以运行。求证明。</p>
+</li>
+<li>
+<p>告诉智能体它看不到的内容，忽略它能看到的内容。</p>
+</li>
+<li>
+<p>在编写代码之前先讨论一下计划。</p>
+</li>
+<li>
+<p>纠正了两次？将其记录在 CLAUDE.md 中。重复的工作流程？将它们转化为技能。</p>
+</li>
+<li>
+<p>两次修正失败？重新启动并重新表述提示。</p>
+</li>
+<li>
+<p>检查差异，就好像你会收到传呼一样。</p>
+</li>
+</ul>
+<p>你不必想成为一名经理。但与智能体相处得很好的工程师将学会一路进行管理。</p>
+<p><img loading="lazy" decoding="async" src="/blog/media/9c5db05b3e7854bb57.webp" alt="作者附上的 Pangram 文本检测结果：人工撰写 90%、AI 生成 10%、AI 辅助 0%。"></p>
+<p><em>作者附上的 Pangram 文本检测结果：人工撰写 90%、AI 生成 10%、AI 辅助 0%。</em></p>
+<p><a href="/blog/addy-osmani/">回到 Addy Osmani 中文阅读目录</a></p>
+</section></div>
+      <footer class="article-footer"><a href="/blog/">← 博客目录</a><a href="#top">回到开头 ↑</a></footer>
+    </main>
+  </div>
+  <button type="button" class="mobile-menu" aria-controls="contents" aria-expanded="false">目录</button>
+  <div class="contents-backdrop" hidden></div>
+  <script>(() => {
+  const $ = (selector) => document.querySelector(selector);
+  const read = (key) => { try { return JSON.parse(localStorage.getItem(key)); } catch { return null; } };
+  const save = (key, value) => { try { localStorage.setItem(key, JSON.stringify(value)); } catch {} };
+
+  const chapters = [...document.querySelectorAll('.toc-chapter')];
+  const links = new Map([...document.querySelectorAll('.toc-scroll a')].map(a => [decodeURIComponent(a.hash.slice(1)), a]));
+  const headings = [...document.querySelectorAll('.article-body h2[id], .article-body h3[id]')];
+  const scroller = $('.toc-scroll');
+  const filterInput = $('#toc-filter');
+  let positions = [], activeId = '', activeChapter = '', ticking = false;
+  let fontSize = Number(read('ai-learning-font-size')) || (innerWidth < 520 ? 16 : 17);
+  const progressKey = 'ai-learning-position:' + document.body.dataset.article;
+  const savedPosition = read(progressKey);
+
+  function expand(chapter, open) {
+    const children = chapter.querySelector('.toc-children');
+    if (!children) return;
+    children.hidden = !open;
+    chapter.querySelector('.toc-toggle').setAttribute('aria-expanded', String(open));
+  }
+  function closeMenu() {
+    document.body.classList.remove('toc-open');
+    $('.mobile-menu').setAttribute('aria-expanded', 'false');
+    $('.contents-backdrop').hidden = true;
+  }
+  $('.mobile-menu').addEventListener('click', () => {
+    document.body.classList.add('toc-open');
+    $('.mobile-menu').setAttribute('aria-expanded', 'true');
+    $('.contents-backdrop').hidden = false;
+    filterInput.focus();
+  });
+  $('.close-contents').addEventListener('click', closeMenu);
+  $('.contents-backdrop').addEventListener('click', closeMenu);
+  addEventListener('keydown', event => { if (event.key === 'Escape') closeMenu(); });
+  for (const chapter of chapters) {
+    chapter.querySelector('.toc-toggle')?.addEventListener('click', () => {
+      expand(chapter, chapter.querySelector('.toc-children').hidden);
+    });
+  }
+  scroller.addEventListener('click', event => {
+    if (event.target.closest('a')) closeMenu();
+  });
+
+  function measure() {
+    positions = headings.map(h => ({ id: h.id, y: h.getBoundingClientRect().top + scrollY, chapter: h.closest('.chapter')?.dataset.section }));
+    update();
+  }
+  function ensureVisible(link) {
+    if (!link || innerWidth <= 820) return;
+    const box = link.getBoundingClientRect(), frame = scroller.getBoundingClientRect();
+    if (box.top < frame.top + 8) scroller.scrollTop -= frame.top + 8 - box.top;
+    else if (box.bottom > frame.bottom - 12) scroller.scrollTop += box.bottom - frame.bottom + 12;
+  }
+  function update() {
+    ticking = false;
+    if (innerWidth > 820) {
+      const top = $('#contents').getBoundingClientRect().top;
+      $('#contents').style.maxHeight = Math.max(240, innerHeight - Math.max(26, top) - 24) + 'px';
+    } else {
+      $('#contents').style.removeProperty('max-height');
+    }
+    if (!positions.length) return;
+    let lo = 0, hi = positions.length - 1;
+    while (lo < hi) {
+      const mid = Math.ceil((lo + hi) / 2);
+      if (positions[mid].y <= scrollY + 100) lo = mid; else hi = mid - 1;
+    }
+    const current = positions[lo];
+    if (current.id !== activeId) {
+      links.get(activeId)?.removeAttribute('aria-current');
+      activeId = current.id;
+      links.get(activeId)?.setAttribute('aria-current', 'location');
+    }
+    if (current.chapter !== activeChapter && !filterInput.value) {
+      activeChapter = current.chapter;
+      for (const chapter of chapters) {
+        const isCurrent = chapter.dataset.section === activeChapter;
+        chapter.classList.toggle('is-current', isCurrent);
+        expand(chapter, isCurrent);
+      }
+      ensureVisible(links.get(activeId));
+    }
+    const progress = Math.min(100, Math.round(100 * scrollY / Math.max(1, document.documentElement.scrollHeight - innerHeight)));
+    $('#reading-label').textContent = progress < 1 ? '开篇' : `已读 ${progress}%`;
+    $('#reading-bar').style.width = progress + '%';
+  }
+  filterInput.addEventListener('input', () => {
+    const query = filterInput.value.trim().toLocaleLowerCase();
+    for (const chapter of chapters) {
+      const main = chapter.querySelector('.toc-row a');
+      const mainMatch = main.textContent.toLocaleLowerCase().includes(query);
+      let anyChild = false;
+      for (const child of chapter.querySelectorAll('.toc-children li')) {
+        const match = !query || mainMatch || child.textContent.toLocaleLowerCase().includes(query);
+        child.hidden = !match;
+        anyChild ||= match;
+      }
+      chapter.hidden = !!query && !mainMatch && !anyChild;
+      expand(chapter, !!query || chapter.dataset.section === activeChapter);
+    }
+    for (const group of document.querySelectorAll('.toc-group')) {
+      group.hidden = ![...group.querySelectorAll('.toc-chapter')].some(c => !c.hidden);
+    }
+  });
+
+  function setFont() {
+    fontSize = Math.max(15, Math.min(22, fontSize));
+    document.documentElement.style.setProperty('--body-size', fontSize + 'px');
+    $('#font-smaller').disabled = fontSize === 15;
+    $('#font-larger').disabled = fontSize === 22;
+    save('ai-learning-font-size', fontSize);
+    measure();
+  }
+  $('#font-smaller').addEventListener('click', () => { fontSize--; setFont(); });
+  $('#font-larger').addEventListener('click', () => { fontSize++; setFont(); });
+  setFont();
+  if (savedPosition?.id && savedPosition.progress > 1 && savedPosition.progress < 99 && document.getElementById(savedPosition.id)) {
+    $('#resume').hidden = false;
+    $('#resume').addEventListener('click', () => {
+      location.hash = savedPosition.id;
+      $('#resume').hidden = true;
+    });
+  }
+  function savePosition() {
+    if (!activeId) return;
+    save(progressKey, { id: activeId, progress: Math.round(100 * scrollY / Math.max(1, document.documentElement.scrollHeight - innerHeight)) });
+  }
+  addEventListener('scroll', () => { if (!ticking) { ticking = true; requestAnimationFrame(update); } }, { passive: true });
+  addEventListener('resize', measure);
+  addEventListener('load', measure);
+  addEventListener('pagehide', savePosition);
+  document.addEventListener('visibilitychange', () => { if (document.hidden) savePosition(); });
+  let saveTimer;
+  addEventListener('scroll', () => { clearTimeout(saveTimer); saveTimer = setTimeout(savePosition, 350); }, { passive: true });
+  for (const image of document.images) image.addEventListener('load', measure);
+  for (const details of document.querySelectorAll('details')) details.addEventListener('toggle', measure);
+  $('#print').addEventListener('click', () => window.print());
+  let printDetails = [];
+  addEventListener('beforeprint', () => { printDetails = [...document.querySelectorAll('details:not([open])')]; printDetails.forEach(d => { d.open = true; }); });
+  addEventListener('afterprint', () => { printDetails.forEach(d => { d.open = false; }); measure(); });
+})();
+</script>
+</body>
+</html>

@@ -1,0 +1,823 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <meta name="color-scheme" content="light">
+  <meta name="generator" content="AI 学习 · 本地阅读模板">
+  <link rel="icon" href="data:,">
+  <title>软件工程师的提示词实践手册 · AI 学习</title>
+  <style>:root {
+  --bg: #ede9e1;
+  --paper: #fcfaf5;
+  --ink: #292a28;
+  --muted: #74756e;
+  --line: #dedbd1;
+  --accent: #923c2b;
+  --link: #316886;
+  --code: #f1eee6;
+  --body-size: 17px;
+  --body: system-ui, -apple-system, "PingFang SC", "Microsoft YaHei", sans-serif;
+  --serif: "Songti SC", "STSong", Georgia, serif;
+  --mono: "SFMono-Regular", Consolas, "Liberation Mono", monospace;
+}
+* { box-sizing: border-box; }
+html { scroll-behavior: smooth; scroll-padding-top: 32px; }
+body { margin: 0; background: var(--bg); color: var(--ink); font: var(--body-size)/1.75 var(--body); -webkit-font-smoothing: antialiased; }
+a { color: var(--link); text-underline-offset: 4px; }
+a:hover { color: var(--accent); }
+button, input { font: inherit; }
+button { cursor: pointer; }
+button, a, input, summary { -webkit-tap-highlight-color: transparent; }
+:focus-visible { outline: 2px solid #8da7af; outline-offset: 4px; }
+::selection { background: #e2dfcb; }
+[hidden] { display: none !important; }
+.sr-only { position: absolute; width: 1px; height: 1px; padding: 0; overflow: hidden; clip: rect(0,0,0,0); white-space: nowrap; }
+.skip-link { position: fixed; top: -100px; left: 20px; z-index: 20; background: var(--paper); padding: 10px; }
+.skip-link:focus { top: 10px; }
+.topbar { max-width: 1280px; margin: auto; padding: 17px 32px 15px; display: flex; align-items: center; justify-content: space-between; gap: 20px; border-bottom: 1px solid #d8d4ca; font-size: 12px; }
+.brand { color: var(--ink); font-weight: 650; letter-spacing: 1px; text-decoration: none; }
+.brand-separator { color: #bab6aa; padding: 0 16px; font-weight: 400; }
+.brand-context, .library-count { color: var(--muted); font-weight: 400; letter-spacing: .5px; }
+.toolbar { display: flex; align-items: center; gap: 24px; }
+.font-controls { display: flex; gap: 13px; }
+.quiet-button { padding: 3px 0; border: 0; background: none; color: var(--muted); font-size: 12px; }
+.quiet-button:hover { color: var(--accent); }
+.layout { display: grid; grid-template-columns: 220px minmax(0,1fr); gap: 28px; max-width: 1280px; margin: auto; padding: 26px 32px 56px; align-items: start; }
+.contents { position: sticky; top: 26px; min-width: 0; max-height: calc(100dvh - 52px); display: flex; flex-direction: column; padding: 8px 0; }
+.contents-heading { font-size: 11px; color: var(--accent); letter-spacing: 2px; display: flex; justify-content: space-between; margin: 0 0 10px; }
+.toc-filter-label { margin: 0 12px 10px 0; }
+input[type="search"] { appearance: none; min-width: 0; border: 0; border-bottom: 1px solid var(--line); background: transparent; color: var(--ink); padding: 6px 0; border-radius: 0; font-size: 12px; }
+input::placeholder { color: #94938a; }
+#toc-filter { width: 100%; }
+.toc-scroll { overflow: auto; min-height: 0; padding: 0 9px 12px 0; scrollbar-width: thin; scrollbar-color: #cbc7ba transparent; overscroll-behavior: contain; }
+.toc-group-label { font-size: 10px; letter-spacing: 1px; color: #878276; margin: 16px 0 6px 11px; }
+.toc-group-label:first-child { margin-top: 0; }
+.toc-list, .toc-children { list-style: none; padding: 0; margin: 0; }
+.toc-row { display: flex; align-items: center; border-left: 1px solid var(--line); }
+.toc-row > a { min-width: 0; flex: 1; display: grid; grid-template-columns: 23px 1fr; gap: 5px; color: var(--muted); text-decoration: none; padding: 5px 0 5px 10px; font-size: 13px; line-height: 1.55; }
+.toc-number { font: 10px/2 var(--mono); color: #a49e90; padding-top: 1px; }
+.toc-row:hover > a, .toc-chapter.is-current > .toc-row > a { color: var(--accent); }
+.toc-chapter.is-current > .toc-row { border-left: 2px solid var(--accent); background: #8f493a05; }
+.toc-chapter.is-current .toc-number { color: var(--accent); }
+.toc-toggle { flex: none; width: 23px; height: 25px; border: none; background: transparent; color: #aaa394; font: 14px/1 var(--body); padding: 0; }
+.toc-toggle[aria-expanded="true"] { transform: rotate(90deg); }
+.toc-children { padding: 2px 0 6px 38px; }
+.toc-children a { display: block; color: var(--muted); padding: 4px 0 4px 8px; border-left: 1px solid #dedbd1; text-decoration: none; font-size: 12px; line-height: 1.5; }
+.toc-children a:hover, .toc-children a[aria-current] { color: var(--accent); border-left-color: var(--accent); }
+.reading-state { padding: 13px 13px 0 10px; color: #999587; font: 10px/1.7 var(--body); }
+.reading-track { height: 1px; background: #dcd7cc; margin-top: 6px; }
+#reading-bar { display: block; height: 1px; width: 0; background: var(--accent); transition: width .12s; }
+.paper { min-width: 0; padding: 36px 50px; background: var(--paper); border: 1px solid #e0dcd2; box-shadow: 0 8px 35px #37332905; }
+.hero { margin-bottom: 26px; }
+.eyebrow { margin: 0 0 13px; color: var(--accent); font-size: 11px; letter-spacing: 1.5px; font-weight: 650; }
+.eyebrow span { color: #b9ab9d; padding: 0 6px; }
+.hero h1 { font: 600 42px/1.32 var(--serif); letter-spacing: -1px; margin: 0; text-wrap: balance; }
+.subtitle { font: 22px/1.6 var(--serif); color: var(--muted); margin: 10px 0 0; }
+.article-byline { margin: 12px 0 0; color: var(--muted); font-size: 13px; }
+.article-body > blockquote:first-child { margin: 0 0 24px; padding: 2px 0 2px 16px; border-left: 3px solid #aaa493; color: #595950; }
+.article-body > blockquote:first-child strong { font-size: .9em; }
+.source-note { margin-top: 15px; font-size: 12px; color: var(--muted); }
+.source-note summary { width: fit-content; cursor: pointer; color: #93877b; }
+.source-note blockquote { margin: 12px 0 0; padding: 2px 0 2px 15px; border-left: 1px solid var(--line); font-size: 13px; }
+.source-note p { margin: 5px 0; }
+.chapter { padding-top: 24px; border-top: 1px solid var(--line); margin-top: 28px; }
+.chapter:first-child { margin-top: 0; }
+.section-head { display: flex; gap: 12px; align-items: baseline; margin-bottom: 12px; }
+.section-number { flex: none; color: var(--accent); font: 500 14px/1.3 var(--mono); white-space: nowrap; }
+.section-head h2 { min-width: 0; font: 600 27px/1.5 var(--serif); letter-spacing: -.4px; margin: 0; text-wrap: pretty; }
+.article-body h3 { font-size: 19px; font-weight: 650; line-height: 1.6; margin: 24px 0 9px; }
+.section-head + h3 { margin-top: 14px; }
+.article-body h4 { font-size: 17px; font-weight: 650; line-height: 1.65; margin: 20px 0 8px; }
+.article-body h5 { font-size: 15px; line-height: 1.65; margin: 18px 0 8px; }
+:is(h1,h2,h3,h4,h5,h6) { scroll-margin-top: 32px; }
+.article-body p { margin: 10px 0; }
+.article-body strong { font-weight: 650; }
+.article-body ul, .article-body ol { padding-left: 24px; margin: 12px 0; }
+.article-body li { margin: 3px 0; padding-left: 2px; }
+.article-body li p { margin: 4px 0; }
+.article-body blockquote { margin: 16px 0; border-left: 2px solid #b9b7a5; padding: 2px 0 2px 16px; color: #4d564f; }
+.article-body blockquote p { margin: 5px 0; }
+.article-body hr { border: 0; border-top: 1px solid var(--line); margin: 22px 0; }
+code { font: .85em/1.65 var(--mono); background: var(--code); padding: 2px 5px; border-radius: 3px; overflow-wrap: anywhere; }
+pre { background: var(--code); border: 1px solid #e5e1d7; margin: 14px 0; padding: 14px 18px; font: 13px/1.7 var(--mono); overflow: auto; tab-size: 4; }
+pre code { padding: 0; background: none; font: inherit; border-radius: 0; overflow-wrap: normal; }
+.table-wrap { overflow-x: auto; max-width: 100%; margin: 18px 0; scrollbar-width: thin; }
+table { border-collapse: collapse; width: 100%; font-size: 13px; line-height: 1.7; }
+th { text-align: left; padding: 9px 10px; background: #f1eee5; font-weight: 600; border-bottom: 1px solid #d0cbbd; white-space: nowrap; }
+td { padding: 9px 10px; border-bottom: 1px solid var(--line); vertical-align: top; min-width: 90px; }
+td code, th code { font-size: 12px; background: none; padding: 0; }
+td:first-child { color: #5c554b; }
+table.wide-table { min-width: 780px; }
+.article-body img { display: block; max-width: 100%; height: auto; margin: 18px auto; }
+.article-body mjx-container[display="true"] { display: block; overflow-x: auto; overflow-y: hidden; padding: 3px 2px; margin: 12px 0 !important; }
+.article-body mjx-container { max-width: 100%; }
+.article-footer { display: flex; justify-content: space-between; border-top: 1px solid var(--line); padding-top: 23px; margin-top: 48px; font-size: 12px; }
+.article-footer a { color: var(--muted); text-decoration: none; }
+.mobile-menu, .close-contents { display: none; }
+.library-layout { padding-top: 30px; }
+.library-paper { min-height: 420px; padding-bottom: 44px; }
+.library-hero { margin-bottom: 32px; }
+.library-hero h1 { font-size: 42px; }
+.library-categories { padding-top: 13px; }
+.category-button { text-align: left; border: 0; border-left: 1px solid var(--line); background: none; padding: 9px 15px; color: var(--muted); font-size: 13px; display: flex; justify-content: space-between; width: 100%; }
+.category-button span { font: 10px/2 var(--mono); color: #a29b8c; }
+.category-button[aria-pressed="true"] { color: var(--accent); border-left-color: var(--accent); }
+.library-list-head { display: flex; justify-content: space-between; gap: 22px; align-items: center; border-bottom: 1px solid var(--line); padding-bottom: 12px; }
+.library-list-head h2 { margin: 0; font-size: 12px; font-weight: 500; letter-spacing: 1px; color: var(--muted); }
+.library-list-head input { border-bottom: 0; width: 160px; }
+.library-entry { display: grid; grid-template-columns: 28px minmax(0,1fr) 86px; gap: 17px; padding: 20px 0; border-bottom: 1px solid var(--line); }
+.entry-number { color: #a59b8b; font: 11px/2 var(--mono); padding-top: 6px; }
+.entry-title { font: 600 24px/1.5 var(--serif); margin: 0; }
+.entry-title a { color: var(--ink); text-decoration: none; }
+.entry-title a:hover { color: var(--accent); }
+.entry-subtitle { font-size: 13px; line-height: 1.7; color: var(--muted); margin: 6px 0 0; }
+.entry-date { color: #918b7f; font: 10px/2 var(--mono); padding-top: 7px; text-align: right; }
+.empty-message { color: var(--muted); font-size: 14px; padding: 25px 0; }
+@media(min-width:1450px) {
+  .layout, .topbar { max-width: 1300px; }
+  .layout { grid-template-columns: 224px minmax(0,1fr); gap: 32px; }
+  .paper { padding: 38px 56px; }
+  .hero h1 { font-size: 44px; }
+}
+@media(max-width:1100px) {
+  .layout { grid-template-columns: 200px minmax(0,1fr); padding: 22px 24px 44px; gap: 22px; }
+  .paper { padding: 30px 32px; }
+  .topbar { padding-right: 24px; padding-left: 24px; }
+  .hero h1 { font-size: 35px; }
+  .toc-row > a { font-size: 12px; }
+  .section-head h2 { font-size: 25px; }
+}
+@media(max-width:820px) {
+  .layout { display: block; padding: 20px 22px 44px; }
+  .paper { padding: 32px; }
+  .contents:not(.library-categories) { display: none; }
+  .toc-open .contents:not(.library-categories) { display: flex; position: fixed; inset: 0 auto 0 0; width: min(320px,85vw); max-height: 100dvh; z-index: 40; background: var(--paper); padding: 26px 20px; }
+  .toc-open { overflow: hidden; }
+  .contents-backdrop { position: fixed; inset: 0; z-index: 35; background: #25271f50; }
+  .close-contents { display: block; }
+  .mobile-menu { display: block; position: fixed; bottom: 20px; right: 20px; z-index: 30; border: 1px solid #c5bcaa; background: var(--paper); color: var(--accent); border-radius: 3px; padding: 9px 17px; font-size: 13px; box-shadow: 0 3px 16px #302a1812; }
+  .library-categories { position: static; flex-direction: row; gap: 18px; margin: 0 0 20px; padding: 0; }
+  .library-categories .contents-heading { display: none; }
+  .category-button { width: auto; border: 0; border-bottom: 1px solid transparent; padding: 3px 0; gap: 10px; }
+  .category-button[aria-pressed="true"] { border-bottom-color: var(--accent); }
+  .library-hero { margin-bottom: 28px; }
+}
+@media(max-width:520px) {
+  :root { --body-size: 16px; }
+  .topbar { padding: 17px 18px 15px; }
+  .toolbar { gap: 15px; }
+  .brand-separator { padding: 0 8px; }
+  .resume-button { display: none; }
+  .layout { padding: 14px 11px 35px; }
+  .paper { padding: 24px 22px; }
+  .hero h1 { font-size: 32px; }
+  .subtitle { font-size: 20px; }
+  .eyebrow { font-size: 10px; margin-bottom: 13px; }
+  .section-head { display: block; }
+  .section-number { display: block; margin-bottom: 6px; }
+  .section-head h2 { font-size: 24px; }
+  .chapter { margin-top: 24px; padding-top: 22px; }
+  .article-body h3 { font-size: 18px; }
+  pre { padding: 12px 14px; font-size: 11px; }
+  table { font-size: 12px; }
+  .article-body mjx-container { font-size: 95% !important; }
+  .library-entry { grid-template-columns: 20px minmax(0,1fr); gap: 11px; }
+  .entry-date { grid-column: 2; padding-top: 0; text-align: left; }
+  .entry-title { font-size: 22px; }
+  .library-list-head input { width: 125px; }
+  .library-categories { margin-left: 8px; }
+}
+@media(prefers-reduced-motion:reduce) { html { scroll-behavior: auto; } * { transition: none !important; } }
+@media print {
+  @page { size: A4; margin: 18mm; }
+  body { background: white; font-size: 11pt; line-height: 1.75; }
+  .topbar, .contents, .mobile-menu, .contents-backdrop, .article-footer, .skip-link { display: none !important; }
+  .layout { display: block; max-width: none; margin: 0; padding: 0; }
+  .paper { padding: 0; border: 0; box-shadow: none; background: white; }
+  .hero h1 { font-size: 29pt; }
+  .subtitle { font-size: 16pt; }
+  .section-head h2 { font-size: 18pt; }
+  .article-body h3 { font-size: 13pt; }
+  .chapter { margin-top: 26pt; padding-top: 20pt; }
+  pre { white-space: pre-wrap; overflow: visible; font-size: 8pt; }
+  p { orphans: 3; widows: 3; }
+  :is(h2,h3,h4) { break-after: avoid; }
+  tr, mjx-container, blockquote { break-inside: avoid; }
+  .table-wrap { overflow: visible; }
+  table, table.wide-table { min-width: 0; font-size: 8.5pt; }
+  td, th { min-width: 0; padding: 6pt; }
+}
+</style>
+</head>
+<body data-page="article" data-article="Addy Osmani/软件工程师的提示词实践手册.md">
+  <a class="skip-link" href="#article">跳到正文</a>
+  <header class="topbar">
+    <a class="brand" href="/blog/">中文阅读<span class="brand-separator">/</span><span class="brand-context">规格、上下文与智能体</span></a>
+    <div class="toolbar">
+      <button type="button" class="quiet-button resume-button" id="resume" hidden>继续阅读</button>
+      <div class="font-controls" aria-label="正文字号">
+        <button type="button" class="quiet-button" id="font-smaller" aria-label="缩小正文字号">A−</button>
+        <button type="button" class="quiet-button" id="font-larger" aria-label="增大正文字号">A＋</button>
+      </div>
+      <button type="button" class="quiet-button" id="print">打印</button>
+    </div>
+  </header>
+  <div class="layout">
+    <aside class="contents" id="contents" aria-label="文章目录">
+      <div class="contents-heading"><span>本篇目录</span><button class="quiet-button close-contents" type="button" aria-label="关闭目录">关闭</button></div>
+      <label class="toc-filter-label"><span class="sr-only">筛选章节</span><input id="toc-filter" type="search" placeholder="筛选章节" autocomplete="off"></label>
+      <nav class="toc-scroll" aria-label="章节"><div class="toc-group"><ul class="toc-list"><li class="toc-chapter" data-section="有效代码提示的基础"><div class="toc-row"><a href="#有效代码提示的基础" title="有效代码提示的基础"><span class="toc-number">·</span><span>有效代码提示的基础</span></a></div></li><li class="toc-chapter" data-section="调试代码的提示模式"><div class="toc-row"><a href="#调试代码的提示模式" title="调试代码的提示模式"><span class="toc-number">·</span><span>调试代码的提示模式</span></a><button class="toc-toggle" type="button" aria-label="展开 调试代码的提示模式" aria-controls="toc-调试代码的提示模式" aria-expanded="false">›</button></div><ul class="toc-children" id="toc-调试代码的提示模式" hidden><li><a href="#调试示例较差的提示与改进的提示">调试示例：较差的提示与改进的提示</a></li></ul></li><li class="toc-chapter" data-section="重构和优化的提示模式"><div class="toc-row"><a href="#重构和优化的提示模式" title="重构和优化的提示模式"><span class="toc-number">·</span><span>重构和优化的提示模式</span></a><button class="toc-toggle" type="button" aria-label="展开 重构和优化的提示模式" aria-controls="toc-重构和优化的提示模式" aria-expanded="false">›</button></div><ul class="toc-children" id="toc-重构和优化的提示模式" hidden><li><a href="#重构示例较差的提示与改进的提示">重构示例：较差的提示与改进的提示</a></li><li><a href="#现代调试场景">现代调试场景</a></li><li><a href="#react-hook-依赖问题">React Hook 依赖问题</a></li><li><a href="#现代国家建筑">现代国家建筑</a></li></ul></li><li class="toc-chapter" data-section="实现新功能的提示模式"><div class="toc-row"><a href="#实现新功能的提示模式" title="实现新功能的提示模式"><span class="toc-number">·</span><span>实现新功能的提示模式</span></a><button class="toc-toggle" type="button" aria-label="展开 实现新功能的提示模式" aria-controls="toc-实现新功能的提示模式" aria-expanded="false">›</button></div><ul class="toc-children" id="toc-实现新功能的提示模式" hidden><li><a href="#功能实现示例在-ai-辅助下构建-react-组件">功能实现示例：在 AI 辅助下构建 React 组件</a></li></ul></li><li class="toc-chapter" data-section="常见的提示反模式以及如何避免它们"><div class="toc-row"><a href="#常见的提示反模式以及如何避免它们" title="常见的提示反模式以及如何避免它们"><span class="toc-number">·</span><span>常见的提示反模式以及如何避免它们</span></a></div></li><li class="toc-chapter" data-section="结论"><div class="toc-row"><a href="#结论" title="结论"><span class="toc-number">·</span><span>结论</span></a></div></li></ul></div></nav>
+      <div class="reading-state"><span id="reading-label">开篇</span><div class="reading-track"><span id="reading-bar"></span></div></div>
+    </aside>
+    <main class="paper" id="article">
+      <header class="hero" id="top">
+        <p class="eyebrow">规格、上下文与智能体<span> / </span>2025.05.27</p>
+        <h1>软件工程师的提示词实践手册</h1>
+        <p class="subtitle">怎样让 AI 编程助手成为可靠的搭档</p>
+        <p class="article-byline">Addy Osmani · 2025-05-27 · 机器辅助中文译文。<a href="https://addyo.substack.com/p/the-prompt-engineering-playbook-for" target="_blank" rel="noopener noreferrer">原文</a></p>
+
+      </header>
+      <div class="article-body"><blockquote>
+<p><strong>导读</strong>　同一个编程请求，增加上下文、角色、示例或验收条件会怎样改变结果？可以直接对照文中的提示和代码例子读。</p>
+</blockquote>
+<p>补全函数、提出修复办法，甚至搭出一个模块或最小可用产品，编程助手都能做。可同一个助手，有时给出一段正好能用的代码，有时只回几句套话。差别往往在于你把问题交代得怎么样。这篇手册从日常开发出发，讨论怎样把请求写具体，让回答更切题、准确，也给有创意的解法留点空间。</p>
+<p>和你结对的 AI 并不知道项目里发生过什么，也不知道你心里打的什么主意，除非你明确说出来，或把相关材料放进上下文。下文会把两种问法和各自得到的回答并排放在一起，看看差别究竟出在哪里。先从这张速查表开始。</p>
+<p><img loading="lazy" decoding="async" src="/blog/media/9eb62a69a3ef0b224f.webp" alt="对照表把提示策略与实际写法、适用理由放在一起。"></p>
+<p><em>对照表把提示策略与实际写法、适用理由放在一起。</em></p>
+<section class="chapter" data-section="有效代码提示的基础"><div class="section-head"><h2 id="有效代码提示的基础">有效代码提示的基础</h2>
+</div>
+<p>提示人工智能编码工具有点像与一个非常字面的、有时知识渊博的合作者进行交流。为了获得有用的结果，你需要清楚地设置阶段并指导人工智能你想要什么以及如何实现。</p>
+<p>以下是支撑本手册中所有示例的基本原则：</p>
+<p>提供丰富的上下文。始终假设人工智能除了你提供的信息之外对你的项目一无所知。包括相关详细信息，例如编程语言、框架和库，以及相关的特定函数或片段。如果出现错误，请提供准确的错误消息并描述代码应该执行的操作。模糊的建议和精确的、可操作的解决方案之间的区别在于具体性和背景。实际上，这意味着你的提示可能包括一个简短的设置，例如：“我有一个使用 Express 和 Mongoose 的 Node.js 函数，应该通过 ID 获取用户，但它会抛出 TypeError。这是代码和错误......”。你给出的设置越多，人工智能需要猜测的次数就越少。</p>
+<p>具体说明你的目标或问题。模糊的询问会导致模糊的答案。不要问“为什么我的代码不起作用？”之类的问题，而是明确你需要什么洞察力。例如：“这个 JavaScript 函数返回未定义的结果，而不是预期的结果。根据下面的代码，你能帮助确定原因以及如何修复它吗？”更有可能产生有用的答案。调试的一种提示公式是：“预计会执行 [预期行为]，但在给定 [示例输入] 时，它会执行 [当前行为]。错误在哪里？”。同样，如果你想要优化，请要求特定类型的优化（例如“如何提高此排序函数对 10k 项的运行时性能？”）。特异性引导人工智能的焦点。</p>
+<p>分解复杂的任务。当实现一项新功能或解决一个多步骤问题时，不要在一个巨大的提示中提供整个问题。将工作分成更小的块并进行迭代通常会更有效。例如，“首先，为产品列表页面生成一个 React 组件骨架。接下来，我们将添加状态管理。然后，我们将集成 API 调用。”每个提示都建立在前一个提示的基础上。通常不建议一次性要求一整套大型功能；相反，从一个高级目标开始，然后迭代地要求每个部分。这种方法不仅使人工智能的响应集中且易于管理，而且还反映了人类如何逐步构建解决方案。</p>
+<p>包括输入/输出或预期行为的示例。如果你能用一个例子来说明你想要什么，那就去做吧。例如，“给定数组 [3,1,4]，该函数应返回 [1,3,4]。”在提示中提供具体示例有助于人工智能理解你的意图并减少歧义。这类似于为初级开发人员提供一个快速测试用例 - 它阐明了需求。在提示词工程术语中，这有时被称为“少量提示”，即向人工智能展示要遵循的模式。即使是一个正确行为的例子也可以显著指导模型的响应。</p>
+<p>利用角色或角色。在许多病毒提示示例中流行的一种强大技术是要求人工智能“扮演”某个角色或角色。这会影响答案的风格和深度。例如，“充当高级 React 开发人员并检查我的代码是否存在潜在错误”或“你是 JavaScript 性能专家。优化以下功能。”通过设定角色，你可以让助理采取相关的语气——无论是严格的代码审查员、对初级开发人员有帮助的老师，还是寻找漏洞的安全分析师。社区共享的提示已显示此方法的成功，例如“充当 JavaScript 错误处理程序并为我调试此函数。API 调用中的数据未正确呈现。”。在我们自己的使用中，我们仍然必须提供代码和问题详细信息，但角色扮演提示可以产生更结构化和专家级的指导。</p>
+<p><img loading="lazy" decoding="async" src="/blog/media/dc98193dd531e3ecba.webp" alt="同一道题交给不同角色：React 开发者、安全专家、性能评审者、初级开发者，关注点会改变。"></p>
+<p><em>同一道题交给不同角色：React 开发者、安全专家、性能评审者、初级开发者，关注点会改变。</em></p>
+<p>迭代并完善对话。提示词工程是一个交互式过程，而不是一次性交易。开发人员通常需要查看人工智能的第一个答案，然后提出后续问题或进行更正。如果解决方案不太正确，你可能会说，“该解决方案使用递归，但我更喜欢迭代方法 - 你可以在不使用递归的情况下再试一次吗？”或者，“太好了，现在你可以改进变量名称并添加注释吗？”人工智能会记住聊天会话中的上下文，因此你可以逐步引导它达到所需的结果。关键是将人工智能视为你可以指导的合作伙伴——第一次尝试就取得进步而不是完美。</p>
+<p>保持代码的清晰性和一致性。最后一个原则有点间接，但对于在代码上下文中工作的工具非常重要。即使在人工智能发挥作用之前，也要编写干净、结构良好的代码和注释。有意义的函数和变量名称、一致的格式和文档字符串不仅使你的代码更容易被人类理解，而且还为人工智能提供了关于你正在做什么的更强有力的线索。如果你表现出一致的模式或风格，人工智能就会继续它。将这些工具视为极其细心的初级开发人员 - 他们会从你的代码和注释中获取每一个提示。</p>
+<p>牢记这些基本原则，让我们深入研究具体场景。我们将从调试开始，这可能是最直接的用例：你有行为异常的代码，并且你希望人工智能帮助找出原因。</p>
+</section>
+<section class="chapter" data-section="调试代码的提示模式"><div class="section-head"><h2 id="调试代码的提示模式">调试代码的提示模式</h2>
+</div>
+<p>调试是人工智能助手的天然选择。这就像一只橡皮鸭，不仅会倾听，还会提出建议。然而，成功很大程度上取决于你如何向人工智能提出问题。以下是如何系统地提示寻求帮助以查找和修复错误：</p>
+<ol>
+<li>
+<p>清楚地描述问题和症状。首先描述出了什么问题以及代码应该做什么。始终包含确切的错误消息或不正确的行为。例如，你可能会提示：“我的 JavaScript 中有一个函数应该计算数字数组的总和，但它返回的是 NaN（不是数字）而不是实际的总和。代码如下：[include code]。它应该为 [1,2,3] 这样的数字数组输出一个数字（总和），但我得到的是 NaN。这个 bug 的原因是什么？”而不是仅仅说“我的代码不起作用”。该提示指定语言、预期行为、观察到的错误输出，并提供代码上下文——所有关键信息。提供结构化上下文（代码+错误+预期结果+你尝试过的内容）为人工智能提供了坚实的起点。相比之下，像“为什么我的功能不起作用？”这样的通用问题产生的结果微乎其微——模型只能提供没有上下文的最一般的猜测。</p>
+</li>
+<li>
+<p>对棘手的错误使用分步或逐行方法。对于更复杂的逻辑错误（没有抛出明显的错误消息但输出错误），你可以提示AI逐步执行代码。例如：“逐行遍历这个函数并跟踪每一步的总计值。它没有正确累积 - 逻辑哪里出了问题？”这是橡皮鸭调试提示的一个例子——你本质上是要求人工智能模拟人类可能使用打印或调试器进行的调试过程。此类提示通常会揭示一些微妙的问题，例如变量未重置或条件逻辑不正确，因为人工智能会阐明每一步的状态。如果你怀疑代码的某个部分，你可以放大：“解释过滤器调用在这里做什么，以及它是否可能排除比应有的更多的项目。”让人工智能发挥解释作用可以在解释过程中暴露错误。</p>
+</li>
+<li>
+<p>尽可能提供最少的可重复示例。有时，你的实际代码库很大，但可以在一个小片段中演示该错误。如果你可以提取或简化仍然重现问题的代码，请这样做并将其提供给人工智能。这不仅使人工智能更容易集中注意力，而且还迫使你澄清问题（通常本身就是一个有用的练习）。例如，如果你在深度嵌套的函数调用中遇到 TypeError，请尝试用几行可以共享的代码来重现它。目标是用最少的代码隔离错误，假设出了什么问题，进行测试，然后进行迭代。你可以让人工智能参与其中，说：“这是一个仍然会触发错误的精简示例[包括片段]。为什么会发生此错误？”通过简化，你可以消除噪音并帮助人工智能查明问题。 （这种技术反映了许多高级工程师的建议：如果你不能立即找到错误，请简化问题空间。如果你向人工智能提供较小的案例，它可以协助进行分析。）</p>
+</li>
+<li>
+<p>提出有针对性的问题和后续行动。提供上下文后，直接询问你的需求通​​常是有效的，例如：“可能导致此问题的原因是什么，我该如何解决它？”。这需要人工智能进行诊断并提出解决方案。如果人工智能的第一个答案不清楚或部分有帮助，请毫不犹豫地询问后续问题。你可以说，“这个解释很有道理。你能告诉我如何修复代码吗？请提供更正后的代码。”在聊天设置中，AI有对话历史，因此可以直接输出修改后的代码。如果你在没有聊天的情况下使用 VS Code 中的 Copilot 或 Cursor 等内联工具，你可以在代码上方写一条注释，例如 // BUG: returns NaN，修复此函数并查看它如何自动完成 - 但一般来说，交互式聊天会产生更全面的解释。另一种后续模式：如果人工智能给出了解决方案，但你不明白为什么，问“你能解释一下为什么这个改变可以解决问题吗？”通过这种方式，你可以为下次学习，并仔细检查人工智能的推理是否正确。</p>
+</li>
+</ol>
+<p>现在，我们用一个具体的例子来说明这些调试提示的原理，展示一下较差的提示与改进的提示以及 AI 响应的差异：</p>
+<h3 id="调试示例较差的提示与改进的提示">调试示例：较差的提示与改进的提示</h3>
+<p>想象一下，我们有一个简单的 Node.js 函数，旨在根据用户 ID 将用户对象列表转换为查找映射。然而，它抛出了一个错误。这是有错误的代码：</p>
+<pre><code>// Buggy function: converts array of users to a map by ID
+function mapUsersById(users) {
+  const userMap = {};
+  for (let i = 0; i &lt;= users.length; i++) {  
+    // Note: using &lt;= will go out of bounds on the last iteration
+    const user = users[i];
+    userMap[user.id] = user;
+  }
+  return userMap;
+}
+
+// Example usage:
+const result = mapUsersById([{ id: 1, name: &quot;Alice&quot; }]);
+</code></pre>
+<p>这段代码应该迭代用户数组并构建一个对象，其中键是用户 ID。但是，有一个错误：循环使用 i &lt;= users.length 而不是 i &lt; users.length。这将导致 users[i] 在最后一次迭代中未定义，可能导致运行时错误（例如，尝试访问未定义的属性 id）。让我们看看人工智能助手如何响应有关此问题的两个不同提示。</p>
+<p>❌ 糟糕的提示：“为什么我的 mapUsersById 函数不起作用？”</p>
+<p>AI对不良提示的反应（模拟）：</p>
+<p>如果没有更多信息，很难说。你确定正在使用适当的用户数组调用该函数吗？也许问题是 users 为空或不是数组，导致循环无法正确执行。也可能是在 userMap 上设置属性时出现错误。确保每个用户都有一个 id 属性。如果用户未定义或为空，也会导致它无法工作。</p>
+<p>分析：这个答案相当模糊。除了函数名称之外，提示没有提供任何详细信息，因此 AI 正在猜测一般原因（“也许数组为空或不是数组”，“确保每个用户都有一个 id”）。它没有识别出实际的错误。这是当问题未指定时得到的响应——模型只能重复常见的调试技巧。作为开发人员，这并不是很有帮助，因为它没有解决真正的错误。提示中缺乏上下文和具体性会产生一个通用答案（本质上相当于人工智能“你尝试过将其关闭然后再打开吗？”）。这与社区的建议一致，即模糊的提示会导致不相关或笼统的答案。</p>
+<p>✅ 改进的提示：“我有一个 JavaScript 函数mapUsersById，它应该将用户对象数组转换为由用户 ID 键控的地图（对象）。但是，当我运行它时，它会抛出错误。例如，当我传递 [ {id: 1, name: &quot;Alice&quot;} ] 时，我得到 TypeError: Cannot read property 'id' of undefined。这是函数代码：</p>
+<pre><code>function mapUsersById(users) {
+  const userMap = {};
+  for (let i = 0; i &lt;= users.length; i++) {  
+    const user = users[i];
+    userMap[user.id] = user;
+  }
+  return userMap;
+}
+</code></pre>
+<p>它应该返回 { &quot;1&quot;: {id: 1, name: &quot;Alice&quot;} }。有什么错误，我该如何修复它？”</p>
+<p>AI对改进提示的响应（模拟）：</p>
+<p>*错误无法读取未定义的属性“id”表明在某些时候，用户未定义，然后你尝试访问user.id。查看你的循环，问题出在循环边界上。你正在使用 i &lt;= users.length。如果 users.length 为 1（对于数组中的一个用户），循环将以 i = 0 和 i = 1 运行。当 i 为 1 时，users[1] 未定义（因为数组中唯一的索引为 0）。因此 user 在该迭代中变得未定义，并且 user.id 抛出 TypeError。解决方法是将循环条件更改为 i &lt; users.length，以便 i 从 0 变为 users.length-1。例如：</p>
+<pre><code>for (let i = 0; i &lt; users.length; i++) {
+  const user = users[i];
+  userMap[user.id] = user;
+}
+</code></pre>
+<p>这样，第一个（也是唯一一个）元素的 i 将为 0，然后循环停止。进行此更改后，你的函数将不再遇到未定义的用户，并且应该按预期工作，为给定的输入返回 {&quot;1&quot;: {id: 1, name: &quot;Alice&quot;}}。*</p>
+<p>分析：此响应直接指出了错误（在循环中使用&lt;=）并解释了为什么它导致用户未定义。然后它提供正确的代码解决方案（i &lt; users.length）并确认预期结果。改进的提示成功了，因为它遵循了我们的原则：它指定了语言（JavaScript），描述了函数的目的，包括确切的错误消息和示例输入，甚至提供了有问题的代码片段。请注意人工智能如何使用错误消息作为关注循环边界的线索——有针对性的提示使人工智能能够真正解决问题，有效地模拟人类调试器的思维方式：“未定义来自哪里？可能来自循环索引”。这就是详细提示的好处的具体体现。</p>
+<p>其他调试策略：除了识别明显的错误之外，你还可以使用提示词工程来获得更深入的调试帮助：</p>
+<p><strong>问清可能的原因。</strong> 实在没头绪，可以把代码和报错一起交给模型：“这段代码报 <code>TypeError: Cannot read property 'foo' of undefined</code>，哪些情况可能触发它？”比如对象尚未初始化、遇到竞态条件，或变量的作用域有问题。这样问，就像请同事一起想想还有哪些方向没查过。</p>
+<p>“问橡皮鸭”——即向人工智能解释你的代码。这听起来可能有悖常理（为什么要向助手解释？），但是写解释的行为可以澄清你自己的理解，然后你可以让人工智能验证或批评它。例如：“我将解释这个函数正在做什么：[你的解释]。鉴于此，我的推理是否正确？它是否揭示了错误在哪里？”人工智能可能会在你的解释中发现一个指向实际错误的缺陷。这项技术利用人工智能作为一只活跃的橡皮鸭，不仅可以倾听，还可以做出响应。</p>
+<p>让人工智能创建测试用例。你可以问：“你能否提供一些可能会破坏此功能的测试用例（输入）？”助手可能会提出你没有想到的边缘情况（空数组、极大的数字、空值等）。这对于调试和生成未来稳健性的测试都很有用。</p>
+<p>扮演代码审查员的角色。作为直接“调试此”提示的替代方案，你可以说：“充当代码审阅者。这是一个未按预期工作的代码片段。审阅它并指出可能导致问题的任何错误或不良做法：[代码]”。这将人工智能设置为关键模式。许多开发人员发现，将请求表述为代码审查可以产生非常彻底的分析，因为模型将对代码的每个部分进行评论（并且通常这样做会发现错误）。事实上，一个提示词工程技巧是明确要求人工智能表现得像一位细致的审阅者。这不仅可以暴露手头的错误，还可以暴露其他可能有用的问题（例如，潜在的空检查丢失）。</p>
+<p>总之，在使用人工智能助手进行调试时，细节和方向是你的朋友。提供场景、症状，然后提出尖锐的问题。挥舞“这不起作用，救命！”之间的区别正如我们在上面看到的，提示和外科手术调试提示是白天和黑夜。接下来，我们将转向另一个主要用例：重构和改进现有代码。</p>
+</section>
+<section class="chapter" data-section="重构和优化的提示模式"><div class="section-head"><h2 id="重构和优化的提示模式">重构和优化的提示模式</h2>
+</div>
+<p>重构代码——在不改变其功能的情况下使其更干净、更快或更惯用——是人工智能助手可以大放异彩的领域。他们接受过大量代码的培训，其中包括许多结构良好、优化的解决方案的示例。然而，为了有效地利用这些知识，你的提示必须澄清“更好”对你的情况意味着什么。以下是提示重构任务的方法：</p>
+<ol>
+<li>
+<p>明确说明你的重构目标。 “重构这段代码”本身就太开放了。你想提高可读性吗？降低复杂性？优化性能？使用不同的范例或库？ AI需要一个目标。一个好的提示框定了任务，例如：“重构以下函数以提高其可读性和可维护性（减少重复，使用更清晰的变量名称）。”或者“优化该算法的速度——对于大输入来说它太慢了。”通过陈述具体目标，你可以帮助模型决定应用哪些转换。例如，告诉它你关心性能可能会导致它使用更有效的排序算法或缓存，而关注可读性可能会导致它将函数分解为更小的函数或添加注释。如果你有多个目标，请将它们列出来。 Strapi 指南中的提示模板甚至建议列举问题：“我想解决的问题：1）[性能问题]，2）[代码重复]，3）[过时的 API 使用]。”。这样，人工智能就能准确地知道要修复什么。请记住，它本质上不会知道你认为代码中存在什么问题——你必须告诉它。</p>
+</li>
+<li>
+<p>提供必要的代码上下文。重构时，你通常会在提示中包含需要改进的代码片段。包含你想要重构的完整函数或部分非常重要，有时还包含一些相关的周围上下文（例如函数的用法或相关代码，这可能会影响你的重构方式）。还要提到语言和框架，因为“惯用”代码在惯用的 Node.js 与惯用的 Deno，或者 React 类组件与功能组件之间有所不同。例如：“我有一个作为类编写的 React 组件。请使用 Hooks 将其重构为功能组件。”然后，AI 将应用典型步骤（使用 useState、useEffect 等）。如果你只是说“重构这个 React 组件”而没有明确风格，AI 可能不知道你特别想要 Hooks。</p>
+</li>
+</ol>
+<p>包括版本或环境详细信息（如果相关）。例如，“这是 Node.js v14 代码库”或“我们正在使用 ES6 模块”。这可能会影响 AI 是否使用某些语法（例如导入/导出与 require），这是正确重构的一部分。如果你想确保它不会引入不兼容的内容，请提及你的限制。</p>
+<ol start="3">
+<li>
+<p>鼓励对代码进行解释。从人工智能主导的重构中学习（并验证其正确性）的一个好方法是要求对更改进行解释。例如：“请建议代码的重构版本，并解释你所做的改进。”这甚至内置于我们引用的提示模板中：“……建议重构代码并解释你的更改。”。当人工智能提供解释时，你可以评估它是否理解代码并满足你的目标。解释可能会说：“我将两个相似的循环合并为一个以减少重复，并且我使用字典来加快查找速度”等。如果解释中有些内容听起来不对劲，那就是一个需要仔细检查代码的危险信号。简而言之，利用人工智能的解释能力作为保障——就像让人工智能对自己的重构进行代码审查一样。</p>
+</li>
+<li>
+<p>通过角色扮演来设定高标准。如前所述，要求人工智能充当代码审查员或高级工程师可能非常有效。对于重构，你可能会说：“充当经验丰富的 TypeScript 专家，重构此代码以符合最佳实践和现代标准。”这通常不仅会产生表面的变化，还会带来更深刻的改进，因为人工智能试图不辜负“专家”的角色。提示指南中的一个流行示例是让 AI 扮演导师：“像经验丰富的 Python 开发人员指导初级工程师一样。提供解释并编写文档字符串。重写代码以对其进行优化。”。这种情况的结果是，AI 使用了更高效的数据结构（设置为删除重复项），并为最初使用循环的函数提供了单行解决方案。角色扮演不仅帮助它重构，还解释了为什么新方法更好（在这种情况下，使用集合是众所周知的唯一性优化）。</p>
+</li>
+</ol>
+<p>现在，让我们通过一个重构示例来了解提示如何影响结果。我们将使用 JavaScript (Node.js) 中的一个场景，其中我们有一些不太理想的代码，我们希望对其进行改进。</p>
+<h3 id="重构示例较差的提示与改进的提示">重构示例：较差的提示与改进的提示</h3>
+<p>假设我们有一个函数可以进行两次数据库调用并进行一些处理。它可以工作，但不太漂亮——有重复的代码并且很难阅读。为了清晰和高效，我们想重构它。这是原始代码：</p>
+<pre><code>// Original function: Fetches two lists and processes them (needs refactoring)
+async function getCombinedData(apiClient) {
+  // Fetch list of users
+  const usersResponse = await apiClient.fetch('/users');
+  if (!usersResponse.ok) {
+    throw new Error('Failed to fetch users');
+  }
+  const users = await usersResponse.json();
+  // Fetch list of orders
+  const ordersResponse = await apiClient.fetch('/orders');
+  if (!ordersResponse.ok) {
+    throw new Error('Failed to fetch orders');
+  }
+  const orders = await ordersResponse.json();
+  // Combine data (match user to orders)
+  const result = [];
+  for (let user of users) {
+    const userOrders = orders.filter(o =&gt; o.userId === user.id);
+    result.push({ user, orders: userOrders });
+  }
+  return result;
+}
+</code></pre>
+<p>此代码中的问题：我们看到用户和订单的重复获取逻辑（可以重构为帮助程序或循环），缺乏错误详细信息（只是通用错误消息），并且它可能可以并行运行获取以提高速度。我们来看两种提示方法：</p>
+<p>❌ 提示 1（未指定）：“重构上面的 getCombinedData 函数。”</p>
+<p>AI对提示1的回应：</p>
+<p>*当然。这是 getCombinedData 的重构版本：</p>
+<pre><code>async function getCombinedData(apiClient) {
+  // Fetch users and orders in parallel
+  const [usersResponse, ordersResponse] = await Promise.all([
+    apiClient.fetch('/users'),
+    apiClient.fetch('/orders')
+  ]);
+  if (!usersResponse.ok || !ordersResponse.ok) {
+    throw new Error('Failed to fetch data');
+  }
+  const [users, orders] = await Promise.all([
+    usersResponse.json(),
+    ordersResponse.json()
+  ]);
+  // Map orders by userId for efficient lookup
+  const ordersByUser = {};
+  for (const order of orders) {
+    if (!ordersByUser[order.userId]) {
+      ordersByUser[order.userId] = [];
+    }
+    ordersByUser[order.userId].push(order);
+  }
+  // Combine data
+  return users.map(user =&gt; ({
+    user,
+    orders: ordersByUser[user.id] || []
+  }));
+}
+</code></pre>
+<p>我并行获取用户和订单以提高性能。我还整合了错误处理并使用映射 (ordersByUser) 按用户对订单进行分组，这使得组合步骤更清晰并且可能更快。*</p>
+<p>分析：这实际上是一个非常好的重构，实现了多项改进：并行获取、按用户对订单进行分组以提高效率、使用 .map 进行更清晰的组合以及默认为空数组。 AI 还解释了它的作用。那么为什么我们将此提示标记为未指定或“差”呢？在这种情况下，人工智能碰巧做出了正确的选择，但它做出了很多假设，因为提示是开放式的。它假设性能应该得到改进（并行请求，这是一个明智的改变，但如果并行在这里不安全怎么办？），并将错误处理更改为通用消息“无法获取数据”，在组合错误时丢失了调用失败的特殊性。</p>
+<p>通用“重构此”提示的风险在于，人工智能可能会做出一些改变，从而以意想不到的方式改变行为。在这里，结合错误处理可能是可接受的，也可能是不可接受的，具体取决于需求。助手还进行了结构性改变（使用字典对订单进行分组）——这很好，而且可能会更好，但如果我们有特定的限制（比如想要流式传输结果或保持较低的内存使用率），我们不会通知它。因此，虽然结果看起来不错，但幸运的是人工智能自己对“重构”的解释与我们想要的一致。这说明，未指定的提示有时可以在简单的情况下获得良好的结果，但对于复杂的代码，它可能会朝着不希望的方向发展，或者错过你关心的某些改进。</p>
+<p>✅ 提示 2（面向目标）：“重构上面的 getCombinedData 函数以消除重复代码并提高性能。具体来说：(1) 避免重复用户和订单的获取逻辑 – 可能使用帮助程序或将它们一起获取。(2) 如果可能，并行获取两个列表。(3) 保留每次获取的错误处理（我们想知道哪个调用失败）。(4) 改进数据组合，可能通过使用更高效的查找结构来代替提供带有解释更改的注释的重构代码。”</p>
+<p>AI对提示2的回应：</p>
+<p>*当然！这是 getCombinedData 的改进版本，并进行了所请求的重构：</p>
+<pre><code>async function getCombinedData(apiClient) {
+  // 1. Fetch users and orders in parallel to improve performance
+  const [usersResponse, ordersResponse] = await Promise.all([
+    apiClient.fetch('/users'),
+    apiClient.fetch('/orders')
+  ]);
+
+  // 2. Handle errors separately to know which call failed
+  if (!usersResponse.ok) {
+    throw new Error('Failed to fetch users');
+  }
+  if (!ordersResponse.ok) {
+    throw new Error('Failed to fetch orders');
+  }
+
+  // Parse JSON responses in parallel
+  const [users, orders] = await Promise.all([
+    usersResponse.json(),
+    ordersResponse.json()
+  ]);
+
+  // 3. Use a lookup map for orders by userId for efficient matching
+  const ordersByUser = orders.reduce((map, order) =&gt; {
+    if (!map[order.userId]) {
+      map[order.userId] = [];
+    }
+    map[order.userId].push(order);
+    return map;
+  }, {});
+
+  // 4. Combine data using the lookup map
+  return users.map(user =&gt; ({
+    user,
+    orders: ordersByUser[user.id] || []  // empty array if no orders for user
+  }));
+}
+</code></pre>
+<p>变更说明：</p>
+<p>并行获取：我使用 Promise.all 同时获取用户和订单（第 1 点）。</p>
+<p>保留单独的错误处理：我对 usersResponse.ok 和ordersResponse.ok 进行了单独的检查，以便任何错误都清楚地表明哪个提取失败（第2点）。</p>
+<p>并行 JSON 解析：还使用 Promise.all 进行 response.json() 调用，这是一个小小的改进。</p>
+<p>高效组合：我创建了一个ordersByUser 映射（第3 点），而不是嵌套循环。这会在一次传递中按用户 ID 对订单进行分组。然后，我映射用户以构建结果，在 O(1) 时间内从地图中提取每个用户的订单（第 4 点）。这更加高效和简洁。*</p>
+<p>分析：这个回应直接解决了所有指定的目标。代码被重构为更干净、更快，并且根据要求维护单独的错误消息。 AI的解释证实了我们列出的每一点，这表明它仔细遵循了提示说明。这是一个很好的结果，因为我们作为提示者定义了“重构”在这种情况下的含义。通过这样做，我们引导人工智能以最少的来回产生符合我们需求的解决方案。如果人工智能忽略了其中一点（假设它仍然合并了错误处理），我们可以轻松地再次提示：“看起来不错，但请确保用户与订单的错误消息保持清晰。” – 然而，在这种情况下不需要，因为我们的提示很彻底。</p>
+<p>这个例子展示了一个重要的教训：当你知道你想要改进什么时，就把它说出来。人工智能擅长遵循指令，但它不会读懂你的想法。广泛的“让这变得更好”可能适用于简单的事情，但对于不平凡的代码，你将通过枚举“更好”对你意味着什么来获得最佳结果。这与社区的见解相一致，即清晰、结构化的提示可以显著改善结果。</p>
+<p>其他重构技巧：</p>
+<p>逐步重构：如果代码非常大或者你有一长串更改，你可以一次处理一个。例如，首先要求AI“重构可读性”（重点是重命名、拆分函数），然后“优化该函数中的算法”。这可以防止一次过多的指令压垮模型，并让你可以逐步验证每个更改。</p>
+<p>寻求替代方法：也许人工智能的第一次重构有效，但你对不同的角度感到好奇。你可以问：“你可以用另一种方式重构它，也许使用函数式编程风格（例如数组方法而不是循环）？”或者“这里使用递归而不是迭代方法，只是为了进行比较怎么样？”这样，你就可以评估不同的解决方案。这就像与同事集思广益地讨论多个重构选项。</p>
+<p>将重构与解释相结合来学习模式：我们谈到了这一点，但值得强调的是——使用人工智能作为学习工具。如果它以巧妙的方式重构代码，请研究输出和解释。你可能会发现以前从未使用过的新 API 或技术（例如使用reduce 构建地图）。这是要求解释的原因之一：它将答案变成迷你教程，增强你对最佳实践的理解。</p>
+<p>验证和测试：在任何 AI 生成的重构之后，始终运行测试或使用示例输入尝试代码。人工智能可能会无意中引入微妙的错误，尤其是在提示未指定重要约束的情况下。例如，在我们的重构中，如果原始代码故意分离获取错误以进行日志记录，但我们没有提及日志记录，则组合后的错误可能不太有用。我们的工作就是在审查中抓住这一点。人工智能也可以通过编写测试来提供帮助——你可以要求“为重构的函数生成一些单元测试”，以确保它在预期输入上的行为与之前相同。</p>
+<p>至此，我们已经介绍了调试和重构——改进现有代码。下一个合乎逻辑的步骤是使用人工智能辅助来实现新功能或生成新代码。我们将探讨如何有效地提示该场景。</p>
+<h3 id="现代调试场景">现代调试场景</h3>
+<h3 id="react-hook-依赖问题">React Hook 依赖问题</h3>
+<p>❌ 糟糕的提示：“我的 useEffect 无法正常工作”</p>
+<p>✅ 增强提示：</p>
+<pre><code>I have a React component that fetches user data, but it's causing infinite re-renders. Here's my code:
+
+
+const UserProfile = ({ userId }) =&gt; {
+  const [user, setUser] = useState(null);
+  const [loading, setLoading] = useState(true);
+
+  useEffect(() =&gt; {
+    fetchUser(userId).then(setUser).finally(() =&gt; setLoading(false));
+  }, [userId, setUser, setLoading]); // Problem is here
+
+  return loading ? &lt;div&gt;Loading...&lt;/div&gt; : &lt;div&gt;{user?.name}&lt;/div&gt;;
+};
+</code></pre>
+<p>预期行为：当 userId 更改时应获取用户数据一次实际行为：组件无限重新渲染控制台中的错误：“警告：超出最大更新深度”</p>
+<p>是什么导致了这个无限循环以及如何修复依赖项数组？</p>
+<p>为什么有效：提供准确的代码、错误消息、预期行为与实际行为，并重点关注经常被误解的特定 React 模式。</p>
+<h3 id="现代国家建筑">现代国家建筑</h3>
+<p>❌ 糟糕的提示：“为我的 Next.js 电子商务应用程序构建状态管理”</p>
+<p>✅ 增强提示：</p>
+<p>我正在构建 Next.js 14 电子商务应用程序，需要设计状态管理架构。这是我的要求：</p>
+<p>组件：</p>
+<p>产品列表页面（需要：产品[]、过滤器、分页）</p>
+<p>购物车（需要：购物车商品、总计、运输信息）</p>
+<p>用户身份验证（需要：用户配置文件、身份验证状态、首选项）</p>
+<p>实时通知（需要：toast 消息、错误状态）</p>
+<p>技术限制：</p>
+<p>带有 App Router 和服务器组件的 Next.js 14</p>
+<p>TypeScript 严格模式</p>
+<p>用于 SEO 的服务器端数据获取</p>
+<p>购物车/用户操作的客户端交互</p>
+<p>状态应该在整个导航中持续存在</p>
+<p>我应该使用：</p>
+<p>每个域的 Zustand 商店（购物车、身份验证、通知）</p>
+<p>React Query/TanStack 查询服务器状态 + Zustand 客户端状态</p>
+<p>一家带有切片的 Zustand 商店</p>
+<p>请提供推荐的架构，并包含代码示例，展示如何构建存储并与 Next.js App Router 模式集成。</p>
+<p>为什么这样有效：具有特定技术堆栈、明确要求的真实场景，并要求提供包含实现细节的架构指导。</p>
+</section>
+<section class="chapter" data-section="实现新功能的提示模式"><div class="section-head"><h2 id="实现新功能的提示模式">实现新功能的提示模式</h2>
+</div>
+<p>AI 代码助手最令人兴奋的用途之一是帮助你从头开始编写新代码或将新功能集成到现有代码库中。这可能包括为 React 组件生成样板到在 Express 应用程序中编写新的 API 端点。这里的挑战通常是这些任务是开放式的——有很多方法可以实现一个功能。代码生成的提示词工程是指指导人工智能生成适合你的需求和风格的代码。以下是做到这一点的策略：</p>
+<ol>
+<li>从高级说明开始，然后向下钻取。首先用简单的语言概述你想要构建的内容，可能会将其分解为较小的任务（类似于我们之前分解复杂任务的建议）。例如，假设你想要向现有 Web 应用程序添加搜索栏功能。你可能首先提示：“概述一个添加搜索功能的计划，该功能可以在我的 React 应用程序中按名称过滤产品列表。这些产品是从 API 获取的。”</li>
+</ol>
+<p>AI 可能会给你一个分步计划：“1. 添加搜索查询的输入字段。2. 添加状态来保存查询。3. 根据查询过滤产品列表。4. 确保不区分大小写，等等。”一旦你制定了这个计划（你可以在人工智能的帮助下完善该计划），你就可以通过有针对性的提示来解决每一个问题。</p>
+<p>例如：“好吧，实现步骤 1：创建一个 SearchBar 组件，其中包含更新 searchQuery 状态的输入。”之后，“实施步骤 3：给定 searchQuery 和产品数组，过滤产品（名称不区分大小写匹配）。”通过划分功能，你可以确保每个提示都是具体的并且响应是可管理的。这也反映了迭代开发——你可以在构建每个部件时对其进行测试。</p>
+<ol start="2">
+<li>提供相关上下文或参考代码。如果你要向现有项目添加功能，那么向 AI 展示该项目中类似的事情是如何完成的会非常有帮助。例如，如果你已经有一个与你想要的组件类似的组件，你可以说：“这是一个现有的 UserList 组件（代码...）。现在创建一个类似但包含搜索栏的 ProductList 组件。”</li>
+</ol>
+<p>人工智能将看到模式（也许你使用某些库或样式约定）并应用它们。打开相关文件或在提示中引用它们可以提供上下文，从而产生更多针对特定项目和一致的代码建议。另一个技巧：如果你的项目使用特定的编码风格或架构（例如用于状态的 Redux 或某个 CSS 框架），请提及这一点。 “我们使用 Redux 进行状态管理——将搜索状态集成到 Redux 存储中。”</p>
+<p>然后，训练有素的模型将生成与 Redux 模式一致的代码等。本质上，你正在向 AI 教授项目环境，以便它可以定制输出。有些助手甚至可以使用你的整个仓库作为上下文来进行借鉴；如果使用这些，请确保将其指向仓库中的类似模块或文档。</p>
+<p>如果开始新的事情但你有一个首选方法，你还可以提到：“我想使用函数式编程风格来实现它（没有外部状态，使用数组方法）。”或者，“确保遵循 MVC 模式并将逻辑放入控制器中，而不是视图中。”这些是高级工程师可能会提醒初级工程师的细节，而你是高级工程师告诉人工智能的。</p>
+<ol start="3">
+<li>
+<p>使用注释和 TODO 作为内联提示。当直接在 IDE 中使用 Copilot 工作时，一个有效的工作流程是编写一条注释来描述你需要的下一个代码块，然后让 AI 自动完成它。例如，在 Node.js 后端中，你可以编写： // TODO: 验证请求负载（确保提供姓名和电子邮件），然后开始下一行。 Copilot 通常会了解意图并生成执行该验证的代码块。这是有效的，因为你的评论实际上是自然语言提示。然而，如果人工智能误解了，请准备好编辑生成的代码——一如既往，验证其正确性。</p>
+</li>
+<li>
+<p>提供预期输入/输出或用法的示例。与我们之前讨论的类似，如果你要求人工智能实现新功能，请提供一个如何使用该功能的快速示例或一个简单的测试用例。例如：“在 JavaScript 中实现一个函数 formatPrice(amount)，它接受一个数字（如 2.5）并返回一个以美元格式设置的字符串（如 $2.50）。例如，formatPrice(2.5) 应返回“$2.50”。”</p>
+</li>
+</ol>
+<p>通过给出这个例子，你可以限制人工智能产生与其一致的函数。如果没有这个示例，人工智能可能会采用其他格式或货币。差异可能很微妙但很重要。 Web 上下文中的另一个示例：“实现一个记录请求的 Express 中间件。例如，对 /users 的 GET 请求应将‘GET /users’记录到控制台。”这使得输出应该是什么样子变得清晰。在提示中包含预期行为可以作为人工智能尝试满足的测试。</p>
+<ol start="5">
+<li>当结果不是你想要的时，用更多细节或约束重写提示。第一次尝试生成新功能并不能成功是很常见的。也许代码可以运行，但不符合习惯，或者它错过了某个要求。不要感到沮丧，而是像对待初稿的初级开发人员一样对待人工智能——现在你需要提供反馈。例如，“该解决方案有效，但我更喜欢使用内置数组过滤器方法而不是 for 循环。”或者，“你可以重构生成的组件，使用 React Hooks 来代替类组件来实现状态吗？我们的代码库都是函数式组件。”你还可以添加新的约束：“此外，确保函数在 O(n) 时间内运行或更好，因为 n 可能很大。”这种反复的提示是有力的。一个真实的场景：一位开发人员要求大语言模型生成代码以使用 JS 画布库绘制冰淇淋甜筒，但它不断提供不相关的输出，直到他们用更多细节和上下文完善提示。教训是，不要在一次尝试后放弃。找出提示中缺少或误解的内容并加以澄清。这就是提示词工程的本质——每次调整都可以引导模型更接近你的设想。</li>
+</ol>
+<p>我们通过一个示例场景来说明功能实现提示：</p>
+<h3 id="功能实现示例在-ai-辅助下构建-react-组件">功能实现示例：在 AI 辅助下构建 React 组件</h3>
+<p>假设我们有一个 React 应用程序，并且想要添加一个新组件：带有搜索过滤器和排序下拉列表的产品列表。这是网络应用程序中相当典型的功能。为了简洁起见，我们将重点关注提示该组件中的搜索功能。</p>
+<p>初始提示（功能请求）：“创建一个名为 ProductList 的 React 功能组件，该组件显示产品列表并包含用于按名称过滤产品的文本输入。该组件应该：从 /api/products 获取产品数组（假设它返回 {id, name, ...} 的 JSON 数组），将它们存储在状态中，并允许用户在搜索框中键入以按名称过滤显示的产品（不区分大小写的匹配）。在带有产品名称的简单 &lt;ul&gt; 中显示过滤后的列表。包括基本错误处理（例如，如果 API 调用失败，则显示错误消息）和获取时的加载状态。”</p>
+<p>这是一个很长的提示，但很具体。假设我们在聊天中将其交给了一位大语言模型。</p>
+<p>AI 的响应（可能产生的结果的摘要）：AI 可能会输出一个 ProductList 组件，如下所示：</p>
+<pre><code>import React, { useState, useEffect } from 'react';
+
+function ProductList() {
+  const [products, setProducts] = useState([]);
+  const [search, setSearch] = useState('');
+  const [loading, setLoading] = useState(true);
+  const [error, setError] = useState(null);
+
+  useEffect(() =&gt; {
+    async function fetchProducts() {
+      try {
+        const res = await fetch('/api/products');
+        if (!res.ok) throw new Error('Network response was not ok');
+        const data = await res.json();
+        setProducts(data);
+      } catch (err) {
+        console.error('Failed to fetch products:', err);
+        setError('Failed to load products.');
+      } finally {
+        setLoading(false);
+      }
+    }
+    fetchProducts();
+  }, []);
+
+  const handleSearchChange = (e) =&gt; {
+    setSearch(e.target.value);
+  };
+
+  // Filter products by search query (case-insensitive)
+  const filteredProducts = products.filter(product =&gt;
+    product.name.toLowerCase().includes(search.toLowerCase())
+  );
+
+  if (loading) return &lt;div&gt;Loading products...&lt;/div&gt;;
+  if (error) return &lt;div&gt;{error}&lt;/div&gt;;
+
+  return (
+    &lt;div className=&quot;product-list&quot;&gt;
+      &lt;input 
+        type=&quot;text&quot; 
+        placeholder=&quot;Search products&quot; 
+        value={search} 
+        onChange={handleSearchChange} 
+      /&gt;
+      &lt;ul&gt;
+        {filteredProducts.map(prod =&gt; (
+          &lt;li key={prod.id}&gt;{prod.name}&lt;/li&gt;
+        ))}
+      &lt;/ul&gt;
+    &lt;/div&gt;
+  );
+}
+
+export default ProductList;
+</code></pre>
+<p>（如果我们要求的话，还可能在代码中添加一些解释每个部分的注释。）</p>
+<p>现在，让我们分析这个结果并考虑及时的改进：</p>
+<p>假设上面的代码返回，但我们的项目使用上下文或全局存储来获取数据，而不是在组件内部获取。这是我们没有指定的。 AI 选择在 useEffect 中获取。如果我们更喜欢使用自定义钩子或上下文，我们应该暗示这一点。因此，我们可以改进我们的提示：“实际上，在我们的应用程序中，我们使用已经处理获取的自定义钩子 useProducts()。请重构组件以使用 useProducts 钩子，而不是直接调用 fetch。”然后，AI 会进行调整，也许假设 useProducts 返回 { products, loading, error } 并相应地简化组件。</p>
+<p>另一个改进：也许我们意识到我们还想要一个排序下拉列表（我们最初没有提到）。我们现在可以扩展对话：“太好了，现在添加一个下拉列表以按名称（A-Z 或 Z-A）对产品进行排序。下拉列表应该让用户选择升序或降序，并且除了过滤之外，列表还应该进行相应的排序。”因为AI具有现有代码的上下文，所以它可以插入排序状态并调整渲染。我们提供了一个明确的新要求，它将尝试满足它，可能会添加以下内容：</p>
+<pre><code>const [sortOrder, setSortOrder] = useState('asc');
+// ... a select input for sortOrder ...
+// and sort the filteredProducts before rendering:
+const sortedProducts = [...filteredProducts].sort((a, b) =&gt; {
+  if (sortOrder === 'asc') return a.name.localeCompare(b.name);
+  else return b.name.localeCompare(a.name);
+});
+</code></pre>
+<p>（加上下拉用户界面）。</p>
+<p>通过像这样逐个功能地迭代，我们用人工智能模拟了一个开发周期。这比一开始尝试一次性提示具有所有功能的整个复杂组件要有效得多。它减少了错误，并允许在需求变得更加清晰时进行中途更正。</p>
+<p>如果人工智能犯了一个微妙的错误（比如它忘记使搜索过滤器不区分大小写），我们只需指出：“使搜索不区分大小写。”它将调整过滤器以使用小写比较（在我们的伪输出中它已经这样做了，但如果没有，它会修复它）。</p>
+<p>这个例子表明，利用人工智能实现功能就是增量开发和快速改进。 Twitter 帖子可能会惊叹某人如何通过不断提示每个部分的大语言模型来构建一个小型应用程序 - 这本质上就是方法：构建、审查、完善、扩展。每个提示就像开发过程中的一次提交。</p>
+<p>功能实现的其他提示：</p>
+<p>让人工智能支架，然后你填写细节：有时让人工智能生成一个粗略的结构，然后你调整它是有用的。例如，“生成用于用户注册的 Node.js Express 路由的框架，并进行验证和错误处理。”它可能会生成带有占位符的通用路线。然后，你可以填写特定于你的应用程序的实际验证规则或数据库调用。人工智能使你无需编写样板文件，并且你可以处理敏感的自定义逻辑。</p>
+<p>要求边缘情况处理：生成功能时，你可能会提示人工智能考虑边缘情况：“我们应该为此功能考虑哪些边缘情况（你可以在代码中处理它们）吗？”例如，在搜索示例中，边缘情况可能是“如果用户键入时产品尚未加载怎么办？” （尽管我们的代码通过加载状态来处理这个问题）或“如果两个产品具有相同的名称怎么办”（不是一个大问题，但也许会提到它）。人工智能可能会提到诸如空结果处理、非常大的列表（可能需要对搜索输入进行反跳）等内容。这是一种利用人工智能针对常见陷阱进行训练的方法。</p>
+<p>文档驱动的开发：一些人采取的一种巧妙方法是首先编写文档字符串或使用示例，然后让人工智能实现匹配的功能。例如：</p>
+<pre><code>/**
+ * Returns the nth Fibonacci number.
+ * @param {number} n - The position in Fibonacci sequence (0-indexed).
+ * @returns {number} The nth Fibonacci number.
+ * 
+ * Example: fibonacci(5) -&gt; 5  (sequence: 0,1,1,2,3,5,…)
+ */
+function fibonacci(n) {
+  // ... implementation
+}
+</code></pre>
+<p>如果你编写上述注释和函数签名，LLM 可能会正确填写实现，因为注释准确地描述了要做什么，甚至给出了示例。这种技术确保你首先用文字阐明该功能（这通常是一个很好的做法），然后 AI 使用它作为规范来编写代码。</p>
+<p>介绍了调试、重构和新代码生成的提示策略后，让我们将注意力转向编码提示词工程中的一些常见陷阱和反模式。了解这些将帮助你避免在无效的交互上浪费时间，并在人工智能无法满足你的需求时快速调整。</p>
+</section>
+<section class="chapter" data-section="常见的提示反模式以及如何避免它们"><div class="section-head"><h2 id="常见的提示反模式以及如何避免它们">常见的提示反模式以及如何避免它们</h2>
+</div>
+<p>并非所有提示都是一样的。到目前为止，我们已经看到了许多有效提示的例子，但识别反模式同样具有指导意义，即导致人工智能反应不佳的常见错误。</p>
+<p><img loading="lazy" decoding="async" src="/blog/media/af95b85230eb403981.webp" alt="四种常见问题是任务含混、一次塞入太多要求、缺少具体问题和成功条件含糊。"></p>
+<p><em>四种常见问题是任务含混、一次塞入太多要求、缺少具体问题和成功条件含糊。</em></p>
+<p>以下是一些常见的提示失败以及解决方法：</p>
+<p>反模式：模糊的提示。这是经典的“它不起作用，请修复它”或“写一些可以做某事的东西”，但没有足够的细节。当我们问“为什么我的函数不起作用？”时，我们看到了一个这样的例子。得到了一个无用的答案。模糊的提示迫使人工智能猜测上下文，并经常导致通用建议或不相关的代码。修复方法很简单：添加上下文和细节。如果你发现自己在问一个问题，而答案感觉像是一个神奇的 8 球回答（“你尝试过检查 X 吗？”），请停止并使用更多详细信息（错误消息、代码摘录、预期结果与实际结果等）重新构建你的查询。一个好的做法是阅读提示并询问：“这个问题可以适用于数十种不同的场景吗？”如果是的话，那就太模糊了。使其具体化，使其仅适用于你的场景。</p>
+<p>反模式：过载提示。这是相反的问题：要求人工智能同时做太多事情。例如，“生成一个完整的 Node.js 应用程序，包括身份验证、React 前端和部署脚本。”或者甚至在更小的范围内，“修复这 5 个错误，并一次性添加这 3 个功能。”人工智能可能会尝试这样做，但你可能会得到混乱或不完整的结果，或者它可能会忽略请求的某些部分。即使它解决了所有问题，响应也会很长且难以验证。解决的办法就是拆分任务。确定优先级：正如我们之前强调的，一次只做一件事。这使得更容易发现错误并确保模型保持专注。如果你发现自己在说明中写了一个带有多个“和”的段落，请考虑将其分成单独的提示或连续的步骤。</p>
+<p>反模式：遗漏了问题。有时，用户会提供大量信息，但从未明确提出问题或指定他们需要什么。例如，转储一个大的代码片段并只是说“这是我的代码”。这可能会让人工智能感到困惑——它不知道你想要什么。始终包含一个明确的要求，例如“识别上述代码中的任何错误”、“解释此代码的作用”或“完成代码中的 TODO”。提示应该有目的。如果你只是提供文本而没有问题或说明，人工智能可能会做出错误的假设（例如总结代码而不是修复代码等）。确保人工智能知道你为什么向它展示一些代码。即使是简单的添加，例如“这段代码有什么问题吗？”或“请继续实现此功能。”给它方向。</p>
+<p>反模式：模糊的成功标准。这是一个微妙的问题——有时你可能会要求优化或改进，但你无法定义成功是什么样子。例如，“让这个功能更快。”以什么标准衡量更快？如果人工智能不知道你的性能限制，它可能会对不重要的东西进行微观优化，或者使用理论上更快但实际上可以忽略不计的方法。或者“让代码更干净”——“更干净”是主观的。我们通过明确说明“减少重复”或“改进变量名称”等目标来解决这个问题。解决方法：量化或限定改进。例如，“优化此函数以在线性时间内运行（当前版本是二次函数）”或“重构此函数以删除全局变量并改用类”。基本上，要明确你要通过重构或功能解决什么问题。如果你把它留得太开放，人工智能可能会解决与你关心的问题不同的问题。</p>
+<p>反模式：忽略人工智能的澄清或输出。有时人工智能可能会回答一个澄清问题或一个假设。例如：“你使用的是 React 类组件还是函数式组件？”或“我假设输入是一个字符串 - 请确认。”如果你忽略这些并只是重申你的请求，那么你就错过了改进提示的机会。人工智能发出信号，它需要更多信息。始终回答其问题或完善你的提示以包含这些详细信息。此外，如果人工智能的输出明显关闭（就像它误解了问题），不要只是逐字重试相同的提示。花点时间调整一下你的措辞。也许你的提示有一个不明确的短语或遗漏了一些重要的内容。把它当作一场对话——如果有人误解了，你会用不同的方式解释；对人工智能做同样的事情。</p>
+<p>反模式：风格不同或不一致。如果你不断改变询问方式或一次性混合不同的格式，模型可能会感到困惑。例如，在指令中切换第一人称和第三人称，或者以令人困惑的方式将伪代码与实际代码混合。尝试在单个提示中保持一致的风格。如果你提供示例，请确保它们清晰描述（对代码使用 Markdown 三重反引号，对输入/输出示例使用引号等）。一致性有助于模型正确解析你的意图。另外，如果你有首选的样式（例如，ES6 与 ES5 语法），请始终提及它，否则模型可能会在一个提示中建议一种方式，然后再建议另一种方式。</p>
+<p>反模式：模糊的引用，例如“上面的代码”。使用聊天时，如果你说“上述功能”或“先前的输出”，请确保引用清晰。如果对话很长并且你说“重构上面的代码”，人工智能可能会失去跟踪或选择错误的代码片段进行重构。再次引用代码或具体命名要重构的函数会更安全。模型的注意力窗口有限，尽管许多大语言模型可以参考对话的先前部分，但再次给出明确的上下文可以帮助避免混淆。如果自显示代码以来已经过了一段时间（或几条消息），则尤其如此。</p>
+<p>最后，这是出现问题时重写提示的战术方法：</p>
+<p>确定人工智能响应中缺失或不正确的内容。它解决了不同的问题吗？它是否产生了错误或不合适的解决方案？例如，也许你要求使用 TypeScript 提供解决方案，但它给出了纯 JavaScript。或者，当你明确想要迭代时，它会编写一个递归解决方案。查明差异。</p>
+<p>在新提示中添加或强调该要求。你可能会说，“解决方案应该使用 TypeScript，而不是 JavaScript。请包含类型注释。”或者，“我提到我想要一个迭代解决方案 - 请避免递归并使用循环。”有时，在提示中使用“注意：”或“重要：”等短语来突出显示关键约束会有所帮助（模型没有情感，但它确实会权衡某些短语来表明重要性）。例如：“重要提示：请勿为此使用任何外部库。”或“注意：代码必须在浏览器中运行，因此没有特定于 Node 的 API。”。</p>
+<p>如果需要，进一步分解请求。如果人工智能在复杂的请求上反复失败，请尝试先请求较小的部分。或者问一个可能能说明情况的问题：“你明白我说的 X 是什么意思吗？”然后，模型可能会解释它认为你的意思，如果错误，你可以纠正它。这是元提示——讨论提示本身——有时可以解决误解。</p>
+<p>如果线程被卡住，请考虑重新开始。有时，多次尝试后，对话可能会陷入混乱状态。它可以帮助你开始新的会话（或暂时清除聊天历史记录），并从头开始提示你根据以前的失败提出的更完善的问题。该模型不介意重复，新的上下文可以消除先前消息中积累的任何混乱。</p>
+<p>通过了解这些反模式及其解决方案，你将能够更快地动态调整提示。对于开发人员来说，提示词工程在很大程度上是一个迭代的、反馈驱动的过程（就像任何编程任务一样！）。好消息是，你的工具包中现在有很多模式和示例可供借鉴。</p>
+</section>
+<section class="chapter" data-section="结论"><div class="section-head"><h2 id="结论">结论</h2>
+</div>
+<p>提示词工程既是一门艺术，又是一门科学——正如我们所见，它正迅速成为使用人工智能代码助手的开发人员的必备技能。通过精心设计清晰、上下文丰富的提示，你基本上可以向人工智能传授你所需要的内容，就像你加入人类团队成员或向同事解释问题一样。在本文中，我们探讨了如何系统地处理调试、重构和功能实现的提示：</p>
+<p>我们学会了向人工智能提供与寻求帮助时向同事提供的信息相同的信息：代码应该做什么、它的行为如何、相关的代码片段等等——从而获得更有针对性的帮助。</p>
+<p>我们看到了人工智能迭代的力量，无论是逐行逐步执行函数的逻辑，还是通过多个提示完善解决方案（例如将递归解决方案转变为迭代解决方案，然后改进变量名称）。耐心和迭代可以将人工智能变成真正的结对程序员，而不是一次性代码生成器。</p>
+<p>我们利用角色扮演和角色来提升响应水平——将人工智能视为代码审查者、导师或某个堆栈中的专家。这通常会产生更严格、解释更丰富的输出，不仅解决问题，而且在此过程中教育我们。</p>
+<p>对于重构和优化，我们强调定义“好”的样子（更快、更干净、更惯用等），并且人工智能表明它可以在指导下应用已知的最佳实践（例如并行调用、消除重复、正确处理错误）。这就像获得无数代码审查者的集体智慧一样——但你必须提出正确的问题才能利用它。</p>
+<p>我们还演示了在人工智能辅助下逐步构建新功能，表明即使是复杂的任务也可以分解并一次解决一个提示。人工智能可以构建样板文件、建议实施，甚至在出现提示时突出显示边缘情况——充当知识渊博、随时可用的联合开发人员。</p>
+<p>在此过程中，我们发现了需要避免的陷阱：保持提示既不过于模糊，也不过于过多，始终明确我们的意图和约束，并准备好在人工智能的输出未达到目标时进行调整。我们引用了不良提示的具体示例，并了解了微小的更改（例如包含错误消息或预期输出）如何可以显著改善结果。</p>
+<p>当你将这些技术融入你的工作流程时，你可能会发现使用人工智能变得更加直观。你将了解什么措辞可以获得最佳结果，以及当模型偏离方向时如何指导模型。请记住，人工智能是其训练数据的产物——它已经看到了许多代码和解决问题的示例，但由你来指导哪些示例现在是相关的。本质上，你设定了背景，人工智能就会跟进。</p>
+<p>还值得注意的是，提示词工程是一种不断发展的实践。开发人员社区不断发现新的技巧——一个巧妙的单行提示或结构化模板可能会突然在社交媒体上疯传，因为它释放了人们没有意识到的功能。请继续关注这些讨论（在 Hacker News、Twitter 等上），因为它们可以激发你自己的技术。而且，不要害怕自己尝试。将人工智能视为一种灵活的工具 - 如果你有一个想法（“如果我要求它绘制我的架构的 ASCII 图表会怎么样？”），就尝试一下吧。你可能会对结果感到惊讶，如果失败了，也没有什么坏处——你已经了解了模型的局限性或需求。</p>
+<p>总之，提示词工程使开发人员能够从人工智能助手中获得更多收益。这就是令人沮丧的体验（“这个工具没用，它给我带来了废话”）和富有成效的体验（“这感觉就像是与一位为我编写样板的专家结对编程”）之间的区别。通过应用我们介绍的策略手册（从提供详尽的上下文到推动人工智能的风格和思维），你可以将这些以代码为中心的人工智能工具转变为开发工作流程的真正扩展。最终结果不仅是你编码速度更快，而且你通常会在此过程中获得新的见解和模式（当人工智能解释事物或建议替代方案时），从而提升你自己的技能。</p>
+<p>最后一点，请记住，提示是一种迭代对话。像与其他工程师沟通时一样清晰、耐心和彻底地处理它。这样做，你会发现人工智能助手可以显著增强你的能力 - 帮助你更快地调试、更智能地重构并更轻松地实现功能。</p>
+<p>快乐的提示，快乐的编码！</p>
+<p>进一步阅读：</p>
+<p>如何为 GitHub Copilot 编写更好的提示。 GitHub 博客 <a href="https://github.blog/developer-skills/github/how-to-write-better-prompts-for-github-copilot/#:~:text=3%20best%20practices%20for%20prompt,crafting%20with%20GitHub%20Copilot" target="_blank" rel="noopener noreferrer">〔1〕</a><a href="https://github.blog/developer-skills/github/how-to-write-better-prompts-for-github-copilot/#:~:text=3%20best%20practices%20for%20prompt,crafting%20with%20GitHub%20Copilot" target="_blank" rel="noopener noreferrer">〔1〕</a></p>
+<p>ChatGPT 为开发人员提供的提示词工程：13 个最佳示例 <a href="https://strapi.io/blog/ChatGPT-Prompt-Engineering-for-Developers#:~:text=1" target="_blank" rel="noopener noreferrer">〔2〕</a></p>
+<p>使用 ChatGPT 进行高效调试 <a href="https://medium.com/data-science/using-chatgpt-for-efficient-debugging-fc9e065b7856#:~:text=If%20nothing%20comes%20to%20mind%2C,don%E2%80%99t%20be%20afraid%20to%20experiment" target="_blank" rel="noopener noreferrer">〔3〕</a></p>
+<p>针对懒惰程序员的提示词工程：准确获取你想要的代码 <a href="https://dev.to/jamesbright/prompt-engineering-for-lazy-programmers-getting-exactly-the-code-you-want-and-even-more-out-of-chatgpt-3plf#:~:text=The%20Trick%3A%20,rewrite%20the%20function%20if%20necessary" target="_blank" rel="noopener noreferrer">〔4〕</a></p>
+<p>在 VS Code 中提示 GitHub Copilot 的最佳实践 <a href="https://www.linkedin.com/pulse/best-practices-prompting-github-copilot-vs-code-pamela-fox#:~:text=In%20this%20post%2C%20I%27m%20going,provide%20context%20and%20be%20predictable" target="_blank" rel="noopener noreferrer">〔5〕</a></p>
+<p>ChatGPT：新时代的调试器，10 个提示 <a href="https://medium.com/@shamawali/chatgpt-a-new-age-debugger-10-prompts-20ee3e9c63aa#:~:text=2,Debug%20This%20Function%20for%20Me" target="_blank" rel="noopener noreferrer">〔6〕</a></p>
+<p>ChatGPT 提示进行代码审查和调试 <a href="https://dev.to/techiesdiary/chatgpt-prompts-for-code-review-and-debugging-48j#:~:text=5%20Debug%20Debug%20the%20given,Enter%20your%20code%20here" target="_blank" rel="noopener noreferrer">〔7〕</a></p>
+<p>我很高兴与大家分享我正在与 O’Reilly 一起撰写一本新的AI 辅助工程书籍。如果你喜欢我在这里写的内容，你可能有兴趣查看。 <a href="https://www.oreilly.com/library/view/vibe-coding-the/9798341634749/" target="_blank" rel="noopener noreferrer">〔8〕</a></p>
+<p><img loading="lazy" decoding="async" src="/blog/media/3b2c81c6268d536c3d.webp" alt="《软件工程师的提示词实践手册》封面"></p>
+<p><a href="/blog/addy-osmani/">回到 Addy Osmani 中文阅读目录</a></p>
+</section></div>
+      <footer class="article-footer"><a href="/blog/">← 博客目录</a><a href="#top">回到开头 ↑</a></footer>
+    </main>
+  </div>
+  <button type="button" class="mobile-menu" aria-controls="contents" aria-expanded="false">目录</button>
+  <div class="contents-backdrop" hidden></div>
+  <script>(() => {
+  const $ = (selector) => document.querySelector(selector);
+  const read = (key) => { try { return JSON.parse(localStorage.getItem(key)); } catch { return null; } };
+  const save = (key, value) => { try { localStorage.setItem(key, JSON.stringify(value)); } catch {} };
+
+  const chapters = [...document.querySelectorAll('.toc-chapter')];
+  const links = new Map([...document.querySelectorAll('.toc-scroll a')].map(a => [decodeURIComponent(a.hash.slice(1)), a]));
+  const headings = [...document.querySelectorAll('.article-body h2[id], .article-body h3[id]')];
+  const scroller = $('.toc-scroll');
+  const filterInput = $('#toc-filter');
+  let positions = [], activeId = '', activeChapter = '', ticking = false;
+  let fontSize = Number(read('ai-learning-font-size')) || (innerWidth < 520 ? 16 : 17);
+  const progressKey = 'ai-learning-position:' + document.body.dataset.article;
+  const savedPosition = read(progressKey);
+
+  function expand(chapter, open) {
+    const children = chapter.querySelector('.toc-children');
+    if (!children) return;
+    children.hidden = !open;
+    chapter.querySelector('.toc-toggle').setAttribute('aria-expanded', String(open));
+  }
+  function closeMenu() {
+    document.body.classList.remove('toc-open');
+    $('.mobile-menu').setAttribute('aria-expanded', 'false');
+    $('.contents-backdrop').hidden = true;
+  }
+  $('.mobile-menu').addEventListener('click', () => {
+    document.body.classList.add('toc-open');
+    $('.mobile-menu').setAttribute('aria-expanded', 'true');
+    $('.contents-backdrop').hidden = false;
+    filterInput.focus();
+  });
+  $('.close-contents').addEventListener('click', closeMenu);
+  $('.contents-backdrop').addEventListener('click', closeMenu);
+  addEventListener('keydown', event => { if (event.key === 'Escape') closeMenu(); });
+  for (const chapter of chapters) {
+    chapter.querySelector('.toc-toggle')?.addEventListener('click', () => {
+      expand(chapter, chapter.querySelector('.toc-children').hidden);
+    });
+  }
+  scroller.addEventListener('click', event => {
+    if (event.target.closest('a')) closeMenu();
+  });
+
+  function measure() {
+    positions = headings.map(h => ({ id: h.id, y: h.getBoundingClientRect().top + scrollY, chapter: h.closest('.chapter')?.dataset.section }));
+    update();
+  }
+  function ensureVisible(link) {
+    if (!link || innerWidth <= 820) return;
+    const box = link.getBoundingClientRect(), frame = scroller.getBoundingClientRect();
+    if (box.top < frame.top + 8) scroller.scrollTop -= frame.top + 8 - box.top;
+    else if (box.bottom > frame.bottom - 12) scroller.scrollTop += box.bottom - frame.bottom + 12;
+  }
+  function update() {
+    ticking = false;
+    if (innerWidth > 820) {
+      const top = $('#contents').getBoundingClientRect().top;
+      $('#contents').style.maxHeight = Math.max(240, innerHeight - Math.max(26, top) - 24) + 'px';
+    } else {
+      $('#contents').style.removeProperty('max-height');
+    }
+    if (!positions.length) return;
+    let lo = 0, hi = positions.length - 1;
+    while (lo < hi) {
+      const mid = Math.ceil((lo + hi) / 2);
+      if (positions[mid].y <= scrollY + 100) lo = mid; else hi = mid - 1;
+    }
+    const current = positions[lo];
+    if (current.id !== activeId) {
+      links.get(activeId)?.removeAttribute('aria-current');
+      activeId = current.id;
+      links.get(activeId)?.setAttribute('aria-current', 'location');
+    }
+    if (current.chapter !== activeChapter && !filterInput.value) {
+      activeChapter = current.chapter;
+      for (const chapter of chapters) {
+        const isCurrent = chapter.dataset.section === activeChapter;
+        chapter.classList.toggle('is-current', isCurrent);
+        expand(chapter, isCurrent);
+      }
+      ensureVisible(links.get(activeId));
+    }
+    const progress = Math.min(100, Math.round(100 * scrollY / Math.max(1, document.documentElement.scrollHeight - innerHeight)));
+    $('#reading-label').textContent = progress < 1 ? '开篇' : `已读 ${progress}%`;
+    $('#reading-bar').style.width = progress + '%';
+  }
+  filterInput.addEventListener('input', () => {
+    const query = filterInput.value.trim().toLocaleLowerCase();
+    for (const chapter of chapters) {
+      const main = chapter.querySelector('.toc-row a');
+      const mainMatch = main.textContent.toLocaleLowerCase().includes(query);
+      let anyChild = false;
+      for (const child of chapter.querySelectorAll('.toc-children li')) {
+        const match = !query || mainMatch || child.textContent.toLocaleLowerCase().includes(query);
+        child.hidden = !match;
+        anyChild ||= match;
+      }
+      chapter.hidden = !!query && !mainMatch && !anyChild;
+      expand(chapter, !!query || chapter.dataset.section === activeChapter);
+    }
+    for (const group of document.querySelectorAll('.toc-group')) {
+      group.hidden = ![...group.querySelectorAll('.toc-chapter')].some(c => !c.hidden);
+    }
+  });
+
+  function setFont() {
+    fontSize = Math.max(15, Math.min(22, fontSize));
+    document.documentElement.style.setProperty('--body-size', fontSize + 'px');
+    $('#font-smaller').disabled = fontSize === 15;
+    $('#font-larger').disabled = fontSize === 22;
+    save('ai-learning-font-size', fontSize);
+    measure();
+  }
+  $('#font-smaller').addEventListener('click', () => { fontSize--; setFont(); });
+  $('#font-larger').addEventListener('click', () => { fontSize++; setFont(); });
+  setFont();
+  if (savedPosition?.id && savedPosition.progress > 1 && savedPosition.progress < 99 && document.getElementById(savedPosition.id)) {
+    $('#resume').hidden = false;
+    $('#resume').addEventListener('click', () => {
+      location.hash = savedPosition.id;
+      $('#resume').hidden = true;
+    });
+  }
+  function savePosition() {
+    if (!activeId) return;
+    save(progressKey, { id: activeId, progress: Math.round(100 * scrollY / Math.max(1, document.documentElement.scrollHeight - innerHeight)) });
+  }
+  addEventListener('scroll', () => { if (!ticking) { ticking = true; requestAnimationFrame(update); } }, { passive: true });
+  addEventListener('resize', measure);
+  addEventListener('load', measure);
+  addEventListener('pagehide', savePosition);
+  document.addEventListener('visibilitychange', () => { if (document.hidden) savePosition(); });
+  let saveTimer;
+  addEventListener('scroll', () => { clearTimeout(saveTimer); saveTimer = setTimeout(savePosition, 350); }, { passive: true });
+  for (const image of document.images) image.addEventListener('load', measure);
+  for (const details of document.querySelectorAll('details')) details.addEventListener('toggle', measure);
+  $('#print').addEventListener('click', () => window.print());
+  let printDetails = [];
+  addEventListener('beforeprint', () => { printDetails = [...document.querySelectorAll('details:not([open])')]; printDetails.forEach(d => { d.open = true; }); });
+  addEventListener('afterprint', () => { printDetails.forEach(d => { d.open = false; }); measure(); });
+})();
+</script>
+</body>
+</html>

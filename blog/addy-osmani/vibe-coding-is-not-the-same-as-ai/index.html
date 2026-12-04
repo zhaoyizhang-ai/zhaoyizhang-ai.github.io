@@ -1,0 +1,510 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <meta name="color-scheme" content="light">
+  <meta name="generator" content="AI 学习 · 本地阅读模板">
+  <link rel="icon" href="data:,">
+  <title>凭感觉编程与 AI 辅助工程 · AI 学习</title>
+  <style>:root {
+  --bg: #ede9e1;
+  --paper: #fcfaf5;
+  --ink: #292a28;
+  --muted: #74756e;
+  --line: #dedbd1;
+  --accent: #923c2b;
+  --link: #316886;
+  --code: #f1eee6;
+  --body-size: 17px;
+  --body: system-ui, -apple-system, "PingFang SC", "Microsoft YaHei", sans-serif;
+  --serif: "Songti SC", "STSong", Georgia, serif;
+  --mono: "SFMono-Regular", Consolas, "Liberation Mono", monospace;
+}
+* { box-sizing: border-box; }
+html { scroll-behavior: smooth; scroll-padding-top: 32px; }
+body { margin: 0; background: var(--bg); color: var(--ink); font: var(--body-size)/1.75 var(--body); -webkit-font-smoothing: antialiased; }
+a { color: var(--link); text-underline-offset: 4px; }
+a:hover { color: var(--accent); }
+button, input { font: inherit; }
+button { cursor: pointer; }
+button, a, input, summary { -webkit-tap-highlight-color: transparent; }
+:focus-visible { outline: 2px solid #8da7af; outline-offset: 4px; }
+::selection { background: #e2dfcb; }
+[hidden] { display: none !important; }
+.sr-only { position: absolute; width: 1px; height: 1px; padding: 0; overflow: hidden; clip: rect(0,0,0,0); white-space: nowrap; }
+.skip-link { position: fixed; top: -100px; left: 20px; z-index: 20; background: var(--paper); padding: 10px; }
+.skip-link:focus { top: 10px; }
+.topbar { max-width: 1280px; margin: auto; padding: 17px 32px 15px; display: flex; align-items: center; justify-content: space-between; gap: 20px; border-bottom: 1px solid #d8d4ca; font-size: 12px; }
+.brand { color: var(--ink); font-weight: 650; letter-spacing: 1px; text-decoration: none; }
+.brand-separator { color: #bab6aa; padding: 0 16px; font-weight: 400; }
+.brand-context, .library-count { color: var(--muted); font-weight: 400; letter-spacing: .5px; }
+.toolbar { display: flex; align-items: center; gap: 24px; }
+.font-controls { display: flex; gap: 13px; }
+.quiet-button { padding: 3px 0; border: 0; background: none; color: var(--muted); font-size: 12px; }
+.quiet-button:hover { color: var(--accent); }
+.layout { display: grid; grid-template-columns: 220px minmax(0,1fr); gap: 28px; max-width: 1280px; margin: auto; padding: 26px 32px 56px; align-items: start; }
+.contents { position: sticky; top: 26px; min-width: 0; max-height: calc(100dvh - 52px); display: flex; flex-direction: column; padding: 8px 0; }
+.contents-heading { font-size: 11px; color: var(--accent); letter-spacing: 2px; display: flex; justify-content: space-between; margin: 0 0 10px; }
+.toc-filter-label { margin: 0 12px 10px 0; }
+input[type="search"] { appearance: none; min-width: 0; border: 0; border-bottom: 1px solid var(--line); background: transparent; color: var(--ink); padding: 6px 0; border-radius: 0; font-size: 12px; }
+input::placeholder { color: #94938a; }
+#toc-filter { width: 100%; }
+.toc-scroll { overflow: auto; min-height: 0; padding: 0 9px 12px 0; scrollbar-width: thin; scrollbar-color: #cbc7ba transparent; overscroll-behavior: contain; }
+.toc-group-label { font-size: 10px; letter-spacing: 1px; color: #878276; margin: 16px 0 6px 11px; }
+.toc-group-label:first-child { margin-top: 0; }
+.toc-list, .toc-children { list-style: none; padding: 0; margin: 0; }
+.toc-row { display: flex; align-items: center; border-left: 1px solid var(--line); }
+.toc-row > a { min-width: 0; flex: 1; display: grid; grid-template-columns: 23px 1fr; gap: 5px; color: var(--muted); text-decoration: none; padding: 5px 0 5px 10px; font-size: 13px; line-height: 1.55; }
+.toc-number { font: 10px/2 var(--mono); color: #a49e90; padding-top: 1px; }
+.toc-row:hover > a, .toc-chapter.is-current > .toc-row > a { color: var(--accent); }
+.toc-chapter.is-current > .toc-row { border-left: 2px solid var(--accent); background: #8f493a05; }
+.toc-chapter.is-current .toc-number { color: var(--accent); }
+.toc-toggle { flex: none; width: 23px; height: 25px; border: none; background: transparent; color: #aaa394; font: 14px/1 var(--body); padding: 0; }
+.toc-toggle[aria-expanded="true"] { transform: rotate(90deg); }
+.toc-children { padding: 2px 0 6px 38px; }
+.toc-children a { display: block; color: var(--muted); padding: 4px 0 4px 8px; border-left: 1px solid #dedbd1; text-decoration: none; font-size: 12px; line-height: 1.5; }
+.toc-children a:hover, .toc-children a[aria-current] { color: var(--accent); border-left-color: var(--accent); }
+.reading-state { padding: 13px 13px 0 10px; color: #999587; font: 10px/1.7 var(--body); }
+.reading-track { height: 1px; background: #dcd7cc; margin-top: 6px; }
+#reading-bar { display: block; height: 1px; width: 0; background: var(--accent); transition: width .12s; }
+.paper { min-width: 0; padding: 36px 50px; background: var(--paper); border: 1px solid #e0dcd2; box-shadow: 0 8px 35px #37332905; }
+.hero { margin-bottom: 26px; }
+.eyebrow { margin: 0 0 13px; color: var(--accent); font-size: 11px; letter-spacing: 1.5px; font-weight: 650; }
+.eyebrow span { color: #b9ab9d; padding: 0 6px; }
+.hero h1 { font: 600 42px/1.32 var(--serif); letter-spacing: -1px; margin: 0; text-wrap: balance; }
+.subtitle { font: 22px/1.6 var(--serif); color: var(--muted); margin: 10px 0 0; }
+.article-byline { margin: 12px 0 0; color: var(--muted); font-size: 13px; }
+.article-body > blockquote:first-child { margin: 0 0 24px; padding: 2px 0 2px 16px; border-left: 3px solid #aaa493; color: #595950; }
+.article-body > blockquote:first-child strong { font-size: .9em; }
+.source-note { margin-top: 15px; font-size: 12px; color: var(--muted); }
+.source-note summary { width: fit-content; cursor: pointer; color: #93877b; }
+.source-note blockquote { margin: 12px 0 0; padding: 2px 0 2px 15px; border-left: 1px solid var(--line); font-size: 13px; }
+.source-note p { margin: 5px 0; }
+.chapter { padding-top: 24px; border-top: 1px solid var(--line); margin-top: 28px; }
+.chapter:first-child { margin-top: 0; }
+.section-head { display: flex; gap: 12px; align-items: baseline; margin-bottom: 12px; }
+.section-number { flex: none; color: var(--accent); font: 500 14px/1.3 var(--mono); white-space: nowrap; }
+.section-head h2 { min-width: 0; font: 600 27px/1.5 var(--serif); letter-spacing: -.4px; margin: 0; text-wrap: pretty; }
+.article-body h3 { font-size: 19px; font-weight: 650; line-height: 1.6; margin: 24px 0 9px; }
+.section-head + h3 { margin-top: 14px; }
+.article-body h4 { font-size: 17px; font-weight: 650; line-height: 1.65; margin: 20px 0 8px; }
+.article-body h5 { font-size: 15px; line-height: 1.65; margin: 18px 0 8px; }
+:is(h1,h2,h3,h4,h5,h6) { scroll-margin-top: 32px; }
+.article-body p { margin: 10px 0; }
+.article-body strong { font-weight: 650; }
+.article-body ul, .article-body ol { padding-left: 24px; margin: 12px 0; }
+.article-body li { margin: 3px 0; padding-left: 2px; }
+.article-body li p { margin: 4px 0; }
+.article-body blockquote { margin: 16px 0; border-left: 2px solid #b9b7a5; padding: 2px 0 2px 16px; color: #4d564f; }
+.article-body blockquote p { margin: 5px 0; }
+.article-body hr { border: 0; border-top: 1px solid var(--line); margin: 22px 0; }
+code { font: .85em/1.65 var(--mono); background: var(--code); padding: 2px 5px; border-radius: 3px; overflow-wrap: anywhere; }
+pre { background: var(--code); border: 1px solid #e5e1d7; margin: 14px 0; padding: 14px 18px; font: 13px/1.7 var(--mono); overflow: auto; tab-size: 4; }
+pre code { padding: 0; background: none; font: inherit; border-radius: 0; overflow-wrap: normal; }
+.table-wrap { overflow-x: auto; max-width: 100%; margin: 18px 0; scrollbar-width: thin; }
+table { border-collapse: collapse; width: 100%; font-size: 13px; line-height: 1.7; }
+th { text-align: left; padding: 9px 10px; background: #f1eee5; font-weight: 600; border-bottom: 1px solid #d0cbbd; white-space: nowrap; }
+td { padding: 9px 10px; border-bottom: 1px solid var(--line); vertical-align: top; min-width: 90px; }
+td code, th code { font-size: 12px; background: none; padding: 0; }
+td:first-child { color: #5c554b; }
+table.wide-table { min-width: 780px; }
+.article-body img { display: block; max-width: 100%; height: auto; margin: 18px auto; }
+.article-body mjx-container[display="true"] { display: block; overflow-x: auto; overflow-y: hidden; padding: 3px 2px; margin: 12px 0 !important; }
+.article-body mjx-container { max-width: 100%; }
+.article-footer { display: flex; justify-content: space-between; border-top: 1px solid var(--line); padding-top: 23px; margin-top: 48px; font-size: 12px; }
+.article-footer a { color: var(--muted); text-decoration: none; }
+.mobile-menu, .close-contents { display: none; }
+.library-layout { padding-top: 30px; }
+.library-paper { min-height: 420px; padding-bottom: 44px; }
+.library-hero { margin-bottom: 32px; }
+.library-hero h1 { font-size: 42px; }
+.library-categories { padding-top: 13px; }
+.category-button { text-align: left; border: 0; border-left: 1px solid var(--line); background: none; padding: 9px 15px; color: var(--muted); font-size: 13px; display: flex; justify-content: space-between; width: 100%; }
+.category-button span { font: 10px/2 var(--mono); color: #a29b8c; }
+.category-button[aria-pressed="true"] { color: var(--accent); border-left-color: var(--accent); }
+.library-list-head { display: flex; justify-content: space-between; gap: 22px; align-items: center; border-bottom: 1px solid var(--line); padding-bottom: 12px; }
+.library-list-head h2 { margin: 0; font-size: 12px; font-weight: 500; letter-spacing: 1px; color: var(--muted); }
+.library-list-head input { border-bottom: 0; width: 160px; }
+.library-entry { display: grid; grid-template-columns: 28px minmax(0,1fr) 86px; gap: 17px; padding: 20px 0; border-bottom: 1px solid var(--line); }
+.entry-number { color: #a59b8b; font: 11px/2 var(--mono); padding-top: 6px; }
+.entry-title { font: 600 24px/1.5 var(--serif); margin: 0; }
+.entry-title a { color: var(--ink); text-decoration: none; }
+.entry-title a:hover { color: var(--accent); }
+.entry-subtitle { font-size: 13px; line-height: 1.7; color: var(--muted); margin: 6px 0 0; }
+.entry-date { color: #918b7f; font: 10px/2 var(--mono); padding-top: 7px; text-align: right; }
+.empty-message { color: var(--muted); font-size: 14px; padding: 25px 0; }
+@media(min-width:1450px) {
+  .layout, .topbar { max-width: 1300px; }
+  .layout { grid-template-columns: 224px minmax(0,1fr); gap: 32px; }
+  .paper { padding: 38px 56px; }
+  .hero h1 { font-size: 44px; }
+}
+@media(max-width:1100px) {
+  .layout { grid-template-columns: 200px minmax(0,1fr); padding: 22px 24px 44px; gap: 22px; }
+  .paper { padding: 30px 32px; }
+  .topbar { padding-right: 24px; padding-left: 24px; }
+  .hero h1 { font-size: 35px; }
+  .toc-row > a { font-size: 12px; }
+  .section-head h2 { font-size: 25px; }
+}
+@media(max-width:820px) {
+  .layout { display: block; padding: 20px 22px 44px; }
+  .paper { padding: 32px; }
+  .contents:not(.library-categories) { display: none; }
+  .toc-open .contents:not(.library-categories) { display: flex; position: fixed; inset: 0 auto 0 0; width: min(320px,85vw); max-height: 100dvh; z-index: 40; background: var(--paper); padding: 26px 20px; }
+  .toc-open { overflow: hidden; }
+  .contents-backdrop { position: fixed; inset: 0; z-index: 35; background: #25271f50; }
+  .close-contents { display: block; }
+  .mobile-menu { display: block; position: fixed; bottom: 20px; right: 20px; z-index: 30; border: 1px solid #c5bcaa; background: var(--paper); color: var(--accent); border-radius: 3px; padding: 9px 17px; font-size: 13px; box-shadow: 0 3px 16px #302a1812; }
+  .library-categories { position: static; flex-direction: row; gap: 18px; margin: 0 0 20px; padding: 0; }
+  .library-categories .contents-heading { display: none; }
+  .category-button { width: auto; border: 0; border-bottom: 1px solid transparent; padding: 3px 0; gap: 10px; }
+  .category-button[aria-pressed="true"] { border-bottom-color: var(--accent); }
+  .library-hero { margin-bottom: 28px; }
+}
+@media(max-width:520px) {
+  :root { --body-size: 16px; }
+  .topbar { padding: 17px 18px 15px; }
+  .toolbar { gap: 15px; }
+  .brand-separator { padding: 0 8px; }
+  .resume-button { display: none; }
+  .layout { padding: 14px 11px 35px; }
+  .paper { padding: 24px 22px; }
+  .hero h1 { font-size: 32px; }
+  .subtitle { font-size: 20px; }
+  .eyebrow { font-size: 10px; margin-bottom: 13px; }
+  .section-head { display: block; }
+  .section-number { display: block; margin-bottom: 6px; }
+  .section-head h2 { font-size: 24px; }
+  .chapter { margin-top: 24px; padding-top: 22px; }
+  .article-body h3 { font-size: 18px; }
+  pre { padding: 12px 14px; font-size: 11px; }
+  table { font-size: 12px; }
+  .article-body mjx-container { font-size: 95% !important; }
+  .library-entry { grid-template-columns: 20px minmax(0,1fr); gap: 11px; }
+  .entry-date { grid-column: 2; padding-top: 0; text-align: left; }
+  .entry-title { font-size: 22px; }
+  .library-list-head input { width: 125px; }
+  .library-categories { margin-left: 8px; }
+}
+@media(prefers-reduced-motion:reduce) { html { scroll-behavior: auto; } * { transition: none !important; } }
+@media print {
+  @page { size: A4; margin: 18mm; }
+  body { background: white; font-size: 11pt; line-height: 1.75; }
+  .topbar, .contents, .mobile-menu, .contents-backdrop, .article-footer, .skip-link { display: none !important; }
+  .layout { display: block; max-width: none; margin: 0; padding: 0; }
+  .paper { padding: 0; border: 0; box-shadow: none; background: white; }
+  .hero h1 { font-size: 29pt; }
+  .subtitle { font-size: 16pt; }
+  .section-head h2 { font-size: 18pt; }
+  .article-body h3 { font-size: 13pt; }
+  .chapter { margin-top: 26pt; padding-top: 20pt; }
+  pre { white-space: pre-wrap; overflow: visible; font-size: 8pt; }
+  p { orphans: 3; widows: 3; }
+  :is(h2,h3,h4) { break-after: avoid; }
+  tr, mjx-container, blockquote { break-inside: avoid; }
+  .table-wrap { overflow: visible; }
+  table, table.wide-table { min-width: 0; font-size: 8.5pt; }
+  td, th { min-width: 0; padding: 6pt; }
+}
+</style>
+</head>
+<body data-page="article" data-article="Addy Osmani/凭感觉编程与 AI 辅助工程.md">
+  <a class="skip-link" href="#article">跳到正文</a>
+  <header class="topbar">
+    <a class="brand" href="/blog/">中文阅读<span class="brand-separator">/</span><span class="brand-context">AI 编程与工程判断</span></a>
+    <div class="toolbar">
+      <button type="button" class="quiet-button resume-button" id="resume" hidden>继续阅读</button>
+      <div class="font-controls" aria-label="正文字号">
+        <button type="button" class="quiet-button" id="font-smaller" aria-label="缩小正文字号">A−</button>
+        <button type="button" class="quiet-button" id="font-larger" aria-label="增大正文字号">A＋</button>
+      </div>
+      <button type="button" class="quiet-button" id="print">打印</button>
+    </div>
+  </header>
+  <div class="layout">
+    <aside class="contents" id="contents" aria-label="文章目录">
+      <div class="contents-heading"><span>本篇目录</span><button class="quiet-button close-contents" type="button" aria-label="关闭目录">关闭</button></div>
+      <label class="toc-filter-label"><span class="sr-only">筛选章节</span><input id="toc-filter" type="search" placeholder="筛选章节" autocomplete="off"></label>
+      <nav class="toc-scroll" aria-label="章节"><div class="toc-group"><ul class="toc-list"><li class="toc-chapter" data-section="vibe-coders牛仔竞技和囚犯"><div class="toc-row"><a href="#vibe-coders牛仔竞技和囚犯" title="Vibe Coders、牛仔竞技和囚犯"><span class="toc-number">·</span><span>Vibe Coders、牛仔竞技和囚犯</span></a></div></li><li class="toc-chapter" data-section="ai-编码中的绳索风险和开发人员角色"><div class="toc-row"><a href="#ai-编码中的绳索风险和开发人员角色" title="AI 编码中的绳索、风险和开发人员角色"><span class="toc-number">·</span><span>AI 编码中的绳索、风险和开发人员角色</span></a></div></li><li class="toc-chapter" data-section="你会以自己的方式进行编码以进行生产吗"><div class="toc-row"><a href="#你会以自己的方式进行编码以进行生产吗" title="你会以自己的方式进行编码以进行生产吗？"><span class="toc-number">·</span><span>你会以自己的方式进行编码以进行生产吗？</span></a></div></li><li class="toc-chapter" data-section="这不是工程而是希望"><div class="toc-row"><a href="#这不是工程而是希望" title="“这不是工程，而是希望。”"><span class="toc-number">·</span><span>“这不是工程，而是希望。”</span></a></div></li><li class="toc-chapter" data-section="vibe-编码可以在哪些方面提供帮助"><div class="toc-row"><a href="#vibe-编码可以在哪些方面提供帮助" title="Vibe 编码可以在哪些方面提供帮助？"><span class="toc-number">·</span><span>Vibe 编码可以在哪些方面提供帮助？</span></a></div></li><li class="toc-chapter" data-section="规范驱动即时混乱的解药"><div class="toc-row"><a href="#规范驱动即时混乱的解药" title="规范驱动：即时混乱的解药？"><span class="toc-number">·</span><span>规范驱动</span></a></div></li><li class="toc-chapter" data-section="结论"><div class="toc-row"><a href="#结论" title="结论"><span class="toc-number">·</span><span>结论</span></a></div></li></ul></div></nav>
+      <div class="reading-state"><span id="reading-label">开篇</span><div class="reading-track"><span id="reading-bar"></span></div></div>
+    </aside>
+    <main class="paper" id="article">
+      <header class="hero" id="top">
+        <p class="eyebrow">AI 编程与工程判断<span> / </span>2025.08.30</p>
+        <h1>凭感觉编程与 AI 辅助工程</h1>
+        <p class="subtitle">只凭感觉写代码，真的能做出可上线的软件吗？</p>
+        <p class="article-byline">Addy Osmani · 2025-08-30 · 机器辅助中文译文。<a href="https://addyo.substack.com/p/vibe-coding-is-not-the-same-as-ai" target="_blank" rel="noopener noreferrer">原文</a></p>
+
+      </header>
+      <div class="article-body"><blockquote>
+<p><strong>导读</strong>　临时试一个主意，与长期接手一套系统，对理解和验证的要求相差多远？作者用开发场景解释这条连续谱。</p>
+</blockquote>
+<p>最近 Reddit 上有篇帖子，讲一家大型科技公司的团队怎样用 AI 开发。讨论很快落到了一个词上：我们嘴里说的“凭感觉编程”，和专业团队借助 AI 做工程，到底是不是一回事？ <a href="https://www.reddit.com/r/vibecoding/comments/1myakhd/how_we_vibe_code_at_a_faang/#:~:text=Software%20development.,Go%20to%20comments%201%20Share" target="_blank" rel="noopener noreferrer">〔1〕</a></p>
+<p><img loading="lazy" decoding="async" src="/blog/media/6e9a5ae8c5a8b40865.webp" alt="Reddit 用户讲述大型科技公司的团队怎样使用 AI 写代码，引出了下文对“凭感觉编程”的讨论。"></p>
+<p><em>Reddit 用户讲述大型科技公司的团队怎样使用 AI 写代码，引出了下文对“凭感觉编程”的讨论。</em></p>
+<p>虽然这篇文章是作为前者的一个例子，但它详细的过程——包括技术设计文档、严格的代码审查和测试驱动开发——在我看来是后者的一个明显例子。这种区别至关重要，因为将这两种风险混为一谈，既会贬低工程学科的价值，又会让新手对如何构建强大的、可用于生产的软件产生不完整的了解，这是危险的。</p>
+<p>凭感觉编程很容易让项目前进起来，但缺少工程结构，一遇到生产环境的要求就会出问题。</p>
+<p>提醒一下：“凭感觉编程”是指完全屈服于人工智能（高级提示）的创意流程，本质上忘记了代码的存在。它涉及接受人工智能建议而不进行深入审查，并专注于快速、迭代实验，使其成为原型、MVP、学习以及卡帕西所说的“一次性周末项目”的理想选择。对于开发人员来说，这种方法是建立直觉的有效方法，对于初学者来说，这是一种平滑陡峭的编程学习曲线的有效方法。它优先考虑速度和探索，而不是专业应用程序所需的正确性和可维护性。</p>
+<p>凭感觉编程和通过更多的规划、规范驱动的开发（包括足够的上下文等）以及整个软件开发生命周期中的AI 辅助工程之间存在着一定的区别。</p>
+<p><img loading="lazy" decoding="async" src="/blog/media/58a22fe94997252e1c.webp" alt="从探索式生成到规格驱动开发，中间有许多种人工介入程度。"></p>
+<p><em>从探索式生成到规格驱动开发，中间有许多种人工介入程度。</em></p>
+<p>与该帖子相反，Reddit 帖子中描述的过程是将人工智能系统地集成到成熟的软件开发生命周期中。这就是“AI 辅助工程”，人工智能充当强大的合作者，而不是替代工程原理。在此模型中，开发人员使用人工智能作为“力量倍增器”来处理生成样板代码或编写初始测试用例等任务，但始终在结构化框架内。至关重要的是，这里最大的区别是人类工程师仍然牢牢控制着，负责架构，审查和理解人工智能生成的每一行代码，并确保最终产品的安全性、可扩展性和可维护性。帖子中提到的 30% 的开发速度提升是增强可靠流程的结果，而不是放弃它。</p>
+<p>对于工程师来说，将纪律严明的人工智能增强工作流程标记为“凭感觉编程”会歪曲所涉及的技能和严谨性。对于该领域的新手来说，它会产生一种错误且危险的印象，即人们可以在不了解底层代码或工程基础知识的情况下简单地提示自己获得可行的产品。如果你想正确地做到这一点，请从可靠的设计开始，让一切都接受严格的人工审查，并将人工智能视为工程工具包中极其强大的工具，而不是取代工艺本身的魔杖。</p>
+<section class="chapter" data-section="vibe-coders牛仔竞技和囚犯"><div class="section-head"><h2 id="vibe-coders牛仔竞技和囚犯">Vibe Coders、牛仔竞技和囚犯</h2>
+</div>
+<p>社区存在分歧：乐观者看到一场革命，怀疑者看到旧牛仔穿着新衣服编码。乐观者将vibe编码称为下一个抽象层——就像从汇编转向Python一样。局外人会推动它前进，直到它发挥作用。</p>
+<p>现实主义者用它来达到尖峰，但之后强制执行纪律。像初级开发人员一样使用人工智能：有帮助，但绝不会无人监督。怀疑论者将其视为营销噱头——如果我能看出它是振动编码的，那就不好了。好软件就是好软件。共识的中间立场是务实的：凭感觉编程是创造力的沙箱，但扩展需要工程。</p>
+<p><img loading="lazy" decoding="async" src="/blog/media/1713373d04727b3101.webp" alt="作者借一张维恩图开玩笑：把工作完全交给工具、把缰绳放得太长，以及最后失去行动自由，三者有些出人意料的交集。"></p>
+<p><em>作者借一张维恩图开玩笑：把工作完全交给工具、把缰绳放得太长，以及最后失去行动自由，三者有些出人意料的交集。</em></p>
+<p><a href="https://forrestbrazeal.com/" target="_blank" rel="noopener noreferrer">Forrest Brazeal</a> 绘制了一个有趣的维恩图，通过绳索（自由与约束）的隐喻，对比了人工智能辅助时代的三个工程角色——“Vibe Coders”、“Rodeo Cowboys”和“Prisoners”。每个原型都强调了不太可能提供生产级软件的极端方法。</p>
+</section>
+<section class="chapter" data-section="ai-编码中的绳索风险和开发人员角色"><div class="section-head"><h2 id="ai-编码中的绳索风险和开发人员角色">AI 编码中的绳索、风险和开发人员角色</h2>
+</div>
+<p>在软件开发的背景下，“绳索”代表了开发人员在构建时允许或允许自己的自由和风险级别。</p>
+<p>“Rodeo Cowboys”在太多绳索下蓬勃发展，采用狂野西部风格的编码，具有高风险承受能力和最少的监督。他们会很高兴地快速将新功能或修复程序套在一起，有时简直是肾上腺素飙升。 “囚犯”的行动绳索太少，受到严格的约束、严格的管理或对错误的恐惧的束缚——他们行动缓慢而谨慎，如果有的话。介于两者之间的是现代人工智能编码员：“Vibe 编码员”有足够的绳子来吊死自己。</p>
+<p>他们通过用自然语言“共鸣”提示人工智能来快速生成代码，并信任输出，但通常没有完全理解或测试它。</p>
+<p>每个角色与人工智能援助和风险都有独特的关系：</p>
+<p>Vibe Coders – 这些开发人员以自由流动的对话方式与大语言模型 (LLM) 协作，描述他们想要的内容并让 AI 填充实现。这是一种令人兴奋的自由度——“只需告诉人工智能添加登录页面或修复此错误”。优点是速度和创造力；与手动编码员相比，vibe 编码员更像是协调者，专注于想法而不是语法。但缺点是缺乏控制。它们通常在没有运行框架的情况下运行：最少的代码审查、稀疏的测试以及对人工智能输出的盲目信任。换句话说，大量绳索却缺乏指导，这可能会导致代码库脆弱且不透明。一位工程师指出，未经审查的凭感觉编程就像“电工只是将一堆电缆穿过你的墙壁并希望一切顺利，而不是有意地运行它们”——事情最初可能会正常工作，但隐藏的缺陷潜伏在墙壁后面。 <a href="https://www.reddit.com/r/programming/comments/1l4x5tu/the_illusion_of_vibe_coding_there_are_no/" target="_blank" rel="noopener noreferrer">〔2〕</a></p>
+<p>Rodeo Cowboys – 经典的“牛仔编码员”对于软件工程来说并不陌生，在人工智能时代，这个角色仍然存在（有时通过人工智能增强，有时则不然）。牛仔牛仔是那些以大胆的速度和很少的流程将代码推向生产的开发人员 - 他们将在生产中制作原型，在凌晨 2 点修补实时系统，并且通常会冒着风险来换取速度。他们具有高风险承受能力（与凭感觉编程员共享），但可能更多地依赖自己的直觉和经验而不是人工智能。如果凭感觉编程员受到人工智能“声音”的指导，那么牛仔竞技表演则遵循他们的直觉。他们确实有一些绳索限制（甚至牛仔竞技表演也发生在有围栏的竞技场中），但通常绳索足以让他们几乎上吊。这些风格的重叠是显而易见的：当一名氛围程序员开始将人工智能生成的代码直接交付到生产中时，他们可以成为一名牛仔牛仔。结果可能是惊人的……也可能是灾难性的。</p>
+<p>囚徒——在另一个极端，我们的工程师受到流程、官僚主义或自我强加的谨慎的限制，几乎无法行动。这些“囚犯”可能在受到严格监管的行业或遗留系统中工作，其中每一行代码都是一场战斗。他们几乎没有任何绳索——严格的护栏、强制批准、或许对人工智能援助持怀疑态度或彻底禁止。虽然这种心态确保了安全性和可预测性，但它也扼杀了创新。囚徒型开发者可能会在场外观看人工智能革命，由于组织规则或对未知的恐惧而无法参与其中。他们不会用绳子吊死自己，因为他们从不松懈，但他们也可能不会带来任何新的、令人兴奋的东西。有趣的是，囚犯和凭感觉编程员有一个共同特征：“被无形的声音指挥”。对于囚犯来说，声音是流程清单、票务系统或决定每一步行动的官僚政策——而对于凭感觉编程员来说，则是人工智能的建议。两者都没有真正受到控制。</p>
+<p>事实上，工程师并不是二元标签——一个人可能会体现所有三个角色的元素，具体取决于项目和压力。维恩图的妙语是，从长远来看，所有三个极端都会失败：太多的自由或太多的限制都会阻碍可持续工程。</p>
+<p>关键是找到平衡——为开发人员提供足够的创新空间，但又不至于让他们（或代码库）最终被错误和技术债务勒死。本报告的其余部分探讨了为什么未经检查的“凭感觉编程”引起了行业领导者和在线社区的尖锐批评，以及团队如何更负责任地利用人工智能辅助开发。</p>
+<p>社区的底线：vibe 编码加速了探索，但引入了在生产中爆炸的隐藏负债。最近的讨论强调了反复出现的问题：</p>
+<p>安全缺陷：API 密钥留在代码中、没有输入清理或简单的身份验证逻辑 <a href="https://www.vktr.com/ai-technology/vibe-coding-explained-use-cases-risks-and-developer-guidance/" target="_blank" rel="noopener noreferrer">〔3〕</a></p>
+<p>脆弱的调试：即使很小的更改也会导致级联故障，非工程师也会碰壁。 <a href="https://www.reddit.com/r/programming/comments/1l4x5tu/the_illusion_of_vibe_coding_there_are_no/" target="_blank" rel="noopener noreferrer">〔2〕</a></p>
+</section>
+<section class="chapter" data-section="你会以自己的方式进行编码以进行生产吗"><div class="section-head"><h2 id="你会以自己的方式进行编码以进行生产吗">你会以自己的方式进行编码以进行生产吗？</h2>
+</div>
+<p>在整个软件行业，经验丰富的工程领导者发出了明确的警告：人工智能辅助的“vibe 编码”可能会迅速产生比其在生产代码库中解决的问题更多的问题。 Canva 的首席技术官 Brendan Humphreys 直言不讳地表达了这种观点： <a href="https://www.vktr.com/ai-technology/vibe-coding-explained-use-cases-risks-and-developer-guidance/" target="_blank" rel="noopener noreferrer">〔3〕</a></p>
+<p>“不，如果你优先考虑大规模的质量、安全性和长期可维护性，那么你就不会以振动编码的方式进行生产。”</p>
+<p>这些工具需要熟练工程师的仔细监督，特别是对于关键任务代码。换句话说，人工智能可以加速发展，但它无法取代软件工程的硬学科。当这些规则被跳过时，结果往往是一个脆弱的系统和堆积如山的隐藏问题，如 /r/vibecoding 所示： <a href="https://www.reddit.com/r/vibecoding/comments/1mge229/my_vibe_coding_journey/" target="_blank" rel="noopener noreferrer">〔4〕</a></p>
+<p><img loading="lazy" decoding="async" src="/blog/media/c5f52bafc87c2f84a2.webp" alt="左边写着“凭感觉编程”，右边写着“凭感觉调试”。两张截然不同的表情，是对写时轻松、修时吃力的调侃。"></p>
+<p><em>左边写着“凭感觉编程”，右边写着“凭感觉调试”。两张截然不同的表情，是对写时轻松、修时吃力的调侃。</em></p>
+<p>最近的发现支持了这些警告。在 <a href="https://www.finalroundai.com/blog/what-ctos-think-about-vibe-coding" target="_blank" rel="noopener noreferrer">Final Round AI</a> 2025 年 8 月的一项调查中，18 名 CTO 被问及有关 Vivi 编码的问题，其中 16 名 CTO 表示经历过由 AI 生成的代码直接导致的生产灾难。这些技术领导者没有动力去炒作一种趋势——他们的观点来自该领域的惨痛教训。正如一篇总结所言：</p>
+<p>“人工智能承诺让我们所有人都成为 10 倍的开发人员，但它却让初级工程师成为提示词工程师，让高级工程师成为清理人工智能混乱的代码管理员。”</p>
+<p>当这些功能充满缺陷，导致凌晨 2 点被吵醒时，更快地发布功能的能力就没有意义了。</p>
+<p>我们谈论的是哪些类型的失败？首席技术官给出了涵盖性能崩溃、安全漏洞和可维护性噩梦的示例：</p>
+<p>一位首席技术官讲述了一场性能灾难，他看到人工智能生成的数据库查询在测试中完美运行，但随后他们的系统在生产中崩溃了。该查询在语法上是正确的（没有明显的错误），因此开发人员认为它没有问题。但它在大规模使用时的效率非常低下，经验丰富的工程师或适当的代码审查可能会发现这一点。 “它适用于小型数据集，但一旦现实世界的流量出现，系统就会慢得像爬行一样，”首席技术官说。该团队浪费了一周的时间来调试应用程序挂起的原因——如果代码经过深思熟虑的设计，他们就不会浪费一周的时间。这凸显了一个关键危险：除非你明确指导，否则人工智能无法理解你的系统架构或非功能需求。它可以生成看起来不错并通过基本测试的代码，但在实际工作负载下会崩溃。正如另一位领导者所说，vibe 编码会造成一种成功的幻觉，直到“系统开始在工作负载下摇晃”——然后它会在没有任何警告的情况下灾难性地失败。 <a href="https://www.finalroundai.com/blog/what-ctos-think-about-vibe-coding" target="_blank" rel="noopener noreferrer">〔5〕</a></p>
+<p>一位架构师描述了一个安全漏洞，他在人工智能编写的身份验证模块中发现了一个毁灭性的错误。一位初级开发人员通过复制粘贴 AI 建议和 Stack Overflow 片段来构建用户权限系统。它通过了最初的测试，甚至是质量检查。但发布两周后，他们发现了一个严重缺陷：帐户已停用的用户仍然可以访问某些管理工具。人工智能反转了真实性检查（例如，错误地使用了否定），这是一个被忽视的微妙错误。因为没有人深入理解 autogen 代码，所以这个问题没有被注意到。 “当时看来这很有效，”开发者说道。这是一个典型的人工智能生成的错误——逻辑上颠倒的逻辑，如果人类编写它，他们可能会发现，但人工智能的代码被视为黑匣子。结果是严重的安全漏洞。一位高级工程师花了两天的时间来解决人工智能代码海洋中的单行错误。架构师将这种情况称为“信任债务”——“它给高级工程师带来了压力，要求他们成为永久的代码侦探，对氛围驱动的逻辑进行逆向工程，只是为了发布稳定的更新。”换句话说，每次你在未经验证的情况下信任人工智能输出时，你都会承担一笔债务，必须由稍后梳理该代码以真正理解和修复它的人来偿还。 <a href="https://www.finalroundai.com/blog/what-ctos-think-about-vibe-coding" target="_blank" rel="noopener noreferrer">〔5〕</a></p>
+<p>可维护性和复杂性的噩梦来自于人工智能生成的功能的故事，该功能在技术上运行良好......直到需求发生变化。一个团队允许开发人员使用 AI 对整个用户身份验证流程进行振动编码，在几分钟内将随机的 npm 包和 Firebase 规则拼接在一起。最初，“从表面上看，东西已经上线了——客户很高兴，每个人都击掌，”一位工程经理说。但当团队后来需要扩展新角色和特定区域隐私规则的身份验证系统时，“它崩溃了。没有人能够追踪什么与什么相关。中间件分散在六个文件中。没有思维模型，只有共鸣。”最后，他们不得不从头开始重写整个事情，因为调试人工智能的意大利面条代码“就像考古学”。这凸显了人工智能输出缺乏结构和一致性如何导致代码难以维护。 <a href="https://www.finalroundai.com/blog/what-ctos-think-about-vibe-coding" target="_blank" rel="noopener noreferrer">〔5〕</a></p>
+<p>错误的安全感是另一个潜在的危险。人工智能生成的代码通常看起来非常整洁，甚至是惯用的*。它可能会通过你编写的单元测试。因此开发者放松了警惕。一位首席技术官观察到，vibe 编码最危险的特征是“看起来工作完美，直到发生灾难性故障”的代码。它先用微笑让团队平静下来投入生产，然后再狠狠地咬下去。即使代码审查也可能在这里失败：审查 1000 行 AI 编写的 PR 并不比从头开始编写容易多少，特别是如果审查者认为代码大部分是正确的。如果人工智能也被用来协助代码审查（是的，这是一件事），那么我们就会盲人引导盲人——正如一篇评论所说，“信任机器来验证机器”。可维护性受到影响，因为没有人真正拥有代码的逻辑。 <a href="https://www.finalroundai.com/blog/what-ctos-think-about-vibe-coding" target="_blank" rel="noopener noreferrer">〔5〕</a><a href="https://www.finalroundai.com/blog/what-ctos-think-about-vibe-coding" target="_blank" rel="noopener noreferrer">〔5〕</a><a href="https://www.finalroundai.com/blog/what-ctos-think-about-vibe-coding" target="_blank" rel="noopener noreferrer">〔5〕</a><a href="https://shiftmag.dev/the-illusion-of-vibe-coding-5297/" target="_blank" rel="noopener noreferrer">〔6〕</a></p>
+<p>领导者们一致认为，vibe 编码会将关键的软件质量置于危险之中：安全性、清晰度、可维护性和团队知识。</p>
+<p>总之，行业领导者并不是抵制新技术的勒德分子 - 他们是负责保持系统可靠运行的人。他们的信息是一个关键但具有建设性的信息：使用人工智能来提供帮助，而不是放弃。代码仍然需要人类判断，特别是如果它注定要用于生产。正如一位资深人士所说，“人工智能工具是副驾驶，而不是自动驾驶。”他们可以帮助驾驶飞机，但人类飞行员必须绘制航线，并准备好在湍流袭来时抓住控制装置。 <a href="https://www.finalroundai.com/blog/what-ctos-think-about-vibe-coding" target="_blank" rel="noopener noreferrer">〔5〕</a></p>
+</section>
+<section class="chapter" data-section="这不是工程而是希望"><div class="section-head"><h2 id="这不是工程而是希望">“这不是工程，而是希望。”</h2>
+</div>
+<p>敲响警钟的不仅仅是 CTO 和思想领袖，普通开发者社区（每天都在使用 AI 工具的人）在 2025 年一直在激烈讨论 Vibe 编码。在 <a href="https://www.reddit.com/r/programming/comments/1l4x5tu/the_illusion_of_vibe_coding_there_are_no/" target="_blank" rel="noopener noreferrer">Reddit</a> 和 Hacker News 上，有关 Vibe 编码的帖子获得了数百个点赞，经验丰富的开发人员分享了战争故事和尖锐的批评，以及一些反例和成功故事。总体情绪：对在严肃的项目中使用未经审查的人工智能代码持高度怀疑态度，同时对有限的用例持乐观态度。 <a href="https://news.ycombinator.com/item?id=44959069" target="_blank" rel="noopener noreferrer">〔7〕</a></p>
+<p>在关键方面，开发人员讲述了凭感觉编程如何对他们的工作流程和团队动力产生负面影响。 Reddit 上的一条热门评论感叹道： <a href="https://www.reddit.com/r/programming/comments/1l4x5tu/comment/mwd6n9j/?utm_source=share&amp;utm_medium=web3x&amp;utm_name=web3xcss&amp;utm_term=1&amp;utm_content=share_button" target="_blank" rel="noopener noreferrer">〔8〕</a></p>
+<p>“我只是希望人们不要再向我询问他们显然自己都没有读过的 PR，期望我审查 1000 行全新的、甚至没有通过 CI 的 Vibe 编码功能。”</p>
+<p>这里的挫败感是显而易见的——如果作者自己不理解人工智能生成的代码或懒得运行测试，那么代码审查就会变成一场闹剧。它将负担转移到不知情的队友身上。另一位评论者回应说，这种行为“感觉远远低于专业水平的最低标准”，将其比作一个技工做着粗制滥造的工作，而其他人必须修复。当一名开发人员未经尽职调查而将人工智能输出转嫁给其他人时，同行评审和团队信任就会崩溃。 <a href="https://www.reddit.com/r/programming/comments/1l4x5tu/comment/mwdhsz8/?utm_source=share&amp;utm_medium=web3x&amp;utm_name=web3xcss&amp;utm_term=1&amp;utm_content=share_button" target="_blank" rel="noopener noreferrer">〔9〕</a></p>
+<p>文化上的强烈抵制是显而易见的——没有人愿意与一个所谓的工程师合作，他的贡献是从 ChatGPT 中复制粘贴，并在出现问题时耸耸肩。</p>
+<p>这些讨论中使用了“这不是工程，而是希望”这句话（对 ShiftMag 文章中的一句话的释义）。它捕捉到了这样一种情绪：未经适当审查/测试的凭感觉编程类似于希望软件能够神奇地工作。许多开发人员指出，编码应该是一门工程学科，而不是实现愿望。 <a href="https://shiftmag.dev/the-illusion-of-vibe-coding-5297/" target="_blank" rel="noopener noreferrer">〔6〕</a></p>
+<p>然而，在批评声中，社会上也出现了一些反对意见和微妙的观点。并不是每个人都完全放弃凭感觉编程；有些人正在尝试并寻找其擅长的利基场景。 《黑客新闻》的一篇高度赞扬的评论通过经典的创新者困境来阐述这一点：今天的专家将振动编码视为玩具，但明天它可能会发展并使旧方法过时。虽然许多回应不同意这一结果的必然性，但讨论开启了一个更乐观的视角：也许我们正处于人工智能编码的早期笨拙阶段，人工智能或方法论的改进将解决当前的缺陷。 <a href="https://news.ycombinator.com/item?id=44959069" target="_blank" rel="noopener noreferrer">〔7〕</a><a href="https://news.ycombinator.com/item?id=44959069" target="_blank" rel="noopener noreferrer">〔7〕</a></p>
+<p>一位 HN 用户给出了一个实际示例，他在创纪录的时间内成功对定制内部工具进行了 Vivi 编码。 <a href="https://news.ycombinator.com/item?id=44960238" target="_blank" rel="noopener noreferrer">〔10〕</a></p>
+<p>“上周，我转换了一堆 Docker Compose 配置以在 Terraform (Opentofu) 上运行——我和 Claude 一边看电视，一边花了一两个小时。如果我以阅读文档和 Stack Overflow 的手工方式完成这件事，一周会轻松很多。”</p>
+<p>该开发人员并不是在构建面向客户的产品，而是在自动化繁琐的基础设施任务。对于该用例，vibe 编码是一个巨大的胜利：它节省了时间，并且代码对于他控制的内部工具来说“足够好”。许多其他人也同意，对于小规模或一次性的脚本和粘合代码，vibe 编码可以极大地提高生产力。这是经典的 80/20 权衡 - 如果你需要快速解决问题并且你是唯一的利益相关者，人工智能可以在几分钟而不是几天内制定出解决方案。</p>
+<p>至关重要的是，这个故事中的开发人员知道其局限性：他将人工智能视为助手以加快自己的工作速度（甚至在编码时进行多任务娱乐），并且大概他验证了输出。这与多次讨论中的一句话是一致的：“如果你知道自己在做什么，那就可以节省时间。”这意味着经验丰富的开发人员可以像电动工具一样使用 Vivi 编码——加速繁重的工作——但他们仍然构建、指导和仔细检查结果。在缺乏经验的人手中，同样的电动工具可能会造成严重破坏。</p>
+<p>在这些争论中还得出了一个有趣的类比：“使用智能体大语言模型进行编码就是项目管理。”你的工作不再是编写代码，而是分解人工智能的任务，验证每个块，并整合结果——本质上是充当非常初级（但非常快）的开发人员的项目经理。一些开发人员表示，这感觉更容易或更懒——因此是“氛围”——而另一些开发人员则发现它仍然需要扎实的开发能力，只是应用方式不同。成功的人会系统地对待它：将问题分解为小的、可验证的提示（适合上下文窗口的任务），在每个步骤中运行测试，然后迭代。那些失败的人只是在 GPT 上抛出一个大而模糊的提示，然后粘贴出现的任何内容。 <a href="https://news.ycombinator.com/item?id=44959069" target="_blank" rel="noopener noreferrer">〔7〕</a></p>
+<p>社区的底线是：Vibe 编码不是灵丹妙药。经验丰富的开发人员大多将其视为一种有趣或有用的技术，用于原型设计和自动化琐碎任务，而不是复杂系统上规范开发的替代品。 “大语言模型将编写我们所有的软件”的炒作在当地遭到了合理的怀疑。与此同时，人们认识到AI 编程助手将继续存在，如果明智地使用，可以极大地提高生产力。重点转向如何将人工智能集成到工作流程中而不失去软件工程的严谨性——我们接下来将探讨这一点。 <a href="https://news.ycombinator.com/item?id=44959069" target="_blank" rel="noopener noreferrer">〔7〕</a><a href="https://www.vktr.com/ai-technology/vibe-coding-explained-use-cases-risks-and-developer-guidance/" target="_blank" rel="noopener noreferrer">〔3〕</a></p>
+</section>
+<section class="chapter" data-section="vibe-编码可以在哪些方面提供帮助"><div class="section-head"><h2 id="vibe-编码可以在哪些方面提供帮助">Vibe 编码可以在哪些方面提供帮助？</h2>
+</div>
+<p>如果纯粹的凭感觉编程对生产来说存在风险，那么它有什么好处吗？行业领导者和从业者的答案都是肯定的：振动编码在某些场景中大放异彩——尤其是在快速原型设计、探索性项目以及作为一种创造性辅助方面——但人们必须知道何时停止振动并开始工程。</p>
+<p>FinalRound 调查中的几位首席技术官承认，他们并不“完全谴责凭感觉编程”。相反，他们将其用途分开，以获得两全其美的效果。 LittleHelp 创始人马特·卡明 (<a href="https://www.finalroundai.com/blog/what-ctos-think-about-vibe-coding" target="_blank" rel="noopener noreferrer">Matt Cumming</a>) 表示，他可以“在一天之内毫无问题地创建和部署功能性微型 SaaS Web 应用程序，这太疯狂了。”一个周末，他利用人工智能完成繁重的工作，将想法从想法变成了实际产品。这种速度是前所未有的——本质上将 2-3 周的 MVP 构建压缩为 48 小时。对于黑客马拉松、演示、内部工具以及快速验证产品市场契合度来说，vibe 编码可以改变游戏规则。它允许小团队（甚至单独的开发人员）在功能输出方面远远超出他们的能力。 <a href="https://www.finalroundai.com/blog/what-ctos-think-about-vibe-coding" target="_blank" rel="noopener noreferrer">〔5〕</a><a href="https://www.finalroundai.com/blog/what-ctos-think-about-vibe-coding" target="_blank" rel="noopener noreferrer">〔5〕</a></p>
+<p>然而——这是一个很大的警告——每一位吹捧这些成功的领导人都添加了重大警告和限制。马特卡明本人经历了惨痛的教训，在没有护栏的情况下释放人工智能可能会适得其反。他描述了他的一个早期项目是如何在工作一个月后“在几分钟内被人工智能彻底摧毁”的，原因是人工智能产生的一些损坏或错误。受到那次经历的磨练，他制定了一套严格的方法： <a href="https://www.finalroundai.com/blog/what-ctos-think-about-vibe-coding" target="_blank" rel="noopener noreferrer">〔5〕</a></p>
+<p>“我们通过与人工智能合作编写项目文档中所需的功能规范和步骤来开始任何人工智能辅助编码。我学到的另一件重要的事情是让智能体对你添加的任何新功能进行安全检查。”</p>
+<p>换句话说，用AI来帮助规划和审查，而不仅仅是吐出代码。通过让人工智能首先勾勒出设计轮廓，他确保了他对架构的思考。通过让它对输出执行安全分析，他添加了对漏洞的自动健全性检查。他的团队还将凭感觉编程限制为“一次性项目和原型，而不是需要扩展的生产系统”。振动编码的应用程序充当概念证明，他们稍后可能会重写或强化该应用程序以供实际使用。</p>
+<p>另一位领导者 <a href="https://www.finalroundai.com/blog/what-ctos-think-about-vibe-coding" target="_blank" rel="noopener noreferrer">Brett Farmiloe</a>（Featured 首席执行官）也对此表示赞同：</p>
+<p>“当你从头开始时，Vibe 编码非常有用......我们使用 v0（一种人工智能工具）构建了一个网站并快速部署。但通过我们已建立的生产代码库，我们只使用 Vibe 编码组件作为起点 - 然后技术团队成员接手完成。”</p>
+<p>他和卡明都将人工智能生成的代码视为脚手架。快速搭建一个结构，看看它是否能保持你想要的形状，这真是太棒了，但你不会把摇摇欲坠的脚手架留在最终的建筑上。你可以用固体材料替换或加固它。用软件术语来说：人工智能原型必须经过重构、测试并由人类工程师拥有，然后才能成为永久解决方案。</p>
+<p>另一个批准的用例是遗留代码重构。正如一项分析指出的那样，一些公司让人工智能将部分旧代码重写为新的框架或语言，作为“领先”。由于无论如何都会对代码进行彻底的审查和测试，因此使用人工智能进行强力翻译或机械重复的工作可以节省时间。同样，人工智能可以帮助消除已知的错误模式：例如“解决我们代码中的这 5 个具体缺陷”——有针对性的应用程序，而不是全权委托生成。在这些情况下，范围是有限的，并且输出经过验证，与盲目振动编码相比，更多地与人工智能辅助编程保持一致。 <a href="https://www.vktr.com/ai-technology/vibe-coding-explained-use-cases-risks-and-developer-guidance/" target="_blank" rel="noopener noreferrer">〔3〕</a></p>
+<p>我们可以总结 2025 年，vibe 编码在哪些方面能带来最大的价值：</p>
+<p>快速原型设计和黑客马拉松：需要在明天之前演示一个想法吗？人工智能代码生成可以以令人难以置信的速度实现工作原型。如果代码很乱也没关系，只要它展示了概念即可。在这个阶段，速度和迭代比鲁棒性更重要。 Vibe 编码可让你在一天内尝试三种不同的方法 - 这是传统编码所不允许的。</p>
+<p>一次性脚本和内部工具：如果代码不需要长期维护，仅供作者使用，风险相对较低。编写快速数据分析脚本、转换文件格式、自动化服务器配置——这些类型的任务通常可以安全地进行振动编码，因为如果它出现问题，编写它的人（使用人工智能）将修复它，并且不会产生太多外部后果。基本上，个人项目或自动化是凭感觉编程的沃土，使工程师免于繁重的工作。</p>
+<p>从零开发（谨慎）：从头开始一个新项目比将人工智能集成到庞大的遗留系统中更容易激发代码。当什么都不存在时，约束就会减少，也没有可遵循的既定风格。团队可能会在紧迫的期限内编写新微服务或前端应用程序的第一个版本，然后再对其进行完善。</p>
+<p>不过，在所有这些场景中，都假设经验丰富的开发人员参与其中。通过凭感觉编程取得成功的人们仍然运用他们的判断来有效地提示人工智能并验证输出。他们将其视为与不知疲倦但容易出错的初级开发人员结对编程。相比之下，新手可能会认为人工智能是跳过学习的神奇捷径——这种方法往往以失败告终。如果初学者过度使用 Vibe 编码，可能会缩短学习过程，并培养出简历上有令人印象深刻的项目但缺乏基本技能的毕业生——教育工作者指出的另一个长期风险。最终，当与人类经验相结合时，它可以有意义地减少琐碎工作的时间，但你可能无法完全跳过人类审查和改进： <a href="https://www.reddit.com/r/vibecoding/comments/1mu6t8z/whats_the_point_of_vibe_coding_if_i_still_have_to/" target="_blank" rel="noopener noreferrer">〔11〕</a></p>
+<p><img loading="lazy" decoding="async" src="/blog/media/da5f93fcc269d6bd58.webp" alt="发帖人问：“如果最后还是得花钱请开发者来修，我这样写代码究竟省了什么？”"></p>
+<p><em>发帖人问：“如果最后还是得花钱请开发者来修，我这样写代码究竟省了什么？”</em></p>
+<p>关键的见解是，振动编码作为一种构思和加速工具非常有价值，但它几乎不应该成为任何存在的东西的最后一步。使用它从零到演示，或制作样板，或探索多个选项。然后是关键阶段：从振动到严格的工程的交接。如何有效地做到这一点是我们下一个重点。</p>
+</section>
+<section class="chapter" data-section="规范驱动即时混乱的解药"><div class="section-head"><h2 id="规范驱动即时混乱的解药">规范驱动：即时混乱的解药？</h2>
+</div>
+<p>针对振动编码缺陷的一项有希望的发展是规范驱动和“智能体”人工智能编码方法的兴起。这些方法旨在保留人工智能生成的生产力优势，同时引入更多的结构、规划和验证——本质上是在自由形式的振动编码过程中添加轨道。 <a href="https://medium.com/@takafumi.endo/software-3-0-blueprint-from-vibe-coding-to-verified-intelligence-swarms-23b4537f12fa" target="_blank" rel="noopener noreferrer">〔12〕</a></p>
+<p>规范驱动的人工智能开发意味着在编写任何代码之前，首先要从清晰的规范或设计开始，这些规范或设计通常是与人工智能合作创建的。工程师可能不会立即提示“嘿人工智能，为我构建一个功能”，而是提示人工智能“帮我概述此功能的要求和模块”。通过制定明确的规范（无论是书面段落、正式设计文档还是步骤和功能列表），开发人员可以确保他们和人工智能对目标有共同的理解。这类似于首先编写伪代码或用户故事。这解决了凭感觉编程的一个主要问题：缺乏方向。使用人工智能编写功能规范可以让团队保持正轨，并防止人工智能陷入不相关的复杂性。</p>
+<p>实际上，规范驱动的工作流程可能涉及提示人工智能预先生成高级计划、接口定义，甚至测试用例，并对这些进行迭代，直到人们对计划的合理性感到满意为止。只有这样，他们才会要求人工智能实施该计划的各个部分。这类似于优秀工程师与初级开发人员一起工作的方式 - 你不会让初级开发人员在第一天就单独编写整个子系统的代码；你们首先要就设计达成一致。对于人工智能，我们正在学习做同样的事情：像对待需要蓝图的初级学生一样对待它。早期证据表明，这比临时提示能产生更好的结果。</p>
+<p>智能体工智能方法进一步推动了这一点，使人工智能不仅能够遵循规范，还能执行一些自我指导的操作，例如运行代码、测试和优化。这里的术语“智能体”是指AI 智能体可以实现更高层次的目标，然后以自主、迭代的方式行动来实现这些目标（在范围内）。例如，某些工具允许人工智能执行其编写的代码、观察结果和修复错误等操作，而无需用户在每个步骤中明确询问。 <a href="https://medium.com/@takafumi.endo/software-3-0-blueprint-from-vibe-coding-to-verified-intelligence-swarms-23b4537f12fa" target="_blank" rel="noopener noreferrer">〔12〕</a></p>
+<p>规范驱动和智能体方法在几个关键方面与朴素的凭感觉编程形成鲜明对比：</p>
+<p>预先意图与事后修复：规范优先的方法从一开始就清楚地编码意图，而不是编写代码然后尝试改进理解（或者只是希望它起作用）。人工智能的输出是根据已知目标来判断的。这减少了人工智能代码的“惊喜”因素，从技术上讲，人工智能代码会执行你要求的操作，但不会按照你想要的方式执行（提示不够具体时的常见抱怨）。</p>
+<p>小迭代与大爆炸：智能体工作流程鼓励小的、可测试的增量。你不是一次性要求一个一千行程序，而是要求一个函数，看看它通过测试，然后继续。本质上，它模仿测试驱动开发，但使用人工智能根据测试描述编写实现。如果凭感觉编程就像在一个提示符下输入一本小说，那么规范驱动就像是通过持续的编辑审查逐章结对编写它。</p>
+<p>人工智能循环与人类单独：有趣的是，智能体方法还可以通过让人工智能处理繁琐的验证步骤，在某些方面减轻人类的更多负担。例如，如果每个人工智能编写的 PR 都必须附带解释为什么进行更改，那么AI 智能体的任务就是生成该解释的初稿，然后开发人员对其进行编辑以确保准确性。这可确保在没有上下文的情况下不会合并任何代码。实际上，这些方法试图将人工智能融入软件开发最佳实践的结构中，而不是取代它们。他们没有忽略测试和审查（就像振动编码经常做的那样），而是自动化了部分测试和审查。</p>
+<p>在实践中，探索这些方法的团队使用以下策略：</p>
+<p>需要任何主要人工智能生成组件的设计文档（即使是一页，在人工智能协助下编写）。这确保了考虑到组件如何适合系统。</p>
+<p>使用人工智能为自己的代码生成单元测试或基于属性的测试，立即捕获明显的错误。</p>
+<p>锁定依赖关系并关注安全性：例如，指示人工智能仅使用经过批准的库并运行安全扫描。如前所述，一个团队实际上以受控方式使用 Vibe 编码来故意生成不安全的代码，以便他们可以研究它并改进他们的安全扫描仪 - 将人工智能转变为笔测试工具而不是生产编码器。 <a href="https://www.vktr.com/ai-technology/vibe-coding-explained-use-cases-risks-and-developer-guidance/" target="_blank" rel="noopener noreferrer">〔3〕</a></p>
+<p>优先选择集成 AI 工具（IDE 中，如 Cursor 或 VS Code Copilot），而不是从 ChatGPT 进行复制粘贴。集成意味着人工智能建议应用在开发人员可以看到整个差异并立即运行代码的环境中，从而减少了无意中引入你没有注意到的内容的机会。</p>
+<p>让人类参与决策循环：例如AI 智能体可能会提议更改代码，但它无法合并它——必须得到人类的批准。这类似于持续集成 (CI) 系统运行测试和检查的方式，但最终开发人员检查 PR。这里的 AI 是 CI 助手，而不是自行部署生产的自动机器人。</p>
+<p>所有这些措施都试图通过实际的工程严谨性来减轻“震动”。他们承认大语言模型非常有用——它们确实可以理解意图并为各种各样的任务生成工作代码——但当给予明确的方向和边界时，它们才能发挥最佳作用。如果不加引导，他们会很高兴地陷入困境，或者提出一个通过表面测试但在边缘情况下失败的解决方案。</p>
+<p>从本质上讲，规范驱动和智能体方法是将人工智能和人类的最佳优势结合起来：人类擅长定义问题、理解上下文和做出判断；人工智能擅长快速遍历解决方案空间、编写样板文件，甚至在设置时协调任务。AI 辅助工程的未来可能就在于这个中间地带——不是纯粹的提示和祈祷凭感觉编程，而是增强的工作流程，其中人工智能放大了人类设计，人类统治了人工智能的过度行为。</p>
+<p>前进的道路是混合的：沙盒阶段：自由振动、测试想法、构建原型。生产阶段：应用工程学科——测试、重构、设计、安全。</p>
+</section>
+<section class="chapter" data-section="结论"><div class="section-head"><h2 id="结论">结论</h2>
+</div>
+<p>总而言之，开发人员和团队可以通过重新注入在人工智能时代的浪潮中可能被绕过的所有传统软件工程实践，将振动编码原型发展为强大的系统：设计它，测试它，审查它，拥有它。</p>
+<p>快速完成初稿是很好的，甚至是值得称赞的，只要每个人都明白你随后会从“氛围模式”切换到“工程模式”。高绩效团队可能会对何时使用人工智能快车道以及何时回到经过测试和审查的代码的稳定高速公路上产生直觉。最终目标与以往一样：交付有效、安全且可由团队维护的软件。</p>
+<p>工具和方法在不断发展，但责任、工艺和协作在AI 辅助工程时代仍然至关重要。</p>
+<p>我很高兴与大家分享我正在与 O’Reilly 一起撰写一本新的AI 辅助工程书籍。如果你喜欢我在这里写的内容，你可能有兴趣查看。我在图书网站上提供了一些免费提示。 <a href="https://beyond.addy.ie" target="_blank" rel="noopener noreferrer">〔13〕</a></p>
+<p><img loading="lazy" decoding="async" src="/blog/media/76e1d5fd77dd922323.webp" alt="《凭感觉编程与 AI 辅助工程》封面"></p>
+<p><a href="/blog/addy-osmani/">回到 Addy Osmani 中文阅读目录</a></p>
+</section></div>
+      <footer class="article-footer"><a href="/blog/">← 博客目录</a><a href="#top">回到开头 ↑</a></footer>
+    </main>
+  </div>
+  <button type="button" class="mobile-menu" aria-controls="contents" aria-expanded="false">目录</button>
+  <div class="contents-backdrop" hidden></div>
+  <script>(() => {
+  const $ = (selector) => document.querySelector(selector);
+  const read = (key) => { try { return JSON.parse(localStorage.getItem(key)); } catch { return null; } };
+  const save = (key, value) => { try { localStorage.setItem(key, JSON.stringify(value)); } catch {} };
+
+  const chapters = [...document.querySelectorAll('.toc-chapter')];
+  const links = new Map([...document.querySelectorAll('.toc-scroll a')].map(a => [decodeURIComponent(a.hash.slice(1)), a]));
+  const headings = [...document.querySelectorAll('.article-body h2[id], .article-body h3[id]')];
+  const scroller = $('.toc-scroll');
+  const filterInput = $('#toc-filter');
+  let positions = [], activeId = '', activeChapter = '', ticking = false;
+  let fontSize = Number(read('ai-learning-font-size')) || (innerWidth < 520 ? 16 : 17);
+  const progressKey = 'ai-learning-position:' + document.body.dataset.article;
+  const savedPosition = read(progressKey);
+
+  function expand(chapter, open) {
+    const children = chapter.querySelector('.toc-children');
+    if (!children) return;
+    children.hidden = !open;
+    chapter.querySelector('.toc-toggle').setAttribute('aria-expanded', String(open));
+  }
+  function closeMenu() {
+    document.body.classList.remove('toc-open');
+    $('.mobile-menu').setAttribute('aria-expanded', 'false');
+    $('.contents-backdrop').hidden = true;
+  }
+  $('.mobile-menu').addEventListener('click', () => {
+    document.body.classList.add('toc-open');
+    $('.mobile-menu').setAttribute('aria-expanded', 'true');
+    $('.contents-backdrop').hidden = false;
+    filterInput.focus();
+  });
+  $('.close-contents').addEventListener('click', closeMenu);
+  $('.contents-backdrop').addEventListener('click', closeMenu);
+  addEventListener('keydown', event => { if (event.key === 'Escape') closeMenu(); });
+  for (const chapter of chapters) {
+    chapter.querySelector('.toc-toggle')?.addEventListener('click', () => {
+      expand(chapter, chapter.querySelector('.toc-children').hidden);
+    });
+  }
+  scroller.addEventListener('click', event => {
+    if (event.target.closest('a')) closeMenu();
+  });
+
+  function measure() {
+    positions = headings.map(h => ({ id: h.id, y: h.getBoundingClientRect().top + scrollY, chapter: h.closest('.chapter')?.dataset.section }));
+    update();
+  }
+  function ensureVisible(link) {
+    if (!link || innerWidth <= 820) return;
+    const box = link.getBoundingClientRect(), frame = scroller.getBoundingClientRect();
+    if (box.top < frame.top + 8) scroller.scrollTop -= frame.top + 8 - box.top;
+    else if (box.bottom > frame.bottom - 12) scroller.scrollTop += box.bottom - frame.bottom + 12;
+  }
+  function update() {
+    ticking = false;
+    if (innerWidth > 820) {
+      const top = $('#contents').getBoundingClientRect().top;
+      $('#contents').style.maxHeight = Math.max(240, innerHeight - Math.max(26, top) - 24) + 'px';
+    } else {
+      $('#contents').style.removeProperty('max-height');
+    }
+    if (!positions.length) return;
+    let lo = 0, hi = positions.length - 1;
+    while (lo < hi) {
+      const mid = Math.ceil((lo + hi) / 2);
+      if (positions[mid].y <= scrollY + 100) lo = mid; else hi = mid - 1;
+    }
+    const current = positions[lo];
+    if (current.id !== activeId) {
+      links.get(activeId)?.removeAttribute('aria-current');
+      activeId = current.id;
+      links.get(activeId)?.setAttribute('aria-current', 'location');
+    }
+    if (current.chapter !== activeChapter && !filterInput.value) {
+      activeChapter = current.chapter;
+      for (const chapter of chapters) {
+        const isCurrent = chapter.dataset.section === activeChapter;
+        chapter.classList.toggle('is-current', isCurrent);
+        expand(chapter, isCurrent);
+      }
+      ensureVisible(links.get(activeId));
+    }
+    const progress = Math.min(100, Math.round(100 * scrollY / Math.max(1, document.documentElement.scrollHeight - innerHeight)));
+    $('#reading-label').textContent = progress < 1 ? '开篇' : `已读 ${progress}%`;
+    $('#reading-bar').style.width = progress + '%';
+  }
+  filterInput.addEventListener('input', () => {
+    const query = filterInput.value.trim().toLocaleLowerCase();
+    for (const chapter of chapters) {
+      const main = chapter.querySelector('.toc-row a');
+      const mainMatch = main.textContent.toLocaleLowerCase().includes(query);
+      let anyChild = false;
+      for (const child of chapter.querySelectorAll('.toc-children li')) {
+        const match = !query || mainMatch || child.textContent.toLocaleLowerCase().includes(query);
+        child.hidden = !match;
+        anyChild ||= match;
+      }
+      chapter.hidden = !!query && !mainMatch && !anyChild;
+      expand(chapter, !!query || chapter.dataset.section === activeChapter);
+    }
+    for (const group of document.querySelectorAll('.toc-group')) {
+      group.hidden = ![...group.querySelectorAll('.toc-chapter')].some(c => !c.hidden);
+    }
+  });
+
+  function setFont() {
+    fontSize = Math.max(15, Math.min(22, fontSize));
+    document.documentElement.style.setProperty('--body-size', fontSize + 'px');
+    $('#font-smaller').disabled = fontSize === 15;
+    $('#font-larger').disabled = fontSize === 22;
+    save('ai-learning-font-size', fontSize);
+    measure();
+  }
+  $('#font-smaller').addEventListener('click', () => { fontSize--; setFont(); });
+  $('#font-larger').addEventListener('click', () => { fontSize++; setFont(); });
+  setFont();
+  if (savedPosition?.id && savedPosition.progress > 1 && savedPosition.progress < 99 && document.getElementById(savedPosition.id)) {
+    $('#resume').hidden = false;
+    $('#resume').addEventListener('click', () => {
+      location.hash = savedPosition.id;
+      $('#resume').hidden = true;
+    });
+  }
+  function savePosition() {
+    if (!activeId) return;
+    save(progressKey, { id: activeId, progress: Math.round(100 * scrollY / Math.max(1, document.documentElement.scrollHeight - innerHeight)) });
+  }
+  addEventListener('scroll', () => { if (!ticking) { ticking = true; requestAnimationFrame(update); } }, { passive: true });
+  addEventListener('resize', measure);
+  addEventListener('load', measure);
+  addEventListener('pagehide', savePosition);
+  document.addEventListener('visibilitychange', () => { if (document.hidden) savePosition(); });
+  let saveTimer;
+  addEventListener('scroll', () => { clearTimeout(saveTimer); saveTimer = setTimeout(savePosition, 350); }, { passive: true });
+  for (const image of document.images) image.addEventListener('load', measure);
+  for (const details of document.querySelectorAll('details')) details.addEventListener('toggle', measure);
+  $('#print').addEventListener('click', () => window.print());
+  let printDetails = [];
+  addEventListener('beforeprint', () => { printDetails = [...document.querySelectorAll('details:not([open])')]; printDetails.forEach(d => { d.open = true; }); });
+  addEventListener('afterprint', () => { printDetails.forEach(d => { d.open = false; }); measure(); });
+})();
+</script>
+</body>
+</html>

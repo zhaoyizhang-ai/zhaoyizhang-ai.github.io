@@ -1,0 +1,576 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <meta name="color-scheme" content="light">
+  <meta name="generator" content="AI 学习 · 本地阅读模板">
+  <link rel="icon" href="data:,">
+  <title>你的目标可能限制了智能体 · AI 学习</title>
+  <style>:root {
+  --bg: #ede9e1;
+  --paper: #fcfaf5;
+  --ink: #292a28;
+  --muted: #74756e;
+  --line: #dedbd1;
+  --accent: #923c2b;
+  --link: #316886;
+  --code: #f1eee6;
+  --body-size: 17px;
+  --body: system-ui, -apple-system, "PingFang SC", "Microsoft YaHei", sans-serif;
+  --serif: "Songti SC", "STSong", Georgia, serif;
+  --mono: "SFMono-Regular", Consolas, "Liberation Mono", monospace;
+}
+* { box-sizing: border-box; }
+html { scroll-behavior: smooth; scroll-padding-top: 32px; }
+body { margin: 0; background: var(--bg); color: var(--ink); font: var(--body-size)/1.75 var(--body); -webkit-font-smoothing: antialiased; }
+a { color: var(--link); text-underline-offset: 4px; }
+a:hover { color: var(--accent); }
+button, input { font: inherit; }
+button { cursor: pointer; }
+button, a, input, summary { -webkit-tap-highlight-color: transparent; }
+:focus-visible { outline: 2px solid #8da7af; outline-offset: 4px; }
+::selection { background: #e2dfcb; }
+[hidden] { display: none !important; }
+.sr-only { position: absolute; width: 1px; height: 1px; padding: 0; overflow: hidden; clip: rect(0,0,0,0); white-space: nowrap; }
+.skip-link { position: fixed; top: -100px; left: 20px; z-index: 20; background: var(--paper); padding: 10px; }
+.skip-link:focus { top: 10px; }
+.topbar { max-width: 1280px; margin: auto; padding: 17px 32px 15px; display: flex; align-items: center; justify-content: space-between; gap: 20px; border-bottom: 1px solid #d8d4ca; font-size: 12px; }
+.brand { color: var(--ink); font-weight: 650; letter-spacing: 1px; text-decoration: none; }
+.brand-separator { color: #bab6aa; padding: 0 16px; font-weight: 400; }
+.brand-context, .library-count { color: var(--muted); font-weight: 400; letter-spacing: .5px; }
+.toolbar { display: flex; align-items: center; gap: 24px; }
+.font-controls { display: flex; gap: 13px; }
+.quiet-button { padding: 3px 0; border: 0; background: none; color: var(--muted); font-size: 12px; }
+.quiet-button:hover { color: var(--accent); }
+.layout { display: grid; grid-template-columns: 220px minmax(0,1fr); gap: 28px; max-width: 1280px; margin: auto; padding: 26px 32px 56px; align-items: start; }
+.contents { position: sticky; top: 26px; min-width: 0; max-height: calc(100dvh - 52px); display: flex; flex-direction: column; padding: 8px 0; }
+.contents-heading { font-size: 11px; color: var(--accent); letter-spacing: 2px; display: flex; justify-content: space-between; margin: 0 0 10px; }
+.toc-filter-label { margin: 0 12px 10px 0; }
+input[type="search"] { appearance: none; min-width: 0; border: 0; border-bottom: 1px solid var(--line); background: transparent; color: var(--ink); padding: 6px 0; border-radius: 0; font-size: 12px; }
+input::placeholder { color: #94938a; }
+#toc-filter { width: 100%; }
+.toc-scroll { overflow: auto; min-height: 0; padding: 0 9px 12px 0; scrollbar-width: thin; scrollbar-color: #cbc7ba transparent; overscroll-behavior: contain; }
+.toc-group-label { font-size: 10px; letter-spacing: 1px; color: #878276; margin: 16px 0 6px 11px; }
+.toc-group-label:first-child { margin-top: 0; }
+.toc-list, .toc-children { list-style: none; padding: 0; margin: 0; }
+.toc-row { display: flex; align-items: center; border-left: 1px solid var(--line); }
+.toc-row > a { min-width: 0; flex: 1; display: grid; grid-template-columns: 23px 1fr; gap: 5px; color: var(--muted); text-decoration: none; padding: 5px 0 5px 10px; font-size: 13px; line-height: 1.55; }
+.toc-number { font: 10px/2 var(--mono); color: #a49e90; padding-top: 1px; }
+.toc-row:hover > a, .toc-chapter.is-current > .toc-row > a { color: var(--accent); }
+.toc-chapter.is-current > .toc-row { border-left: 2px solid var(--accent); background: #8f493a05; }
+.toc-chapter.is-current .toc-number { color: var(--accent); }
+.toc-toggle { flex: none; width: 23px; height: 25px; border: none; background: transparent; color: #aaa394; font: 14px/1 var(--body); padding: 0; }
+.toc-toggle[aria-expanded="true"] { transform: rotate(90deg); }
+.toc-children { padding: 2px 0 6px 38px; }
+.toc-children a { display: block; color: var(--muted); padding: 4px 0 4px 8px; border-left: 1px solid #dedbd1; text-decoration: none; font-size: 12px; line-height: 1.5; }
+.toc-children a:hover, .toc-children a[aria-current] { color: var(--accent); border-left-color: var(--accent); }
+.reading-state { padding: 13px 13px 0 10px; color: #999587; font: 10px/1.7 var(--body); }
+.reading-track { height: 1px; background: #dcd7cc; margin-top: 6px; }
+#reading-bar { display: block; height: 1px; width: 0; background: var(--accent); transition: width .12s; }
+.paper { min-width: 0; padding: 36px 50px; background: var(--paper); border: 1px solid #e0dcd2; box-shadow: 0 8px 35px #37332905; }
+.hero { margin-bottom: 26px; }
+.eyebrow { margin: 0 0 13px; color: var(--accent); font-size: 11px; letter-spacing: 1.5px; font-weight: 650; }
+.eyebrow span { color: #b9ab9d; padding: 0 6px; }
+.hero h1 { font: 600 42px/1.32 var(--serif); letter-spacing: -1px; margin: 0; text-wrap: balance; }
+.subtitle { font: 22px/1.6 var(--serif); color: var(--muted); margin: 10px 0 0; }
+.article-byline { margin: 12px 0 0; color: var(--muted); font-size: 13px; }
+.article-body > blockquote:first-child { margin: 0 0 24px; padding: 2px 0 2px 16px; border-left: 3px solid #aaa493; color: #595950; }
+.article-body > blockquote:first-child strong { font-size: .9em; }
+.source-note { margin-top: 15px; font-size: 12px; color: var(--muted); }
+.source-note summary { width: fit-content; cursor: pointer; color: #93877b; }
+.source-note blockquote { margin: 12px 0 0; padding: 2px 0 2px 15px; border-left: 1px solid var(--line); font-size: 13px; }
+.source-note p { margin: 5px 0; }
+.chapter { padding-top: 24px; border-top: 1px solid var(--line); margin-top: 28px; }
+.chapter:first-child { margin-top: 0; }
+.section-head { display: flex; gap: 12px; align-items: baseline; margin-bottom: 12px; }
+.section-number { flex: none; color: var(--accent); font: 500 14px/1.3 var(--mono); white-space: nowrap; }
+.section-head h2 { min-width: 0; font: 600 27px/1.5 var(--serif); letter-spacing: -.4px; margin: 0; text-wrap: pretty; }
+.article-body h3 { font-size: 19px; font-weight: 650; line-height: 1.6; margin: 24px 0 9px; }
+.section-head + h3 { margin-top: 14px; }
+.article-body h4 { font-size: 17px; font-weight: 650; line-height: 1.65; margin: 20px 0 8px; }
+.article-body h5 { font-size: 15px; line-height: 1.65; margin: 18px 0 8px; }
+:is(h1,h2,h3,h4,h5,h6) { scroll-margin-top: 32px; }
+.article-body p { margin: 10px 0; }
+.article-body strong { font-weight: 650; }
+.article-body ul, .article-body ol { padding-left: 24px; margin: 12px 0; }
+.article-body li { margin: 3px 0; padding-left: 2px; }
+.article-body li p { margin: 4px 0; }
+.article-body blockquote { margin: 16px 0; border-left: 2px solid #b9b7a5; padding: 2px 0 2px 16px; color: #4d564f; }
+.article-body blockquote p { margin: 5px 0; }
+.article-body hr { border: 0; border-top: 1px solid var(--line); margin: 22px 0; }
+code { font: .85em/1.65 var(--mono); background: var(--code); padding: 2px 5px; border-radius: 3px; overflow-wrap: anywhere; }
+pre { background: var(--code); border: 1px solid #e5e1d7; margin: 14px 0; padding: 14px 18px; font: 13px/1.7 var(--mono); overflow: auto; tab-size: 4; }
+pre code { padding: 0; background: none; font: inherit; border-radius: 0; overflow-wrap: normal; }
+.table-wrap { overflow-x: auto; max-width: 100%; margin: 18px 0; scrollbar-width: thin; }
+table { border-collapse: collapse; width: 100%; font-size: 13px; line-height: 1.7; }
+th { text-align: left; padding: 9px 10px; background: #f1eee5; font-weight: 600; border-bottom: 1px solid #d0cbbd; white-space: nowrap; }
+td { padding: 9px 10px; border-bottom: 1px solid var(--line); vertical-align: top; min-width: 90px; }
+td code, th code { font-size: 12px; background: none; padding: 0; }
+td:first-child { color: #5c554b; }
+table.wide-table { min-width: 780px; }
+.article-body img { display: block; max-width: 100%; height: auto; margin: 18px auto; }
+.article-body mjx-container[display="true"] { display: block; overflow-x: auto; overflow-y: hidden; padding: 3px 2px; margin: 12px 0 !important; }
+.article-body mjx-container { max-width: 100%; }
+.article-footer { display: flex; justify-content: space-between; border-top: 1px solid var(--line); padding-top: 23px; margin-top: 48px; font-size: 12px; }
+.article-footer a { color: var(--muted); text-decoration: none; }
+.mobile-menu, .close-contents { display: none; }
+.library-layout { padding-top: 30px; }
+.library-paper { min-height: 420px; padding-bottom: 44px; }
+.library-hero { margin-bottom: 32px; }
+.library-hero h1 { font-size: 42px; }
+.library-categories { padding-top: 13px; }
+.category-button { text-align: left; border: 0; border-left: 1px solid var(--line); background: none; padding: 9px 15px; color: var(--muted); font-size: 13px; display: flex; justify-content: space-between; width: 100%; }
+.category-button span { font: 10px/2 var(--mono); color: #a29b8c; }
+.category-button[aria-pressed="true"] { color: var(--accent); border-left-color: var(--accent); }
+.library-list-head { display: flex; justify-content: space-between; gap: 22px; align-items: center; border-bottom: 1px solid var(--line); padding-bottom: 12px; }
+.library-list-head h2 { margin: 0; font-size: 12px; font-weight: 500; letter-spacing: 1px; color: var(--muted); }
+.library-list-head input { border-bottom: 0; width: 160px; }
+.library-entry { display: grid; grid-template-columns: 28px minmax(0,1fr) 86px; gap: 17px; padding: 20px 0; border-bottom: 1px solid var(--line); }
+.entry-number { color: #a59b8b; font: 11px/2 var(--mono); padding-top: 6px; }
+.entry-title { font: 600 24px/1.5 var(--serif); margin: 0; }
+.entry-title a { color: var(--ink); text-decoration: none; }
+.entry-title a:hover { color: var(--accent); }
+.entry-subtitle { font-size: 13px; line-height: 1.7; color: var(--muted); margin: 6px 0 0; }
+.entry-date { color: #918b7f; font: 10px/2 var(--mono); padding-top: 7px; text-align: right; }
+.empty-message { color: var(--muted); font-size: 14px; padding: 25px 0; }
+@media(min-width:1450px) {
+  .layout, .topbar { max-width: 1300px; }
+  .layout { grid-template-columns: 224px minmax(0,1fr); gap: 32px; }
+  .paper { padding: 38px 56px; }
+  .hero h1 { font-size: 44px; }
+}
+@media(max-width:1100px) {
+  .layout { grid-template-columns: 200px minmax(0,1fr); padding: 22px 24px 44px; gap: 22px; }
+  .paper { padding: 30px 32px; }
+  .topbar { padding-right: 24px; padding-left: 24px; }
+  .hero h1 { font-size: 35px; }
+  .toc-row > a { font-size: 12px; }
+  .section-head h2 { font-size: 25px; }
+}
+@media(max-width:820px) {
+  .layout { display: block; padding: 20px 22px 44px; }
+  .paper { padding: 32px; }
+  .contents:not(.library-categories) { display: none; }
+  .toc-open .contents:not(.library-categories) { display: flex; position: fixed; inset: 0 auto 0 0; width: min(320px,85vw); max-height: 100dvh; z-index: 40; background: var(--paper); padding: 26px 20px; }
+  .toc-open { overflow: hidden; }
+  .contents-backdrop { position: fixed; inset: 0; z-index: 35; background: #25271f50; }
+  .close-contents { display: block; }
+  .mobile-menu { display: block; position: fixed; bottom: 20px; right: 20px; z-index: 30; border: 1px solid #c5bcaa; background: var(--paper); color: var(--accent); border-radius: 3px; padding: 9px 17px; font-size: 13px; box-shadow: 0 3px 16px #302a1812; }
+  .library-categories { position: static; flex-direction: row; gap: 18px; margin: 0 0 20px; padding: 0; }
+  .library-categories .contents-heading { display: none; }
+  .category-button { width: auto; border: 0; border-bottom: 1px solid transparent; padding: 3px 0; gap: 10px; }
+  .category-button[aria-pressed="true"] { border-bottom-color: var(--accent); }
+  .library-hero { margin-bottom: 28px; }
+}
+@media(max-width:520px) {
+  :root { --body-size: 16px; }
+  .topbar { padding: 17px 18px 15px; }
+  .toolbar { gap: 15px; }
+  .brand-separator { padding: 0 8px; }
+  .resume-button { display: none; }
+  .layout { padding: 14px 11px 35px; }
+  .paper { padding: 24px 22px; }
+  .hero h1 { font-size: 32px; }
+  .subtitle { font-size: 20px; }
+  .eyebrow { font-size: 10px; margin-bottom: 13px; }
+  .section-head { display: block; }
+  .section-number { display: block; margin-bottom: 6px; }
+  .section-head h2 { font-size: 24px; }
+  .chapter { margin-top: 24px; padding-top: 22px; }
+  .article-body h3 { font-size: 18px; }
+  pre { padding: 12px 14px; font-size: 11px; }
+  table { font-size: 12px; }
+  .article-body mjx-container { font-size: 95% !important; }
+  .library-entry { grid-template-columns: 20px minmax(0,1fr); gap: 11px; }
+  .entry-date { grid-column: 2; padding-top: 0; text-align: left; }
+  .entry-title { font-size: 22px; }
+  .library-list-head input { width: 125px; }
+  .library-categories { margin-left: 8px; }
+}
+@media(prefers-reduced-motion:reduce) { html { scroll-behavior: auto; } * { transition: none !important; } }
+@media print {
+  @page { size: A4; margin: 18mm; }
+  body { background: white; font-size: 11pt; line-height: 1.75; }
+  .topbar, .contents, .mobile-menu, .contents-backdrop, .article-footer, .skip-link { display: none !important; }
+  .layout { display: block; max-width: none; margin: 0; padding: 0; }
+  .paper { padding: 0; border: 0; box-shadow: none; background: white; }
+  .hero h1 { font-size: 29pt; }
+  .subtitle { font-size: 16pt; }
+  .section-head h2 { font-size: 18pt; }
+  .article-body h3 { font-size: 13pt; }
+  .chapter { margin-top: 26pt; padding-top: 20pt; }
+  pre { white-space: pre-wrap; overflow: visible; font-size: 8pt; }
+  p { orphans: 3; widows: 3; }
+  :is(h2,h3,h4) { break-after: avoid; }
+  tr, mjx-container, blockquote { break-inside: avoid; }
+  .table-wrap { overflow: visible; }
+  table, table.wide-table { min-width: 0; font-size: 8.5pt; }
+  td, th { min-width: 0; padding: 6pt; }
+}
+</style>
+</head>
+<body data-page="article" data-article="你的目标可能限制了智能体.md">
+  <a class="skip-link" href="#article">跳到正文</a>
+  <header class="topbar">
+    <a class="brand" href="/blog/">中文阅读<span class="brand-separator">/</span><span class="brand-context">智能体工程</span></a>
+    <div class="toolbar">
+      <button type="button" class="quiet-button resume-button" id="resume" hidden>继续阅读</button>
+      <div class="font-controls" aria-label="正文字号">
+        <button type="button" class="quiet-button" id="font-smaller" aria-label="缩小正文字号">A−</button>
+        <button type="button" class="quiet-button" id="font-larger" aria-label="增大正文字号">A＋</button>
+      </div>
+      <button type="button" class="quiet-button" id="print">打印</button>
+    </div>
+  </header>
+  <div class="layout">
+    <aside class="contents" id="contents" aria-label="文章目录">
+      <div class="contents-heading"><span>本篇目录</span><button class="quiet-button close-contents" type="button" aria-label="关闭目录">关闭</button></div>
+      <label class="toc-filter-label"><span class="sr-only">筛选章节</span><input id="toc-filter" type="search" placeholder="筛选章节" autocomplete="off"></label>
+      <nav class="toc-scroll" aria-label="章节"><div class="toc-group"><ul class="toc-list"><li class="toc-chapter" data-section="从蒸汽机到电动机"><div class="toc-row"><a href="#从蒸汽机到电动机" title="从蒸汽机到电动机"><span class="toc-number">·</span><span>从蒸汽机到电动机</span></a></div></li><li class="toc-chapter" data-section="你交给它什么决定了你能发现什么"><div class="toc-row"><a href="#你交给它什么决定了你能发现什么" title="你交给它什么，决定了你能发现什么"><span class="toc-number">·</span><span>你交给它什么，决定了你能发现什么</span></a></div></li><li class="toc-chapter" data-section="粗制滥造也会随产量增长"><div class="toc-row"><a href="#粗制滥造也会随产量增长" title="粗制滥造也会随产量增长"><span class="toc-number">·</span><span>粗制滥造也会随产量增长</span></a></div></li><li class="toc-chapter" data-section="从两倍五倍到十倍百倍"><div class="toc-row"><a href="#从两倍五倍到十倍百倍" title="从两倍、五倍到十倍、百倍"><span class="toc-number">·</span><span>从两倍、五倍到十倍、百倍</span></a></div></li><li class="toc-chapter" data-section="为什么不能明天就做出来"><div class="toc-row"><a href="#为什么不能明天就做出来" title="为什么不能明天就做出来？"><span class="toc-number">·</span><span>为什么不能明天就做出来？</span></a></div></li><li class="toc-chapter" data-section="产品尝试一清理那些早已决定要做的事"><div class="toc-row"><a href="#产品尝试一清理那些早已决定要做的事" title="产品尝试一：清理那些早已决定要做的事"><span class="toc-number">·</span><span>产品尝试一</span></a></div></li><li class="toc-chapter" data-section="产品尝试二做实验把争论变成证据"><div class="toc-row"><a href="#产品尝试二做实验把争论变成证据" title="产品尝试二：做实验，把争论变成证据"><span class="toc-number">·</span><span>产品尝试二</span></a></div></li><li class="toc-chapter" data-section="产品尝试三把尚无答案的问题做出来"><div class="toc-row"><a href="#产品尝试三把尚无答案的问题做出来" title="产品尝试三：把尚无答案的问题做出来"><span class="toc-number">·</span><span>产品尝试三</span></a></div></li><li class="toc-chapter" data-section="产品尝试四下一件产品下一门生意"><div class="toc-row"><a href="#产品尝试四下一件产品下一门生意" title="产品尝试四：下一件产品，下一门生意"><span class="toc-number">·</span><span>产品尝试四</span></a></div></li><li class="toc-chapter" data-section="到了十倍和百倍什么会让你停下来"><div class="toc-row"><a href="#到了十倍和百倍什么会让你停下来" title="到了十倍和百倍，什么会让你停下来？"><span class="toc-number">·</span><span>到了十倍和百倍，什么会让你停下来？</span></a></div></li><li class="toc-chapter" data-section="每多一个零都要拿证据来换"><div class="toc-row"><a href="#每多一个零都要拿证据来换" title="每多一个零，都要拿证据来换"><span class="toc-number">·</span><span>每多一个零，都要拿证据来换</span></a></div></li><li class="toc-chapter" data-section="保留一份暂时做不到的清单"><div class="toc-row"><a href="#保留一份暂时做不到的清单" title="保留一份“暂时做不到”的清单"><span class="toc-number">·</span><span>保留一份“暂时做不到”的清单</span></a></div></li><li class="toc-chapter" data-section="重新摆放机器"><div class="toc-row"><a href="#重新摆放机器" title="重新摆放机器"><span class="toc-number">·</span><span>重新摆放机器</span></a></div></li></ul></div></nav>
+      <div class="reading-state"><span id="reading-label">开篇</span><div class="reading-track"><span id="reading-bar"></span></div></div>
+    </aside>
+    <main class="paper" id="article">
+      <header class="hero" id="top">
+        <p class="eyebrow">智能体工程<span> / </span>2026.12.02</p>
+        <h1>你的目标可能限制了智能体</h1>
+
+        <p class="article-byline">Addy Osmani · 中文编译，配图说明由整理者补充。<a href="https://x.com/addyosmani/status/2128026328871952420" target="_blank" rel="noopener noreferrer">原文</a></p>
+
+      </header>
+      <div class="article-body"><blockquote>
+<p><strong>导读</strong>　如果半年里只让智能体修小问题，你怎么知道它能不能做更大的事？作者把目标从两倍一路放到百倍，每往前一步，都要回答同一个问题：怎样知道东西真的做成了？</p>
+</blockquote>
+<p><img loading="lazy" decoding="async" src="/blog/media/c1dddc1b43e55d02d5.webp" alt="文章封面"></p>
+<p>现在的模型也许已经能帮你实现一个比原先大胆十倍、甚至百倍的目标。你得越过两道心理门槛：自己对它的判断，以及模型对自身能力的判断。过了这两关，经常让你停下来的，是怎样验证结果、怎样做决定，以及什么时候该砍掉一项工作。</p>
+<section class="chapter" data-section="从蒸汽机到电动机"><div class="section-head"><h2 id="从蒸汽机到电动机">从蒸汽机到电动机</h2>
+</div>
+<p>大约从 1900 年起，美国工厂陆续用电动机替代蒸汽机。许多厂房保留了贯穿楼层的传动轴和皮带，各台机器依然要迁就轴的位置。换了动力，生产率却没怎么动。</p>
+<p>到 1920 年代，为电动机重新设计的工厂才普及起来。每台机器配自己的电机，厂房可以建成单层，机器于是能按生产流程摆放。经济史学家 Paul David 在 1990 年的《发电机与计算机》里借此解释，为什么当年的生产率统计也迟迟看不出计算机的贡献。</p>
+<p><img loading="lazy" decoding="async" src="/blog/media/7b82723071e674f5d8.webp" alt="电机换了，贯穿厂房的长轴和皮带仍然决定机器的位置。"></p>
+<p><em>图 1　电机换了，贯穿厂房的长轴和皮带仍然决定机器的位置。</em></p>
+<p>新电机装在旧布局里，得到的仍是旧结果。</p>
+<p>David 的解释有经济上的理由：一座还能运转的厂房，推倒重来很可能不划算。今天试一种新设计的代价可低多了，团队却还是容易说：“这下能快三倍，九十天的活三十天就能干完。”同一个计划，同样三个功能。分给智能体的仍是会分给实习生的小任务，再据此评价它的能力。</p>
+<p>Alphabet 旗下 X 实验室的 Astro Teller 常说，提升十倍有时比提升 10% 更容易。后者让你沿着旧办法改，前者逼你另想办法。以往这种建议只给少数探索突破性技术的团队听，现在做产品的人也可以试。敢把目标放大，还得知道怎样防止粗制滥造的产出一起放大。</p>
+<p>今天把产量提高十倍并不稀奇。我更看重的是，把经得起验证的产出提高十倍。这包含三件事：核对工作是否正确，判断值不值得发布，以及在不值得时及时终止。这里也呼应了同事 Felix Rieseberg 关于如何借助模型设定更大胆目标的文章。</p>
+</section>
+<section class="chapter" data-section="你交给它什么决定了你能发现什么"><div class="section-head"><h2 id="你交给它什么决定了你能发现什么">你交给它什么，决定了你能发现什么</h2>
+</div>
+<p>我见过几十次类似的情形：一个人让智能体做件小而稳妥的事，效果不错，又交给它下一件小事。半年后，他总结说：“它挺适合做小活。”这半年里，它得到过别的机会吗？</p>
+<p>你分配的任务给自己能发现的能力设了上限。如果从来没试过让它构建更完整的功能或产品，那种能力在你的经验里就像根本不存在。</p>
+<p><img loading="lazy" decoding="async" src="/blog/media/4de2bd495ea53cc099.webp" alt="只派小任务，能观察到的能力就停在最下面一层；放大任务，才有机会检验更高几层。"></p>
+<p><em>图 2　只派小任务，能观察到的能力就停在最下面一层；放大任务，才有机会检验更高几层。</em></p>
+<p>做一次思想实验：假装手上的智能体有超级智能，然后真的把对应规模的任务交给它。你无需相信这个前提。值得看的是，它最终能走多远。</p>
+<p>模型也可能低估自己。它从人类的文字里学到工作是什么样，报工期时可能只是在复述人类过去的经验，评估范围时也可能继承了我们的谨慎。给它更大的目标，写清边界、完成条件和检查方法，让结果来检验这两份估计。具体步骤可以留给它决定。</p>
+</section>
+<section class="chapter" data-section="粗制滥造也会随产量增长"><div class="section-head"><h2 id="粗制滥造也会随产量增长">粗制滥造也会随产量增长</h2>
+</div>
+<p>做对一件事的成本下降，做错的成本也跟着下降。在没人验证的地方，做错甚至便宜得更多。依我看，制造粗糙产物的成本已经比两年前低了几个数量级。</p>
+<p>目标决定你要去哪，验证让你知道自己到了哪里。</p>
+<p>印刷机问世几十年后，书籍便宜了，言之凿凿的胡说八道也便宜了。编辑、可信的出版机构和后来的学术同行评议，却花了更久才逐渐建立起来。瓶颈从生产移到了验证。</p>
+<p><img loading="lazy" decoding="async" src="/blog/media/864194b5074c511648.webp" alt="印出来的书和经得起检验的书之间，还有一整套筛选工作。"></p>
+<p><em>图 3　印出来的书和经得起检验的书之间，还有一整套筛选工作。</em></p>
+<p>对产品团队来说，测试通过只是验证工作的一部分。下表给出其他几层。</p>
+<p><img loading="lazy" decoding="async" src="/blog/media/010a5e01f596407955.webp" alt="四层验证：预先写好标准，用自动检查筛错，分批开放并保留回滚开关，再用可信的真实用户信号核验。"></p>
+<p><em>图 4　四层验证：预先写好标准，用自动检查筛错，分批开放并保留回滚开关，再用可信的真实用户信号核验。</em></p>
+<p>在不少抱怨“AI 只能生产垃圾”的组织里，我发现团队还没写明怎样才算好。模型只能猜，评审的人也缺少共同依据。</p>
+<p>假设智能体交给你五十个看起来还不错的功能。到了周五，你敢把几个放进生产环境，告诉用户“这是我们的产品，我对它负责”？这个数字更接近你的实际交付速度。</p>
+</section>
+<section class="chapter" data-section="从两倍五倍到十倍百倍"><div class="section-head"><h2 id="从两倍五倍到十倍百倍">从两倍、五倍到十倍、百倍</h2>
+</div>
+<p>有人问怎样才能更大胆，我会请他挑一个倍数来问：假如做这件事的成本低到原来的二分之一、五分之一、十分之一或百分之一，我会做什么？不同倍数会让不同环节先撑不住。</p>
+<p><img loading="lazy" decoding="async" src="/blog/media/041bdfea269ef146cd.webp" alt="作者把两倍、五倍、十倍、百倍的主要瓶颈依次标为工具、流程、验证和决策。"></p>
+<p><em>图 5　作者把两倍、五倍、十倍、百倍的主要瓶颈依次标为工具、流程、验证和决策。</em></p>
+<p>把两倍时的办法再用力做一遍，不见得就能到五倍。必须换掉的那个环节，往往就是实际的瓶颈。</p>
+<p><img loading="lazy" decoding="async" src="/blog/media/22ed24a0400436d410.png" alt="两倍时问哪些活可以委派；五倍时问团队还在手工做什么；十倍时问假如构建成本降到十分之一会做什么；百倍时问当初嫌贵而放弃的全新尝试有哪些。"></p>
+<p><em>图 6　两倍时问哪些活可以委派；五倍时问团队还在手工做什么；十倍时问假如构建成本降到十分之一会做什么；百倍时问当初嫌贵而放弃的全新尝试有哪些。</em></p>
+<p>这张表也可以看作未来几年软件团队会遇到的问题。用 Felix 的说法，两倍接近“速度”，百倍则接近“范围”：你开始问以前不会问的问题。</p>
+<p>每多一个零，都会遇到一个新瓶颈。设定大胆目标的习惯，也就是主动寻找这些瓶颈。</p>
+<p>读这张表时，有三件事值得记住。</p>
+<ul>
+<li>
+<p>我遇到的许多团队实际在两倍这一档，却以为自己已经到了十倍。两倍本身很有价值。误判所在的位置，会让人跳过十倍所需的验证能力，然后把失败归咎于 AI。</p>
+</li>
+<li>
+<p>从你有办法检验的最难版本开始。你可以跳级，但相应的检查必须跟上。二十个实验一起开却没人协调，会被协调拖住；产量提到十倍却还要逐件人工检查，会被评审拖住。</p>
+</li>
+<li>
+<p>在两倍和五倍这两档，你得到的是更快的执行。到了十倍，计划本身要变。到了百倍，公司可能都得变。这时要回答的是产品问题。</p>
+</li>
+</ul>
+</section>
+<section class="chapter" data-section="为什么不能明天就做出来"><div class="section-head"><h2 id="为什么不能明天就做出来">为什么不能明天就做出来？</h2>
+</div>
+<p>“用 AI 把九十天压到三十天”，大家通常觉得这个数字既大胆又可信。很少有人继续问：三天行不行？折掉三分之二，可能依然沿用的是人手写代码时代的工作安排。</p>
+<p>工期里装着过去的记忆。上次用了几个迭代，上上次用了几个人月，往往就成了这次的依据。实现成本降下来，过去的估计却不会自动重算。</p>
+<p>试着把原估计除以三十：三个月变三天，三周变明天。先别承诺这个日期，只问“哪些条件满足了才可能做到？”把挡路的东西列出来，大致会落到图里这三类。</p>
+<p><img loading="lazy" decoding="async" src="/blog/media/92c486c75b97d3d3b4.webp" alt="把障碍分三堆：确实绕不开的依赖马上并行推进；沿袭下来的习惯逐项质疑；缺少的验证优先补齐。"></p>
+<p><em>图 7　把障碍分三堆：确实绕不开的依赖马上并行推进；沿袭下来的习惯逐项质疑；缺少的验证优先补齐。</em></p>
+<p>以企业单点登录为例。原估计一个季度，智能体也许一天就能接通一个测试身份提供商。耗时的是安全评审和客户 IT 管理员的配合，这些今天就能开始。两轮设计文档可能沿袭自做原型很贵的年代。反过来，针对真实身份提供商沙箱的自动化测试却需要补上。最后也许花两周，但这次你知道为什么。</p>
+<p>帝国大厦约十三个月建成，钢结构有时一周就能向上长好几层。材料按需到场，部件提前切好，工种之间不必相互等待。速度来自整个计划的设计。</p>
+<p><img loading="lazy" decoding="async" src="/blog/media/efc8caed7eaede9df7.webp" alt="钢材按工序准时到场，上层施工不用等下层去找料。"></p>
+<p><em>图 8　钢材按工序准时到场，上层施工不用等下层去找料。</em></p>
+<p>拿“明天完成”的版本做个小实验，至少能看清原来的三个星期花在哪里。速度的价值还在于，如果一天就能把东西交给用户，接下来一个月你拿到的就是真实反馈。</p>
+<p>证据来得更早，取舍就能更早。</p>
+</section>
+<section class="chapter" data-section="产品尝试一清理那些早已决定要做的事"><div class="section-head"><h2 id="产品尝试一清理那些早已决定要做的事">产品尝试一：清理那些早已决定要做的事</h2>
+</div>
+<p>待办清单上有些事已经讨论过、排过优先级，也同意值得做，只是一直没有人手。现在产能变了，值得重新看一眼。</p>
+<p>试着问：“要在一个月内交付前五十项，还缺什么？”这时你会看到五十次代码评审、含混的需求、互相冲突的改动，以及一次消化不了五十项变化的用户。写代码只是其中一环。</p>
+<p><img loading="lazy" decoding="async" src="/blog/media/76b4685822b7addc2d.webp" alt="横轴是验证难度，纵轴是风险。优先把风险低、易检查的那一格批量处理。"></p>
+<p><em>图 9　横轴是验证难度，纵轴是风险。优先把风险低、易检查的那一格批量处理。</em></p>
+<p>除了优先级，还可以按风险和验证难度给待办事项分类。</p>
+<p><img loading="lazy" decoding="async" src="/blog/media/f262ab2793d5391375.webp" alt="低风险且易验可批处理；低风险难验可少量发布观察；高风险易验要审查证据；高风险难验的定价、核心体验等决策值得人亲自投入。"></p>
+<p><em>图 10　低风险且易验可批处理；低风险难验可少量发布观察；高风险易验要审查证据；高风险难验的定价、核心体验等决策值得人亲自投入。</em></p>
+<p>许多小修补属于低风险、容易验证的一格，因为太小而多年都排不上迭代，有的公司攒到一年一度的集中修复周才做。有了自动检查，它们可以变成每天晚上的例行工作。让检查处理四十五项常规改动，人的判断就能留给真正需要它的五项。</p>
+</section>
+<section class="chapter" data-section="产品尝试二做实验把争论变成证据"><div class="section-head"><h2 id="产品尝试二做实验把争论变成证据">产品尝试二：做实验，把争论变成证据</h2>
+</div>
+<p>设想团队要改新用户引导。桌上有三个方案，设计师画了两个线框图，资深主管坚定支持第三个。三周开四次会，选定一个，再花一个迭代实现。另两个可能更好，也可能更差，最终没人知道。</p>
+<p>当一个版本要做一整个迭代时，这样开会有道理。当半天就能做出可用版本时，开会的时间可能已经超过动手的时间。</p>
+<p>曾负责亚马逊和微软个性化工作的 Ronny Kohavi 说，亚马逊测试过的改动里，超过一半没有推动预期指标，而这些已经是经过筛选的想法。Booking.com 把类似的谨慎融进产品文化，其工程师描述过同时运行上千项测试的实践。</p>
+<p>小团队当然未必有足够流量同时做二十组 A/B 测试。可以把测试分成漏斗，每一层先使用成本较低的方法。</p>
+<ul>
+<li>
+<p>先做十个真能操作的原型：有界面，能和后端交互，在沙箱里运行。</p>
+</li>
+<li>
+<p>团队自己把十个版本都用上一天。也许当场就会砍掉五个，而且理由往往是看线框图时想不到的。</p>
+</li>
+<li>
+<p>给余下每个版本找五位真实用户试用。这里借鉴 Jakob Nielsen 的思路，重点在于低成本、多迭代；五这个数字可以按情境调整。</p>
+</li>
+<li>
+<p>对最后两三个版本做入口意向测试，或仅向一小批用户开放，观察早期指标。</p>
+</li>
+<li>
+<p>最后才让胜出的版本与当前版本做 A/B 测试，把有限的流量用在这一步。</p>
+</li>
+</ul>
+<p><img loading="lazy" decoding="async" src="/blog/media/2380b8b3e62d41ffcb.webp" alt="十个原型经内部试用剩五个，再缩至两三个小范围试用，最后只拿一个做 A/B 测试。"></p>
+<p><em>图 11　十个原型经内部试用剩五个，再缩至两三个小范围试用，最后只拿一个做 A/B 测试。</em></p>
+<p>大多数点子会在内部试用和早期用户测试中被淘汰。产品工作于是变成设计筛选过程、设定门槛和成功标准。原型表达了需求，学习记录保存了决策依据。</p>
+</section>
+<section class="chapter" data-section="产品尝试三把尚无答案的问题做出来"><div class="section-head"><h2 id="产品尝试三把尚无答案的问题做出来">产品尝试三：把尚无答案的问题做出来</h2>
+</div>
+<p>要不要开放 API？要不要做移动端？三家竞争对手都做了 Slack 集成，我们要跟吗？这样的问号能在规划文档里躺好几年。</p>
+<p>过去，搞清一个想法值不值得做，几乎要花和真正投入一样的成本，人们只好靠争论和类比。现在可以做一个像样的初版，用功能开关限制范围，给真正提过需求的人试一周。</p>
+<p>了解一个点子的成本降下来了，养一个功能却依然昂贵。客服工单、文档、边界条件、安全责任，以及用户面前多出来的选择，都会长期存在。什么都做，最后容易得到一个没人能弄懂的产品。</p>
+<p>代码便宜，承诺很贵。</p>
+<p>怎样让一个学习用的实验拥有明确的去留？</p>
+<ul>
+<li>
+<p>事先写下指标和日期。例如：“三十天后，当初提出需求的人里，如果有 15% 每周都在用，就保留。”</p>
+</li>
+<li>
+<p>写下到期日。届时没有足够理由保留，就关闭。提前约定，关起来也容易些。</p>
+</li>
+<li>
+<p>把影响控制在小范围内，指定试用人群，并明确标记为实验。</p>
+</li>
+<li>
+<p>奖励及时终止的决定。Teller 的实验室鼓励人们主动砍掉自己的点子。如果砍项目会伤害职业发展，大家就很难真正做实验。</p>
+</li>
+</ul>
+</section>
+<section class="chapter" data-section="产品尝试四下一件产品下一门生意"><div class="section-head"><h2 id="产品尝试四下一件产品下一门生意">产品尝试四：下一件产品，下一门生意</h2>
+</div>
+<p>1985 年，英特尔起家的存储芯片生意陷入困境。Andy Grove 问 Gordon Moore：如果董事会换一位新 CEO，他会怎么做？Moore 说，会退出存储业务。Grove 接着问，那我们为什么不走出办公室，再回来，自己做这个决定？</p>
+<p>这是百倍层面的问题：今天在同一个市场重新组队，你会造什么产品？英特尔的这个选择指向了微处理器业务。</p>
+<p><img loading="lazy" decoding="async" src="/blog/media/01e2d6a7727351ec43.webp" alt="走出门，再以新团队的眼光回来，问今天会重新做什么。"></p>
+<p><em>图 12　走出门，再以新团队的眼光回来，问今天会重新做什么。</em></p>
+<p>留心已经有产品雏形的内部工具。Slack 起初服务于一家游戏工作室，Basecamp 起初服务于一家网页设计公司。也看看客户怎样绕开你的产品完成工作：每周一导出 CSV、自己接自动化工具、让实习生在两个系统里手抄数据。每一种绕路，都对应着一个真实需求。</p>
+<p>想象一家会抢走你客户的创业公司。它从第一天就把智能体用在核心流程里。一两个工程师、几周时间，能做出怎样的原型？拿它和现有产品对一对。在别人发布新品之前发现自己的薄弱处，这个收获本身就很大。</p>
+<p>当然，分销、信任、销售、支持，以及决定哪些事不要做，依然昂贵。变化在于，探明一个想法值不值得投入这些昂贵环节，不一定再需要融资或另起一个部门。</p>
+</section>
+<section class="chapter" data-section="到了十倍和百倍什么会让你停下来"><div class="section-head"><h2 id="到了十倍和百倍什么会让你停下来">到了十倍和百倍，什么会让你停下来？</h2>
+</div>
+<p>实现变便宜后，工作转移到验证、发布决策和及时终止上。智能体能在三方面提供帮助，最终判断仍由人承担。这就是开头那座工厂：电机转起来，厂房里的旧布局就会暴露出来。</p>
+<p><img loading="lazy" decoding="async" src="/blog/media/ff9cb677b591401155.webp" alt="客户注意力、决策频率、其他部门、并行修改冲突和产品判断都会限制交付。对应的办法包括合并相关变更发布、预设决策标准、跟进文档与支持、持续集成和主动取舍。"></p>
+<p><em>图 13　客户注意力、决策频率、其他部门、并行修改冲突和产品判断都会限制交付。对应的办法包括合并相关变更发布、预设决策标准、跟进文档与支持、持续集成和主动取舍。</em></p>
+<p>精益生产里有个词叫“库存”。已经做完、却迟迟交不到用户手上的东西，就是库存。许多以为自己提高了产能的团队，可能会发现自己经营的是一间仓库。</p>
+<p><img loading="lazy" decoding="async" src="/blog/media/2eb5da1397c7f1d1d5.webp" alt="货架上的盒子代表已经做完却尚未发布的工作。"></p>
+<p><em>图 14　货架上的盒子代表已经做完却尚未发布的工作。</em></p>
+<p>过去，产能稀缺替我们决定了很多东西：做不完，自然得取舍。当产能不再这么稀缺，就更需要人主动做出判断，而且敢于贯彻。</p>
+<p>你选择舍弃的东西，同样塑造了产品。</p>
+</section>
+<section class="chapter" data-section="每多一个零都要拿证据来换"><div class="section-head"><h2 id="每多一个零都要拿证据来换">每多一个零，都要拿证据来换</h2>
+</div>
+<p><img loading="lazy" decoding="async" src="/blog/media/39a658b5914d56eec0.webp" alt="每次提速都有前提，从局部测试、预览环境，到自动验证、分批发布和带有终止标准的实验流程；到达新一档，要用返工和实验结果来判断。"></p>
+<p><em>图 15　每次提速都有前提，从局部测试、预览环境，到自动验证、分批发布和带有终止标准的实验流程；到达新一档，要用返工和实验结果来判断。</em></p>
+<p>给三个环节各留一个观察指标：看验证质量，追踪撤回率；看决策，记录拿到证据到作出决定的时间；看终止纪律，统计未达门槛的实验里有多少真的按时关闭。</p>
+<p>先看撤回率。它最容易提醒你，新增的产量里有多少会回过头来返工。</p>
+<p><img loading="lazy" decoding="async" src="/blog/media/cb4c10942a604dc52a.webp" alt="横轴是产量倍数，纵轴是撤回率。虚线示意跳过检查后的上升趋势，实线示意补齐检查后的走势；这是一张概念图。"></p>
+<p><em>图 16　横轴是产量倍数，纵轴是撤回率。虚线示意跳过检查后的上升趋势，实线示意补齐检查后的走势；这是一张概念图。</em></p>
+<p>如果产量刚升一档，撤回率就开始爬升，先补上跳过的检查。扩大规模的速度应当由验证能力决定。</p>
+</section>
+<section class="chapter" data-section="保留一份暂时做不到的清单"><div class="section-head"><h2 id="保留一份暂时做不到的清单">保留一份“暂时做不到”的清单</h2>
+</div>
+<p>在项目里放一个 IMPOSSIBLE.md。某次智能体失败了，就记下任务、提示词、给它的上下文，以及具体哪项检查没通过。有人问“AI 到底能不能跨过这一步”时，你可以拿出这张表，看它随时间怎样变化。模型在进步，原先没说清的要求也可以补齐；下次用更好的输入和检查再试一次。</p>
+<p>清单让你和模型对能力的估计，都有机会接受实际结果的检验。</p>
+<p>下一张图是我会用来追问计划的几个提示词。</p>
+<p><img loading="lazy" decoding="async" src="/blog/media/97dddfcd46e896988c.webp" alt="三个提示词思路：在评审能力不变时重做路线图；把工期除以三十并列出依赖和实验；设想两人创业团队会怎样做出替代自己的产品。"></p>
+<p><em>图 17　三个提示词思路：在评审能力不变时重做路线图；把工期除以三十并列出依赖和实验；设想两人创业团队会怎样做出替代自己的产品。</em></p>
+</section>
+<section class="chapter" data-section="重新摆放机器"><div class="section-head"><h2 id="重新摆放机器">重新摆放机器</h2>
+</div>
+<p>找一个因为听起来太大而被你搁置的项目，把估计工期除以三十之类的数，问问要赶上这个日期必须具备什么条件，再把所有障碍写下来。</p>
+<p>真正的外部依赖今天就能推进。那些仅仅因为过去做原型很慢才存在的步骤，可以试着拿掉。缺少的检查先补上。然后给智能体目标、边界、完成条件和检查方法，观察它能走多远。</p>
+<p>成功了，就试一个更大的。失败了，就追问原因。</p>
+<p>目标可能含混，检查可能缺失，也可能确实超出了模型当下的能力。能修的修掉，其余写进清单。继续观察撤回率、决策耗时和按期终止的比例。</p>
+<p>电动机进入了厂房，围着传动轴设计的布局却能留存很久。要真正发挥电机的作用，人们还得搬动机器。</p>
+<p>你的计划很可能写于实现还很贵的时候。在让智能体把它做得更快之前，先问自己：如果是今天，我还会做同样的计划吗？</p>
+<p>我在 AI 实验室工作，也知道多数人有实际的 token 预算。挑现有计划里一个足够大胆、而且最能帮你摸清智能体能力的任务，从那里开始就够了。</p>
+<p><img loading="lazy" decoding="async" src="/blog/media/eb437d77fb2f785a4b.webp" alt="文末附有 Pangram 对写作来源的检测截图。图中 99% 是检测工具的输出。"></p>
+<p><em>图 18　文末附有 Pangram 对写作来源的检测截图。图中 99% 是检测工具的输出。</em></p>
+</section></div>
+      <footer class="article-footer"><a href="/blog/">← 博客目录</a><a href="#top">回到开头 ↑</a></footer>
+    </main>
+  </div>
+  <button type="button" class="mobile-menu" aria-controls="contents" aria-expanded="false">目录</button>
+  <div class="contents-backdrop" hidden></div>
+  <script>(() => {
+  const $ = (selector) => document.querySelector(selector);
+  const read = (key) => { try { return JSON.parse(localStorage.getItem(key)); } catch { return null; } };
+  const save = (key, value) => { try { localStorage.setItem(key, JSON.stringify(value)); } catch {} };
+
+  const chapters = [...document.querySelectorAll('.toc-chapter')];
+  const links = new Map([...document.querySelectorAll('.toc-scroll a')].map(a => [decodeURIComponent(a.hash.slice(1)), a]));
+  const headings = [...document.querySelectorAll('.article-body h2[id], .article-body h3[id]')];
+  const scroller = $('.toc-scroll');
+  const filterInput = $('#toc-filter');
+  let positions = [], activeId = '', activeChapter = '', ticking = false;
+  let fontSize = Number(read('ai-learning-font-size')) || (innerWidth < 520 ? 16 : 17);
+  const progressKey = 'ai-learning-position:' + document.body.dataset.article;
+  const savedPosition = read(progressKey);
+
+  function expand(chapter, open) {
+    const children = chapter.querySelector('.toc-children');
+    if (!children) return;
+    children.hidden = !open;
+    chapter.querySelector('.toc-toggle').setAttribute('aria-expanded', String(open));
+  }
+  function closeMenu() {
+    document.body.classList.remove('toc-open');
+    $('.mobile-menu').setAttribute('aria-expanded', 'false');
+    $('.contents-backdrop').hidden = true;
+  }
+  $('.mobile-menu').addEventListener('click', () => {
+    document.body.classList.add('toc-open');
+    $('.mobile-menu').setAttribute('aria-expanded', 'true');
+    $('.contents-backdrop').hidden = false;
+    filterInput.focus();
+  });
+  $('.close-contents').addEventListener('click', closeMenu);
+  $('.contents-backdrop').addEventListener('click', closeMenu);
+  addEventListener('keydown', event => { if (event.key === 'Escape') closeMenu(); });
+  for (const chapter of chapters) {
+    chapter.querySelector('.toc-toggle')?.addEventListener('click', () => {
+      expand(chapter, chapter.querySelector('.toc-children').hidden);
+    });
+  }
+  scroller.addEventListener('click', event => {
+    if (event.target.closest('a')) closeMenu();
+  });
+
+  function measure() {
+    positions = headings.map(h => ({ id: h.id, y: h.getBoundingClientRect().top + scrollY, chapter: h.closest('.chapter')?.dataset.section }));
+    update();
+  }
+  function ensureVisible(link) {
+    if (!link || innerWidth <= 820) return;
+    const box = link.getBoundingClientRect(), frame = scroller.getBoundingClientRect();
+    if (box.top < frame.top + 8) scroller.scrollTop -= frame.top + 8 - box.top;
+    else if (box.bottom > frame.bottom - 12) scroller.scrollTop += box.bottom - frame.bottom + 12;
+  }
+  function update() {
+    ticking = false;
+    if (innerWidth > 820) {
+      const top = $('#contents').getBoundingClientRect().top;
+      $('#contents').style.maxHeight = Math.max(240, innerHeight - Math.max(26, top) - 24) + 'px';
+    } else {
+      $('#contents').style.removeProperty('max-height');
+    }
+    if (!positions.length) return;
+    let lo = 0, hi = positions.length - 1;
+    while (lo < hi) {
+      const mid = Math.ceil((lo + hi) / 2);
+      if (positions[mid].y <= scrollY + 100) lo = mid; else hi = mid - 1;
+    }
+    const current = positions[lo];
+    if (current.id !== activeId) {
+      links.get(activeId)?.removeAttribute('aria-current');
+      activeId = current.id;
+      links.get(activeId)?.setAttribute('aria-current', 'location');
+    }
+    if (current.chapter !== activeChapter && !filterInput.value) {
+      activeChapter = current.chapter;
+      for (const chapter of chapters) {
+        const isCurrent = chapter.dataset.section === activeChapter;
+        chapter.classList.toggle('is-current', isCurrent);
+        expand(chapter, isCurrent);
+      }
+      ensureVisible(links.get(activeId));
+    }
+    const progress = Math.min(100, Math.round(100 * scrollY / Math.max(1, document.documentElement.scrollHeight - innerHeight)));
+    $('#reading-label').textContent = progress < 1 ? '开篇' : `已读 ${progress}%`;
+    $('#reading-bar').style.width = progress + '%';
+  }
+  filterInput.addEventListener('input', () => {
+    const query = filterInput.value.trim().toLocaleLowerCase();
+    for (const chapter of chapters) {
+      const main = chapter.querySelector('.toc-row a');
+      const mainMatch = main.textContent.toLocaleLowerCase().includes(query);
+      let anyChild = false;
+      for (const child of chapter.querySelectorAll('.toc-children li')) {
+        const match = !query || mainMatch || child.textContent.toLocaleLowerCase().includes(query);
+        child.hidden = !match;
+        anyChild ||= match;
+      }
+      chapter.hidden = !!query && !mainMatch && !anyChild;
+      expand(chapter, !!query || chapter.dataset.section === activeChapter);
+    }
+    for (const group of document.querySelectorAll('.toc-group')) {
+      group.hidden = ![...group.querySelectorAll('.toc-chapter')].some(c => !c.hidden);
+    }
+  });
+
+  function setFont() {
+    fontSize = Math.max(15, Math.min(22, fontSize));
+    document.documentElement.style.setProperty('--body-size', fontSize + 'px');
+    $('#font-smaller').disabled = fontSize === 15;
+    $('#font-larger').disabled = fontSize === 22;
+    save('ai-learning-font-size', fontSize);
+    measure();
+  }
+  $('#font-smaller').addEventListener('click', () => { fontSize--; setFont(); });
+  $('#font-larger').addEventListener('click', () => { fontSize++; setFont(); });
+  setFont();
+  if (savedPosition?.id && savedPosition.progress > 1 && savedPosition.progress < 99 && document.getElementById(savedPosition.id)) {
+    $('#resume').hidden = false;
+    $('#resume').addEventListener('click', () => {
+      location.hash = savedPosition.id;
+      $('#resume').hidden = true;
+    });
+  }
+  function savePosition() {
+    if (!activeId) return;
+    save(progressKey, { id: activeId, progress: Math.round(100 * scrollY / Math.max(1, document.documentElement.scrollHeight - innerHeight)) });
+  }
+  addEventListener('scroll', () => { if (!ticking) { ticking = true; requestAnimationFrame(update); } }, { passive: true });
+  addEventListener('resize', measure);
+  addEventListener('load', measure);
+  addEventListener('pagehide', savePosition);
+  document.addEventListener('visibilitychange', () => { if (document.hidden) savePosition(); });
+  let saveTimer;
+  addEventListener('scroll', () => { clearTimeout(saveTimer); saveTimer = setTimeout(savePosition, 350); }, { passive: true });
+  for (const image of document.images) image.addEventListener('load', measure);
+  for (const details of document.querySelectorAll('details')) details.addEventListener('toggle', measure);
+  $('#print').addEventListener('click', () => window.print());
+  let printDetails = [];
+  addEventListener('beforeprint', () => { printDetails = [...document.querySelectorAll('details:not([open])')]; printDetails.forEach(d => { d.open = true; }); });
+  addEventListener('afterprint', () => { printDetails.forEach(d => { d.open = false; }); measure(); });
+})();
+</script>
+</body>
+</html>

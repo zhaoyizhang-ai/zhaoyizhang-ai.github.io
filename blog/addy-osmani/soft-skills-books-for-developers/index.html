@@ -1,0 +1,585 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <meta name="color-scheme" content="light">
+  <meta name="generator" content="AI 学习 · 本地阅读模板">
+  <link rel="icon" href="data:,">
+  <title>写给开发者的软技能书单 · AI 学习</title>
+  <style>:root {
+  --bg: #ede9e1;
+  --paper: #fcfaf5;
+  --ink: #292a28;
+  --muted: #74756e;
+  --line: #dedbd1;
+  --accent: #923c2b;
+  --link: #316886;
+  --code: #f1eee6;
+  --body-size: 17px;
+  --body: system-ui, -apple-system, "PingFang SC", "Microsoft YaHei", sans-serif;
+  --serif: "Songti SC", "STSong", Georgia, serif;
+  --mono: "SFMono-Regular", Consolas, "Liberation Mono", monospace;
+}
+* { box-sizing: border-box; }
+html { scroll-behavior: smooth; scroll-padding-top: 32px; }
+body { margin: 0; background: var(--bg); color: var(--ink); font: var(--body-size)/1.75 var(--body); -webkit-font-smoothing: antialiased; }
+a { color: var(--link); text-underline-offset: 4px; }
+a:hover { color: var(--accent); }
+button, input { font: inherit; }
+button { cursor: pointer; }
+button, a, input, summary { -webkit-tap-highlight-color: transparent; }
+:focus-visible { outline: 2px solid #8da7af; outline-offset: 4px; }
+::selection { background: #e2dfcb; }
+[hidden] { display: none !important; }
+.sr-only { position: absolute; width: 1px; height: 1px; padding: 0; overflow: hidden; clip: rect(0,0,0,0); white-space: nowrap; }
+.skip-link { position: fixed; top: -100px; left: 20px; z-index: 20; background: var(--paper); padding: 10px; }
+.skip-link:focus { top: 10px; }
+.topbar { max-width: 1280px; margin: auto; padding: 17px 32px 15px; display: flex; align-items: center; justify-content: space-between; gap: 20px; border-bottom: 1px solid #d8d4ca; font-size: 12px; }
+.brand { color: var(--ink); font-weight: 650; letter-spacing: 1px; text-decoration: none; }
+.brand-separator { color: #bab6aa; padding: 0 16px; font-weight: 400; }
+.brand-context, .library-count { color: var(--muted); font-weight: 400; letter-spacing: .5px; }
+.toolbar { display: flex; align-items: center; gap: 24px; }
+.font-controls { display: flex; gap: 13px; }
+.quiet-button { padding: 3px 0; border: 0; background: none; color: var(--muted); font-size: 12px; }
+.quiet-button:hover { color: var(--accent); }
+.layout { display: grid; grid-template-columns: 220px minmax(0,1fr); gap: 28px; max-width: 1280px; margin: auto; padding: 26px 32px 56px; align-items: start; }
+.contents { position: sticky; top: 26px; min-width: 0; max-height: calc(100dvh - 52px); display: flex; flex-direction: column; padding: 8px 0; }
+.contents-heading { font-size: 11px; color: var(--accent); letter-spacing: 2px; display: flex; justify-content: space-between; margin: 0 0 10px; }
+.toc-filter-label { margin: 0 12px 10px 0; }
+input[type="search"] { appearance: none; min-width: 0; border: 0; border-bottom: 1px solid var(--line); background: transparent; color: var(--ink); padding: 6px 0; border-radius: 0; font-size: 12px; }
+input::placeholder { color: #94938a; }
+#toc-filter { width: 100%; }
+.toc-scroll { overflow: auto; min-height: 0; padding: 0 9px 12px 0; scrollbar-width: thin; scrollbar-color: #cbc7ba transparent; overscroll-behavior: contain; }
+.toc-group-label { font-size: 10px; letter-spacing: 1px; color: #878276; margin: 16px 0 6px 11px; }
+.toc-group-label:first-child { margin-top: 0; }
+.toc-list, .toc-children { list-style: none; padding: 0; margin: 0; }
+.toc-row { display: flex; align-items: center; border-left: 1px solid var(--line); }
+.toc-row > a { min-width: 0; flex: 1; display: grid; grid-template-columns: 23px 1fr; gap: 5px; color: var(--muted); text-decoration: none; padding: 5px 0 5px 10px; font-size: 13px; line-height: 1.55; }
+.toc-number { font: 10px/2 var(--mono); color: #a49e90; padding-top: 1px; }
+.toc-row:hover > a, .toc-chapter.is-current > .toc-row > a { color: var(--accent); }
+.toc-chapter.is-current > .toc-row { border-left: 2px solid var(--accent); background: #8f493a05; }
+.toc-chapter.is-current .toc-number { color: var(--accent); }
+.toc-toggle { flex: none; width: 23px; height: 25px; border: none; background: transparent; color: #aaa394; font: 14px/1 var(--body); padding: 0; }
+.toc-toggle[aria-expanded="true"] { transform: rotate(90deg); }
+.toc-children { padding: 2px 0 6px 38px; }
+.toc-children a { display: block; color: var(--muted); padding: 4px 0 4px 8px; border-left: 1px solid #dedbd1; text-decoration: none; font-size: 12px; line-height: 1.5; }
+.toc-children a:hover, .toc-children a[aria-current] { color: var(--accent); border-left-color: var(--accent); }
+.reading-state { padding: 13px 13px 0 10px; color: #999587; font: 10px/1.7 var(--body); }
+.reading-track { height: 1px; background: #dcd7cc; margin-top: 6px; }
+#reading-bar { display: block; height: 1px; width: 0; background: var(--accent); transition: width .12s; }
+.paper { min-width: 0; padding: 36px 50px; background: var(--paper); border: 1px solid #e0dcd2; box-shadow: 0 8px 35px #37332905; }
+.hero { margin-bottom: 26px; }
+.eyebrow { margin: 0 0 13px; color: var(--accent); font-size: 11px; letter-spacing: 1.5px; font-weight: 650; }
+.eyebrow span { color: #b9ab9d; padding: 0 6px; }
+.hero h1 { font: 600 42px/1.32 var(--serif); letter-spacing: -1px; margin: 0; text-wrap: balance; }
+.subtitle { font: 22px/1.6 var(--serif); color: var(--muted); margin: 10px 0 0; }
+.article-byline { margin: 12px 0 0; color: var(--muted); font-size: 13px; }
+.article-body > blockquote:first-child { margin: 0 0 24px; padding: 2px 0 2px 16px; border-left: 3px solid #aaa493; color: #595950; }
+.article-body > blockquote:first-child strong { font-size: .9em; }
+.source-note { margin-top: 15px; font-size: 12px; color: var(--muted); }
+.source-note summary { width: fit-content; cursor: pointer; color: #93877b; }
+.source-note blockquote { margin: 12px 0 0; padding: 2px 0 2px 15px; border-left: 1px solid var(--line); font-size: 13px; }
+.source-note p { margin: 5px 0; }
+.chapter { padding-top: 24px; border-top: 1px solid var(--line); margin-top: 28px; }
+.chapter:first-child { margin-top: 0; }
+.section-head { display: flex; gap: 12px; align-items: baseline; margin-bottom: 12px; }
+.section-number { flex: none; color: var(--accent); font: 500 14px/1.3 var(--mono); white-space: nowrap; }
+.section-head h2 { min-width: 0; font: 600 27px/1.5 var(--serif); letter-spacing: -.4px; margin: 0; text-wrap: pretty; }
+.article-body h3 { font-size: 19px; font-weight: 650; line-height: 1.6; margin: 24px 0 9px; }
+.section-head + h3 { margin-top: 14px; }
+.article-body h4 { font-size: 17px; font-weight: 650; line-height: 1.65; margin: 20px 0 8px; }
+.article-body h5 { font-size: 15px; line-height: 1.65; margin: 18px 0 8px; }
+:is(h1,h2,h3,h4,h5,h6) { scroll-margin-top: 32px; }
+.article-body p { margin: 10px 0; }
+.article-body strong { font-weight: 650; }
+.article-body ul, .article-body ol { padding-left: 24px; margin: 12px 0; }
+.article-body li { margin: 3px 0; padding-left: 2px; }
+.article-body li p { margin: 4px 0; }
+.article-body blockquote { margin: 16px 0; border-left: 2px solid #b9b7a5; padding: 2px 0 2px 16px; color: #4d564f; }
+.article-body blockquote p { margin: 5px 0; }
+.article-body hr { border: 0; border-top: 1px solid var(--line); margin: 22px 0; }
+code { font: .85em/1.65 var(--mono); background: var(--code); padding: 2px 5px; border-radius: 3px; overflow-wrap: anywhere; }
+pre { background: var(--code); border: 1px solid #e5e1d7; margin: 14px 0; padding: 14px 18px; font: 13px/1.7 var(--mono); overflow: auto; tab-size: 4; }
+pre code { padding: 0; background: none; font: inherit; border-radius: 0; overflow-wrap: normal; }
+.table-wrap { overflow-x: auto; max-width: 100%; margin: 18px 0; scrollbar-width: thin; }
+table { border-collapse: collapse; width: 100%; font-size: 13px; line-height: 1.7; }
+th { text-align: left; padding: 9px 10px; background: #f1eee5; font-weight: 600; border-bottom: 1px solid #d0cbbd; white-space: nowrap; }
+td { padding: 9px 10px; border-bottom: 1px solid var(--line); vertical-align: top; min-width: 90px; }
+td code, th code { font-size: 12px; background: none; padding: 0; }
+td:first-child { color: #5c554b; }
+table.wide-table { min-width: 780px; }
+.article-body img { display: block; max-width: 100%; height: auto; margin: 18px auto; }
+.article-body mjx-container[display="true"] { display: block; overflow-x: auto; overflow-y: hidden; padding: 3px 2px; margin: 12px 0 !important; }
+.article-body mjx-container { max-width: 100%; }
+.article-footer { display: flex; justify-content: space-between; border-top: 1px solid var(--line); padding-top: 23px; margin-top: 48px; font-size: 12px; }
+.article-footer a { color: var(--muted); text-decoration: none; }
+.mobile-menu, .close-contents { display: none; }
+.library-layout { padding-top: 30px; }
+.library-paper { min-height: 420px; padding-bottom: 44px; }
+.library-hero { margin-bottom: 32px; }
+.library-hero h1 { font-size: 42px; }
+.library-categories { padding-top: 13px; }
+.category-button { text-align: left; border: 0; border-left: 1px solid var(--line); background: none; padding: 9px 15px; color: var(--muted); font-size: 13px; display: flex; justify-content: space-between; width: 100%; }
+.category-button span { font: 10px/2 var(--mono); color: #a29b8c; }
+.category-button[aria-pressed="true"] { color: var(--accent); border-left-color: var(--accent); }
+.library-list-head { display: flex; justify-content: space-between; gap: 22px; align-items: center; border-bottom: 1px solid var(--line); padding-bottom: 12px; }
+.library-list-head h2 { margin: 0; font-size: 12px; font-weight: 500; letter-spacing: 1px; color: var(--muted); }
+.library-list-head input { border-bottom: 0; width: 160px; }
+.library-entry { display: grid; grid-template-columns: 28px minmax(0,1fr) 86px; gap: 17px; padding: 20px 0; border-bottom: 1px solid var(--line); }
+.entry-number { color: #a59b8b; font: 11px/2 var(--mono); padding-top: 6px; }
+.entry-title { font: 600 24px/1.5 var(--serif); margin: 0; }
+.entry-title a { color: var(--ink); text-decoration: none; }
+.entry-title a:hover { color: var(--accent); }
+.entry-subtitle { font-size: 13px; line-height: 1.7; color: var(--muted); margin: 6px 0 0; }
+.entry-date { color: #918b7f; font: 10px/2 var(--mono); padding-top: 7px; text-align: right; }
+.empty-message { color: var(--muted); font-size: 14px; padding: 25px 0; }
+@media(min-width:1450px) {
+  .layout, .topbar { max-width: 1300px; }
+  .layout { grid-template-columns: 224px minmax(0,1fr); gap: 32px; }
+  .paper { padding: 38px 56px; }
+  .hero h1 { font-size: 44px; }
+}
+@media(max-width:1100px) {
+  .layout { grid-template-columns: 200px minmax(0,1fr); padding: 22px 24px 44px; gap: 22px; }
+  .paper { padding: 30px 32px; }
+  .topbar { padding-right: 24px; padding-left: 24px; }
+  .hero h1 { font-size: 35px; }
+  .toc-row > a { font-size: 12px; }
+  .section-head h2 { font-size: 25px; }
+}
+@media(max-width:820px) {
+  .layout { display: block; padding: 20px 22px 44px; }
+  .paper { padding: 32px; }
+  .contents:not(.library-categories) { display: none; }
+  .toc-open .contents:not(.library-categories) { display: flex; position: fixed; inset: 0 auto 0 0; width: min(320px,85vw); max-height: 100dvh; z-index: 40; background: var(--paper); padding: 26px 20px; }
+  .toc-open { overflow: hidden; }
+  .contents-backdrop { position: fixed; inset: 0; z-index: 35; background: #25271f50; }
+  .close-contents { display: block; }
+  .mobile-menu { display: block; position: fixed; bottom: 20px; right: 20px; z-index: 30; border: 1px solid #c5bcaa; background: var(--paper); color: var(--accent); border-radius: 3px; padding: 9px 17px; font-size: 13px; box-shadow: 0 3px 16px #302a1812; }
+  .library-categories { position: static; flex-direction: row; gap: 18px; margin: 0 0 20px; padding: 0; }
+  .library-categories .contents-heading { display: none; }
+  .category-button { width: auto; border: 0; border-bottom: 1px solid transparent; padding: 3px 0; gap: 10px; }
+  .category-button[aria-pressed="true"] { border-bottom-color: var(--accent); }
+  .library-hero { margin-bottom: 28px; }
+}
+@media(max-width:520px) {
+  :root { --body-size: 16px; }
+  .topbar { padding: 17px 18px 15px; }
+  .toolbar { gap: 15px; }
+  .brand-separator { padding: 0 8px; }
+  .resume-button { display: none; }
+  .layout { padding: 14px 11px 35px; }
+  .paper { padding: 24px 22px; }
+  .hero h1 { font-size: 32px; }
+  .subtitle { font-size: 20px; }
+  .eyebrow { font-size: 10px; margin-bottom: 13px; }
+  .section-head { display: block; }
+  .section-number { display: block; margin-bottom: 6px; }
+  .section-head h2 { font-size: 24px; }
+  .chapter { margin-top: 24px; padding-top: 22px; }
+  .article-body h3 { font-size: 18px; }
+  pre { padding: 12px 14px; font-size: 11px; }
+  table { font-size: 12px; }
+  .article-body mjx-container { font-size: 95% !important; }
+  .library-entry { grid-template-columns: 20px minmax(0,1fr); gap: 11px; }
+  .entry-date { grid-column: 2; padding-top: 0; text-align: left; }
+  .entry-title { font-size: 22px; }
+  .library-list-head input { width: 125px; }
+  .library-categories { margin-left: 8px; }
+}
+@media(prefers-reduced-motion:reduce) { html { scroll-behavior: auto; } * { transition: none !important; } }
+@media print {
+  @page { size: A4; margin: 18mm; }
+  body { background: white; font-size: 11pt; line-height: 1.75; }
+  .topbar, .contents, .mobile-menu, .contents-backdrop, .article-footer, .skip-link { display: none !important; }
+  .layout { display: block; max-width: none; margin: 0; padding: 0; }
+  .paper { padding: 0; border: 0; box-shadow: none; background: white; }
+  .hero h1 { font-size: 29pt; }
+  .subtitle { font-size: 16pt; }
+  .section-head h2 { font-size: 18pt; }
+  .article-body h3 { font-size: 13pt; }
+  .chapter { margin-top: 26pt; padding-top: 20pt; }
+  pre { white-space: pre-wrap; overflow: visible; font-size: 8pt; }
+  p { orphans: 3; widows: 3; }
+  :is(h2,h3,h4) { break-after: avoid; }
+  tr, mjx-container, blockquote { break-inside: avoid; }
+  .table-wrap { overflow: visible; }
+  table, table.wide-table { min-width: 0; font-size: 8.5pt; }
+  td, th { min-width: 0; padding: 6pt; }
+}
+</style>
+</head>
+<body data-page="article" data-article="Addy Osmani/写给开发者的软技能书单.md">
+  <a class="skip-link" href="#article">跳到正文</a>
+  <header class="topbar">
+    <a class="brand" href="/blog/">中文阅读<span class="brand-separator">/</span><span class="brand-context">软件工程与团队</span></a>
+    <div class="toolbar">
+      <button type="button" class="quiet-button resume-button" id="resume" hidden>继续阅读</button>
+      <div class="font-controls" aria-label="正文字号">
+        <button type="button" class="quiet-button" id="font-smaller" aria-label="缩小正文字号">A−</button>
+        <button type="button" class="quiet-button" id="font-larger" aria-label="增大正文字号">A＋</button>
+      </div>
+      <button type="button" class="quiet-button" id="print">打印</button>
+    </div>
+  </header>
+  <div class="layout">
+    <aside class="contents" id="contents" aria-label="文章目录">
+      <div class="contents-heading"><span>本篇目录</span><button class="quiet-button close-contents" type="button" aria-label="关闭目录">关闭</button></div>
+      <label class="toc-filter-label"><span class="sr-only">筛选章节</span><input id="toc-filter" type="search" placeholder="筛选章节" autocomplete="off"></label>
+      <nav class="toc-scroll" aria-label="章节"><div class="toc-group"><ul class="toc-list"><li class="toc-chapter" data-section="深度工作"><div class="toc-row"><a href="#深度工作" title="深度工作："><span class="toc-number">·</span><span>深度工作</span></a></div></li><li class="toc-chapter" data-section="原子习惯"><div class="toc-row"><a href="#原子习惯" title="原子习惯："><span class="toc-number">·</span><span>原子习惯</span></a></div></li><li class="toc-chapter" data-section="有效的执行者"><div class="toc-row"><a href="#有效的执行者" title="有效的执行者："><span class="toc-number">·</span><span>有效的执行者</span></a></div></li><li class="toc-chapter" data-section="乘数"><div class="toc-row"><a href="#乘数" title="乘数："><span class="toc-number">·</span><span>乘数</span></a></div></li><li class="toc-chapter" data-section="思考快与慢"><div class="toc-row"><a href="#思考快与慢" title="思考，快与慢："><span class="toc-number">·</span><span>思考，快与慢</span></a></div></li><li class="toc-chapter" data-section="把事情做好"><div class="toc-row"><a href="#把事情做好" title="把事情做好："><span class="toc-number">·</span><span>把事情做好</span></a></div></li><li class="toc-chapter" data-section="文化准则"><div class="toc-row"><a href="#文化准则" title="文化准则："><span class="toc-number">·</span><span>文化准则</span></a></div></li><li class="toc-chapter" data-section="激进的坦诚"><div class="toc-row"><a href="#激进的坦诚" title="激进的坦诚："><span class="toc-number">·</span><span>激进的坦诚</span></a></div></li><li class="toc-chapter" data-section="团队的五种功能障碍"><div class="toc-row"><a href="#团队的五种功能障碍" title="团队的五种功能障碍："><span class="toc-number">·</span><span>团队的五种功能障碍</span></a></div></li><li class="toc-chapter" data-section="创新者的困境"><div class="toc-row"><a href="#创新者的困境" title="创新者的困境："><span class="toc-number">·</span><span>创新者的困境</span></a></div></li><li class="toc-chapter" data-section="再想一想"><div class="toc-row"><a href="#再想一想" title="再想一想："><span class="toc-number">·</span><span>再想一想</span></a></div></li><li class="toc-chapter" data-section="调试团队"><div class="toc-row"><a href="#调试团队" title="调试团队："><span class="toc-number">·</span><span>调试团队</span></a></div></li><li class="toc-chapter" data-section="高产出管理"><div class="toc-row"><a href="#高产出管理" title="高产出管理："><span class="toc-number">·</span><span>高产出管理</span></a></div></li><li class="toc-chapter" data-section="精益创业"><div class="toc-row"><a href="#精益创业" title="精益创业："><span class="toc-number">·</span><span>精益创业</span></a></div></li><li class="toc-chapter" data-section="习惯的力量"><div class="toc-row"><a href="#习惯的力量" title="习惯的力量："><span class="toc-number">·</span><span>习惯的力量</span></a></div></li><li class="toc-chapter" data-section="果断"><div class="toc-row"><a href="#果断" title="果断："><span class="toc-number">·</span><span>果断</span></a></div></li><li class="toc-chapter" data-section="心态"><div class="toc-row"><a href="#心态" title="心态："><span class="toc-number">·</span><span>心态</span></a></div></li><li class="toc-chapter" data-section="如何赢得朋友并影响他人"><div class="toc-row"><a href="#如何赢得朋友并影响他人" title="如何赢得朋友并影响他人："><span class="toc-number">·</span><span>如何赢得朋友并影响他人</span></a></div></li><li class="toc-chapter" data-section="关键对话"><div class="toc-row"><a href="#关键对话" title="关键对话："><span class="toc-number">·</span><span>关键对话</span></a></div></li><li class="toc-chapter" data-section="极端所有权"><div class="toc-row"><a href="#极端所有权" title="极端所有权："><span class="toc-number">·</span><span>极端所有权</span></a></div></li><li class="toc-chapter" data-section="管理者之路"><div class="toc-row"><a href="#管理者之路" title="管理者之路："><span class="toc-number">·</span><span>管理者之路</span></a></div></li><li class="toc-chapter" data-section="从为什么开始"><div class="toc-row"><a href="#从为什么开始" title="从为什么开始："><span class="toc-number">·</span><span>从为什么开始</span></a></div></li><li class="toc-chapter" data-section="从优秀到卓越"><div class="toc-row"><a href="#从优秀到卓越" title="从优秀到卓越："><span class="toc-number">·</span><span>从优秀到卓越</span></a></div></li><li class="toc-chapter" data-section="首先要事"><div class="toc-row"><a href="#首先要事" title="首先要事："><span class="toc-number">·</span><span>首先要事</span></a></div></li><li class="toc-chapter" data-section="精益产品手册"><div class="toc-row"><a href="#精益产品手册" title="精益产品手册："><span class="toc-number">·</span><span>精益产品手册</span></a></div></li><li class="toc-chapter" data-section="软件工程软件部分"><div class="toc-row"><a href="#软件工程软件部分" title="软件工程：软件部分"><span class="toc-number">·</span><span>软件工程</span></a></div></li><li class="toc-chapter" data-section="结论"><div class="toc-row"><a href="#结论" title="结论"><span class="toc-number">·</span><span>结论</span></a></div></li></ul></div></nav>
+      <div class="reading-state"><span id="reading-label">开篇</span><div class="reading-track"><span id="reading-bar"></span></div></div>
+    </aside>
+    <main class="paper" id="article">
+      <header class="hero" id="top">
+        <p class="eyebrow">软件工程与团队<span> / </span>2023.12.26</p>
+        <h1>写给开发者的软技能书单</h1>
+        <p class="subtitle">我读过的 40 多本书的见解和建议</p>
+        <p class="article-byline">Addy Osmani · 2023-12-26 · 机器辅助中文译文。<a href="https://addyo.substack.com/p/soft-skills-books-for-developers" target="_blank" rel="noopener noreferrer">原文</a></p>
+
+      </header>
+      <div class="article-body"><blockquote>
+<p><strong>导读</strong>　按作者提出的工作问题找书，涵盖沟通、领导、决策和个人效能；适合带着具体困惑选读。</p>
+</blockquote>
+<p>开发者很愿意花时间补技术，但和人打交道、安排自己的精力，也值得练。我读了四十多本谈效率、领导力和心理学的书，把在工作和生活里用得上的部分记了下来。想自己挑着读，也可以看我的完整推荐书单。 <a href="https://addyosmani.com/blog/software-engineering-soft-parts/" target="_blank" rel="noopener noreferrer">〔1〕</a><a href="https://books.zaps.dev/" target="_blank" rel="noopener noreferrer">〔2〕</a></p>
+<p>软技能是指在与他人合作时能够实现有效协作、时间管理和清晰沟通的能力。硬技能是可以量化和测量的可传授的能力，例如编程语言的技术知识。</p>
+<p>如果你正在寻找快速的学习内容：</p>
+<p>Elevate 是一本由读者支持的出版物。要接收新帖子并支持我的工作，请考虑成为免费或付费订阅者。</p>
+<p>掌握深度聚焦的艺术。为关键工作安排不间断的时间段并减少干扰。优化你的时间和精力。</p>
+<p>优化高杠杆活动。优先考虑推动 80% 成果的 20% 工作，而不是对每个通知做出反应。</p>
+<p>培养成长心态。将挑战视为学习机会，而不是失败。接受建设性的批评和反馈。</p>
+<p>不断迭代并验证假设。快速构建 MVP、获取用户反馈、测量数据。尽早转向。</p>
+<p>积极提升领导技能。指导队友，设定明确的目标，促进心理安全和真诚的沟通。</p>
+<p>这些书并不是专门关于代码或系统设计的，但对领导力、生产力、团队动态等方面的见解是高度相关的。</p>
+<p><img loading="lazy" decoding="async" src="/blog/media/bca63f7f1ab85765f7.webp" alt="《写给开发者的软技能书单》封面"></p>
+<p>我整理了我最喜欢的一些内容，这些内容帮助我成为更好的领导者（和 IC），我认为它们也可以帮助你。也许周末可以读一些轻松的书！</p>
+<p><img loading="lazy" decoding="async" src="/blog/media/fdbf6ff1d09f973796.webp" alt="第一组书包括《卓有成效的管理者》《掌控习惯》《深度工作》等，围绕时间、习惯与行动展开。"></p>
+<p><em>第一组书包括《卓有成效的管理者》《掌控习惯》《深度工作》等，围绕时间、习惯与行动展开。</em></p>
+<p>让我们深入了解一下。</p>
+<section class="chapter" data-section="深度工作"><div class="section-head"><h2 id="深度工作">深度工作：</h2>
+</div>
+<p>尽量减少干扰和肤浅的工作。为高度集中注意力和复杂性而进行长时间的伸展运动。</p>
+<p>建立仪式和例程来定期进行深度工作。保护好这一次</p>
+<p>注意你在社交媒体、Slack 上花费的时间，以及太多的会议以保持心智能力。</p>
+</section>
+<section class="chapter" data-section="原子习惯"><div class="section-head"><h2 id="原子习惯">原子习惯：</h2>
+</div>
+<p>将大目标分解为可管理的小习惯。关注过程，而不是结果。</p>
+<p>为习惯创建明显的提示和例程，使它们易于开始。</p>
+<p>在能够强化习惯的环境中养成习惯。控制线索并奖励良好的行为。</p>
+</section>
+<section class="chapter" data-section="有效的执行者"><div class="section-head"><h2 id="有效的执行者">有效的执行者：</h2>
+</div>
+<p>确定你可以产生最大影响的几个主要领域，而不是仅仅做忙碌的工作</p>
+<p>有效管理你的时间 - 专注于优先任务，不受干扰。安排思考时间。</p>
+<p>做出有效的决策 - 考虑替代方案，权衡风险，与他人协商，做出明确的选择。</p>
+</section>
+<section class="chapter" data-section="乘数"><div class="section-head"><h2 id="乘数">乘数：</h2>
+</div>
+<p>授权和挑战团队成员，而不是微观管理。让人们思考并采取主动。</p>
+<p>为人们创造超越其官方角色做出贡献的空间。画出他们的技能。</p>
+<p>避免意外地贬低人才——贬低想法、过度控制、未充分利用人才。</p>
+</section>
+<section class="chapter" data-section="思考快与慢"><div class="section-head"><h2 id="思考快与慢">思考，快与慢：</h2>
+</div>
+<p>了解驱动决策的两个系统 - 快速的直觉与缓慢的分析思维。了解他们的偏见。</p>
+<p>对于复杂的分析，请为直觉和情感创造空间。放慢速度并使用结构化推理。</p>
+<p>评估时注意过度自信、确认偏差、锚定和其他常见的心理错误。</p>
+</section>
+<section class="chapter" data-section="把事情做好"><div class="section-head"><h2 id="把事情做好">把事情做好：</h2>
+</div>
+<p>维护全面的待办事项列表和日历以保持井井有条。将项目分解为下一步行动。</p>
+<p>定期查看收件箱、项目、某天的列表 - 将信息转化为行动。</p>
+<p>创建提醒和触发器，以专注于你的优先事项，不要忽视承诺。</p>
+</section>
+<section class="chapter" data-section="文化准则"><div class="section-head"><h2 id="文化准则">文化准则：</h2>
+</div>
+<p>在团队中建立心理安全感，让人们敢于冒险。</p>
+<p>鼓励成员之间发出包容和关怀的小信号。</p>
+<p>定义核心价值观和原则来指导决策和规范。</p>
+</section>
+<section class="chapter" data-section="激进的坦诚"><div class="section-head"><h2 id="激进的坦诚">激进的坦诚：</h2>
+</div>
+<p>当人们的工作需要改进时，直接提出质疑——关心个人，但在专业上坦诚。</p>
+<p>明确而真诚地赞扬好的工作。让你注意到并欣赏他们的努力。</p>
+<p>在做出判断之前，要仔细聆听并提出问题，以充分理解问题。</p>
+<p><img loading="lazy" decoding="async" src="/blog/media/4a9252f77870edc8b7.webp" alt="第二组书把领导力与决策放在一起读，图中包括《从“为什么”开始》《再想想》和《创新者的窘境》。"></p>
+<p><em>第二组书把领导力与决策放在一起读，图中包括《从“为什么”开始》《再想想》和《创新者的窘境》。</em></p>
+</section>
+<section class="chapter" data-section="团队的五种功能障碍"><div class="section-head"><h2 id="团队的五种功能障碍">团队的五种功能障碍：</h2>
+</div>
+<p>在团队成员之间建立凝聚力和信任。花时间建立人际关系。</p>
+<p>鼓励建设性冲突和公开辩论，而不是强迫达成共识。</p>
+<p>确保对决策、角色和计划的承诺。让团队参与选择。</p>
+<p>让彼此对行为和结果负责。尊重地提出问题。</p>
+<p>关注集体成果，而不是个人目标。优先考虑团队的成功。</p>
+</section>
+<section class="chapter" data-section="创新者的困境"><div class="section-head"><h2 id="创新者的困境">创新者的困境：</h2>
+</div>
+<p>颠覆性创新通常来自外来者和新进入者，而不是现任领导者。</p>
+<p>关注客户不断变化的待完成工作，而不是现有的产品类别。准备好蚕食你自己的产品。</p>
+<p>将颠覆性团队与遗留业务限制分开。授权他们进行实验。</p>
+</section>
+<section class="chapter" data-section="再想一想"><div class="section-head"><h2 id="再想一想">再想一想：</h2>
+</div>
+<p>定期质疑你的核心假设和信念。愿意用新证据改变任何观点。</p>
+<p>寻求不同意见，并就压力测试想法提出富有成效的论据。</p>
+<p>随着世界的变化逐步更新你的信念。不要太久坚持旧的叙述。</p>
+</section>
+<section class="chapter" data-section="调试团队"><div class="section-head"><h2 id="调试团队">调试团队：</h2>
+</div>
+<p>在指责别人之前先找出流程和沟通问题。先问为什么，再问谁。</p>
+<p>在不同职位之间轮换团队成员以建立同理心并避免孤岛。</p>
+<p>编纂部落知识和假设。让工作可见以发现差距。</p>
+</section>
+<section class="chapter" data-section="高产出管理"><div class="section-head"><h2 id="高产出管理">高产出管理：</h2>
+</div>
+<p>设定清晰、可衡量的目标。将战略分解为具体的具体任务。</p>
+<p>经常提供针对绩效的指导和反馈，而不是针对个人。</p>
+<p>委派责任，但跟进结果。检查你所期望的。</p>
+</section>
+<section class="chapter" data-section="精益创业"><div class="section-head"><h2 id="精益创业">精益创业：</h2>
+</div>
+<p>推出 MVP 来验证学习成果与精心设计的产品。快速测试关键假设。</p>
+<p>离开大楼。采访客户、观察用户、收集真实数据。</p>
+<p>使用创新会计来评估进展。如果需要，可以旋转。</p>
+</section>
+<section class="chapter" data-section="习惯的力量"><div class="section-head"><h2 id="习惯的力量">习惯的力量：</h2>
+</div>
+<p>习惯是通过提示、例行公事、奖励循环形成的。找出改变习惯的线索。</p>
+<p>让新的例行公事变得容易开始并令人满意，直到它们坚持下去。</p>
+<p>当你改变习惯时，保持早期的提示和奖励一致。</p>
+</section>
+<section class="chapter" data-section="果断"><div class="section-head"><h2 id="果断">果断：</h2>
+</div>
+<p>在做出决定之前扩大选择范围——不要默认显而易见的选择。考虑更多。</p>
+<p>现实检验你的假设和故事，以避免选择中的偏见和盲点。</p>
+<p>准备好犯错吧。制定快速识别错误并从错误中恢复的计划。</p>
+</section>
+<section class="chapter" data-section="心态"><div class="section-head"><h2 id="心态">心态：</h2>
+</div>
+<p>赞扬努力、策略和流程，而不是智力或才能。培养成长型思维。</p>
+<p>迎接挑战来学习和进步。不要避免失败。</p>
+<p>专注于个人进步而不是超越他人。根据过去的表现衡量进展。</p>
+</section>
+<section class="chapter" data-section="如何赢得朋友并影响他人"><div class="section-head"><h2 id="如何赢得朋友并影响他人">如何赢得朋友并影响他人：</h2>
+</div>
+<p>对人们表现出真正的兴趣——询问他们的生活、专心倾听并记住细节。让他们感到受到重视。</p>
+<p>让人们在犯错时保住面子——不要公开批评。帮助他们解决问题，避免尴尬。</p>
+<p>真诚地鼓励别人。欣赏他们的优势和努力。人们渴望得到认可。</p>
+<p>让人们在谈话的早期就说“是”。为更大的要求建立动力和融洽关系。</p>
+</section>
+<section class="chapter" data-section="关键对话"><div class="section-head"><h2 id="关键对话">关键对话：</h2>
+</div>
+<p>平静地开始艰难的对话。谈论问题，而不是攻击人。明确意图。</p>
+<p>尽早分享你的故事和观点。解释为什么你会这样看待事物。</p>
+<p>提出开放式问题以了解他人的观点。先听，不要过早做出判断。</p>
+<p>预先就共同的目的和目标达成一致。专注于解决问题，而不是获胜。</p>
+</section>
+<section class="chapter" data-section="极端所有权"><div class="section-head"><h2 id="极端所有权">极端所有权：</h2>
+</div>
+<p>对团队绩效承担全部责任。不要找借口——采取行动解决问题。</p>
+<p>出现问题时，首先审核你的操作和流程。在指责别人之前先找出流程问题。</p>
+<p>鼓励团队成员在分散的指挥结构中发挥有纪律的主动性。增强边缘的日常决策能力。</p>
+</section>
+<section class="chapter" data-section="管理者之路"><div class="section-head"><h2 id="管理者之路">管理者之路：</h2>
+</div>
+<p>作为一名新经理，重点关注一对一、反馈和指导，而不是花哨的框架。建立信任。</p>
+<p>对于指导经理，请通过 OKR（而不是自上而下的命令）使你的组织与战略保持一致。启用自治。</p>
+<p>对于 VP+ 角色，积极培育文化和价值观。在顶部定下基调。</p>
+<p>随着你的进步，培养广阔的视野和战略思维。缩小眼前的范围。</p>
+<p>以下是我认为与程序员相关的其他书名：</p>
+</section>
+<section class="chapter" data-section="从为什么开始"><div class="section-head"><h2 id="从为什么开始">从为什么开始：</h2>
+</div>
+<p>明确定义团队的目标和存在超越利润的原因。让团队致力于共同的使命。</p>
+<p>由内而外的沟通。通过解释你为什么这样做来开始沟通。</p>
+<p>雇用那些与你的目标相关的人，而不仅仅是技能。对使命的热情至关重要。</p>
+</section>
+<section class="chapter" data-section="从优秀到卓越"><div class="section-head"><h2 id="从优秀到卓越">从优秀到卓越：</h2>
+</div>
+<p>首先让合适的人上车。伟大的愿景和计划只有在团队能力很强的情况下才能发挥作用。</p>
+<p>面对有关你公司的状况和能力的残酷事实。做出数据驱动的决策。</p>
+<p>首先是谁，然后是什么——在级联指令之前建立一支由自我激励的人员组成的有凝聚力的团队。</p>
+<p>在多元化之前，先专注于核心业务的卓越表现。在转向邻近领域之前先掌握一些东西。</p>
+</section>
+<section class="chapter" data-section="首先要事"><div class="section-head"><h2 id="首先要事">首先要事：</h2>
+</div>
+<p>根据重要性而不是紧急程度来确定工作的优先顺序。专注于高杠杆活动。</p>
+<p>每周安排计划是主动的还是被动的。将任务与关键角色和目标保持一致。</p>
+<p>批处理类似的任务以优化时间。建立例程和习惯以提高效率。</p>
+</section>
+<section class="chapter" data-section="精益产品手册"><div class="section-head"><h2 id="精益产品手册">精益产品手册：</h2>
+</div>
+<p>通过预售 MVP 或众筹而不是过度建设来快速测试需求。</p>
+<p>尽早并经常与客户交谈。基于定性洞察而不仅仅是数据进行迭代。</p>
+<p>首先验证有风险的假设 - 将测试重点放在最大的假设和未知数上。</p>
+<p>定期重新审视视力，避免停滞。需要时计划枢轴。</p>
+<p><img loading="lazy" decoding="async" src="/blog/media/1e3e5d15ddddd53d56.webp" alt="第三组书涉及产品、沟通和学习，包括《金字塔原理》《清醒思考的艺术》和《终身成长》。"></p>
+<p><em>第三组书涉及产品、沟通和学习，包括《金字塔原理》《清醒思考的艺术》和《终身成长》。</em></p>
+</section>
+<section class="chapter" data-section="软件工程软件部分"><div class="section-head"><h2 id="软件工程软件部分">软件工程：软件部分</h2>
+</div>
+<p>如果你有兴趣了解更多有关软技能的信息，我还写了一本关于这个主题的小书。它可以免费在线阅读，你也可以购买实体版。这本书试图总结我在谷歌工作期间发现有用的软技能。 <a href="https://addyosmani.com/blog/software-engineering-soft-parts/" target="_blank" rel="noopener noreferrer">〔1〕</a><a href="https://www.lulu.com/shop/addy-osmani/software-engineering-the-soft-parts/paperback/product-5kq79j.html?page=1&amp;pageSize=4" target="_blank" rel="noopener noreferrer">〔3〕</a></p>
+<p>“成为一名优秀的工程师就是积累经验。每个项目，即使是小项目，都是一个向你的工具箱添加新技术和工具的机会。当你可以通过将在一个项目中学到的技术与在另一个项目中学到的工具相结合来解决问题时，这会带来更大的价值。这一切都会加起来。” - 软件工程：软件部分</p>
+<p><img loading="lazy" decoding="async" src="/blog/media/7975c93b74ab5b8286.webp" alt="读者分享手中的软件工程与个人成长书籍"></p>
+</section>
+<section class="chapter" data-section="结论"><div class="section-head"><h2 id="结论">结论</h2>
+</div>
+<p>这些只是我在这些精彩书籍中发现的众多瑰宝中的一小部分。</p>
+<p>将我们的思维扩展到商业、心理学和领导力等不同学科，给我们的日常生活带来了很多启发。这些课程不仅仅是技术专业知识，它们还涵盖了成为有效的团队成员、经理和领导者的本质。</p>
+<p>我鼓励你挑选一些引起你注意的标题。通过向其他领域学习，我们都可以提高编程和软技能。请记住，没有一本书能提供所有答案，但每一本书都提供了值得考虑的宝贵观点。 <a href="https://books.zaps.dev/" target="_blank" rel="noopener noreferrer">〔2〕</a></p>
+<p>让这些想法启发并指导你提高效率和生产力。</p>
+<p>Elevate 是一本由读者支持的出版物。要接收新帖子并支持我的工作，请考虑成为免费或付费订阅者。</p>
+<p><a href="/blog/addy-osmani/">回到 Addy Osmani 中文阅读目录</a></p>
+</section></div>
+      <footer class="article-footer"><a href="/blog/">← 博客目录</a><a href="#top">回到开头 ↑</a></footer>
+    </main>
+  </div>
+  <button type="button" class="mobile-menu" aria-controls="contents" aria-expanded="false">目录</button>
+  <div class="contents-backdrop" hidden></div>
+  <script>(() => {
+  const $ = (selector) => document.querySelector(selector);
+  const read = (key) => { try { return JSON.parse(localStorage.getItem(key)); } catch { return null; } };
+  const save = (key, value) => { try { localStorage.setItem(key, JSON.stringify(value)); } catch {} };
+
+  const chapters = [...document.querySelectorAll('.toc-chapter')];
+  const links = new Map([...document.querySelectorAll('.toc-scroll a')].map(a => [decodeURIComponent(a.hash.slice(1)), a]));
+  const headings = [...document.querySelectorAll('.article-body h2[id], .article-body h3[id]')];
+  const scroller = $('.toc-scroll');
+  const filterInput = $('#toc-filter');
+  let positions = [], activeId = '', activeChapter = '', ticking = false;
+  let fontSize = Number(read('ai-learning-font-size')) || (innerWidth < 520 ? 16 : 17);
+  const progressKey = 'ai-learning-position:' + document.body.dataset.article;
+  const savedPosition = read(progressKey);
+
+  function expand(chapter, open) {
+    const children = chapter.querySelector('.toc-children');
+    if (!children) return;
+    children.hidden = !open;
+    chapter.querySelector('.toc-toggle').setAttribute('aria-expanded', String(open));
+  }
+  function closeMenu() {
+    document.body.classList.remove('toc-open');
+    $('.mobile-menu').setAttribute('aria-expanded', 'false');
+    $('.contents-backdrop').hidden = true;
+  }
+  $('.mobile-menu').addEventListener('click', () => {
+    document.body.classList.add('toc-open');
+    $('.mobile-menu').setAttribute('aria-expanded', 'true');
+    $('.contents-backdrop').hidden = false;
+    filterInput.focus();
+  });
+  $('.close-contents').addEventListener('click', closeMenu);
+  $('.contents-backdrop').addEventListener('click', closeMenu);
+  addEventListener('keydown', event => { if (event.key === 'Escape') closeMenu(); });
+  for (const chapter of chapters) {
+    chapter.querySelector('.toc-toggle')?.addEventListener('click', () => {
+      expand(chapter, chapter.querySelector('.toc-children').hidden);
+    });
+  }
+  scroller.addEventListener('click', event => {
+    if (event.target.closest('a')) closeMenu();
+  });
+
+  function measure() {
+    positions = headings.map(h => ({ id: h.id, y: h.getBoundingClientRect().top + scrollY, chapter: h.closest('.chapter')?.dataset.section }));
+    update();
+  }
+  function ensureVisible(link) {
+    if (!link || innerWidth <= 820) return;
+    const box = link.getBoundingClientRect(), frame = scroller.getBoundingClientRect();
+    if (box.top < frame.top + 8) scroller.scrollTop -= frame.top + 8 - box.top;
+    else if (box.bottom > frame.bottom - 12) scroller.scrollTop += box.bottom - frame.bottom + 12;
+  }
+  function update() {
+    ticking = false;
+    if (innerWidth > 820) {
+      const top = $('#contents').getBoundingClientRect().top;
+      $('#contents').style.maxHeight = Math.max(240, innerHeight - Math.max(26, top) - 24) + 'px';
+    } else {
+      $('#contents').style.removeProperty('max-height');
+    }
+    if (!positions.length) return;
+    let lo = 0, hi = positions.length - 1;
+    while (lo < hi) {
+      const mid = Math.ceil((lo + hi) / 2);
+      if (positions[mid].y <= scrollY + 100) lo = mid; else hi = mid - 1;
+    }
+    const current = positions[lo];
+    if (current.id !== activeId) {
+      links.get(activeId)?.removeAttribute('aria-current');
+      activeId = current.id;
+      links.get(activeId)?.setAttribute('aria-current', 'location');
+    }
+    if (current.chapter !== activeChapter && !filterInput.value) {
+      activeChapter = current.chapter;
+      for (const chapter of chapters) {
+        const isCurrent = chapter.dataset.section === activeChapter;
+        chapter.classList.toggle('is-current', isCurrent);
+        expand(chapter, isCurrent);
+      }
+      ensureVisible(links.get(activeId));
+    }
+    const progress = Math.min(100, Math.round(100 * scrollY / Math.max(1, document.documentElement.scrollHeight - innerHeight)));
+    $('#reading-label').textContent = progress < 1 ? '开篇' : `已读 ${progress}%`;
+    $('#reading-bar').style.width = progress + '%';
+  }
+  filterInput.addEventListener('input', () => {
+    const query = filterInput.value.trim().toLocaleLowerCase();
+    for (const chapter of chapters) {
+      const main = chapter.querySelector('.toc-row a');
+      const mainMatch = main.textContent.toLocaleLowerCase().includes(query);
+      let anyChild = false;
+      for (const child of chapter.querySelectorAll('.toc-children li')) {
+        const match = !query || mainMatch || child.textContent.toLocaleLowerCase().includes(query);
+        child.hidden = !match;
+        anyChild ||= match;
+      }
+      chapter.hidden = !!query && !mainMatch && !anyChild;
+      expand(chapter, !!query || chapter.dataset.section === activeChapter);
+    }
+    for (const group of document.querySelectorAll('.toc-group')) {
+      group.hidden = ![...group.querySelectorAll('.toc-chapter')].some(c => !c.hidden);
+    }
+  });
+
+  function setFont() {
+    fontSize = Math.max(15, Math.min(22, fontSize));
+    document.documentElement.style.setProperty('--body-size', fontSize + 'px');
+    $('#font-smaller').disabled = fontSize === 15;
+    $('#font-larger').disabled = fontSize === 22;
+    save('ai-learning-font-size', fontSize);
+    measure();
+  }
+  $('#font-smaller').addEventListener('click', () => { fontSize--; setFont(); });
+  $('#font-larger').addEventListener('click', () => { fontSize++; setFont(); });
+  setFont();
+  if (savedPosition?.id && savedPosition.progress > 1 && savedPosition.progress < 99 && document.getElementById(savedPosition.id)) {
+    $('#resume').hidden = false;
+    $('#resume').addEventListener('click', () => {
+      location.hash = savedPosition.id;
+      $('#resume').hidden = true;
+    });
+  }
+  function savePosition() {
+    if (!activeId) return;
+    save(progressKey, { id: activeId, progress: Math.round(100 * scrollY / Math.max(1, document.documentElement.scrollHeight - innerHeight)) });
+  }
+  addEventListener('scroll', () => { if (!ticking) { ticking = true; requestAnimationFrame(update); } }, { passive: true });
+  addEventListener('resize', measure);
+  addEventListener('load', measure);
+  addEventListener('pagehide', savePosition);
+  document.addEventListener('visibilitychange', () => { if (document.hidden) savePosition(); });
+  let saveTimer;
+  addEventListener('scroll', () => { clearTimeout(saveTimer); saveTimer = setTimeout(savePosition, 350); }, { passive: true });
+  for (const image of document.images) image.addEventListener('load', measure);
+  for (const details of document.querySelectorAll('details')) details.addEventListener('toggle', measure);
+  $('#print').addEventListener('click', () => window.print());
+  let printDetails = [];
+  addEventListener('beforeprint', () => { printDetails = [...document.querySelectorAll('details:not([open])')]; printDetails.forEach(d => { d.open = true; }); });
+  addEventListener('afterprint', () => { printDetails.forEach(d => { d.open = false; }); measure(); });
+})();
+</script>
+</body>
+</html>

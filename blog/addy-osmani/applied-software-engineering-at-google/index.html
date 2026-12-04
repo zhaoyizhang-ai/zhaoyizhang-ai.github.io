@@ -1,0 +1,524 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <meta name="color-scheme" content="light">
+  <meta name="generator" content="AI 学习 · 本地阅读模板">
+  <link rel="icon" href="data:,">
+  <title>把 Google 的软件工程经验用到实际项目 · AI 学习</title>
+  <style>:root {
+  --bg: #ede9e1;
+  --paper: #fcfaf5;
+  --ink: #292a28;
+  --muted: #74756e;
+  --line: #dedbd1;
+  --accent: #923c2b;
+  --link: #316886;
+  --code: #f1eee6;
+  --body-size: 17px;
+  --body: system-ui, -apple-system, "PingFang SC", "Microsoft YaHei", sans-serif;
+  --serif: "Songti SC", "STSong", Georgia, serif;
+  --mono: "SFMono-Regular", Consolas, "Liberation Mono", monospace;
+}
+* { box-sizing: border-box; }
+html { scroll-behavior: smooth; scroll-padding-top: 32px; }
+body { margin: 0; background: var(--bg); color: var(--ink); font: var(--body-size)/1.75 var(--body); -webkit-font-smoothing: antialiased; }
+a { color: var(--link); text-underline-offset: 4px; }
+a:hover { color: var(--accent); }
+button, input { font: inherit; }
+button { cursor: pointer; }
+button, a, input, summary { -webkit-tap-highlight-color: transparent; }
+:focus-visible { outline: 2px solid #8da7af; outline-offset: 4px; }
+::selection { background: #e2dfcb; }
+[hidden] { display: none !important; }
+.sr-only { position: absolute; width: 1px; height: 1px; padding: 0; overflow: hidden; clip: rect(0,0,0,0); white-space: nowrap; }
+.skip-link { position: fixed; top: -100px; left: 20px; z-index: 20; background: var(--paper); padding: 10px; }
+.skip-link:focus { top: 10px; }
+.topbar { max-width: 1280px; margin: auto; padding: 17px 32px 15px; display: flex; align-items: center; justify-content: space-between; gap: 20px; border-bottom: 1px solid #d8d4ca; font-size: 12px; }
+.brand { color: var(--ink); font-weight: 650; letter-spacing: 1px; text-decoration: none; }
+.brand-separator { color: #bab6aa; padding: 0 16px; font-weight: 400; }
+.brand-context, .library-count { color: var(--muted); font-weight: 400; letter-spacing: .5px; }
+.toolbar { display: flex; align-items: center; gap: 24px; }
+.font-controls { display: flex; gap: 13px; }
+.quiet-button { padding: 3px 0; border: 0; background: none; color: var(--muted); font-size: 12px; }
+.quiet-button:hover { color: var(--accent); }
+.layout { display: grid; grid-template-columns: 220px minmax(0,1fr); gap: 28px; max-width: 1280px; margin: auto; padding: 26px 32px 56px; align-items: start; }
+.contents { position: sticky; top: 26px; min-width: 0; max-height: calc(100dvh - 52px); display: flex; flex-direction: column; padding: 8px 0; }
+.contents-heading { font-size: 11px; color: var(--accent); letter-spacing: 2px; display: flex; justify-content: space-between; margin: 0 0 10px; }
+.toc-filter-label { margin: 0 12px 10px 0; }
+input[type="search"] { appearance: none; min-width: 0; border: 0; border-bottom: 1px solid var(--line); background: transparent; color: var(--ink); padding: 6px 0; border-radius: 0; font-size: 12px; }
+input::placeholder { color: #94938a; }
+#toc-filter { width: 100%; }
+.toc-scroll { overflow: auto; min-height: 0; padding: 0 9px 12px 0; scrollbar-width: thin; scrollbar-color: #cbc7ba transparent; overscroll-behavior: contain; }
+.toc-group-label { font-size: 10px; letter-spacing: 1px; color: #878276; margin: 16px 0 6px 11px; }
+.toc-group-label:first-child { margin-top: 0; }
+.toc-list, .toc-children { list-style: none; padding: 0; margin: 0; }
+.toc-row { display: flex; align-items: center; border-left: 1px solid var(--line); }
+.toc-row > a { min-width: 0; flex: 1; display: grid; grid-template-columns: 23px 1fr; gap: 5px; color: var(--muted); text-decoration: none; padding: 5px 0 5px 10px; font-size: 13px; line-height: 1.55; }
+.toc-number { font: 10px/2 var(--mono); color: #a49e90; padding-top: 1px; }
+.toc-row:hover > a, .toc-chapter.is-current > .toc-row > a { color: var(--accent); }
+.toc-chapter.is-current > .toc-row { border-left: 2px solid var(--accent); background: #8f493a05; }
+.toc-chapter.is-current .toc-number { color: var(--accent); }
+.toc-toggle { flex: none; width: 23px; height: 25px; border: none; background: transparent; color: #aaa394; font: 14px/1 var(--body); padding: 0; }
+.toc-toggle[aria-expanded="true"] { transform: rotate(90deg); }
+.toc-children { padding: 2px 0 6px 38px; }
+.toc-children a { display: block; color: var(--muted); padding: 4px 0 4px 8px; border-left: 1px solid #dedbd1; text-decoration: none; font-size: 12px; line-height: 1.5; }
+.toc-children a:hover, .toc-children a[aria-current] { color: var(--accent); border-left-color: var(--accent); }
+.reading-state { padding: 13px 13px 0 10px; color: #999587; font: 10px/1.7 var(--body); }
+.reading-track { height: 1px; background: #dcd7cc; margin-top: 6px; }
+#reading-bar { display: block; height: 1px; width: 0; background: var(--accent); transition: width .12s; }
+.paper { min-width: 0; padding: 36px 50px; background: var(--paper); border: 1px solid #e0dcd2; box-shadow: 0 8px 35px #37332905; }
+.hero { margin-bottom: 26px; }
+.eyebrow { margin: 0 0 13px; color: var(--accent); font-size: 11px; letter-spacing: 1.5px; font-weight: 650; }
+.eyebrow span { color: #b9ab9d; padding: 0 6px; }
+.hero h1 { font: 600 42px/1.32 var(--serif); letter-spacing: -1px; margin: 0; text-wrap: balance; }
+.subtitle { font: 22px/1.6 var(--serif); color: var(--muted); margin: 10px 0 0; }
+.article-byline { margin: 12px 0 0; color: var(--muted); font-size: 13px; }
+.article-body > blockquote:first-child { margin: 0 0 24px; padding: 2px 0 2px 16px; border-left: 3px solid #aaa493; color: #595950; }
+.article-body > blockquote:first-child strong { font-size: .9em; }
+.source-note { margin-top: 15px; font-size: 12px; color: var(--muted); }
+.source-note summary { width: fit-content; cursor: pointer; color: #93877b; }
+.source-note blockquote { margin: 12px 0 0; padding: 2px 0 2px 15px; border-left: 1px solid var(--line); font-size: 13px; }
+.source-note p { margin: 5px 0; }
+.chapter { padding-top: 24px; border-top: 1px solid var(--line); margin-top: 28px; }
+.chapter:first-child { margin-top: 0; }
+.section-head { display: flex; gap: 12px; align-items: baseline; margin-bottom: 12px; }
+.section-number { flex: none; color: var(--accent); font: 500 14px/1.3 var(--mono); white-space: nowrap; }
+.section-head h2 { min-width: 0; font: 600 27px/1.5 var(--serif); letter-spacing: -.4px; margin: 0; text-wrap: pretty; }
+.article-body h3 { font-size: 19px; font-weight: 650; line-height: 1.6; margin: 24px 0 9px; }
+.section-head + h3 { margin-top: 14px; }
+.article-body h4 { font-size: 17px; font-weight: 650; line-height: 1.65; margin: 20px 0 8px; }
+.article-body h5 { font-size: 15px; line-height: 1.65; margin: 18px 0 8px; }
+:is(h1,h2,h3,h4,h5,h6) { scroll-margin-top: 32px; }
+.article-body p { margin: 10px 0; }
+.article-body strong { font-weight: 650; }
+.article-body ul, .article-body ol { padding-left: 24px; margin: 12px 0; }
+.article-body li { margin: 3px 0; padding-left: 2px; }
+.article-body li p { margin: 4px 0; }
+.article-body blockquote { margin: 16px 0; border-left: 2px solid #b9b7a5; padding: 2px 0 2px 16px; color: #4d564f; }
+.article-body blockquote p { margin: 5px 0; }
+.article-body hr { border: 0; border-top: 1px solid var(--line); margin: 22px 0; }
+code { font: .85em/1.65 var(--mono); background: var(--code); padding: 2px 5px; border-radius: 3px; overflow-wrap: anywhere; }
+pre { background: var(--code); border: 1px solid #e5e1d7; margin: 14px 0; padding: 14px 18px; font: 13px/1.7 var(--mono); overflow: auto; tab-size: 4; }
+pre code { padding: 0; background: none; font: inherit; border-radius: 0; overflow-wrap: normal; }
+.table-wrap { overflow-x: auto; max-width: 100%; margin: 18px 0; scrollbar-width: thin; }
+table { border-collapse: collapse; width: 100%; font-size: 13px; line-height: 1.7; }
+th { text-align: left; padding: 9px 10px; background: #f1eee5; font-weight: 600; border-bottom: 1px solid #d0cbbd; white-space: nowrap; }
+td { padding: 9px 10px; border-bottom: 1px solid var(--line); vertical-align: top; min-width: 90px; }
+td code, th code { font-size: 12px; background: none; padding: 0; }
+td:first-child { color: #5c554b; }
+table.wide-table { min-width: 780px; }
+.article-body img { display: block; max-width: 100%; height: auto; margin: 18px auto; }
+.article-body mjx-container[display="true"] { display: block; overflow-x: auto; overflow-y: hidden; padding: 3px 2px; margin: 12px 0 !important; }
+.article-body mjx-container { max-width: 100%; }
+.article-footer { display: flex; justify-content: space-between; border-top: 1px solid var(--line); padding-top: 23px; margin-top: 48px; font-size: 12px; }
+.article-footer a { color: var(--muted); text-decoration: none; }
+.mobile-menu, .close-contents { display: none; }
+.library-layout { padding-top: 30px; }
+.library-paper { min-height: 420px; padding-bottom: 44px; }
+.library-hero { margin-bottom: 32px; }
+.library-hero h1 { font-size: 42px; }
+.library-categories { padding-top: 13px; }
+.category-button { text-align: left; border: 0; border-left: 1px solid var(--line); background: none; padding: 9px 15px; color: var(--muted); font-size: 13px; display: flex; justify-content: space-between; width: 100%; }
+.category-button span { font: 10px/2 var(--mono); color: #a29b8c; }
+.category-button[aria-pressed="true"] { color: var(--accent); border-left-color: var(--accent); }
+.library-list-head { display: flex; justify-content: space-between; gap: 22px; align-items: center; border-bottom: 1px solid var(--line); padding-bottom: 12px; }
+.library-list-head h2 { margin: 0; font-size: 12px; font-weight: 500; letter-spacing: 1px; color: var(--muted); }
+.library-list-head input { border-bottom: 0; width: 160px; }
+.library-entry { display: grid; grid-template-columns: 28px minmax(0,1fr) 86px; gap: 17px; padding: 20px 0; border-bottom: 1px solid var(--line); }
+.entry-number { color: #a59b8b; font: 11px/2 var(--mono); padding-top: 6px; }
+.entry-title { font: 600 24px/1.5 var(--serif); margin: 0; }
+.entry-title a { color: var(--ink); text-decoration: none; }
+.entry-title a:hover { color: var(--accent); }
+.entry-subtitle { font-size: 13px; line-height: 1.7; color: var(--muted); margin: 6px 0 0; }
+.entry-date { color: #918b7f; font: 10px/2 var(--mono); padding-top: 7px; text-align: right; }
+.empty-message { color: var(--muted); font-size: 14px; padding: 25px 0; }
+@media(min-width:1450px) {
+  .layout, .topbar { max-width: 1300px; }
+  .layout { grid-template-columns: 224px minmax(0,1fr); gap: 32px; }
+  .paper { padding: 38px 56px; }
+  .hero h1 { font-size: 44px; }
+}
+@media(max-width:1100px) {
+  .layout { grid-template-columns: 200px minmax(0,1fr); padding: 22px 24px 44px; gap: 22px; }
+  .paper { padding: 30px 32px; }
+  .topbar { padding-right: 24px; padding-left: 24px; }
+  .hero h1 { font-size: 35px; }
+  .toc-row > a { font-size: 12px; }
+  .section-head h2 { font-size: 25px; }
+}
+@media(max-width:820px) {
+  .layout { display: block; padding: 20px 22px 44px; }
+  .paper { padding: 32px; }
+  .contents:not(.library-categories) { display: none; }
+  .toc-open .contents:not(.library-categories) { display: flex; position: fixed; inset: 0 auto 0 0; width: min(320px,85vw); max-height: 100dvh; z-index: 40; background: var(--paper); padding: 26px 20px; }
+  .toc-open { overflow: hidden; }
+  .contents-backdrop { position: fixed; inset: 0; z-index: 35; background: #25271f50; }
+  .close-contents { display: block; }
+  .mobile-menu { display: block; position: fixed; bottom: 20px; right: 20px; z-index: 30; border: 1px solid #c5bcaa; background: var(--paper); color: var(--accent); border-radius: 3px; padding: 9px 17px; font-size: 13px; box-shadow: 0 3px 16px #302a1812; }
+  .library-categories { position: static; flex-direction: row; gap: 18px; margin: 0 0 20px; padding: 0; }
+  .library-categories .contents-heading { display: none; }
+  .category-button { width: auto; border: 0; border-bottom: 1px solid transparent; padding: 3px 0; gap: 10px; }
+  .category-button[aria-pressed="true"] { border-bottom-color: var(--accent); }
+  .library-hero { margin-bottom: 28px; }
+}
+@media(max-width:520px) {
+  :root { --body-size: 16px; }
+  .topbar { padding: 17px 18px 15px; }
+  .toolbar { gap: 15px; }
+  .brand-separator { padding: 0 8px; }
+  .resume-button { display: none; }
+  .layout { padding: 14px 11px 35px; }
+  .paper { padding: 24px 22px; }
+  .hero h1 { font-size: 32px; }
+  .subtitle { font-size: 20px; }
+  .eyebrow { font-size: 10px; margin-bottom: 13px; }
+  .section-head { display: block; }
+  .section-number { display: block; margin-bottom: 6px; }
+  .section-head h2 { font-size: 24px; }
+  .chapter { margin-top: 24px; padding-top: 22px; }
+  .article-body h3 { font-size: 18px; }
+  pre { padding: 12px 14px; font-size: 11px; }
+  table { font-size: 12px; }
+  .article-body mjx-container { font-size: 95% !important; }
+  .library-entry { grid-template-columns: 20px minmax(0,1fr); gap: 11px; }
+  .entry-date { grid-column: 2; padding-top: 0; text-align: left; }
+  .entry-title { font-size: 22px; }
+  .library-list-head input { width: 125px; }
+  .library-categories { margin-left: 8px; }
+}
+@media(prefers-reduced-motion:reduce) { html { scroll-behavior: auto; } * { transition: none !important; } }
+@media print {
+  @page { size: A4; margin: 18mm; }
+  body { background: white; font-size: 11pt; line-height: 1.75; }
+  .topbar, .contents, .mobile-menu, .contents-backdrop, .article-footer, .skip-link { display: none !important; }
+  .layout { display: block; max-width: none; margin: 0; padding: 0; }
+  .paper { padding: 0; border: 0; box-shadow: none; background: white; }
+  .hero h1 { font-size: 29pt; }
+  .subtitle { font-size: 16pt; }
+  .section-head h2 { font-size: 18pt; }
+  .article-body h3 { font-size: 13pt; }
+  .chapter { margin-top: 26pt; padding-top: 20pt; }
+  pre { white-space: pre-wrap; overflow: visible; font-size: 8pt; }
+  p { orphans: 3; widows: 3; }
+  :is(h2,h3,h4) { break-after: avoid; }
+  tr, mjx-container, blockquote { break-inside: avoid; }
+  .table-wrap { overflow: visible; }
+  table, table.wide-table { min-width: 0; font-size: 8.5pt; }
+  td, th { min-width: 0; padding: 6pt; }
+}
+</style>
+</head>
+<body data-page="article" data-article="Addy Osmani/把 Google 的软件工程经验用到实际项目.md">
+  <a class="skip-link" href="#article">跳到正文</a>
+  <header class="topbar">
+    <a class="brand" href="/blog/">中文阅读<span class="brand-separator">/</span><span class="brand-context">软件工程与团队</span></a>
+    <div class="toolbar">
+      <button type="button" class="quiet-button resume-button" id="resume" hidden>继续阅读</button>
+      <div class="font-controls" aria-label="正文字号">
+        <button type="button" class="quiet-button" id="font-smaller" aria-label="缩小正文字号">A−</button>
+        <button type="button" class="quiet-button" id="font-larger" aria-label="增大正文字号">A＋</button>
+      </div>
+      <button type="button" class="quiet-button" id="print">打印</button>
+    </div>
+  </header>
+  <div class="layout">
+    <aside class="contents" id="contents" aria-label="文章目录">
+      <div class="contents-heading"><span>本篇目录</span><button class="quiet-button close-contents" type="button" aria-label="关闭目录">关闭</button></div>
+      <label class="toc-filter-label"><span class="sr-only">筛选章节</span><input id="toc-filter" type="search" placeholder="筛选章节" autocomplete="off"></label>
+      <nav class="toc-scroll" aria-label="章节"><div class="toc-group"><ul class="toc-list"><li class="toc-chapter" data-section="1-培养全面的测试文化"><div class="toc-row"><a href="#1-培养全面的测试文化" title="1. 培养全面的测试文化"><span class="toc-number">01</span><span>培养全面的测试文化</span></a></div></li><li class="toc-chapter" data-section="2-建立有效的代码审查流程"><div class="toc-row"><a href="#2-建立有效的代码审查流程" title="2. 建立有效的代码审查流程"><span class="toc-number">02</span><span>建立有效的代码审查流程</span></a></div></li><li class="toc-chapter" data-section="3-优先考虑全面的文档"><div class="toc-row"><a href="#3-优先考虑全面的文档" title="3. 优先考虑全面的文档"><span class="toc-number">03</span><span>优先考虑全面的文档</span></a></div></li><li class="toc-chapter" data-section="4-培育知识共享文化34-9httpswwwgooglecomurlsaeqhttps3a2f2fvertexaisearchcloudgooglecom2fgrounding-api-redirect2faqxblrwv_dh52swh1-h-3yp_fjfmbww2rwwymvyxqai4bv65bhe0mledfednwntsxe0js7nwlzh6e67zwwy1eeq48v_iomdytkka0zhmfhguuquweokyqg9vtvpb7dluvgzy9evudh1zrk62jq3d3d10httpswwwgooglecomurlsaeqhttps3a2f2fvertexaisearchcloudgooglecom2fgrounding-api-redirect2faqxblrzmnec6xjyxtstotfblll1paoho6q6vo-j-owav75mppo6fcty5rfh7ln0vhuafkejwnct-v5wimesrkldbp3puv9pbab8-xa24cdoh7z7u6xrph0o3_nh7lxqqasauho8s_aro_fffvhsjk2s1exdj_tuccwww7soh2y4t75umi6c3d"><div class="toc-row"><a href="#4-培育知识共享文化34-9httpswwwgooglecomurlsaeqhttps3a2f2fvertexaisearchcloudgooglecom2fgrounding-api-redirect2faqxblrwv_dh52swh1-h-3yp_fjfmbww2rwwymvyxqai4bv65bhe0mledfednwntsxe0js7nwlzh6e67zwwy1eeq48v_iomdytkka0zhmfhguuquweokyqg9vtvpb7dluvgzy9evudh1zrk62jq3d3d10httpswwwgooglecomurlsaeqhttps3a2f2fvertexaisearchcloudgooglecom2fgrounding-api-redirect2faqxblrzmnec6xjyxtstotfblll1paoho6q6vo-j-owav75mppo6fcty5rfh7ln0vhuafkejwnct-v5wimesrkldbp3puv9pbab8-xa24cdoh7z7u6xrph0o3_nh7lxqqasauho8s_aro_fffvhsjk2s1exdj_tuccwww7soh2y4t75umi6c3d" title="4. 培育知识共享文化[3][4] [〔9〕](https://www.google.com/url?sa=E&amp;q=https%3A%2F%2Fvertexaisearch.cloud.google.com%2Fgrounding-api-redirect%2FAQXblrwv_Dh52swh1-H-3Yp_fjFMBWw2RwWymVYxqaI4Bv65bhE0mlEdFEdNWNtsXE0Js7nWLZH6e67ZWWY1EEq48v_IoMDytKKA0zHmFhGUUquwEOkYQg9VTVPB7DluVGzY9EVuDH1zrk62jQ%3D%3D)[〔10〕](https://www.google.com/url?sa=E&amp;q=https%3A%2F%2Fvertexaisearch.cloud.google.com%2Fgrounding-api-redirect%2FAQXblrzMnec6XjyXtStoTFblLL1paOHO6q6vO-j-owaV75MPPo6FCTY5RFH7ln0VhUAfKejWnct-v5WImESRklDBp3PUV9pBAb8-xa24CdoH7Z7U6xrPH0o3_nH7lXqQasauho8s_aRO_FFFVhsjK2S1exDJ_TucCWwW7SOH2Y4t75UMI6c%3D)"><span class="toc-number">04</span><span>培育知识共享文化[3][4] [〔9〕](https</span></a></div></li><li class="toc-chapter" data-section="5-实施严格的依赖管理"><div class="toc-row"><a href="#5-实施严格的依赖管理" title="5. 实施严格的依赖管理"><span class="toc-number">05</span><span>实施严格的依赖管理</span></a></div></li><li class="toc-chapter" data-section="6利用渐进式部署和功能标志"><div class="toc-row"><a href="#6利用渐进式部署和功能标志" title="6.利用渐进式部署和功能标志"><span class="toc-number">06</span><span>利用渐进式部署和功能标志</span></a></div></li><li class="toc-chapter" data-section="7-完善事件响应程序"><div class="toc-row"><a href="#7-完善事件响应程序" title="7. 完善事件响应程序"><span class="toc-number">07</span><span>完善事件响应程序</span></a></div></li><li class="toc-chapter" data-section="8-战略性管理技术债务"><div class="toc-row"><a href="#8-战略性管理技术债务" title="8. 战略性管理技术债务"><span class="toc-number">08</span><span>战略性管理技术债务</span></a></div></li><li class="toc-chapter" data-section="9-优先考虑团队的心理安全"><div class="toc-row"><a href="#9-优先考虑团队的心理安全" title="9. 优先考虑团队的心理安全"><span class="toc-number">09</span><span>优先考虑团队的心理安全</span></a></div></li><li class="toc-chapter" data-section="10-在软件工程中利用人工智能谷歌的方法"><div class="toc-row"><a href="#10-在软件工程中利用人工智能谷歌的方法" title="10. 在软件工程中利用人工智能：谷歌的方法"><span class="toc-number">10</span><span>在软件工程中利用人工智能</span></a></div></li></ul></div></nav>
+      <div class="reading-state"><span id="reading-label">开篇</span><div class="reading-track"><span id="reading-bar"></span></div></div>
+    </aside>
+    <main class="paper" id="article">
+      <header class="hero" id="top">
+        <p class="eyebrow">软件工程与团队<span> / </span>2025.03.06</p>
+        <h1>把 Google 的软件工程经验用到实际项目</h1>
+        <p class="subtitle">值得其他组织采用的做法</p>
+        <p class="article-byline">Addy Osmani · 2025-03-06 · 机器辅助中文译文。<a href="https://addyo.substack.com/p/applied-software-engineering-at-google" target="_blank" rel="noopener noreferrer">原文</a></p>
+
+      </header>
+      <div class="article-body"><blockquote>
+<p><strong>导读</strong>　大规模组织的测试文化、评审和可维护性经验，哪些适合小团队采用，哪些要随组织规模调整？</p>
+</blockquote>
+<p>Google 的工程流程是为自己的规模长出来的。但背后有些原则，小团队也用得着。关键要弄懂，我们当初遇到什么问题，才决定这样做；到了你的团队，同一个问题又有多大。下面的例子既来自我在 Google 的经历，也参考了开源书《Google 软件工程》和其他公开材料。 <a href="https://abseil.io/resources/swe-book/html/toc.html" target="_blank" rel="noopener noreferrer">〔1〕</a></p>
+<section class="chapter" data-section="1-培养全面的测试文化"><div class="section-head"><span class="section-number">01</span><h2 id="1-培养全面的测试文化">培养全面的测试文化</h2>
+</div>
+<p>谷歌的“碧昂丝规则”（“如果你喜欢它，你应该对它进行测试”）很吸引人，但真正的收获是对开发人员驱动的自动化测试的坚定承诺。这不仅仅是为了捕获错误，而是为了实现变革。[<a href="https://www.google.com/url?sa=E&amp;q=https%3A%2F%2Fvertexaisearch.cloud.google.com%2Fgrounding-api-redirect%2FAQXblrxbBNiGodUdL5WbrqQWZWhJYpMi8wZge587zp7NHerkae-Hjzt6keHPlopge0b2u0mfNACCkkgKCQJyZXGpFuw0ND5ivYcRduK6ikYt8Gc4Q6WSMrww_7e3c8oERkCNYdOuXNwM8x1e2Oo%3D" target="_blank" rel="noopener noreferrer">1</a>]正如 SWEG 所说，自动化测试允许软件更改。它们提供了重构、升级依赖项和添加新功能的信心，而不必担心破坏现有功能。有关更多详细信息，请参阅测试概述一章。 <a href="https://abseil.io/resources/swe-book/html/ch11.html#:~:text=and%20organizational%20realities.-,The%20Beyonc%C3%A9%20Rule,-We%20are%20often" target="_blank" rel="noopener noreferrer">〔2〕</a><a href="https://abseil.io/resources/swe-book/html/ch11.html" target="_blank" rel="noopener noreferrer">〔3〕</a></p>
+<p>测试所有重要的事情：专注于关键功能和核心业务逻辑。不要一夜之间达到 100% 的覆盖率；从最重要的部分开始，逐步扩展。这符合帕累托原则——20% 的代码通常占 80% 的价值（和风险）。</p>
+<p>测试驱动开发 (TDD) 或伴随测试：在代码之前或与代码一起编写测试可以澄清需求并鼓励更好的设计。它迫使你思考如何使用代码以及什么构成正确的行为。</p>
+<p>自动化测试执行：持续集成（CI）至关重要。每个代码更改都应该触发自动化测试。即使是小型团队也可以使用 GitHub Actions、Jenkins、CircleCI 或 GitLab CI 等工具来自动化此过程。</p>
+<p>平衡单元和集成测试：单元测试提供对各个组件的快速反馈。集成测试验证组件是否正确协同工作。端到端 (E2E) 测试虽然很有价值，但通常速度较慢且更脆弱，因此请谨慎使用它们（SWEG 在单元测试章节中建议混合使用 80% 的单元测试和 20% 范围更广的测试）。 <a href="https://abseil.io/resources/swe-book/html/ch12.html" target="_blank" rel="noopener noreferrer">〔4〕</a></p>
+<p>测试金字塔：测试金字塔说明了一般原则，即快速且因此数量众多的单元测试应构成测试的基础，而 UI 测试应该是较少的测试，因为它们更脆弱且耗时。 <a href="https://martinfowler.com/articles/practical-test-pyramid.html" target="_blank" rel="noopener noreferrer">〔5〕</a></p>
+<p>小型团队的实际考虑因素：</p>
+<p>从小处开始：从关键功能的单元测试开始。随着系统的增长引入集成测试。</p>
+<p>重点测试容易发生变化或错误会产生重大影响的领域。</p>
+<p>模拟框架可以隔离测试单元，但过度使用可能会导致脆弱的测试，无法反映真实世界的交互。</p>
+</section>
+<section class="chapter" data-section="2-建立有效的代码审查流程"><div class="section-head"><span class="section-number">02</span><h2 id="2-建立有效的代码审查流程">建立有效的代码审查流程</h2>
+</div>
+<p>Google 的代码审查流程是其工程文化的基石。[<a href="https://www.google.com/url?sa=E&amp;q=https%3A%2F%2Fvertexaisearch.cloud.google.com%2Fgrounding-api-redirect%2FAQXblrykwhDrty0IXrQIIopraPaJGuDv8qs5FVxckq358vP2Kc4qLsVX7NUfusD-HRgDxNuw6levrZcdrrkll2XDGg-CCNpg8T4tsZJ7adeRmmSFGPC5-EYSlxtmL3pW17Yu42p7Uaqkwn3I1DShQp2dp4mtl2EEGjizpL6Pr4FKEF9VJS6DYHC3q-XpDtVqjO9B9elqZ_mG_qqQYC0IKJhlPa02KRPs6ENpBK7PVrQnKsUvKs9Kfj3tQcSnHOdK" target="_blank" rel="noopener noreferrer">2</a>]它是一种知识共享、指导和维护代码质量的机制。[2] SWEG 关于代码审查的章节提供了广泛的详细信息。 <a href="https://www.google.com/url?sa=E&amp;q=https%3A%2F%2Fabseil.io%2Fresources%2Fswe-book%2Fhtml%2Fch19.html" target="_blank" rel="noopener noreferrer">〔6〕</a></p>
+<p>合并前审查：在合并到主代码库之前，应审查所有代码更改。这是没有商量余地的。</p>
+<p>小改变：这也许是最关键和普遍适用的原则。较小的更改更容易审查、理解和测试。它们减少了审阅者的认知负担，并最大限度地降低了引入大型复杂错误的风险。 SWEG 和其他消息来源强烈强调了这一点。研究甚至表明，自动划分评论可以减少错误。</p>
+<p>代码审查作为学习：审查应该是建设性的和教育性的。它们是高级工程师指导初级工程师以及每个人互相学习的机会。</p>
+<p>及时性：Google 通常会在 24 小时或更短的时间内提供评论。及时的审查可以保证开发过程的顺利进行。</p>
+<p>小型团队的实际考虑因素：</p>
+<p>建立明确的指导方针：记录评审者和作者的期望。 Google 自己的代码审查指南是公开的。 <a href="https://www.google.com/url?sa=E&amp;q=https%3A%2F%2Fgoogle.github.io%2Feng-practices%2Freview%2Freviewer%2F" target="_blank" rel="noopener noreferrer">〔7〕</a></p>
+<p>轮换审阅者：确保不同的团队成员审阅代码以传播知识并防止出现瓶颈。</p>
+<p>不要害怕说“不”：审阅者应该感到有权拒绝不符合质量标准的更改。</p>
+</section>
+<section class="chapter" data-section="3-优先考虑全面的文档"><div class="section-head"><span class="section-number">03</span><h2 id="3-优先考虑全面的文档">优先考虑全面的文档</h2>
+</div>
+<p>文档通常被视为事后的想法，但在 Google，它被认为与代码本身一样重要。关键是保持文档的活力并靠近代码。 SWEG 有关文档的章节对此进行了深入探讨。 <a href="https://abseil.io/resources/swe-book/html/ch10.html" target="_blank" rel="noopener noreferrer">〔8〕</a></p>
+<p>开发时编写文档：与代码一起编写文档，而不是作为单独的任务。这可以确保它保持最新状态。</p>
+<p>关注“为什么”：解释设计决策背后的原因，而不仅仅是解释什么。这对于未来的维护者（包括未来的你）至关重要。</p>
+<p>让文档靠近代码：将文档存储在与代码相同的仓库中，最好采用 Markdown 等格式。</p>
+<p>像代码一样对待文档：以与代码相同的严格性审查、测试和维护文档。过时的文档比没有文档更糟糕。</p>
+<p>文档类型：SWEG 强调了不同类型文档的重要性：参考文档、设计文档、教程、概念文档和登陆页面。</p>
+<p>小型团队的实际考虑因素：</p>
+<p>使用 wiki 或共享文档系统：Google Docs、Notion 或 Confluence 对于协作文档非常有效。</p>
+<p>需要更新文档作为代码更改的一部分。</p>
+<p>安排时间审查和更新文档，删除过时或不相关的信息。</p>
+<p>即使对于较小的项目，在开始主要工作之前编写一份简短的设计文档也可以节省时间并防止代价高昂的错误。</p>
+</section>
+<section class="chapter" data-section="4-培育知识共享文化34-9httpswwwgooglecomurlsaeqhttps3a2f2fvertexaisearchcloudgooglecom2fgrounding-api-redirect2faqxblrwv_dh52swh1-h-3yp_fjfmbww2rwwymvyxqai4bv65bhe0mledfednwntsxe0js7nwlzh6e67zwwy1eeq48v_iomdytkka0zhmfhguuquweokyqg9vtvpb7dluvgzy9evudh1zrk62jq3d3d10httpswwwgooglecomurlsaeqhttps3a2f2fvertexaisearchcloudgooglecom2fgrounding-api-redirect2faqxblrzmnec6xjyxtstotfblll1paoho6q6vo-j-owav75mppo6fcty5rfh7ln0vhuafkejwnct-v5wimesrkldbp3puv9pbab8-xa24cdoh7z7u6xrph0o3_nh7lxqqasauho8s_aro_fffvhsjk2s1exdj_tuccwww7soh2y4t75umi6c3d"><div class="section-head"><span class="section-number">04</span><h2 id="4-培育知识共享文化34-9httpswwwgooglecomurlsaeqhttps3a2f2fvertexaisearchcloudgooglecom2fgrounding-api-redirect2faqxblrwv_dh52swh1-h-3yp_fjfmbww2rwwymvyxqai4bv65bhe0mledfednwntsxe0js7nwlzh6e67zwwy1eeq48v_iomdytkka0zhmfhguuquweokyqg9vtvpb7dluvgzy9evudh1zrk62jq3d3d10httpswwwgooglecomurlsaeqhttps3a2f2fvertexaisearchcloudgooglecom2fgrounding-api-redirect2faqxblrzmnec6xjyxtstotfblll1paoho6q6vo-j-owav75mppo6fcty5rfh7ln0vhuafkejwnct-v5wimesrkldbp3puv9pbab8-xa24cdoh7z7u6xrph0o3_nh7lxqqasauho8s_aro_fffvhsjk2s1exdj_tuccwww7soh2y4t75umi6c3d">培育知识共享文化[3][4] <a href="https://www.google.com/url?sa=E&amp;q=https%3A%2F%2Fvertexaisearch.cloud.google.com%2Fgrounding-api-redirect%2FAQXblrwv_Dh52swh1-H-3Yp_fjFMBWw2RwWymVYxqaI4Bv65bhE0mlEdFEdNWNtsXE0Js7nWLZH6e67ZWWY1EEq48v_IoMDytKKA0zHmFhGUUquwEOkYQg9VTVPB7DluVGzY9EVuDH1zrk62jQ%3D%3D" target="_blank" rel="noopener noreferrer">〔9〕</a><a href="https://www.google.com/url?sa=E&amp;q=https%3A%2F%2Fvertexaisearch.cloud.google.com%2Fgrounding-api-redirect%2FAQXblrzMnec6XjyXtStoTFblLL1paOHO6q6vO-j-owaV75MPPo6FCTY5RFH7ln0VhUAfKejWnct-v5WImESRklDBp3PUV9pBAb8-xa24CdoH7Z7U6xrPH0o3_nH7lXqQasauho8s_aRO_FFFVhsjK2S1exDJ_TucCWwW7SOH2Y4t75UMI6c%3D" target="_blank" rel="noopener noreferrer">〔10〕</a></h2>
+</div>
+<p>Google 培育知识共享文化，以防止孤岛并加速学习。[<a href="https://www.google.com/url?sa=E&amp;q=https%3A%2F%2Fvertexaisearch.cloud.google.com%2Fgrounding-api-redirect%2FAQXblrykwhDrty0IXrQIIopraPaJGuDv8qs5FVxckq358vP2Kc4qLsVX7NUfusD-HRgDxNuw6levrZcdrrkll2XDGg-CCNpg8T4tsZJ7adeRmmSFGPC5-EYSlxtmL3pW17Yu42p7Uaqkwn3I1DShQp2dp4mtl2EEGjizpL6Pr4FKEF9VJS6DYHC3q-XpDtVqjO9B9elqZ_mG_qqQYC0IKJhlPa02KRPs6ENpBK7PVrQnKsUvKs9Kfj3tQcSnHOdK" target="_blank" rel="noopener noreferrer">2</a>] SWEG 的知识共享章节对此进行了讨论。 <a href="https://abseil.io/resources/swe-book/html/ch04.html" target="_blank" rel="noopener noreferrer">〔11〕</a></p>
+<p>设计文档和评论：设计文档是重大变更的详细建议。他们捕捉了基本原理、权衡和实施细节。设计文档审查提供早期反馈并确保一致性。</p>
+<p>事后剖析：无过失的事后剖析对于从事件中吸取教训至关重要。他们专注于找出系统性原因并防止再次发生，而不是归咎于责任。</p>
+<p>内部技术讲座和培训：通过演示、研讨会或午餐会定期分享知识有助于传播专业知识。</p>
+<p>“g3doc”（Google 的内部文档系统）：虽然你无法访问 g3doc，但集中式、可搜索的知识库的原则很有价值。</p>
+<p>小型团队的实际考虑因素：</p>
+<p>鼓励记录决策：在共享位置记录关键决策及其基本原理。</p>
+<p>定期举行知识分享会议：即使是非正式的演示或讨论也可能是有益的。</p>
+<p>促进提问文化：创造一个可以安全提问和寻求帮助的环境。</p>
+<p>无责文化：如果有人犯了错误，确保人们吸取教训并且不会受到责备。</p>
+</section>
+<section class="chapter" data-section="5-实施严格的依赖管理"><div class="section-head"><span class="section-number">05</span><h2 id="5-实施严格的依赖管理">实施严格的依赖管理</h2>
+</div>
+<p>Google 的 monorepo 方法有些独特，但其管理依赖关系的基本原则是普遍适用的。 SWEG 有专门关于依赖管理的章节。 <a href="https://abseil.io/resources/swe-book/html/ch22.html" target="_blank" rel="noopener noreferrer">〔12〕</a></p>
+<p>深思熟虑：在添加新的依赖项之前了解全部影响（包括安全性、许可和维护）。</p>
+<p>谨慎版本：使用语义版本控制 (SemVer) 和显式依赖声明（例如 package.json、requirements.txt、Gemfile）。</p>
+<p>考虑长期维护：依赖性会增加持续的开销。选择维护良好、开发积极的库。</p>
+<p>使用依赖项管理工具有助于提高软件质量，并最大限度地减少漏洞和错误。</p>
+<p>小型团队的实际考虑因素：</p>
+<p>定期审核依赖关系：检查安全漏洞和过时的软件包。 npmaudit 或 Dependabot 等工具可以提供帮助。</p>
+<p>供应商依赖性（必要时）：对于关键依赖性，请考虑供应商以确保可用性和控制。</p>
+</section>
+<section class="chapter" data-section="6利用渐进式部署和功能标志"><div class="section-head"><span class="section-number">06</span><h2 id="6利用渐进式部署和功能标志">利用渐进式部署和功能标志</h2>
+</div>
+<p>Google 逐步发布变更的方法可以最大限度地降低风险并允许快速迭代。虽然没有作为独立章节直接涵盖，但这些概念与整个 SWEG 中讨论的测试和部署实践交织在一起。</p>
+<p>渐进式推出：首先向一小部分用户发布更改，然后在监控关键指标的同时逐渐增加曝光度。</p>
+<p>功能标志（功能切换）：通过配置而不是代码更改来控制功能可用性。这允许你启用或禁用功能而无需部署新代码。</p>
+<p>监控：在推出期间密切跟踪指标（性能、错误、用户行为）以尽早发现问题。</p>
+<p>小型团队的实际考虑因素：</p>
+<p>使用功能标志服务：LaunchDarkly、Split 或其他提供功能标志管理功能的服务。</p>
+<p>从简单的部署开始：从内部用户或一小部分外部用户开始。</p>
+<p>自动回滚：在出现问题时可以轻松回滚功能。</p>
+</section>
+<section class="chapter" data-section="7-完善事件响应程序"><div class="section-head"><span class="section-number">07</span><h2 id="7-完善事件响应程序">完善事件响应程序</h2>
+</div>
+<p>Google 的事件响应方法受到广泛讨论，并强调学习和改进。这符合知识共享背景下讨论的无责备事后分析原则。 <a href="https://sre.google/sre-book/postmortem-culture/" target="_blank" rel="noopener noreferrer">〔13〕</a></p>
+<p>明确的响应角色：指定事件指挥官和沟通者。</p>
+<p>记录一切：详细记录发生的事情、做出的决定和采取的行动。</p>
+<p>无过失的事后分析：关注系统和流程，而不是个人。目的是了解事件发生的原因以及如何防止其再次发生。</p>
+<p>落实行动项目：确保吸取的教训能够带来具体的改进。</p>
+<p>小型团队的实际考虑因素：</p>
+<p>建立随叫随到的轮换机制：即使是小团队也应该有处理生产问题的流程。</p>
+<p>使用共享事件日志：一个简单的文档或电子表格就足以跟踪事件。</p>
+<p>定期举行事后总结会议：即使是非正式讨论对于确定需要改进的领域也很有价值。</p>
+</section>
+<section class="chapter" data-section="8-战略性管理技术债务"><div class="section-head"><span class="section-number">08</span><h2 id="8-战略性管理技术债务">战略性管理技术债务</h2>
+</div>
+<p>技术债务是不可避免的，但需要主动管理。 SWEG 在代码健康和维护的背景下解决了这个问题。 <a href="https://abseil.io/resources/swe-book/html/ch24.html" target="_blank" rel="noopener noreferrer">〔14〕</a></p>
+<p>使技术债务可见：明确跟踪和量化债务（例如，使用问题跟踪器或专用工具）。</p>
+<p>分配维护时间：不要只关注新功能。定期花时间重构和解决技术债务。[<a href="https://www.google.com/url?sa=E&amp;q=https%3A%2F%2Fvertexaisearch.cloud.google.com%2Fgrounding-api-redirect%2FAQXblrykwhDrty0IXrQIIopraPaJGuDv8qs5FVxckq358vP2Kc4qLsVX7NUfusD-HRgDxNuw6levrZcdrrkll2XDGg-CCNpg8T4tsZJ7adeRmmSFGPC5-EYSlxtmL3pW17Yu42p7Uaqkwn3I1DShQp2dp4mtl2EEGjizpL6Pr4FKEF9VJS6DYHC3q-XpDtVqjO9B9elqZ_mG_qqQYC0IKJhlPa02KRPs6ENpBK7PVrQnKsUvKs9Kfj3tQcSnHOdK" target="_blank" rel="noopener noreferrer">2</a>]</p>
+<p>增量重构：逐步提高代码质量，而不是通过大规模、有风险的重写。</p>
+<p>平衡短期和长期：同时考虑当前的业务需求和长期的工程健康状况。</p>
+<p>小型团队的实际考虑因素：</p>
+<p>静态分析工具可以帮助识别技术债务领域。</p>
+<p>优先减少债务：重点解决经常变化或导致问题最多的领域的债务。</p>
+<p>将减少债务纳入冲刺计划：为技术债务任务和功能工作分配时间。</p>
+</section>
+<section class="chapter" data-section="9-优先考虑团队的心理安全"><div class="section-head"><span class="section-number">09</span><h2 id="9-优先考虑团队的心理安全">优先考虑团队的心理安全</h2>
+</div>
+<p>谷歌的研究（亚里士多德项目）确定心理安全是团队效率中最重要的因素。这是 Google 文化的基础，SWEG 的“如何在团队中良好工作”一章对此进行了讨论。 <a href="https://addyosmani.com/blog/effective-teams/" target="_blank" rel="noopener noreferrer">〔15〕</a><a href="https://abseil.io/resources/swe-book/html/ch03.html" target="_blank" rel="noopener noreferrer">〔16〕</a></p>
+<p>无责文化：专注于学习，而不是惩罚。</p>
+<p>鼓励畅所欲言：重视不同意见和问题。</p>
+<p>承认错误：领导者应该模仿脆弱性并承认自己的错误。</p>
+<p>结构化反馈流程：定期、建设性的反馈有助于改进。</p>
+<p>小型团队的实际考虑因素：</p>
+<p>为团队成员创造一个安全的空间来分享想法和担忧。</p>
+<p>定期寻求反馈并乐于接受。</p>
+<p>表现出脆弱性和从错误中学习的意愿。</p>
+<p>心理安全对成功影响很大，请积极关注。</p>
+<p>我在“领导有效的工程团队”中更深入地讨论了这个主题 <a href="https://leet.addy.ie/" target="_blank" rel="noopener noreferrer">〔17〕</a></p>
+</section>
+<section class="chapter" data-section="10-在软件工程中利用人工智能谷歌的方法"><div class="section-head"><span class="section-number">10</span><h2 id="10-在软件工程中利用人工智能谷歌的方法">在软件工程中利用人工智能：谷歌的方法</h2>
+</div>
+<p>谷歌在其团队中大力投资人工智能应用，包括软件工程。虽然其中大部分是内部的，但一些关键领域和要点正在出现： <a href="https://research.google/blog/ai-in-software-engineering-at-google-progress-and-the-path-ahead/" target="_blank" rel="noopener noreferrer">〔18〕</a></p>
+<p>人工智能辅助代码完成和生成：工具可以提供智能代码建议，自动完成整个代码块，甚至从自然语言描述生成代码。这样做的目的是提高开发人员的工作效率并减少样板代码。</p>
+<p>自动代码审查和错误检测：人工智能被用来分析代码中的潜在错误、安全漏洞和风格违规。这增强了人类代码审查人员的能力，尽早发现问题并提高代码质量。</p>
+<p>测试用例生成和优化：人工智能可以帮助生成测试用例，根据风险确定测试的优先级，并识别测试覆盖范围中的差距。</p>
+<p>重构和代码转换：人工智能工具可以协助大规模重构任务，识别代码异味，并提出代码结构和设计的改进建议。</p>
+<p>小型团队的实际考虑因素：</p>
+<p>人工智能作为一种工具，而不是替代品：人工智能应该被视为增强人类开发人员而不是取代他们的强大工具。人类的判断力、创造力和领域专业知识仍然至关重要。</p>
+<p>专注于增强，而不是自动化：人工智能在软件工程中最有效的应用目前专注于帮助开发人员，而不是完全自动化任务。这对于原型和 MVP 来说变得更加可行。</p>
+<p>数据质量和偏差：人工智能模型是根据数据进行训练的，数据的质量和偏差会对结果产生重大影响。了解潜在的偏见和限制至关重要。</p>
+<p>结论</p>
+<p>并非所有 Google 做法都适合每个组织。关键是要了解这些实践背后的原则，并使其适应你的具体情况。</p>
+<p>从小事做起，专注于最有影响力的变化，然后迭代。请记住，即使是谷歌也没有立即实施所有这些实践——它们随着时间的推移而演变。</p>
+<p>目标是建立一种重视质量、学习和持续改进的强大工程文化。这些实践的核心是构建可持续、可维护的系统，并帮助工程师更好地工作。</p>
+<p><img loading="lazy" decoding="async" src="/blog/media/50d1fb9d7f62ae0df2.webp" alt="《把 Google 的软件工程经验用到实际项目》封面"></p>
+<p><a href="/blog/addy-osmani/">回到 Addy Osmani 中文阅读目录</a></p>
+</section></div>
+      <footer class="article-footer"><a href="/blog/">← 博客目录</a><a href="#top">回到开头 ↑</a></footer>
+    </main>
+  </div>
+  <button type="button" class="mobile-menu" aria-controls="contents" aria-expanded="false">目录</button>
+  <div class="contents-backdrop" hidden></div>
+  <script>(() => {
+  const $ = (selector) => document.querySelector(selector);
+  const read = (key) => { try { return JSON.parse(localStorage.getItem(key)); } catch { return null; } };
+  const save = (key, value) => { try { localStorage.setItem(key, JSON.stringify(value)); } catch {} };
+
+  const chapters = [...document.querySelectorAll('.toc-chapter')];
+  const links = new Map([...document.querySelectorAll('.toc-scroll a')].map(a => [decodeURIComponent(a.hash.slice(1)), a]));
+  const headings = [...document.querySelectorAll('.article-body h2[id], .article-body h3[id]')];
+  const scroller = $('.toc-scroll');
+  const filterInput = $('#toc-filter');
+  let positions = [], activeId = '', activeChapter = '', ticking = false;
+  let fontSize = Number(read('ai-learning-font-size')) || (innerWidth < 520 ? 16 : 17);
+  const progressKey = 'ai-learning-position:' + document.body.dataset.article;
+  const savedPosition = read(progressKey);
+
+  function expand(chapter, open) {
+    const children = chapter.querySelector('.toc-children');
+    if (!children) return;
+    children.hidden = !open;
+    chapter.querySelector('.toc-toggle').setAttribute('aria-expanded', String(open));
+  }
+  function closeMenu() {
+    document.body.classList.remove('toc-open');
+    $('.mobile-menu').setAttribute('aria-expanded', 'false');
+    $('.contents-backdrop').hidden = true;
+  }
+  $('.mobile-menu').addEventListener('click', () => {
+    document.body.classList.add('toc-open');
+    $('.mobile-menu').setAttribute('aria-expanded', 'true');
+    $('.contents-backdrop').hidden = false;
+    filterInput.focus();
+  });
+  $('.close-contents').addEventListener('click', closeMenu);
+  $('.contents-backdrop').addEventListener('click', closeMenu);
+  addEventListener('keydown', event => { if (event.key === 'Escape') closeMenu(); });
+  for (const chapter of chapters) {
+    chapter.querySelector('.toc-toggle')?.addEventListener('click', () => {
+      expand(chapter, chapter.querySelector('.toc-children').hidden);
+    });
+  }
+  scroller.addEventListener('click', event => {
+    if (event.target.closest('a')) closeMenu();
+  });
+
+  function measure() {
+    positions = headings.map(h => ({ id: h.id, y: h.getBoundingClientRect().top + scrollY, chapter: h.closest('.chapter')?.dataset.section }));
+    update();
+  }
+  function ensureVisible(link) {
+    if (!link || innerWidth <= 820) return;
+    const box = link.getBoundingClientRect(), frame = scroller.getBoundingClientRect();
+    if (box.top < frame.top + 8) scroller.scrollTop -= frame.top + 8 - box.top;
+    else if (box.bottom > frame.bottom - 12) scroller.scrollTop += box.bottom - frame.bottom + 12;
+  }
+  function update() {
+    ticking = false;
+    if (innerWidth > 820) {
+      const top = $('#contents').getBoundingClientRect().top;
+      $('#contents').style.maxHeight = Math.max(240, innerHeight - Math.max(26, top) - 24) + 'px';
+    } else {
+      $('#contents').style.removeProperty('max-height');
+    }
+    if (!positions.length) return;
+    let lo = 0, hi = positions.length - 1;
+    while (lo < hi) {
+      const mid = Math.ceil((lo + hi) / 2);
+      if (positions[mid].y <= scrollY + 100) lo = mid; else hi = mid - 1;
+    }
+    const current = positions[lo];
+    if (current.id !== activeId) {
+      links.get(activeId)?.removeAttribute('aria-current');
+      activeId = current.id;
+      links.get(activeId)?.setAttribute('aria-current', 'location');
+    }
+    if (current.chapter !== activeChapter && !filterInput.value) {
+      activeChapter = current.chapter;
+      for (const chapter of chapters) {
+        const isCurrent = chapter.dataset.section === activeChapter;
+        chapter.classList.toggle('is-current', isCurrent);
+        expand(chapter, isCurrent);
+      }
+      ensureVisible(links.get(activeId));
+    }
+    const progress = Math.min(100, Math.round(100 * scrollY / Math.max(1, document.documentElement.scrollHeight - innerHeight)));
+    $('#reading-label').textContent = progress < 1 ? '开篇' : `已读 ${progress}%`;
+    $('#reading-bar').style.width = progress + '%';
+  }
+  filterInput.addEventListener('input', () => {
+    const query = filterInput.value.trim().toLocaleLowerCase();
+    for (const chapter of chapters) {
+      const main = chapter.querySelector('.toc-row a');
+      const mainMatch = main.textContent.toLocaleLowerCase().includes(query);
+      let anyChild = false;
+      for (const child of chapter.querySelectorAll('.toc-children li')) {
+        const match = !query || mainMatch || child.textContent.toLocaleLowerCase().includes(query);
+        child.hidden = !match;
+        anyChild ||= match;
+      }
+      chapter.hidden = !!query && !mainMatch && !anyChild;
+      expand(chapter, !!query || chapter.dataset.section === activeChapter);
+    }
+    for (const group of document.querySelectorAll('.toc-group')) {
+      group.hidden = ![...group.querySelectorAll('.toc-chapter')].some(c => !c.hidden);
+    }
+  });
+
+  function setFont() {
+    fontSize = Math.max(15, Math.min(22, fontSize));
+    document.documentElement.style.setProperty('--body-size', fontSize + 'px');
+    $('#font-smaller').disabled = fontSize === 15;
+    $('#font-larger').disabled = fontSize === 22;
+    save('ai-learning-font-size', fontSize);
+    measure();
+  }
+  $('#font-smaller').addEventListener('click', () => { fontSize--; setFont(); });
+  $('#font-larger').addEventListener('click', () => { fontSize++; setFont(); });
+  setFont();
+  if (savedPosition?.id && savedPosition.progress > 1 && savedPosition.progress < 99 && document.getElementById(savedPosition.id)) {
+    $('#resume').hidden = false;
+    $('#resume').addEventListener('click', () => {
+      location.hash = savedPosition.id;
+      $('#resume').hidden = true;
+    });
+  }
+  function savePosition() {
+    if (!activeId) return;
+    save(progressKey, { id: activeId, progress: Math.round(100 * scrollY / Math.max(1, document.documentElement.scrollHeight - innerHeight)) });
+  }
+  addEventListener('scroll', () => { if (!ticking) { ticking = true; requestAnimationFrame(update); } }, { passive: true });
+  addEventListener('resize', measure);
+  addEventListener('load', measure);
+  addEventListener('pagehide', savePosition);
+  document.addEventListener('visibilitychange', () => { if (document.hidden) savePosition(); });
+  let saveTimer;
+  addEventListener('scroll', () => { clearTimeout(saveTimer); saveTimer = setTimeout(savePosition, 350); }, { passive: true });
+  for (const image of document.images) image.addEventListener('load', measure);
+  for (const details of document.querySelectorAll('details')) details.addEventListener('toggle', measure);
+  $('#print').addEventListener('click', () => window.print());
+  let printDetails = [];
+  addEventListener('beforeprint', () => { printDetails = [...document.querySelectorAll('details:not([open])')]; printDetails.forEach(d => { d.open = true; }); });
+  addEventListener('afterprint', () => { printDetails.forEach(d => { d.open = false; }); measure(); });
+})();
+</script>
+</body>
+</html>

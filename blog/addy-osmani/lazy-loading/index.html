@@ -1,0 +1,596 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <meta name="color-scheme" content="light">
+  <meta name="generator" content="AI 学习 · 本地阅读模板">
+  <link rel="icon" href="data:,">
+  <title>浏览器原生图片懒加载 · AI 学习</title>
+  <style>:root {
+  --bg: #ede9e1;
+  --paper: #fcfaf5;
+  --ink: #292a28;
+  --muted: #74756e;
+  --line: #dedbd1;
+  --accent: #923c2b;
+  --link: #316886;
+  --code: #f1eee6;
+  --body-size: 17px;
+  --body: system-ui, -apple-system, "PingFang SC", "Microsoft YaHei", sans-serif;
+  --serif: "Songti SC", "STSong", Georgia, serif;
+  --mono: "SFMono-Regular", Consolas, "Liberation Mono", monospace;
+}
+* { box-sizing: border-box; }
+html { scroll-behavior: smooth; scroll-padding-top: 32px; }
+body { margin: 0; background: var(--bg); color: var(--ink); font: var(--body-size)/1.75 var(--body); -webkit-font-smoothing: antialiased; }
+a { color: var(--link); text-underline-offset: 4px; }
+a:hover { color: var(--accent); }
+button, input { font: inherit; }
+button { cursor: pointer; }
+button, a, input, summary { -webkit-tap-highlight-color: transparent; }
+:focus-visible { outline: 2px solid #8da7af; outline-offset: 4px; }
+::selection { background: #e2dfcb; }
+[hidden] { display: none !important; }
+.sr-only { position: absolute; width: 1px; height: 1px; padding: 0; overflow: hidden; clip: rect(0,0,0,0); white-space: nowrap; }
+.skip-link { position: fixed; top: -100px; left: 20px; z-index: 20; background: var(--paper); padding: 10px; }
+.skip-link:focus { top: 10px; }
+.topbar { max-width: 1280px; margin: auto; padding: 17px 32px 15px; display: flex; align-items: center; justify-content: space-between; gap: 20px; border-bottom: 1px solid #d8d4ca; font-size: 12px; }
+.brand { color: var(--ink); font-weight: 650; letter-spacing: 1px; text-decoration: none; }
+.brand-separator { color: #bab6aa; padding: 0 16px; font-weight: 400; }
+.brand-context, .library-count { color: var(--muted); font-weight: 400; letter-spacing: .5px; }
+.toolbar { display: flex; align-items: center; gap: 24px; }
+.font-controls { display: flex; gap: 13px; }
+.quiet-button { padding: 3px 0; border: 0; background: none; color: var(--muted); font-size: 12px; }
+.quiet-button:hover { color: var(--accent); }
+.layout { display: grid; grid-template-columns: 220px minmax(0,1fr); gap: 28px; max-width: 1280px; margin: auto; padding: 26px 32px 56px; align-items: start; }
+.contents { position: sticky; top: 26px; min-width: 0; max-height: calc(100dvh - 52px); display: flex; flex-direction: column; padding: 8px 0; }
+.contents-heading { font-size: 11px; color: var(--accent); letter-spacing: 2px; display: flex; justify-content: space-between; margin: 0 0 10px; }
+.toc-filter-label { margin: 0 12px 10px 0; }
+input[type="search"] { appearance: none; min-width: 0; border: 0; border-bottom: 1px solid var(--line); background: transparent; color: var(--ink); padding: 6px 0; border-radius: 0; font-size: 12px; }
+input::placeholder { color: #94938a; }
+#toc-filter { width: 100%; }
+.toc-scroll { overflow: auto; min-height: 0; padding: 0 9px 12px 0; scrollbar-width: thin; scrollbar-color: #cbc7ba transparent; overscroll-behavior: contain; }
+.toc-group-label { font-size: 10px; letter-spacing: 1px; color: #878276; margin: 16px 0 6px 11px; }
+.toc-group-label:first-child { margin-top: 0; }
+.toc-list, .toc-children { list-style: none; padding: 0; margin: 0; }
+.toc-row { display: flex; align-items: center; border-left: 1px solid var(--line); }
+.toc-row > a { min-width: 0; flex: 1; display: grid; grid-template-columns: 23px 1fr; gap: 5px; color: var(--muted); text-decoration: none; padding: 5px 0 5px 10px; font-size: 13px; line-height: 1.55; }
+.toc-number { font: 10px/2 var(--mono); color: #a49e90; padding-top: 1px; }
+.toc-row:hover > a, .toc-chapter.is-current > .toc-row > a { color: var(--accent); }
+.toc-chapter.is-current > .toc-row { border-left: 2px solid var(--accent); background: #8f493a05; }
+.toc-chapter.is-current .toc-number { color: var(--accent); }
+.toc-toggle { flex: none; width: 23px; height: 25px; border: none; background: transparent; color: #aaa394; font: 14px/1 var(--body); padding: 0; }
+.toc-toggle[aria-expanded="true"] { transform: rotate(90deg); }
+.toc-children { padding: 2px 0 6px 38px; }
+.toc-children a { display: block; color: var(--muted); padding: 4px 0 4px 8px; border-left: 1px solid #dedbd1; text-decoration: none; font-size: 12px; line-height: 1.5; }
+.toc-children a:hover, .toc-children a[aria-current] { color: var(--accent); border-left-color: var(--accent); }
+.reading-state { padding: 13px 13px 0 10px; color: #999587; font: 10px/1.7 var(--body); }
+.reading-track { height: 1px; background: #dcd7cc; margin-top: 6px; }
+#reading-bar { display: block; height: 1px; width: 0; background: var(--accent); transition: width .12s; }
+.paper { min-width: 0; padding: 36px 50px; background: var(--paper); border: 1px solid #e0dcd2; box-shadow: 0 8px 35px #37332905; }
+.hero { margin-bottom: 26px; }
+.eyebrow { margin: 0 0 13px; color: var(--accent); font-size: 11px; letter-spacing: 1.5px; font-weight: 650; }
+.eyebrow span { color: #b9ab9d; padding: 0 6px; }
+.hero h1 { font: 600 42px/1.32 var(--serif); letter-spacing: -1px; margin: 0; text-wrap: balance; }
+.subtitle { font: 22px/1.6 var(--serif); color: var(--muted); margin: 10px 0 0; }
+.article-byline { margin: 12px 0 0; color: var(--muted); font-size: 13px; }
+.article-body > blockquote:first-child { margin: 0 0 24px; padding: 2px 0 2px 16px; border-left: 3px solid #aaa493; color: #595950; }
+.article-body > blockquote:first-child strong { font-size: .9em; }
+.source-note { margin-top: 15px; font-size: 12px; color: var(--muted); }
+.source-note summary { width: fit-content; cursor: pointer; color: #93877b; }
+.source-note blockquote { margin: 12px 0 0; padding: 2px 0 2px 15px; border-left: 1px solid var(--line); font-size: 13px; }
+.source-note p { margin: 5px 0; }
+.chapter { padding-top: 24px; border-top: 1px solid var(--line); margin-top: 28px; }
+.chapter:first-child { margin-top: 0; }
+.section-head { display: flex; gap: 12px; align-items: baseline; margin-bottom: 12px; }
+.section-number { flex: none; color: var(--accent); font: 500 14px/1.3 var(--mono); white-space: nowrap; }
+.section-head h2 { min-width: 0; font: 600 27px/1.5 var(--serif); letter-spacing: -.4px; margin: 0; text-wrap: pretty; }
+.article-body h3 { font-size: 19px; font-weight: 650; line-height: 1.6; margin: 24px 0 9px; }
+.section-head + h3 { margin-top: 14px; }
+.article-body h4 { font-size: 17px; font-weight: 650; line-height: 1.65; margin: 20px 0 8px; }
+.article-body h5 { font-size: 15px; line-height: 1.65; margin: 18px 0 8px; }
+:is(h1,h2,h3,h4,h5,h6) { scroll-margin-top: 32px; }
+.article-body p { margin: 10px 0; }
+.article-body strong { font-weight: 650; }
+.article-body ul, .article-body ol { padding-left: 24px; margin: 12px 0; }
+.article-body li { margin: 3px 0; padding-left: 2px; }
+.article-body li p { margin: 4px 0; }
+.article-body blockquote { margin: 16px 0; border-left: 2px solid #b9b7a5; padding: 2px 0 2px 16px; color: #4d564f; }
+.article-body blockquote p { margin: 5px 0; }
+.article-body hr { border: 0; border-top: 1px solid var(--line); margin: 22px 0; }
+code { font: .85em/1.65 var(--mono); background: var(--code); padding: 2px 5px; border-radius: 3px; overflow-wrap: anywhere; }
+pre { background: var(--code); border: 1px solid #e5e1d7; margin: 14px 0; padding: 14px 18px; font: 13px/1.7 var(--mono); overflow: auto; tab-size: 4; }
+pre code { padding: 0; background: none; font: inherit; border-radius: 0; overflow-wrap: normal; }
+.table-wrap { overflow-x: auto; max-width: 100%; margin: 18px 0; scrollbar-width: thin; }
+table { border-collapse: collapse; width: 100%; font-size: 13px; line-height: 1.7; }
+th { text-align: left; padding: 9px 10px; background: #f1eee5; font-weight: 600; border-bottom: 1px solid #d0cbbd; white-space: nowrap; }
+td { padding: 9px 10px; border-bottom: 1px solid var(--line); vertical-align: top; min-width: 90px; }
+td code, th code { font-size: 12px; background: none; padding: 0; }
+td:first-child { color: #5c554b; }
+table.wide-table { min-width: 780px; }
+.article-body img { display: block; max-width: 100%; height: auto; margin: 18px auto; }
+.article-body mjx-container[display="true"] { display: block; overflow-x: auto; overflow-y: hidden; padding: 3px 2px; margin: 12px 0 !important; }
+.article-body mjx-container { max-width: 100%; }
+.article-footer { display: flex; justify-content: space-between; border-top: 1px solid var(--line); padding-top: 23px; margin-top: 48px; font-size: 12px; }
+.article-footer a { color: var(--muted); text-decoration: none; }
+.mobile-menu, .close-contents { display: none; }
+.library-layout { padding-top: 30px; }
+.library-paper { min-height: 420px; padding-bottom: 44px; }
+.library-hero { margin-bottom: 32px; }
+.library-hero h1 { font-size: 42px; }
+.library-categories { padding-top: 13px; }
+.category-button { text-align: left; border: 0; border-left: 1px solid var(--line); background: none; padding: 9px 15px; color: var(--muted); font-size: 13px; display: flex; justify-content: space-between; width: 100%; }
+.category-button span { font: 10px/2 var(--mono); color: #a29b8c; }
+.category-button[aria-pressed="true"] { color: var(--accent); border-left-color: var(--accent); }
+.library-list-head { display: flex; justify-content: space-between; gap: 22px; align-items: center; border-bottom: 1px solid var(--line); padding-bottom: 12px; }
+.library-list-head h2 { margin: 0; font-size: 12px; font-weight: 500; letter-spacing: 1px; color: var(--muted); }
+.library-list-head input { border-bottom: 0; width: 160px; }
+.library-entry { display: grid; grid-template-columns: 28px minmax(0,1fr) 86px; gap: 17px; padding: 20px 0; border-bottom: 1px solid var(--line); }
+.entry-number { color: #a59b8b; font: 11px/2 var(--mono); padding-top: 6px; }
+.entry-title { font: 600 24px/1.5 var(--serif); margin: 0; }
+.entry-title a { color: var(--ink); text-decoration: none; }
+.entry-title a:hover { color: var(--accent); }
+.entry-subtitle { font-size: 13px; line-height: 1.7; color: var(--muted); margin: 6px 0 0; }
+.entry-date { color: #918b7f; font: 10px/2 var(--mono); padding-top: 7px; text-align: right; }
+.empty-message { color: var(--muted); font-size: 14px; padding: 25px 0; }
+@media(min-width:1450px) {
+  .layout, .topbar { max-width: 1300px; }
+  .layout { grid-template-columns: 224px minmax(0,1fr); gap: 32px; }
+  .paper { padding: 38px 56px; }
+  .hero h1 { font-size: 44px; }
+}
+@media(max-width:1100px) {
+  .layout { grid-template-columns: 200px minmax(0,1fr); padding: 22px 24px 44px; gap: 22px; }
+  .paper { padding: 30px 32px; }
+  .topbar { padding-right: 24px; padding-left: 24px; }
+  .hero h1 { font-size: 35px; }
+  .toc-row > a { font-size: 12px; }
+  .section-head h2 { font-size: 25px; }
+}
+@media(max-width:820px) {
+  .layout { display: block; padding: 20px 22px 44px; }
+  .paper { padding: 32px; }
+  .contents:not(.library-categories) { display: none; }
+  .toc-open .contents:not(.library-categories) { display: flex; position: fixed; inset: 0 auto 0 0; width: min(320px,85vw); max-height: 100dvh; z-index: 40; background: var(--paper); padding: 26px 20px; }
+  .toc-open { overflow: hidden; }
+  .contents-backdrop { position: fixed; inset: 0; z-index: 35; background: #25271f50; }
+  .close-contents { display: block; }
+  .mobile-menu { display: block; position: fixed; bottom: 20px; right: 20px; z-index: 30; border: 1px solid #c5bcaa; background: var(--paper); color: var(--accent); border-radius: 3px; padding: 9px 17px; font-size: 13px; box-shadow: 0 3px 16px #302a1812; }
+  .library-categories { position: static; flex-direction: row; gap: 18px; margin: 0 0 20px; padding: 0; }
+  .library-categories .contents-heading { display: none; }
+  .category-button { width: auto; border: 0; border-bottom: 1px solid transparent; padding: 3px 0; gap: 10px; }
+  .category-button[aria-pressed="true"] { border-bottom-color: var(--accent); }
+  .library-hero { margin-bottom: 28px; }
+}
+@media(max-width:520px) {
+  :root { --body-size: 16px; }
+  .topbar { padding: 17px 18px 15px; }
+  .toolbar { gap: 15px; }
+  .brand-separator { padding: 0 8px; }
+  .resume-button { display: none; }
+  .layout { padding: 14px 11px 35px; }
+  .paper { padding: 24px 22px; }
+  .hero h1 { font-size: 32px; }
+  .subtitle { font-size: 20px; }
+  .eyebrow { font-size: 10px; margin-bottom: 13px; }
+  .section-head { display: block; }
+  .section-number { display: block; margin-bottom: 6px; }
+  .section-head h2 { font-size: 24px; }
+  .chapter { margin-top: 24px; padding-top: 22px; }
+  .article-body h3 { font-size: 18px; }
+  pre { padding: 12px 14px; font-size: 11px; }
+  table { font-size: 12px; }
+  .article-body mjx-container { font-size: 95% !important; }
+  .library-entry { grid-template-columns: 20px minmax(0,1fr); gap: 11px; }
+  .entry-date { grid-column: 2; padding-top: 0; text-align: left; }
+  .entry-title { font-size: 22px; }
+  .library-list-head input { width: 125px; }
+  .library-categories { margin-left: 8px; }
+}
+@media(prefers-reduced-motion:reduce) { html { scroll-behavior: auto; } * { transition: none !important; } }
+@media print {
+  @page { size: A4; margin: 18mm; }
+  body { background: white; font-size: 11pt; line-height: 1.75; }
+  .topbar, .contents, .mobile-menu, .contents-backdrop, .article-footer, .skip-link { display: none !important; }
+  .layout { display: block; max-width: none; margin: 0; padding: 0; }
+  .paper { padding: 0; border: 0; box-shadow: none; background: white; }
+  .hero h1 { font-size: 29pt; }
+  .subtitle { font-size: 16pt; }
+  .section-head h2 { font-size: 18pt; }
+  .article-body h3 { font-size: 13pt; }
+  .chapter { margin-top: 26pt; padding-top: 20pt; }
+  pre { white-space: pre-wrap; overflow: visible; font-size: 8pt; }
+  p { orphans: 3; widows: 3; }
+  :is(h2,h3,h4) { break-after: avoid; }
+  tr, mjx-container, blockquote { break-inside: avoid; }
+  .table-wrap { overflow: visible; }
+  table, table.wide-table { min-width: 0; font-size: 8.5pt; }
+  td, th { min-width: 0; padding: 6pt; }
+}
+</style>
+</head>
+<body data-page="article" data-article="Addy Osmani/浏览器原生图片懒加载.md">
+  <a class="skip-link" href="#article">跳到正文</a>
+  <header class="topbar">
+    <a class="brand" href="/blog/">中文阅读<span class="brand-separator">/</span><span class="brand-context">浏览器与性能</span></a>
+    <div class="toolbar">
+      <button type="button" class="quiet-button resume-button" id="resume" hidden>继续阅读</button>
+      <div class="font-controls" aria-label="正文字号">
+        <button type="button" class="quiet-button" id="font-smaller" aria-label="缩小正文字号">A−</button>
+        <button type="button" class="quiet-button" id="font-larger" aria-label="增大正文字号">A＋</button>
+      </div>
+      <button type="button" class="quiet-button" id="print">打印</button>
+    </div>
+  </header>
+  <div class="layout">
+    <aside class="contents" id="contents" aria-label="文章目录">
+      <div class="contents-heading"><span>本篇目录</span><button class="quiet-button close-contents" type="button" aria-label="关闭目录">关闭</button></div>
+      <label class="toc-filter-label"><span class="sr-only">筛选章节</span><input id="toc-filter" type="search" placeholder="筛选章节" autocomplete="off"></label>
+      <nav class="toc-scroll" aria-label="章节"><div class="toc-group"><ul class="toc-list"><li class="toc-chapter" data-section="简介"><div class="toc-row"><a href="#简介" title="简介"><span class="toc-number">·</span><span>简介</span></a></div></li><li class="toc-chapter" data-section="加载属性"><div class="toc-row"><a href="#加载属性" title="加载属性"><span class="toc-number">·</span><span>加载属性</span></a><button class="toc-toggle" type="button" aria-label="展开 加载属性" aria-controls="toc-加载属性" aria-expanded="false">›</button></div><ul class="toc-children" id="toc-加载属性" hidden><li><a href="#示例">示例</a></li></ul></li><li class="toc-chapter" data-section="特征检测"><div class="toc-row"><a href="#特征检测" title="特征检测"><span class="toc-number">·</span><span>特征检测</span></a><button class="toc-toggle" type="button" aria-label="展开 特征检测" aria-controls="toc-特征检测" aria-expanded="false">›</button></div><ul class="toc-children" id="toc-特征检测" hidden><li><a href="#跨浏览器图像延迟加载">跨浏览器图像延迟加载</a></li></ul></li><li class="toc-chapter" data-section="演示"><div class="toc-row"><a href="#演示" title="演示"><span class="toc-number">·</span><span>演示</span></a></div></li><li class="toc-chapter" data-section="chrome-实施细节"><div class="toc-row"><a href="#chrome-实施细节" title="Chrome 实施细节"><span class="toc-number">·</span><span>Chrome 实施细节</span></a><button class="toc-toggle" type="button" aria-label="展开 Chrome 实施细节" aria-controls="toc-chrome-实施细节" aria-expanded="false">›</button></div><ul class="toc-children" id="toc-chrome-实施细节" hidden><li><a href="#今天试试">今天试试</a></li><li><a href="#配置">配置</a></li><li><a href="#开发工具">开发工具</a></li></ul></li><li class="toc-chapter" data-section="确定服务器上的加载支持"><div class="toc-row"><a href="#确定服务器上的加载支持" title="确定服务器上的加载支持"><span class="toc-number">·</span><span>确定服务器上的加载支持</span></a></div></li><li class="toc-chapter" data-section="总结"><div class="toc-row"><a href="#总结" title="总结"><span class="toc-number">·</span><span>总结</span></a></div></li><li class="toc-chapter" data-section="参考文献"><div class="toc-row"><a href="#参考文献" title="参考文献"><span class="toc-number">·</span><span>参考文献</span></a></div></li></ul></div></nav>
+      <div class="reading-state"><span id="reading-label">开篇</span><div class="reading-track"><span id="reading-bar"></span></div></div>
+    </aside>
+    <main class="paper" id="article">
+      <header class="hero" id="top">
+        <p class="eyebrow">浏览器与性能<span> / </span>2019.04.06</p>
+        <h1>浏览器原生图片懒加载</h1>
+
+        <p class="article-byline">Addy Osmani · 2019-04-06 · 机器辅助中文译文。<a href="https://addyosmani.com/blog/lazy-loading/" target="_blank" rel="noopener noreferrer">原文</a></p>
+
+      </header>
+      <div class="article-body"><blockquote>
+<p><strong>导读</strong>　图片和 iframe 什么时候值得开始下载？结合网络面板，对照首屏加载与滚动到视口附近时的差别。</p>
+</blockquote>
+<p>网页里的图片和嵌入页面，不一定要在打开网页时一次加载完。本文介绍 <code>loading</code> 属性，看看浏览器怎样直接为 <code>&lt;img&gt;</code> 和 <code>&lt;iframe&gt;</code> 提供懒加载。下面是实际运行时的效果。 <a href="https://github.com/scott-little/lazyload" target="_blank" rel="noopener noreferrer">〔1〕</a></p>
+<pre><code>&lt;img src=&quot;celebration.jpg&quot; loading=&quot;lazy&quot; alt=&quot;...&quot; /&gt;
+&lt;iframe src=&quot;video-player.html&quot; loading=&quot;lazy&quot;&gt;&lt;/iframe&gt;
+
+</code></pre>
+<p>我们希望在 <a href="https://chromestatus.com/feature/5645767347798016" target="_blank" rel="noopener noreferrer">Chrome 75</a> 中提供加载支持，并正在深入研究我们即将发布的功能。在那之前，让我们深入了解加载的工作原理。</p>
+<section class="chapter" data-section="简介"><div class="section-head"><h2 id="简介">简介</h2>
+</div>
+<p>网页通常包含大量图像，这会导致数据使用、页面膨胀以及页面加载速度。其中许多图像位于屏幕外，需要用户滚动才能查看它们。 <a href="https://httparchive.org/reports/state-of-images" target="_blank" rel="noopener noreferrer">〔2〕</a></p>
+<p>从历史上看，为了限制屏幕外图像对页面加载时间的影响，开发人员需要使用 JavaScript 库（如 <a href="https://github.com/aFarkas/lazysizes" target="_blank" rel="noopener noreferrer">LazySizes</a>）来推迟获取这些图像，直到用户滚动到它们附近。</p>
+<p><img loading="lazy" decoding="async" src="/blog/media/cb40c96f630ebd3400.webp" alt="同一页面开启和关闭懒加载后的网络请求量不同，首屏之外的图片可以推迟。"></p>
+<p><em>同一页面开启和关闭懒加载后的网络请求量不同，首屏之外的图片可以推迟。</em></p>
+<p><em>一个页面加载 211 张图像。没有延迟加载的版本可获取 10MB 的图像数据。延迟加载版本（使用 LazySizes）仅预先加载 250KB - 当用户滚动体验时会获取其他图像。参见 <a href="https://webpagetest.org/video/compare.php?tests=190406_2K_30b9b9cd6b48735a41bce2daee27b7f5,190406_6R_4ce0ac65b7e11d2e132e4ea8d887edd9" target="_blank" rel="noopener noreferrer">WPT</a>。</em></p>
+<p>如果浏览器可以避免为你加载这些屏幕外图像怎么办？这将有助于更快地加载视口中的内容，减少总体网络数据使用量，并在低端设备上减少内存使用量。好吧，我很高兴与大家分享，通过图像和 iframe 的新加载属性很快就能实现这一点。</p>
+</section>
+<section class="chapter" data-section="加载属性"><div class="section-head"><h2 id="加载属性">加载属性</h2>
+</div>
+<p>加载属性允许浏览器推迟加载屏幕外图像和 iframe，直到用户滚动到它们附近。加载支持三个值：</p>
+<ul>
+<li>
+<p>惰性：是延迟加载的一个很好的候选者。</p>
+</li>
+<li>
+<p>eager：不适合延迟加载。立即加载。</p>
+</li>
+<li>
+<p>auto：浏览器会决定是否延迟加载。</p>
+</li>
+</ul>
+<p>根本不指定该属性将与设置 loading=auto 产生相同的影响。</p>
+<p><img loading="lazy" decoding="async" src="/blog/media/255cf58284aeac4664.png" alt="img 和 iframe 的 loading 属性用来向浏览器表达延迟加载的意图。"></p>
+<p><em>img 和 iframe 的 loading 属性用来向浏览器表达延迟加载的意图。</em></p>
+<p>&lt;img&gt; 和 &lt;iframe&gt; 的加载属性正在作为 HTML 标准的一部分进行开发。 <a href="https://github.com/whatwg/html/pull/3752" target="_blank" rel="noopener noreferrer">〔3〕</a></p>
+<h3 id="示例">示例</h3>
+<p>load 属性适用于 &lt;img&gt; （包括 srcset 和 &lt;picture&gt; 内部）以及 &lt;iframe&gt;：</p>
+<pre><code>&lt;!-- Lazy-load an offscreen image when the user scrolls near it --&gt;
+&lt;img src=&quot;unicorn.jpg&quot; loading=&quot;lazy&quot; alt=&quot;..&quot;/&gt;
+
+&lt;!-- Load an image right away instead of lazy-loading --&gt;
+&lt;img src=&quot;unicorn.jpg&quot; loading=&quot;eager&quot; alt=&quot;..&quot;/&gt;
+
+&lt;!-- Browser decides whether or not to lazy-load the image --&gt;
+&lt;img src=&quot;unicorn.jpg&quot; loading=&quot;auto&quot; alt=&quot;..&quot;/&gt;
+
+&lt;!-- Lazy-load images in &lt;picture&gt;. &lt;img&gt; is the one driving image 
+loading so &lt;picture&gt; and srcset fall off of that --&gt;
+&lt;picture&gt;
+  &lt;source media=&quot;(min-width: 40em)&quot; srcset=&quot;big.jpg 1x, big-hd.jpg 2x&quot;&gt;
+  &lt;source srcset=&quot;small.jpg 1x, small-hd.jpg 2x&quot;&gt;
+  &lt;img src=&quot;fallback.jpg&quot; loading=&quot;lazy&quot;&gt;
+&lt;/picture&gt;
+
+&lt;!-- Lazy-load an image that has srcset specified --&gt;
+&lt;img src=&quot;small.jpg&quot;
+     srcset=&quot;large.jpg 1024w, medium.jpg 640w, small.jpg 320w&quot;
+     sizes=&quot;(min-width: 36em) 33.3vw, 100vw&quot;
+     alt=&quot;A rad wolf&quot; loading=&quot;lazy&quot;&gt;
+
+&lt;!-- Lazy-load an offscreen iframe when the user scrolls near it --&gt;
+&lt;iframe src=&quot;video-player.html&quot; loading=&quot;lazy&quot;&gt;&lt;/iframe&gt;
+
+</code></pre>
+<p>“当用户滚动到附近时”的确切启发式由浏览器决定。一般来说，我们希望浏览器在延迟图像和 iframe 内容进入视口之前就开始获取它们。这将增加用户滚动到图像或 iframe 时完成加载的更改。</p>
+<p>注意：我建议我们将其命名为加载属性，因为它的命名与解码属性更接近。之前的提案，例如lazyload属性并没有成功，因为我们需要支持多个值（lazy、eager和auto）。 <a href="https://github.com/whatwg/html/pull/3752#issuecomment-478200976" target="_blank" rel="noopener noreferrer">〔4〕</a><a href="https://developer.mozilla.org/en-US/docs/Web/API/HTMLImageElement/decoding" target="_blank" rel="noopener noreferrer">〔5〕</a></p>
+</section>
+<section class="chapter" data-section="特征检测"><div class="section-head"><h2 id="特征检测">特征检测</h2>
+</div>
+<p>我们牢记能够获取并应用 JavaScript 库进行延迟加载（用于跨浏览器支持）的重要性。可以按如下方式检测对加载的支持：</p>
+<pre><code>&lt;script&gt;
+if ('loading' in HTMLImageElement.prototype) { 
+    // Browser supports `loading`..
+} else {
+   // Fetch and apply a polyfill/JavaScript library
+   // for lazy-loading instead.
+}
+&lt;/script&gt;
+
+</code></pre>
+<p>注意：你还可以使用加载作为渐进增强。支持该属性的浏览器可以通过loading=lazy获得新的延迟加载行为，而那些不支持的浏览器仍然会加载图像。</p>
+<h3 id="跨浏览器图像延迟加载">跨浏览器图像延迟加载</h3>
+<p>如果对延迟加载图像的跨浏览器支持很重要，那么如果你在标记中使用 &lt;img src=unicorn.jpg loading=lazy /&gt;，仅仅功能检测和延迟加载库是不够的。</p>
+<p>标记需要使用类似 &lt;img data-src=unicorn.jpg /&gt; （而不是 src、srcset 或 &lt;source&gt;）的内容，以避免在不支持新属性的浏览器中触发急切加载。如果支持加载，则可以使用 JavaScript 将这些属性更改为正确的属性；如果不支持加载，则加载库。你可以将其视为混合延迟加载。</p>
+<p>下面是一个示例。</p>
+<ul>
+<li>
+<p>视口内/首屏图像是常规的 &lt;img&gt; 标签。 data-src 会击败预加载扫描仪，因此我们希望避免它出现在视口中的所有内容。</p>
+</li>
+<li>
+<p>我们在图像上使用 data-src 以避免在不支持的浏览器中急切加载。如果支持加载，我们将 data-src 替换为 src。</p>
+</li>
+<li>
+<p>如果不支持加载，我们会加载后备 (LazySizes) 并启动它。在这里，我们使用 class=lazyload 来指示我们想要延迟加载的 LazySizes 图像。</p>
+</li>
+</ul>
+<pre><code>&lt;!-- Let's load this in-viewport image normally --&gt;
+&lt;img src=&quot;hero.jpg&quot; alt=&quot;..&quot;/&gt;
+
+&lt;!-- Let's lazy-load the rest of these images --&gt;
+&lt;img data-src=&quot;unicorn.jpg&quot; loading=&quot;lazy&quot; alt=&quot;..&quot; class=&quot;lazyload&quot;/&gt;
+&lt;img data-src=&quot;cats.jpg&quot; loading=&quot;lazy&quot; alt=&quot;..&quot; class=&quot;lazyload&quot;/&gt;
+&lt;img data-src=&quot;dogs.jpg&quot; loading=&quot;lazy&quot; alt=&quot;..&quot; class=&quot;lazyload&quot;/&gt;
+
+&lt;script&gt;
+  if ('loading' in HTMLImageElement.prototype) {
+      const images = document.querySelectorAll(&quot;img.lazyload&quot;);
+      images.forEach(img =&gt; {
+          img.src = img.dataset.src;
+      });
+  } else {
+      // Dynamically import the LazySizes library
+    let script = document.createElement(&quot;script&quot;);
+    script.async = true;
+    script.src =
+      &quot;https://cdnjs.cloudflare.com/ajax/libs/lazysizes/4.1.8/lazysizes.min.js&quot;;
+    document.body.appendChild(script);
+  }
+&lt;/script&gt;
+
+</code></pre>
+<p>这是上述方法的替代方案，它依赖动态导入来执行相同的后备库获取： <a href="https://developers.google.com/web/updates/2017/11/dynamic-import" target="_blank" rel="noopener noreferrer">〔6〕</a></p>
+<pre><code>&lt;!-- Let's load this in-viewport image normally --&gt;
+&lt;img src=&quot;hero.jpg&quot; alt=&quot;..&quot;/&gt;
+
+&lt;!-- Let's lazy-load the rest of these images --&gt;
+&lt;img data-src=&quot;unicorn.jpg&quot; loading=&quot;lazy&quot; alt=&quot;..&quot; class=&quot;lazyload&quot;/&gt;
+&lt;img data-src=&quot;cats.jpg&quot; loading=&quot;lazy&quot; alt=&quot;..&quot; class=&quot;lazyload&quot;/&gt;
+&lt;img data-src=&quot;dogs.jpg&quot; loading=&quot;lazy&quot; alt=&quot;..&quot; class=&quot;lazyload&quot;/&gt;
+
+&lt;script&gt;
+(async () =&gt; {
+    if ('loading' in HTMLImageElement.prototype) {
+        const images = document.querySelectorAll(&quot;img.lazyload&quot;);
+        images.forEach(img =&gt; {
+            img.src = img.dataset.src;
+        });
+    } else {
+        // Dynamically import the LazySizes library
+        const lazySizesLib = await import('/lazysizes.min.js');
+        // Initiate LazySizes (reads data-src &amp; class=lazyload)
+        lazySizes.init(); // lazySizes works off a global.
+    }
+})();
+&lt;/script&gt;
+
+</code></pre>
+<p>Andrea Verlicchi 有一篇很好的文章，也探讨了混合延迟加载，值得一读。 <a href="https://www.smashingmagazine.com/2019/05/hybrid-lazy-loading-progressive-migration-native/" target="_blank" rel="noopener noreferrer">〔7〕</a></p>
+</section>
+<section class="chapter" data-section="演示"><div class="section-head"><h2 id="演示">演示</h2>
+</div>
+<p>提供了包含 100 张小猫图片的“loading=lazy”演示。一探究竟！ <a href="https://mathiasbynens.be/demo/img-loading-lazy" target="_blank" rel="noopener noreferrer">〔8〕</a></p>
+<p><a href="https://www.youtube.com/embed/ZBvvCdhLKdw" target="_blank" rel="noopener noreferrer">原文嵌入内容（联网打开）</a></p>
+<p>我还录制了该功能的实际操作视频，你可以在上面查看。</p>
+</section>
+<section class="chapter" data-section="chrome-实施细节"><div class="section-head"><h2 id="chrome-实施细节">Chrome 实施细节</h2>
+</div>
+<p>我们强烈建议等到加载属性达到稳定版本后再在生产中使用它。早期测试者可能会发现以下注释很有帮助。</p>
+<h3 id="今天试试">今天试试</h3>
+<p>转到 chrome://flags 并打开“启用延迟帧加载”和“启用延迟图像加载”标志，然后重新启动 Chrome。</p>
+<h3 id="配置">配置</h3>
+<p>Chrome 的延迟加载实现不仅基于当前滚动位置的接近程度，还基于连接速度。不同连接速度的延迟帧和图像加载距视口的距离阈值是硬编码的，但可以从命令行覆盖。这是一个覆盖图像延迟加载设置的示例： <a href="https://cs.chromium.org/chromium/src/third_party/blink/renderer/core/frame/settings.json5?l=937-1003&amp;rcl=e8f3cf0bbe085fee0d1b468e84395aad3ebb2cad" target="_blank" rel="noopener noreferrer">〔9〕</a></p>
+<pre><code>canary --user-data-dir=&quot;$(mktemp -d)&quot; --enable-features=LazyImageLoading --blink-settings=lazyImageLoadingDistanceThresholdPxUnknown=5000,lazyImageLoadingDistanceThresholdPxOffline=8000,lazyImageLoadingDistanceThresholdPxSlow2G=8000,lazyImageLoadingDistanceThresholdPx2G=6000,lazyImageLoadingDistanceThresholdPx3G=4000,lazyImageLoadingDistanceThresholdPx4G=3000 'https://mathiasbynens.be/demo/img-loading-lazy'
+
+</code></pre>
+<p>上述命令对应于（当前）默认配置。将所有值更改为 400，仅当滚动位置在图像的 400 像素以内时才开始延迟加载。下面我们还可以看到 1 像素的变化（本文前面的视频使用的）：</p>
+<pre><code>canary --user-data-dir=&quot;$(mktemp -d)&quot; --enable-features=LazyImageLoading --blink-settings=lazyImageLoadingDistanceThresholdPxUnknown=1,lazyImageLoadingDistanceThresholdPxOffline=1,lazyImageLoadingDistanceThresholdPxSlow2G=1,lazyImageLoadingDistanceThresholdPx2G=1,lazyImageLoadingDistanceThresholdPx3G=1,lazyImageLoadingDistanceThresholdPx4G=1 'https://mathiasbynens.be/demo/img-loading-lazy'
+
+</code></pre>
+<p>随着未来几周实施的稳定，我们的默认配置很可能会发生变化。</p>
+<h3 id="开发工具">开发工具</h3>
+<p>Chrome 中加载的一个实现细节是，它在页面加载时获取前 2KB 的图像。如果服务器支持范围请求，则前 2KB 可能包含图像尺寸。这使我们能够生成/显示具有相同尺寸的占位符。第一个 2KB 还可能包含图标等资产的整个图像。</p>
+<p><img loading="lazy" decoding="async" src="/blog/media/8fb11c76565ebeacb6.webp" alt="网络面板逐条记录请求的资源类型、大小和耗时，可用来核对懒加载的实际行为。"></p>
+<p><em>网络面板逐条记录请求的资源类型、大小和耗时，可用来核对懒加载的实际行为。</em></p>
+<p>当用户即将看到图像时，Chrome 会获取其余图像字节。 Chrome DevTools 需要注意的是，这可能会导致 (1) 双重提取“出现”在 DevTools 网络面板中，以及 (2) 资源计时对每个图像有 2 个请求。</p>
+</section>
+<section class="chapter" data-section="确定服务器上的加载支持"><div class="section-head"><h2 id="确定服务器上的加载支持">确定服务器上的加载支持</h2>
+</div>
+<p>在完美的世界中，你不需要依赖客户端上的 JavaScript 功能检测来决定是否需要加载后备库 - 你可以在提供包含 JavaScript 延迟加载库的 HTML 之前处理此问题。客户端提示可以启用此类检查。</p>
+<p>正在考虑传达加载偏好的提示，但目前处于早期讨论阶段。 <a href="https://bugs.chromium.org/p/chromium/issues/detail?id=949365" target="_blank" rel="noopener noreferrer">〔10〕</a></p>
+</section>
+<section class="chapter" data-section="总结"><div class="section-head"><h2 id="总结">总结</h2>
+</div>
+<p>尝试一下 &lt;img loading&gt; 并让我们知道你的想法。我特别感兴趣的是人们如何找到跨浏览器的故事，以及我们是否遗漏了任何边缘情况。我们希望今年夏天在 Chrome 76 周围发布加载属性。</p>
+</section>
+<section class="chapter" data-section="参考文献"><div class="section-head"><h2 id="参考文献">参考文献</h2>
+</div>
+<ul>
+<li>
+<p>打算在 Blink 中提供此功能 <a href="https://groups.google.com/a/chromium.org/forum/#!msg/blink-dev/jxiJvQc-gVg/wurng4zZBQAJ" target="_blank" rel="noopener noreferrer">〔11〕</a></p>
+</li>
+<li>
+<p>规格PR <a href="https://github.com/whatwg/html/pull/3752" target="_blank" rel="noopener noreferrer">〔3〕</a></p>
+</li>
+<li>
+<p>解说员 <a href="https://github.com/scott-little/lazyload" target="_blank" rel="noopener noreferrer">〔1〕</a></p>
+</li>
+<li>
+<p>演示 <a href="https://mathiasbynens.be/demo/img-loading-lazy" target="_blank" rel="noopener noreferrer">〔8〕</a></p>
+</li>
+</ul>
+<p>感谢 Simon Pieters、Yoav Weiss 和 Mathias Bynens 的反馈。非常感谢 Ben Greenstein、Scott Little、Raj T 和 Houssein Djirdeh 在 LazyLoad 上所做的工作。</p>
+<p>最后更新时间：2019 年 5 月 7 日</p>
+<p><a href="/blog/addy-osmani/">回到 Addy Osmani 中文阅读目录</a></p>
+</section></div>
+      <footer class="article-footer"><a href="/blog/">← 博客目录</a><a href="#top">回到开头 ↑</a></footer>
+    </main>
+  </div>
+  <button type="button" class="mobile-menu" aria-controls="contents" aria-expanded="false">目录</button>
+  <div class="contents-backdrop" hidden></div>
+  <script>(() => {
+  const $ = (selector) => document.querySelector(selector);
+  const read = (key) => { try { return JSON.parse(localStorage.getItem(key)); } catch { return null; } };
+  const save = (key, value) => { try { localStorage.setItem(key, JSON.stringify(value)); } catch {} };
+
+  const chapters = [...document.querySelectorAll('.toc-chapter')];
+  const links = new Map([...document.querySelectorAll('.toc-scroll a')].map(a => [decodeURIComponent(a.hash.slice(1)), a]));
+  const headings = [...document.querySelectorAll('.article-body h2[id], .article-body h3[id]')];
+  const scroller = $('.toc-scroll');
+  const filterInput = $('#toc-filter');
+  let positions = [], activeId = '', activeChapter = '', ticking = false;
+  let fontSize = Number(read('ai-learning-font-size')) || (innerWidth < 520 ? 16 : 17);
+  const progressKey = 'ai-learning-position:' + document.body.dataset.article;
+  const savedPosition = read(progressKey);
+
+  function expand(chapter, open) {
+    const children = chapter.querySelector('.toc-children');
+    if (!children) return;
+    children.hidden = !open;
+    chapter.querySelector('.toc-toggle').setAttribute('aria-expanded', String(open));
+  }
+  function closeMenu() {
+    document.body.classList.remove('toc-open');
+    $('.mobile-menu').setAttribute('aria-expanded', 'false');
+    $('.contents-backdrop').hidden = true;
+  }
+  $('.mobile-menu').addEventListener('click', () => {
+    document.body.classList.add('toc-open');
+    $('.mobile-menu').setAttribute('aria-expanded', 'true');
+    $('.contents-backdrop').hidden = false;
+    filterInput.focus();
+  });
+  $('.close-contents').addEventListener('click', closeMenu);
+  $('.contents-backdrop').addEventListener('click', closeMenu);
+  addEventListener('keydown', event => { if (event.key === 'Escape') closeMenu(); });
+  for (const chapter of chapters) {
+    chapter.querySelector('.toc-toggle')?.addEventListener('click', () => {
+      expand(chapter, chapter.querySelector('.toc-children').hidden);
+    });
+  }
+  scroller.addEventListener('click', event => {
+    if (event.target.closest('a')) closeMenu();
+  });
+
+  function measure() {
+    positions = headings.map(h => ({ id: h.id, y: h.getBoundingClientRect().top + scrollY, chapter: h.closest('.chapter')?.dataset.section }));
+    update();
+  }
+  function ensureVisible(link) {
+    if (!link || innerWidth <= 820) return;
+    const box = link.getBoundingClientRect(), frame = scroller.getBoundingClientRect();
+    if (box.top < frame.top + 8) scroller.scrollTop -= frame.top + 8 - box.top;
+    else if (box.bottom > frame.bottom - 12) scroller.scrollTop += box.bottom - frame.bottom + 12;
+  }
+  function update() {
+    ticking = false;
+    if (innerWidth > 820) {
+      const top = $('#contents').getBoundingClientRect().top;
+      $('#contents').style.maxHeight = Math.max(240, innerHeight - Math.max(26, top) - 24) + 'px';
+    } else {
+      $('#contents').style.removeProperty('max-height');
+    }
+    if (!positions.length) return;
+    let lo = 0, hi = positions.length - 1;
+    while (lo < hi) {
+      const mid = Math.ceil((lo + hi) / 2);
+      if (positions[mid].y <= scrollY + 100) lo = mid; else hi = mid - 1;
+    }
+    const current = positions[lo];
+    if (current.id !== activeId) {
+      links.get(activeId)?.removeAttribute('aria-current');
+      activeId = current.id;
+      links.get(activeId)?.setAttribute('aria-current', 'location');
+    }
+    if (current.chapter !== activeChapter && !filterInput.value) {
+      activeChapter = current.chapter;
+      for (const chapter of chapters) {
+        const isCurrent = chapter.dataset.section === activeChapter;
+        chapter.classList.toggle('is-current', isCurrent);
+        expand(chapter, isCurrent);
+      }
+      ensureVisible(links.get(activeId));
+    }
+    const progress = Math.min(100, Math.round(100 * scrollY / Math.max(1, document.documentElement.scrollHeight - innerHeight)));
+    $('#reading-label').textContent = progress < 1 ? '开篇' : `已读 ${progress}%`;
+    $('#reading-bar').style.width = progress + '%';
+  }
+  filterInput.addEventListener('input', () => {
+    const query = filterInput.value.trim().toLocaleLowerCase();
+    for (const chapter of chapters) {
+      const main = chapter.querySelector('.toc-row a');
+      const mainMatch = main.textContent.toLocaleLowerCase().includes(query);
+      let anyChild = false;
+      for (const child of chapter.querySelectorAll('.toc-children li')) {
+        const match = !query || mainMatch || child.textContent.toLocaleLowerCase().includes(query);
+        child.hidden = !match;
+        anyChild ||= match;
+      }
+      chapter.hidden = !!query && !mainMatch && !anyChild;
+      expand(chapter, !!query || chapter.dataset.section === activeChapter);
+    }
+    for (const group of document.querySelectorAll('.toc-group')) {
+      group.hidden = ![...group.querySelectorAll('.toc-chapter')].some(c => !c.hidden);
+    }
+  });
+
+  function setFont() {
+    fontSize = Math.max(15, Math.min(22, fontSize));
+    document.documentElement.style.setProperty('--body-size', fontSize + 'px');
+    $('#font-smaller').disabled = fontSize === 15;
+    $('#font-larger').disabled = fontSize === 22;
+    save('ai-learning-font-size', fontSize);
+    measure();
+  }
+  $('#font-smaller').addEventListener('click', () => { fontSize--; setFont(); });
+  $('#font-larger').addEventListener('click', () => { fontSize++; setFont(); });
+  setFont();
+  if (savedPosition?.id && savedPosition.progress > 1 && savedPosition.progress < 99 && document.getElementById(savedPosition.id)) {
+    $('#resume').hidden = false;
+    $('#resume').addEventListener('click', () => {
+      location.hash = savedPosition.id;
+      $('#resume').hidden = true;
+    });
+  }
+  function savePosition() {
+    if (!activeId) return;
+    save(progressKey, { id: activeId, progress: Math.round(100 * scrollY / Math.max(1, document.documentElement.scrollHeight - innerHeight)) });
+  }
+  addEventListener('scroll', () => { if (!ticking) { ticking = true; requestAnimationFrame(update); } }, { passive: true });
+  addEventListener('resize', measure);
+  addEventListener('load', measure);
+  addEventListener('pagehide', savePosition);
+  document.addEventListener('visibilitychange', () => { if (document.hidden) savePosition(); });
+  let saveTimer;
+  addEventListener('scroll', () => { clearTimeout(saveTimer); saveTimer = setTimeout(savePosition, 350); }, { passive: true });
+  for (const image of document.images) image.addEventListener('load', measure);
+  for (const details of document.querySelectorAll('details')) details.addEventListener('toggle', measure);
+  $('#print').addEventListener('click', () => window.print());
+  let printDetails = [];
+  addEventListener('beforeprint', () => { printDetails = [...document.querySelectorAll('details:not([open])')]; printDetails.forEach(d => { d.open = true; }); });
+  addEventListener('afterprint', () => { printDetails.forEach(d => { d.open = false; }); measure(); });
+})();
+</script>
+</body>
+</html>

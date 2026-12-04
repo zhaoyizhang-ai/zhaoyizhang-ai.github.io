@@ -1,0 +1,527 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <meta name="color-scheme" content="light">
+  <meta name="generator" content="AI 学习 · 本地阅读模板">
+  <link rel="icon" href="data:,">
+  <title>如何用一天重新规划人生 · AI 学习</title>
+  <style>:root {
+  --bg: #ede9e1;
+  --paper: #fcfaf5;
+  --ink: #292a28;
+  --muted: #74756e;
+  --line: #dedbd1;
+  --accent: #923c2b;
+  --link: #316886;
+  --code: #f1eee6;
+  --body-size: 17px;
+  --body: system-ui, -apple-system, "PingFang SC", "Microsoft YaHei", sans-serif;
+  --serif: "Songti SC", "STSong", Georgia, serif;
+  --mono: "SFMono-Regular", Consolas, "Liberation Mono", monospace;
+}
+* { box-sizing: border-box; }
+html { scroll-behavior: smooth; scroll-padding-top: 32px; }
+body { margin: 0; background: var(--bg); color: var(--ink); font: var(--body-size)/1.75 var(--body); -webkit-font-smoothing: antialiased; }
+a { color: var(--link); text-underline-offset: 4px; }
+a:hover { color: var(--accent); }
+button, input { font: inherit; }
+button { cursor: pointer; }
+button, a, input, summary { -webkit-tap-highlight-color: transparent; }
+:focus-visible { outline: 2px solid #8da7af; outline-offset: 4px; }
+::selection { background: #e2dfcb; }
+[hidden] { display: none !important; }
+.sr-only { position: absolute; width: 1px; height: 1px; padding: 0; overflow: hidden; clip: rect(0,0,0,0); white-space: nowrap; }
+.skip-link { position: fixed; top: -100px; left: 20px; z-index: 20; background: var(--paper); padding: 10px; }
+.skip-link:focus { top: 10px; }
+.topbar { max-width: 1280px; margin: auto; padding: 17px 32px 15px; display: flex; align-items: center; justify-content: space-between; gap: 20px; border-bottom: 1px solid #d8d4ca; font-size: 12px; }
+.brand { color: var(--ink); font-weight: 650; letter-spacing: 1px; text-decoration: none; }
+.brand-separator { color: #bab6aa; padding: 0 16px; font-weight: 400; }
+.brand-context, .library-count { color: var(--muted); font-weight: 400; letter-spacing: .5px; }
+.toolbar { display: flex; align-items: center; gap: 24px; }
+.font-controls { display: flex; gap: 13px; }
+.quiet-button { padding: 3px 0; border: 0; background: none; color: var(--muted); font-size: 12px; }
+.quiet-button:hover { color: var(--accent); }
+.layout { display: grid; grid-template-columns: 220px minmax(0,1fr); gap: 28px; max-width: 1280px; margin: auto; padding: 26px 32px 56px; align-items: start; }
+.contents { position: sticky; top: 26px; min-width: 0; max-height: calc(100dvh - 52px); display: flex; flex-direction: column; padding: 8px 0; }
+.contents-heading { font-size: 11px; color: var(--accent); letter-spacing: 2px; display: flex; justify-content: space-between; margin: 0 0 10px; }
+.toc-filter-label { margin: 0 12px 10px 0; }
+input[type="search"] { appearance: none; min-width: 0; border: 0; border-bottom: 1px solid var(--line); background: transparent; color: var(--ink); padding: 6px 0; border-radius: 0; font-size: 12px; }
+input::placeholder { color: #94938a; }
+#toc-filter { width: 100%; }
+.toc-scroll { overflow: auto; min-height: 0; padding: 0 9px 12px 0; scrollbar-width: thin; scrollbar-color: #cbc7ba transparent; overscroll-behavior: contain; }
+.toc-group-label { font-size: 10px; letter-spacing: 1px; color: #878276; margin: 16px 0 6px 11px; }
+.toc-group-label:first-child { margin-top: 0; }
+.toc-list, .toc-children { list-style: none; padding: 0; margin: 0; }
+.toc-row { display: flex; align-items: center; border-left: 1px solid var(--line); }
+.toc-row > a { min-width: 0; flex: 1; display: grid; grid-template-columns: 23px 1fr; gap: 5px; color: var(--muted); text-decoration: none; padding: 5px 0 5px 10px; font-size: 13px; line-height: 1.55; }
+.toc-number { font: 10px/2 var(--mono); color: #a49e90; padding-top: 1px; }
+.toc-row:hover > a, .toc-chapter.is-current > .toc-row > a { color: var(--accent); }
+.toc-chapter.is-current > .toc-row { border-left: 2px solid var(--accent); background: #8f493a05; }
+.toc-chapter.is-current .toc-number { color: var(--accent); }
+.toc-toggle { flex: none; width: 23px; height: 25px; border: none; background: transparent; color: #aaa394; font: 14px/1 var(--body); padding: 0; }
+.toc-toggle[aria-expanded="true"] { transform: rotate(90deg); }
+.toc-children { padding: 2px 0 6px 38px; }
+.toc-children a { display: block; color: var(--muted); padding: 4px 0 4px 8px; border-left: 1px solid #dedbd1; text-decoration: none; font-size: 12px; line-height: 1.5; }
+.toc-children a:hover, .toc-children a[aria-current] { color: var(--accent); border-left-color: var(--accent); }
+.reading-state { padding: 13px 13px 0 10px; color: #999587; font: 10px/1.7 var(--body); }
+.reading-track { height: 1px; background: #dcd7cc; margin-top: 6px; }
+#reading-bar { display: block; height: 1px; width: 0; background: var(--accent); transition: width .12s; }
+.paper { min-width: 0; padding: 36px 50px; background: var(--paper); border: 1px solid #e0dcd2; box-shadow: 0 8px 35px #37332905; }
+.hero { margin-bottom: 26px; }
+.eyebrow { margin: 0 0 13px; color: var(--accent); font-size: 11px; letter-spacing: 1.5px; font-weight: 650; }
+.eyebrow span { color: #b9ab9d; padding: 0 6px; }
+.hero h1 { font: 600 42px/1.32 var(--serif); letter-spacing: -1px; margin: 0; text-wrap: balance; }
+.subtitle { font: 22px/1.6 var(--serif); color: var(--muted); margin: 10px 0 0; }
+.article-byline { margin: 12px 0 0; color: var(--muted); font-size: 13px; }
+.article-body > blockquote:first-child { margin: 0 0 24px; padding: 2px 0 2px 16px; border-left: 3px solid #aaa493; color: #595950; }
+.article-body > blockquote:first-child strong { font-size: .9em; }
+.source-note { margin-top: 15px; font-size: 12px; color: var(--muted); }
+.source-note summary { width: fit-content; cursor: pointer; color: #93877b; }
+.source-note blockquote { margin: 12px 0 0; padding: 2px 0 2px 15px; border-left: 1px solid var(--line); font-size: 13px; }
+.source-note p { margin: 5px 0; }
+.chapter { padding-top: 24px; border-top: 1px solid var(--line); margin-top: 28px; }
+.chapter:first-child { margin-top: 0; }
+.section-head { display: flex; gap: 12px; align-items: baseline; margin-bottom: 12px; }
+.section-number { flex: none; color: var(--accent); font: 500 14px/1.3 var(--mono); white-space: nowrap; }
+.section-head h2 { min-width: 0; font: 600 27px/1.5 var(--serif); letter-spacing: -.4px; margin: 0; text-wrap: pretty; }
+.article-body h3 { font-size: 19px; font-weight: 650; line-height: 1.6; margin: 24px 0 9px; }
+.section-head + h3 { margin-top: 14px; }
+.article-body h4 { font-size: 17px; font-weight: 650; line-height: 1.65; margin: 20px 0 8px; }
+.article-body h5 { font-size: 15px; line-height: 1.65; margin: 18px 0 8px; }
+:is(h1,h2,h3,h4,h5,h6) { scroll-margin-top: 32px; }
+.article-body p { margin: 10px 0; }
+.article-body strong { font-weight: 650; }
+.article-body ul, .article-body ol { padding-left: 24px; margin: 12px 0; }
+.article-body li { margin: 3px 0; padding-left: 2px; }
+.article-body li p { margin: 4px 0; }
+.article-body blockquote { margin: 16px 0; border-left: 2px solid #b9b7a5; padding: 2px 0 2px 16px; color: #4d564f; }
+.article-body blockquote p { margin: 5px 0; }
+.article-body hr { border: 0; border-top: 1px solid var(--line); margin: 22px 0; }
+code { font: .85em/1.65 var(--mono); background: var(--code); padding: 2px 5px; border-radius: 3px; overflow-wrap: anywhere; }
+pre { background: var(--code); border: 1px solid #e5e1d7; margin: 14px 0; padding: 14px 18px; font: 13px/1.7 var(--mono); overflow: auto; tab-size: 4; }
+pre code { padding: 0; background: none; font: inherit; border-radius: 0; overflow-wrap: normal; }
+.table-wrap { overflow-x: auto; max-width: 100%; margin: 18px 0; scrollbar-width: thin; }
+table { border-collapse: collapse; width: 100%; font-size: 13px; line-height: 1.7; }
+th { text-align: left; padding: 9px 10px; background: #f1eee5; font-weight: 600; border-bottom: 1px solid #d0cbbd; white-space: nowrap; }
+td { padding: 9px 10px; border-bottom: 1px solid var(--line); vertical-align: top; min-width: 90px; }
+td code, th code { font-size: 12px; background: none; padding: 0; }
+td:first-child { color: #5c554b; }
+table.wide-table { min-width: 780px; }
+.article-body img { display: block; max-width: 100%; height: auto; margin: 18px auto; }
+.article-body mjx-container[display="true"] { display: block; overflow-x: auto; overflow-y: hidden; padding: 3px 2px; margin: 12px 0 !important; }
+.article-body mjx-container { max-width: 100%; }
+.article-footer { display: flex; justify-content: space-between; border-top: 1px solid var(--line); padding-top: 23px; margin-top: 48px; font-size: 12px; }
+.article-footer a { color: var(--muted); text-decoration: none; }
+.mobile-menu, .close-contents { display: none; }
+.library-layout { padding-top: 30px; }
+.library-paper { min-height: 420px; padding-bottom: 44px; }
+.library-hero { margin-bottom: 32px; }
+.library-hero h1 { font-size: 42px; }
+.library-categories { padding-top: 13px; }
+.category-button { text-align: left; border: 0; border-left: 1px solid var(--line); background: none; padding: 9px 15px; color: var(--muted); font-size: 13px; display: flex; justify-content: space-between; width: 100%; }
+.category-button span { font: 10px/2 var(--mono); color: #a29b8c; }
+.category-button[aria-pressed="true"] { color: var(--accent); border-left-color: var(--accent); }
+.library-list-head { display: flex; justify-content: space-between; gap: 22px; align-items: center; border-bottom: 1px solid var(--line); padding-bottom: 12px; }
+.library-list-head h2 { margin: 0; font-size: 12px; font-weight: 500; letter-spacing: 1px; color: var(--muted); }
+.library-list-head input { border-bottom: 0; width: 160px; }
+.library-entry { display: grid; grid-template-columns: 28px minmax(0,1fr) 86px; gap: 17px; padding: 20px 0; border-bottom: 1px solid var(--line); }
+.entry-number { color: #a59b8b; font: 11px/2 var(--mono); padding-top: 6px; }
+.entry-title { font: 600 24px/1.5 var(--serif); margin: 0; }
+.entry-title a { color: var(--ink); text-decoration: none; }
+.entry-title a:hover { color: var(--accent); }
+.entry-subtitle { font-size: 13px; line-height: 1.7; color: var(--muted); margin: 6px 0 0; }
+.entry-date { color: #918b7f; font: 10px/2 var(--mono); padding-top: 7px; text-align: right; }
+.empty-message { color: var(--muted); font-size: 14px; padding: 25px 0; }
+@media(min-width:1450px) {
+  .layout, .topbar { max-width: 1300px; }
+  .layout { grid-template-columns: 224px minmax(0,1fr); gap: 32px; }
+  .paper { padding: 38px 56px; }
+  .hero h1 { font-size: 44px; }
+}
+@media(max-width:1100px) {
+  .layout { grid-template-columns: 200px minmax(0,1fr); padding: 22px 24px 44px; gap: 22px; }
+  .paper { padding: 30px 32px; }
+  .topbar { padding-right: 24px; padding-left: 24px; }
+  .hero h1 { font-size: 35px; }
+  .toc-row > a { font-size: 12px; }
+  .section-head h2 { font-size: 25px; }
+}
+@media(max-width:820px) {
+  .layout { display: block; padding: 20px 22px 44px; }
+  .paper { padding: 32px; }
+  .contents:not(.library-categories) { display: none; }
+  .toc-open .contents:not(.library-categories) { display: flex; position: fixed; inset: 0 auto 0 0; width: min(320px,85vw); max-height: 100dvh; z-index: 40; background: var(--paper); padding: 26px 20px; }
+  .toc-open { overflow: hidden; }
+  .contents-backdrop { position: fixed; inset: 0; z-index: 35; background: #25271f50; }
+  .close-contents { display: block; }
+  .mobile-menu { display: block; position: fixed; bottom: 20px; right: 20px; z-index: 30; border: 1px solid #c5bcaa; background: var(--paper); color: var(--accent); border-radius: 3px; padding: 9px 17px; font-size: 13px; box-shadow: 0 3px 16px #302a1812; }
+  .library-categories { position: static; flex-direction: row; gap: 18px; margin: 0 0 20px; padding: 0; }
+  .library-categories .contents-heading { display: none; }
+  .category-button { width: auto; border: 0; border-bottom: 1px solid transparent; padding: 3px 0; gap: 10px; }
+  .category-button[aria-pressed="true"] { border-bottom-color: var(--accent); }
+  .library-hero { margin-bottom: 28px; }
+}
+@media(max-width:520px) {
+  :root { --body-size: 16px; }
+  .topbar { padding: 17px 18px 15px; }
+  .toolbar { gap: 15px; }
+  .brand-separator { padding: 0 8px; }
+  .resume-button { display: none; }
+  .layout { padding: 14px 11px 35px; }
+  .paper { padding: 24px 22px; }
+  .hero h1 { font-size: 32px; }
+  .subtitle { font-size: 20px; }
+  .eyebrow { font-size: 10px; margin-bottom: 13px; }
+  .section-head { display: block; }
+  .section-number { display: block; margin-bottom: 6px; }
+  .section-head h2 { font-size: 24px; }
+  .chapter { margin-top: 24px; padding-top: 22px; }
+  .article-body h3 { font-size: 18px; }
+  pre { padding: 12px 14px; font-size: 11px; }
+  table { font-size: 12px; }
+  .article-body mjx-container { font-size: 95% !important; }
+  .library-entry { grid-template-columns: 20px minmax(0,1fr); gap: 11px; }
+  .entry-date { grid-column: 2; padding-top: 0; text-align: left; }
+  .entry-title { font-size: 22px; }
+  .library-list-head input { width: 125px; }
+  .library-categories { margin-left: 8px; }
+}
+@media(prefers-reduced-motion:reduce) { html { scroll-behavior: auto; } * { transition: none !important; } }
+@media print {
+  @page { size: A4; margin: 18mm; }
+  body { background: white; font-size: 11pt; line-height: 1.75; }
+  .topbar, .contents, .mobile-menu, .contents-backdrop, .article-footer, .skip-link { display: none !important; }
+  .layout { display: block; max-width: none; margin: 0; padding: 0; }
+  .paper { padding: 0; border: 0; box-shadow: none; background: white; }
+  .hero h1 { font-size: 29pt; }
+  .subtitle { font-size: 16pt; }
+  .section-head h2 { font-size: 18pt; }
+  .article-body h3 { font-size: 13pt; }
+  .chapter { margin-top: 26pt; padding-top: 20pt; }
+  pre { white-space: pre-wrap; overflow: visible; font-size: 8pt; }
+  p { orphans: 3; widows: 3; }
+  :is(h2,h3,h4) { break-after: avoid; }
+  tr, mjx-container, blockquote { break-inside: avoid; }
+  .table-wrap { overflow: visible; }
+  table, table.wide-table { min-width: 0; font-size: 8.5pt; }
+  td, th { min-width: 0; padding: 6pt; }
+}
+</style>
+</head>
+<body data-page="article" data-article="Dan Koe/如何用一天重新规划人生.md">
+  <a class="skip-link" href="#article">跳到正文</a>
+  <header class="topbar">
+    <a class="brand" href="/blog/">中文阅读<span class="brand-separator">/</span><span class="brand-context">个人成长</span></a>
+    <div class="toolbar">
+      <button type="button" class="quiet-button resume-button" id="resume" hidden>继续阅读</button>
+      <div class="font-controls" aria-label="正文字号">
+        <button type="button" class="quiet-button" id="font-smaller" aria-label="缩小正文字号">A−</button>
+        <button type="button" class="quiet-button" id="font-larger" aria-label="增大正文字号">A＋</button>
+      </div>
+      <button type="button" class="quiet-button" id="print">打印</button>
+    </div>
+  </header>
+  <div class="layout">
+    <aside class="contents" id="contents" aria-label="文章目录">
+      <div class="contents-heading"><span>本篇目录</span><button class="quiet-button close-contents" type="button" aria-label="关闭目录">关闭</button></div>
+      <label class="toc-filter-label"><span class="sr-only">筛选章节</span><input id="toc-filter" type="search" placeholder="筛选章节" autocomplete="off"></label>
+      <nav class="toc-scroll" aria-label="章节"><div class="toc-group"><ul class="toc-list"><li class="toc-chapter" data-section="一想过那样的生活要先成为平日会那样做的人"><div class="toc-row"><a href="#一想过那样的生活要先成为平日会那样做的人" title="一、想过那样的生活，要先成为平日会那样做的人"><span class="toc-number">·</span><span>一、想过那样的生活，要先成为平日会那样做的人</span></a></div></li><li class="toc-chapter" data-section="二也许你眼下的行为已经实现了一个目标"><div class="toc-row"><a href="#二也许你眼下的行为已经实现了一个目标" title="二、也许你眼下的行为已经实现了一个目标"><span class="toc-number">·</span><span>二、也许你眼下的行为已经实现了一个目标</span></a></div></li><li class="toc-chapter" data-section="三走向新生活有时意味着放下一个一直在保护的身份"><div class="toc-row"><a href="#三走向新生活有时意味着放下一个一直在保护的身份" title="三、走向新生活，有时意味着放下一个一直在保护的身份"><span class="toc-number">·</span><span>三、走向新生活，有时意味着放下一个一直在保护的身份</span></a></div></li><li class="toc-chapter" data-section="四你能想象怎样的人生和你站在哪里看有关"><div class="toc-row"><a href="#四你能想象怎样的人生和你站在哪里看有关" title="四、你能想象怎样的人生，和你站在哪里看有关"><span class="toc-number">·</span><span>四、你能想象怎样的人生，和你站在哪里看有关</span></a></div></li><li class="toc-chapter" data-section="五所谓聪明也体现在偏航之后会不会调整"><div class="toc-row"><a href="#五所谓聪明也体现在偏航之后会不会调整" title="五、所谓聪明，也体现在偏航之后会不会调整"><span class="toc-number">·</span><span>五、所谓聪明，也体现在偏航之后会不会调整</span></a></div></li><li class="toc-chapter" data-section="六用一天把方向重新想清楚"><div class="toc-row"><a href="#六用一天把方向重新想清楚" title="六、用一天把方向重新想清楚"><span class="toc-number">·</span><span>六、用一天把方向重新想清楚</span></a><button class="toc-toggle" type="button" aria-label="展开 六、用一天把方向重新想清楚" aria-controls="toc-六用一天把方向重新想清楚" aria-expanded="false">›</button></div><ul class="toc-children" id="toc-六用一天把方向重新想清楚" hidden><li><a href="#早晨写下你最不想过的生活再写下你想过的">早晨：写下你最不想过的生活，再写下你想过的</a></li><li><a href="#白天在惯性发生的时候抓住它">白天：在惯性发生的时候抓住它</a></li><li><a href="#晚上把今天的发现落实到明天">晚上：把今天的发现落实到明天</a></li></ul></li><li class="toc-chapter" data-section="七像设计一款游戏那样组织这些答案"><div class="toc-row"><a href="#七像设计一款游戏那样组织这些答案" title="七、像设计一款游戏那样，组织这些答案"><span class="toc-number">·</span><span>七、像设计一款游戏那样，组织这些答案</span></a></div></li></ul></div></nav>
+      <div class="reading-state"><span id="reading-label">开篇</span><div class="reading-track"><span id="reading-bar"></span></div></div>
+    </aside>
+    <main class="paper" id="article">
+      <header class="hero" id="top">
+        <p class="eyebrow">个人成长<span> / </span>2026.01.13</p>
+        <h1>如何用一天重新规划人生</h1>
+
+        <p class="article-byline">Dan Koe · 中文编译 · <a href="https://x.com/thedankoe/status/2010751592346030461" target="_blank" rel="noopener noreferrer">X 原帖</a> · <a href="https://letters.thedankoe.com/p/how-to-fix-your-entire-life-in-1" target="_blank" rel="noopener noreferrer">作者专栏版</a></p>
+
+      </header>
+      <div class="article-body"><blockquote>
+<p><strong>导读</strong>　文中有一道题出现了两次：先写下照现在这样过五年，一个普通周二会是什么样；再写下你真正想过的那个周二。把这两页放在一起，才轮到问明天做什么。前五节是 Dan Koe 对行为与目标的理解，第六节是可以拿纸笔照做的一日练习。</p>
+</blockquote>
+<p><img loading="lazy" decoding="async" src="/blog/media/67f78d1ac69d55f49d.jpg" alt="X 原文封面"></p>
+<p>如果你和我差不多，大概也觉得新年立志有点傻。别人都在定目标，我们便跟着定一个，仿佛说出口就有了意义。可改变生活所需要的，远比告诉自己“今年我要再自律一点”更深。</p>
+<p>我没资格站在高处教训谁。我放弃的目标，大概是我实现过的十倍。不过，有件事仍然值得做：看看自己到底受够了怎样的生活。弄清这一点，你才知道要往哪里走。</p>
+<p>也许你想创业，想改善体形，或想为一种更有意义的生活冒一次险。为了让这股劲撑过头两个星期，我想谈谈自己对行为改变的七个想法。最后有一套大约需要一整天的练习。读到那里，最好真给自己留一点时间，写下答案。</p>
+<section class="chapter" data-section="一想过那样的生活要先成为平日会那样做的人"><div class="section-head"><h2 id="一想过那样的生活要先成为平日会那样做的人">一、想过那样的生活，要先成为平日会那样做的人</h2>
+</div>
+<p>面对一个大目标，你可以改两样东西。一是眼前的行动，二是你怎样看待自己。前者让你向前挪一步，后者决定你明天还会不会自然地迈出下一步。许多人立志以后能认真坚持几个星期，可当初那套生活方式还完好无损，热情一退，就回去了。</p>
+<p>想一个你觉得很成功的人：身材出众的健美运动员、把公司经营得很好的创始人，或者能自在地和一群陌生人聊天的朋友。你看那位运动员每顿都吃得健康，觉得他真能忍。换个角度，对他来说，硬逼自己长期吃得不健康，也许才需要忍耐。你觉得负责人每天按时到公司很难，他可能躺在床上听着闹钟响才觉得难受。当然，现实比这个例子复杂。</p>
+<p>有人说我的生活太极端、太自律。我自己却很喜欢。妈妈劝我休息一下，出去找点乐子。我很想回她一句：如果我没从中得到乐趣，我干吗这么过？</p>
+<p><strong>某种生活如果会产生你想要的结果，你通常得在得到结果很久以前就开始过那种生活。</strong> 有人告诉我他想减三十磅，转头又说，最盼望减完就能重新享受生活。这是我怀疑的地方：要是到达目标那天就把通往目标的生活方式扔掉，是什么让结果留下来？</p>
+<p>当你清楚地看到一个习惯日积月累会把自己带到什么地方，再重复它，感受会完全不同。你嘴上说想更健康、财务更自由，脚步却一直朝别处走。先弄清那些脚步在把你带向什么。</p>
+</section>
+<section class="chapter" data-section="二也许你眼下的行为已经实现了一个目标"><div class="section-head"><h2 id="二也许你眼下的行为已经实现了一个目标">二、也许你眼下的行为已经实现了一个目标</h2>
+</div>
+<p>阿尔弗雷德·阿德勒有句话，大意是，要知道一个人究竟在做什么，就看他的行动。我的理解是，行为有它所服务的目的。往前迈步，是想走到某个地方；挠鼻子，是想止痒。有些目的同样真实，却没那么容易被自己察觉。</p>
+<p>比如，你下午在沙发上磨时间，也许是在等下一项不得不承担的职责到来。你迟迟不把作品做完，说是缺乏自律。可只要它还没有完成，就不必把它交出去，也不必面对别人的判断。从这个角度看，拖延已经替你完成了一件事：让你暂时免于被评价。</p>
+<p>再看那份你说了好几次要辞掉的工作。它前途有限，但收入、日程和身边人对你的看法都很可预测。留下来至少保住了安全感，还能让那些把稳定工作看作成功的人认可你。只骂自己胆小，很容易漏掉这笔交易。</p>
+<p>改变目标，也就改变了看事物的眼光。你打算去一个地方，沿途与它有关的信息、点子和资源才开始显眼。再写一张漂亮的目标清单，可能依旧在满足旧目的；更值得追问的是，我现在究竟用哪副眼镜看世界？</p>
+</section>
+<section class="chapter" data-section="三走向新生活有时意味着放下一个一直在保护的身份"><div class="section-head"><h2 id="三走向新生活有时意味着放下一个一直在保护的身份">三、走向新生活，有时意味着放下一个一直在保护的身份</h2>
+</div>
+<p>麦克斯韦尔·马尔茨（Maxwell Maltz）提醒过读者，一个观念不管来自父母、老师、朋友、广告，还是你自己，只要你深信不疑，就能像催眠暗示那样影响你。</p>
+<p>我把身份形成的过程理解成一个循环：</p>
+<ol>
+<li>你想达成某个目标。</li>
+<li>你开始透过这个目标看现实。</li>
+<li>与它有关的东西显得重要，被你注意并学下来。</li>
+<li>你行动，也收到关于进展的反馈。</li>
+<li>行为重复得足够多，逐渐成为不假思索的习惯。</li>
+<li>你给这种习惯一个身份解释：“我就是那种会……的人。”</li>
+<li>为了保持前后一致，你开始维护这个身份。</li>
+<li>这个身份替你选择下一批目标，循环重新开始。</li>
+</ol>
+<p>最难的转折，往往在第六步与第七步之间。一种行为是我熟悉的，不等于我得一辈子为它辩护。</p>
+<p>童年时，适应父母的规则与生存紧密相连。奖惩会教会你哪些话可以说、什么事做了才安全。可父母同样经历过这个过程，他们也承接了上一代关于成功的想象。等身体有了安全感，人还可能在观念上继续保卫自己。政治信念受挑战时，有人会真切感到像挨了一巴掌；如果从没审视过自己的信仰，别人的疑问也容易被体验成对自己的威胁。</p>
+<p>职业、爱好也会变成相似的束缚。当你脱口而出“我这种人不会做那个”时，可以停一下：你在描述自己的选择，还是在保护一个不容许你另作选择的身份？</p>
+</section>
+<section class="chapter" data-section="四你能想象怎样的人生和你站在哪里看有关"><div class="section-head"><h2 id="四你能想象怎样的人生和你站在哪里看有关">四、你能想象怎样的人生，和你站在哪里看有关</h2>
+</div>
+<p>小时候，为了安全，我们大量吸收身边人的信念。如果理解世界的方式就此定型，有些可能性便很难再看见。我曾参考马斯洛、Susanne Cook-Greuter、螺旋动力学和整合理论，把自己的理解整理成 <a href="https://letters.thedankoe.com/p/human-30-a-map-to-reach-the-top-1" target="_blank" rel="noopener noreferrer">Human 3.0</a>。下面是我用来回顾自我发展的一张简图。</p>
+<p><img loading="lazy" decoding="async" src="/blog/media/d9718b11c33d745f6f.webp" alt="原文配图：AQAL 整合图"></p>
+<p><em>图中并排放了多套发展框架。下面的九个名称是作者用来解释观察角度的分法。</em></p>
+<ol>
+<li><strong>冲动。</strong> 感受和动作之间几乎没有距离。幼儿一生气便伸手打人。</li>
+<li><strong>自我保护。</strong> 开始摸清怎样避开惩罚。孩子会藏起成绩单，或者猜大人想听哪个答案。</li>
+<li><strong>从众。</strong> 群体的规矩看起来就是现实本身。一个人甚至想象不出，怎么会有人和全家投不同的票。</li>
+<li><strong>自我觉察。</strong> 开始注意到内心和外界并不完全一致。坐在教堂里的人突然发现，不敢肯定自己相信周围人相信的事，却还不知道该怎么办。</li>
+<li><strong>依原则行事。</strong> 建立自己能解释、愿意负责的一套原则。有人认真研究后选择自己的信仰，也有人用清楚的里程碑规划职业。</li>
+<li><strong>个体化。</strong> 开始看见原则也有来历。也许政治看法深受成长环境影响，也许自己一路追求的职位，是为了得到父亲的肯定。</li>
+<li><strong>系统思考。</strong> 能在一个系统里行动，同时看见自己也是系统的一部分。领导团队时，也会问自己的盲点怎样影响了判断。</li>
+<li><strong>觉察观念的建构。</strong> 能使用一个框架，同时记得它只是地图。你能认真履行“创始人”的职责，也能带一点幽默看待自己扮演这个角色。</li>
+<li><strong>合一。</strong> 作者用这个词描述一种体验：工作、休息与玩耍之间的界线变淡，人可以专心回应眼前发生的事。</li>
+</ol>
+<p>我猜你们中许多人可能在第四到第八种视角之间。有人读到这里只想学点东西，有人则隐约感觉自己还可以过另一种生活，却说不清怎样走过去。给自己评出一个数字并不紧要。值得留意的是，下一次改变通常怎样发生。</p>
+</section>
+<section class="chapter" data-section="五所谓聪明也体现在偏航之后会不会调整"><div class="section-head"><h2 id="五所谓聪明也体现在偏航之后会不会调整">五、所谓聪明，也体现在偏航之后会不会调整</h2>
+</div>
+<p>纳瓦尔·拉维康特衡量智力的一个尺度，是一个人能否从生活里得到自己真正想要的东西。在这篇文章里，我想沿用这个角度。实现某件事需要主动性、机会和调整行动的能力。肯干却缺少合适的机会，成果仍可能有限；机会来了，也得有办法利用它。</p>
+<p>控制论（cybernetics）这个词源于希腊语里“掌舵”的意思。把一个能掌舵的系统拆开看，过程很朴素：有目的地，向它行动，观察自己到了哪里，与目的地比较，再依据反馈行动。</p>
+<p><img loading="lazy" decoding="async" src="/blog/media/923b1de22401b73e42.webp" alt="原文配图：小船根据反馈调整航向"></p>
+<p><em>虚线指向灯塔，绿色折线是船实际走过的路。船靠一次次向左或向右修正，逐渐靠近目的地。</em></p>
+<p>被风吹偏的船会修正航向，恒温器会感知温度变化，血糖升高会引起胰岛素分泌。不同的系统，都能借反馈改变下一步。放回人的生活，一个写作者发了文章却没找到读者，可以就此宣布自己不行，也可以换写法、试别的渠道，再看反馈。后一个人多了一次发现有效办法的机会。</p>
+<p>我倾向于相信，把时间尺度拉长，今天看似不可能的事也可能有一串选择通向它。纸莎草与在线协作文档之间，当然隔着许多当时根本不存在的工具。看见这个距离，既可以让你放弃，也可以让你辨认目前缺的是哪一步、哪一种资源。</p>
+<p>目标在这里还有一层意思：它影响你看得见什么，以及你把什么算作输赢。若沿着不想走的路前进，提醒自己“享受过程”也帮不了太多。许多目标早就由别人给出，像一段写好的程序：上学、找工作、到年纪退休。若想学会自己掌舵，就得质疑熟悉的路线，容许暂时的不确定，尝试更大的目标，也学习能跨领域使用的原理。这是我在本文中使用的“智力”，与通常的定义有所不同。</p>
+</section>
+<section class="chapter" data-section="六用一天把方向重新想清楚"><div class="section-head"><h2 id="六用一天把方向重新想清楚">六、用一天把方向重新想清楚</h2>
+</div>
+<p>回顾我自己进展最快的时期，转折之前往往已经有一段时间，我实在受够了原地踏步。真正难的，是把那种不满变成一个愿意面对的问题。下面这套练习可以每年做一次。准备纸、笔和一整天。不是一整天埋头写字：早上写，白天在生活中观察，晚上才收拢答案。</p>
+<p>我观察到的变化往往有三个阶段。先是<strong>不协调</strong>：越来越清楚现在的生活不合身。然后是<strong>不确定</strong>：旧方向失效，新方向还没站稳。最后是<strong>发现</strong>：终于遇见愿意用力的地方。并非每个人此刻都处在适合转变的位置；故事得走到那里，转折才有分量。</p>
+<h3 id="早晨写下你最不想过的生活再写下你想过的">早晨：写下你最不想过的生活，再写下你想过的</h3>
+<p>留出 15 到 30 分钟。下面这些答案要从你自己的经历里找。某道题暂时答不上来，可以空着，晚些再回看。</p>
+<ol>
+<li>生活里有什么隐约、持久的不满，是你已经学会忍受的？想一件不至于让你崩溃、却一直硌着你的事。</li>
+<li>有哪些事你反复抱怨，却始终没做改变？写下过去一年最常说的三件。</li>
+<li>对每一项抱怨，假如有人只观察你的实际行为，他会推断你真正想保住什么？</li>
+<li>关于目前的生活，有哪件真事，是你最难向一位自己深深敬重的人承认的？</li>
+</ol>
+<p>这些答案勾出我所谓的“反愿景”：具体看见自己不愿过的生活。把画面再往前推：</p>
+<ol start="5">
+<li><strong>如果未来五年什么都不变，一个普通的星期二会怎样度过？</strong> 你在哪里醒来？身体感觉如何？第一个念头是什么？谁在你身边？从上午九点到下午六点，你做了什么？晚上十点又是什么感受？</li>
+<li>推到十年以后。你错过了什么？哪些机会已经关上？谁不再对你抱有期待？你不在场时，别人会怎样谈起你？</li>
+<li>想象生命将尽。你一辈子都选了稳妥的路，始终没有打破旧习惯。你为此付出了什么？有哪些感受、尝试或成长从没被自己允许过？</li>
+<li>身边有谁已经过着你刚写下的那种未来，比你沿同一条路多走了五年、十年或二十年？想到自己也会如此，你有什么感觉？</li>
+<li>真要改变，你得放下哪个“我就是那种……的人”的身份？放下它，会给你的人际关系带来什么代价？</li>
+<li>你一直没有改变，最让你难为情的理由是什么？那个听起来会显得自己胆怯、懒惰或脆弱的理由是什么？</li>
+<li>如果你眼下的行为是一种自我保护，你具体保护的是什么？维持这种保护又花了多少代价？</li>
+</ol>
+<p>现在转个方向，写出一个最初版本的愿景。它还会随着经验变化。</p>
+<ol start="12">
+<li>暂时把可行性放到一边。假如打个响指，三年后就能过上你真心想要的生活，<strong>那时一个普通的星期二又是什么样？</strong> 写到和第 5 题一样具体。</li>
+<li>要让那种生活变得自然，你需要怎样看待自己？补完这句话：“我是那种会……的人。”</li>
+<li>假如你已经是那样的人，这一周你会做哪件事？</li>
+</ol>
+<h3 id="白天在惯性发生的时候抓住它">白天：在惯性发生的时候抓住它</h3>
+<p>日记写得再认真，一合上本子，今天仍可能照昨天的方式过完。现在就挑几个不会与安排冲突、又足以打断惯性的时刻，把问题写进手机提醒。下面是我的示例：</p>
+<ul>
+<li><strong>11:00</strong>　我此刻做这件事，帮我避开了什么？</li>
+<li><strong>13:30</strong>　如果有人拍下我过去两个小时，他会以为我想从生活中得到什么？</li>
+<li><strong>15:15</strong>　我正在靠近早晨写下的哪一个星期二？</li>
+<li><strong>17:00</strong>　哪件明明很重要的事，我一直装作它无关紧要？</li>
+<li><strong>19:30</strong>　今天哪些举动是在维护某种自我形象？哪些出于真心想做？</li>
+<li><strong>21:00</strong>　今天什么时刻我最有生气？什么时刻最麻木？</li>
+</ul>
+<p>通勤、散步或闲坐时，还可以问：如果我不再需要别人把我看成早晨写下的那种人，会有什么变化？生活中哪个地方，我正用活力交换安全感？明天我能做出的、最接近理想中那个人的一点小变化是什么？</p>
+<h3 id="晚上把今天的发现落实到明天">晚上：把今天的发现落实到明天</h3>
+<ol>
+<li>到了今晚，关于“我为什么一直卡着”，哪个解释最让你觉得说中了？</li>
+<li>给真正的阻碍起个名字。除去环境和别人，你身上一直在主导局面的信念或习惯是什么？</li>
+<li>用一句话写下你绝不愿让生活变成什么样。压缩后的反愿景，读起来仍该让你有所触动。</li>
+<li>再用一句话写下你想建成怎样的生活。这是愿景的初稿，以后可以修改。</li>
+</ol>
+<p>最后，把时间拉近。目标可以暂时借给你一个看问题的角度，以后你当然可以换它。乐趣也可以发生在一点点进展之中。</p>
+<ul>
+<li><strong>一年后：</strong> 到时发生哪一件具体的事，你就知道自己已经打破了旧模式？</li>
+<li><strong>一个月后：</strong> 为了让一年后的结果仍有可能，这个月必须出现什么进展？</li>
+<li><strong>明天：</strong> 你想成为的那个人，会理所当然地做哪两三件事？现在能给它们留出哪几段时间？</li>
+</ul>
+</section>
+<section class="chapter" data-section="七像设计一款游戏那样组织这些答案"><div class="section-head"><h2 id="七像设计一款游戏那样组织这些答案">七、像设计一款游戏那样，组织这些答案</h2>
+</div>
+<p>米哈里·契克森米哈赖写过，当注意力能投入现实的目标，而人的技能与眼前挑战相称时，内心的体验最容易变得有序。因为你得全神贯注地做眼前这件事，其他念头才会暂时安静下来。</p>
+<p>另起一张纸，留下六样东西：</p>
+<ul>
+<li><strong>反愿景。</strong> 我最不愿再过什么样的日子？</li>
+<li><strong>愿景。</strong> 眼下我能描绘的理想生活是什么？哪些细节可以边走边改？</li>
+<li><strong>一年目标。</strong> 一年后，我希望生活发生哪项看得见的变化？</li>
+<li><strong>一个月的项目。</strong> 我要学什么、练哪项本领、做出什么东西，才能向一年目标靠近？</li>
+<li><strong>每天推动项目的动作。</strong> 今天做哪件事，项目就真的离完成近了一步？</li>
+<li><strong>约束。</strong> 即使为了实现愿景，我依然不愿牺牲什么？</li>
+</ul>
+<p>想想一款你愿意反复打开的游戏。愿景相当于这一局的获胜条件；反愿景让你知道放弃会失去什么。一年目标是主线，一个月的项目是关底挑战，每天的行动是能做完的任务。你给自己的限制就是游戏规则，有时恰是这些限制带来了创造的空间。</p>
+<p>当这些层次能彼此接上，眼前要做什么就清楚得多了。新鲜玩意仍会出现，但你有了一件更愿意把注意力投回去的事。时间长了，这样过日子也会成为你对自己的认识。</p>
+<p>—— Dan Koe</p>
+</section></div>
+      <footer class="article-footer"><a href="/blog/">← 博客目录</a><a href="#top">回到开头 ↑</a></footer>
+    </main>
+  </div>
+  <button type="button" class="mobile-menu" aria-controls="contents" aria-expanded="false">目录</button>
+  <div class="contents-backdrop" hidden></div>
+  <script>(() => {
+  const $ = (selector) => document.querySelector(selector);
+  const read = (key) => { try { return JSON.parse(localStorage.getItem(key)); } catch { return null; } };
+  const save = (key, value) => { try { localStorage.setItem(key, JSON.stringify(value)); } catch {} };
+
+  const chapters = [...document.querySelectorAll('.toc-chapter')];
+  const links = new Map([...document.querySelectorAll('.toc-scroll a')].map(a => [decodeURIComponent(a.hash.slice(1)), a]));
+  const headings = [...document.querySelectorAll('.article-body h2[id], .article-body h3[id]')];
+  const scroller = $('.toc-scroll');
+  const filterInput = $('#toc-filter');
+  let positions = [], activeId = '', activeChapter = '', ticking = false;
+  let fontSize = Number(read('ai-learning-font-size')) || (innerWidth < 520 ? 16 : 17);
+  const progressKey = 'ai-learning-position:' + document.body.dataset.article;
+  const savedPosition = read(progressKey);
+
+  function expand(chapter, open) {
+    const children = chapter.querySelector('.toc-children');
+    if (!children) return;
+    children.hidden = !open;
+    chapter.querySelector('.toc-toggle').setAttribute('aria-expanded', String(open));
+  }
+  function closeMenu() {
+    document.body.classList.remove('toc-open');
+    $('.mobile-menu').setAttribute('aria-expanded', 'false');
+    $('.contents-backdrop').hidden = true;
+  }
+  $('.mobile-menu').addEventListener('click', () => {
+    document.body.classList.add('toc-open');
+    $('.mobile-menu').setAttribute('aria-expanded', 'true');
+    $('.contents-backdrop').hidden = false;
+    filterInput.focus();
+  });
+  $('.close-contents').addEventListener('click', closeMenu);
+  $('.contents-backdrop').addEventListener('click', closeMenu);
+  addEventListener('keydown', event => { if (event.key === 'Escape') closeMenu(); });
+  for (const chapter of chapters) {
+    chapter.querySelector('.toc-toggle')?.addEventListener('click', () => {
+      expand(chapter, chapter.querySelector('.toc-children').hidden);
+    });
+  }
+  scroller.addEventListener('click', event => {
+    if (event.target.closest('a')) closeMenu();
+  });
+
+  function measure() {
+    positions = headings.map(h => ({ id: h.id, y: h.getBoundingClientRect().top + scrollY, chapter: h.closest('.chapter')?.dataset.section }));
+    update();
+  }
+  function ensureVisible(link) {
+    if (!link || innerWidth <= 820) return;
+    const box = link.getBoundingClientRect(), frame = scroller.getBoundingClientRect();
+    if (box.top < frame.top + 8) scroller.scrollTop -= frame.top + 8 - box.top;
+    else if (box.bottom > frame.bottom - 12) scroller.scrollTop += box.bottom - frame.bottom + 12;
+  }
+  function update() {
+    ticking = false;
+    if (innerWidth > 820) {
+      const top = $('#contents').getBoundingClientRect().top;
+      $('#contents').style.maxHeight = Math.max(240, innerHeight - Math.max(26, top) - 24) + 'px';
+    } else {
+      $('#contents').style.removeProperty('max-height');
+    }
+    if (!positions.length) return;
+    let lo = 0, hi = positions.length - 1;
+    while (lo < hi) {
+      const mid = Math.ceil((lo + hi) / 2);
+      if (positions[mid].y <= scrollY + 100) lo = mid; else hi = mid - 1;
+    }
+    const current = positions[lo];
+    if (current.id !== activeId) {
+      links.get(activeId)?.removeAttribute('aria-current');
+      activeId = current.id;
+      links.get(activeId)?.setAttribute('aria-current', 'location');
+    }
+    if (current.chapter !== activeChapter && !filterInput.value) {
+      activeChapter = current.chapter;
+      for (const chapter of chapters) {
+        const isCurrent = chapter.dataset.section === activeChapter;
+        chapter.classList.toggle('is-current', isCurrent);
+        expand(chapter, isCurrent);
+      }
+      ensureVisible(links.get(activeId));
+    }
+    const progress = Math.min(100, Math.round(100 * scrollY / Math.max(1, document.documentElement.scrollHeight - innerHeight)));
+    $('#reading-label').textContent = progress < 1 ? '开篇' : `已读 ${progress}%`;
+    $('#reading-bar').style.width = progress + '%';
+  }
+  filterInput.addEventListener('input', () => {
+    const query = filterInput.value.trim().toLocaleLowerCase();
+    for (const chapter of chapters) {
+      const main = chapter.querySelector('.toc-row a');
+      const mainMatch = main.textContent.toLocaleLowerCase().includes(query);
+      let anyChild = false;
+      for (const child of chapter.querySelectorAll('.toc-children li')) {
+        const match = !query || mainMatch || child.textContent.toLocaleLowerCase().includes(query);
+        child.hidden = !match;
+        anyChild ||= match;
+      }
+      chapter.hidden = !!query && !mainMatch && !anyChild;
+      expand(chapter, !!query || chapter.dataset.section === activeChapter);
+    }
+    for (const group of document.querySelectorAll('.toc-group')) {
+      group.hidden = ![...group.querySelectorAll('.toc-chapter')].some(c => !c.hidden);
+    }
+  });
+
+  function setFont() {
+    fontSize = Math.max(15, Math.min(22, fontSize));
+    document.documentElement.style.setProperty('--body-size', fontSize + 'px');
+    $('#font-smaller').disabled = fontSize === 15;
+    $('#font-larger').disabled = fontSize === 22;
+    save('ai-learning-font-size', fontSize);
+    measure();
+  }
+  $('#font-smaller').addEventListener('click', () => { fontSize--; setFont(); });
+  $('#font-larger').addEventListener('click', () => { fontSize++; setFont(); });
+  setFont();
+  if (savedPosition?.id && savedPosition.progress > 1 && savedPosition.progress < 99 && document.getElementById(savedPosition.id)) {
+    $('#resume').hidden = false;
+    $('#resume').addEventListener('click', () => {
+      location.hash = savedPosition.id;
+      $('#resume').hidden = true;
+    });
+  }
+  function savePosition() {
+    if (!activeId) return;
+    save(progressKey, { id: activeId, progress: Math.round(100 * scrollY / Math.max(1, document.documentElement.scrollHeight - innerHeight)) });
+  }
+  addEventListener('scroll', () => { if (!ticking) { ticking = true; requestAnimationFrame(update); } }, { passive: true });
+  addEventListener('resize', measure);
+  addEventListener('load', measure);
+  addEventListener('pagehide', savePosition);
+  document.addEventListener('visibilitychange', () => { if (document.hidden) savePosition(); });
+  let saveTimer;
+  addEventListener('scroll', () => { clearTimeout(saveTimer); saveTimer = setTimeout(savePosition, 350); }, { passive: true });
+  for (const image of document.images) image.addEventListener('load', measure);
+  for (const details of document.querySelectorAll('details')) details.addEventListener('toggle', measure);
+  $('#print').addEventListener('click', () => window.print());
+  let printDetails = [];
+  addEventListener('beforeprint', () => { printDetails = [...document.querySelectorAll('details:not([open])')]; printDetails.forEach(d => { d.open = true; }); });
+  addEventListener('afterprint', () => { printDetails.forEach(d => { d.open = false; }); measure(); });
+})();
+</script>
+</body>
+</html>

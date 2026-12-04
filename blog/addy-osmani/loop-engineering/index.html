@@ -1,0 +1,469 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <meta name="color-scheme" content="light">
+  <meta name="generator" content="AI 学习 · 本地阅读模板">
+  <link rel="icon" href="data:,">
+  <title>循环工程：让智能体持续工作 · AI 学习</title>
+  <style>:root {
+  --bg: #ede9e1;
+  --paper: #fcfaf5;
+  --ink: #292a28;
+  --muted: #74756e;
+  --line: #dedbd1;
+  --accent: #923c2b;
+  --link: #316886;
+  --code: #f1eee6;
+  --body-size: 17px;
+  --body: system-ui, -apple-system, "PingFang SC", "Microsoft YaHei", sans-serif;
+  --serif: "Songti SC", "STSong", Georgia, serif;
+  --mono: "SFMono-Regular", Consolas, "Liberation Mono", monospace;
+}
+* { box-sizing: border-box; }
+html { scroll-behavior: smooth; scroll-padding-top: 32px; }
+body { margin: 0; background: var(--bg); color: var(--ink); font: var(--body-size)/1.75 var(--body); -webkit-font-smoothing: antialiased; }
+a { color: var(--link); text-underline-offset: 4px; }
+a:hover { color: var(--accent); }
+button, input { font: inherit; }
+button { cursor: pointer; }
+button, a, input, summary { -webkit-tap-highlight-color: transparent; }
+:focus-visible { outline: 2px solid #8da7af; outline-offset: 4px; }
+::selection { background: #e2dfcb; }
+[hidden] { display: none !important; }
+.sr-only { position: absolute; width: 1px; height: 1px; padding: 0; overflow: hidden; clip: rect(0,0,0,0); white-space: nowrap; }
+.skip-link { position: fixed; top: -100px; left: 20px; z-index: 20; background: var(--paper); padding: 10px; }
+.skip-link:focus { top: 10px; }
+.topbar { max-width: 1280px; margin: auto; padding: 17px 32px 15px; display: flex; align-items: center; justify-content: space-between; gap: 20px; border-bottom: 1px solid #d8d4ca; font-size: 12px; }
+.brand { color: var(--ink); font-weight: 650; letter-spacing: 1px; text-decoration: none; }
+.brand-separator { color: #bab6aa; padding: 0 16px; font-weight: 400; }
+.brand-context, .library-count { color: var(--muted); font-weight: 400; letter-spacing: .5px; }
+.toolbar { display: flex; align-items: center; gap: 24px; }
+.font-controls { display: flex; gap: 13px; }
+.quiet-button { padding: 3px 0; border: 0; background: none; color: var(--muted); font-size: 12px; }
+.quiet-button:hover { color: var(--accent); }
+.layout { display: grid; grid-template-columns: 220px minmax(0,1fr); gap: 28px; max-width: 1280px; margin: auto; padding: 26px 32px 56px; align-items: start; }
+.contents { position: sticky; top: 26px; min-width: 0; max-height: calc(100dvh - 52px); display: flex; flex-direction: column; padding: 8px 0; }
+.contents-heading { font-size: 11px; color: var(--accent); letter-spacing: 2px; display: flex; justify-content: space-between; margin: 0 0 10px; }
+.toc-filter-label { margin: 0 12px 10px 0; }
+input[type="search"] { appearance: none; min-width: 0; border: 0; border-bottom: 1px solid var(--line); background: transparent; color: var(--ink); padding: 6px 0; border-radius: 0; font-size: 12px; }
+input::placeholder { color: #94938a; }
+#toc-filter { width: 100%; }
+.toc-scroll { overflow: auto; min-height: 0; padding: 0 9px 12px 0; scrollbar-width: thin; scrollbar-color: #cbc7ba transparent; overscroll-behavior: contain; }
+.toc-group-label { font-size: 10px; letter-spacing: 1px; color: #878276; margin: 16px 0 6px 11px; }
+.toc-group-label:first-child { margin-top: 0; }
+.toc-list, .toc-children { list-style: none; padding: 0; margin: 0; }
+.toc-row { display: flex; align-items: center; border-left: 1px solid var(--line); }
+.toc-row > a { min-width: 0; flex: 1; display: grid; grid-template-columns: 23px 1fr; gap: 5px; color: var(--muted); text-decoration: none; padding: 5px 0 5px 10px; font-size: 13px; line-height: 1.55; }
+.toc-number { font: 10px/2 var(--mono); color: #a49e90; padding-top: 1px; }
+.toc-row:hover > a, .toc-chapter.is-current > .toc-row > a { color: var(--accent); }
+.toc-chapter.is-current > .toc-row { border-left: 2px solid var(--accent); background: #8f493a05; }
+.toc-chapter.is-current .toc-number { color: var(--accent); }
+.toc-toggle { flex: none; width: 23px; height: 25px; border: none; background: transparent; color: #aaa394; font: 14px/1 var(--body); padding: 0; }
+.toc-toggle[aria-expanded="true"] { transform: rotate(90deg); }
+.toc-children { padding: 2px 0 6px 38px; }
+.toc-children a { display: block; color: var(--muted); padding: 4px 0 4px 8px; border-left: 1px solid #dedbd1; text-decoration: none; font-size: 12px; line-height: 1.5; }
+.toc-children a:hover, .toc-children a[aria-current] { color: var(--accent); border-left-color: var(--accent); }
+.reading-state { padding: 13px 13px 0 10px; color: #999587; font: 10px/1.7 var(--body); }
+.reading-track { height: 1px; background: #dcd7cc; margin-top: 6px; }
+#reading-bar { display: block; height: 1px; width: 0; background: var(--accent); transition: width .12s; }
+.paper { min-width: 0; padding: 36px 50px; background: var(--paper); border: 1px solid #e0dcd2; box-shadow: 0 8px 35px #37332905; }
+.hero { margin-bottom: 26px; }
+.eyebrow { margin: 0 0 13px; color: var(--accent); font-size: 11px; letter-spacing: 1.5px; font-weight: 650; }
+.eyebrow span { color: #b9ab9d; padding: 0 6px; }
+.hero h1 { font: 600 42px/1.32 var(--serif); letter-spacing: -1px; margin: 0; text-wrap: balance; }
+.subtitle { font: 22px/1.6 var(--serif); color: var(--muted); margin: 10px 0 0; }
+.article-byline { margin: 12px 0 0; color: var(--muted); font-size: 13px; }
+.article-body > blockquote:first-child { margin: 0 0 24px; padding: 2px 0 2px 16px; border-left: 3px solid #aaa493; color: #595950; }
+.article-body > blockquote:first-child strong { font-size: .9em; }
+.source-note { margin-top: 15px; font-size: 12px; color: var(--muted); }
+.source-note summary { width: fit-content; cursor: pointer; color: #93877b; }
+.source-note blockquote { margin: 12px 0 0; padding: 2px 0 2px 15px; border-left: 1px solid var(--line); font-size: 13px; }
+.source-note p { margin: 5px 0; }
+.chapter { padding-top: 24px; border-top: 1px solid var(--line); margin-top: 28px; }
+.chapter:first-child { margin-top: 0; }
+.section-head { display: flex; gap: 12px; align-items: baseline; margin-bottom: 12px; }
+.section-number { flex: none; color: var(--accent); font: 500 14px/1.3 var(--mono); white-space: nowrap; }
+.section-head h2 { min-width: 0; font: 600 27px/1.5 var(--serif); letter-spacing: -.4px; margin: 0; text-wrap: pretty; }
+.article-body h3 { font-size: 19px; font-weight: 650; line-height: 1.6; margin: 24px 0 9px; }
+.section-head + h3 { margin-top: 14px; }
+.article-body h4 { font-size: 17px; font-weight: 650; line-height: 1.65; margin: 20px 0 8px; }
+.article-body h5 { font-size: 15px; line-height: 1.65; margin: 18px 0 8px; }
+:is(h1,h2,h3,h4,h5,h6) { scroll-margin-top: 32px; }
+.article-body p { margin: 10px 0; }
+.article-body strong { font-weight: 650; }
+.article-body ul, .article-body ol { padding-left: 24px; margin: 12px 0; }
+.article-body li { margin: 3px 0; padding-left: 2px; }
+.article-body li p { margin: 4px 0; }
+.article-body blockquote { margin: 16px 0; border-left: 2px solid #b9b7a5; padding: 2px 0 2px 16px; color: #4d564f; }
+.article-body blockquote p { margin: 5px 0; }
+.article-body hr { border: 0; border-top: 1px solid var(--line); margin: 22px 0; }
+code { font: .85em/1.65 var(--mono); background: var(--code); padding: 2px 5px; border-radius: 3px; overflow-wrap: anywhere; }
+pre { background: var(--code); border: 1px solid #e5e1d7; margin: 14px 0; padding: 14px 18px; font: 13px/1.7 var(--mono); overflow: auto; tab-size: 4; }
+pre code { padding: 0; background: none; font: inherit; border-radius: 0; overflow-wrap: normal; }
+.table-wrap { overflow-x: auto; max-width: 100%; margin: 18px 0; scrollbar-width: thin; }
+table { border-collapse: collapse; width: 100%; font-size: 13px; line-height: 1.7; }
+th { text-align: left; padding: 9px 10px; background: #f1eee5; font-weight: 600; border-bottom: 1px solid #d0cbbd; white-space: nowrap; }
+td { padding: 9px 10px; border-bottom: 1px solid var(--line); vertical-align: top; min-width: 90px; }
+td code, th code { font-size: 12px; background: none; padding: 0; }
+td:first-child { color: #5c554b; }
+table.wide-table { min-width: 780px; }
+.article-body img { display: block; max-width: 100%; height: auto; margin: 18px auto; }
+.article-body mjx-container[display="true"] { display: block; overflow-x: auto; overflow-y: hidden; padding: 3px 2px; margin: 12px 0 !important; }
+.article-body mjx-container { max-width: 100%; }
+.article-footer { display: flex; justify-content: space-between; border-top: 1px solid var(--line); padding-top: 23px; margin-top: 48px; font-size: 12px; }
+.article-footer a { color: var(--muted); text-decoration: none; }
+.mobile-menu, .close-contents { display: none; }
+.library-layout { padding-top: 30px; }
+.library-paper { min-height: 420px; padding-bottom: 44px; }
+.library-hero { margin-bottom: 32px; }
+.library-hero h1 { font-size: 42px; }
+.library-categories { padding-top: 13px; }
+.category-button { text-align: left; border: 0; border-left: 1px solid var(--line); background: none; padding: 9px 15px; color: var(--muted); font-size: 13px; display: flex; justify-content: space-between; width: 100%; }
+.category-button span { font: 10px/2 var(--mono); color: #a29b8c; }
+.category-button[aria-pressed="true"] { color: var(--accent); border-left-color: var(--accent); }
+.library-list-head { display: flex; justify-content: space-between; gap: 22px; align-items: center; border-bottom: 1px solid var(--line); padding-bottom: 12px; }
+.library-list-head h2 { margin: 0; font-size: 12px; font-weight: 500; letter-spacing: 1px; color: var(--muted); }
+.library-list-head input { border-bottom: 0; width: 160px; }
+.library-entry { display: grid; grid-template-columns: 28px minmax(0,1fr) 86px; gap: 17px; padding: 20px 0; border-bottom: 1px solid var(--line); }
+.entry-number { color: #a59b8b; font: 11px/2 var(--mono); padding-top: 6px; }
+.entry-title { font: 600 24px/1.5 var(--serif); margin: 0; }
+.entry-title a { color: var(--ink); text-decoration: none; }
+.entry-title a:hover { color: var(--accent); }
+.entry-subtitle { font-size: 13px; line-height: 1.7; color: var(--muted); margin: 6px 0 0; }
+.entry-date { color: #918b7f; font: 10px/2 var(--mono); padding-top: 7px; text-align: right; }
+.empty-message { color: var(--muted); font-size: 14px; padding: 25px 0; }
+@media(min-width:1450px) {
+  .layout, .topbar { max-width: 1300px; }
+  .layout { grid-template-columns: 224px minmax(0,1fr); gap: 32px; }
+  .paper { padding: 38px 56px; }
+  .hero h1 { font-size: 44px; }
+}
+@media(max-width:1100px) {
+  .layout { grid-template-columns: 200px minmax(0,1fr); padding: 22px 24px 44px; gap: 22px; }
+  .paper { padding: 30px 32px; }
+  .topbar { padding-right: 24px; padding-left: 24px; }
+  .hero h1 { font-size: 35px; }
+  .toc-row > a { font-size: 12px; }
+  .section-head h2 { font-size: 25px; }
+}
+@media(max-width:820px) {
+  .layout { display: block; padding: 20px 22px 44px; }
+  .paper { padding: 32px; }
+  .contents:not(.library-categories) { display: none; }
+  .toc-open .contents:not(.library-categories) { display: flex; position: fixed; inset: 0 auto 0 0; width: min(320px,85vw); max-height: 100dvh; z-index: 40; background: var(--paper); padding: 26px 20px; }
+  .toc-open { overflow: hidden; }
+  .contents-backdrop { position: fixed; inset: 0; z-index: 35; background: #25271f50; }
+  .close-contents { display: block; }
+  .mobile-menu { display: block; position: fixed; bottom: 20px; right: 20px; z-index: 30; border: 1px solid #c5bcaa; background: var(--paper); color: var(--accent); border-radius: 3px; padding: 9px 17px; font-size: 13px; box-shadow: 0 3px 16px #302a1812; }
+  .library-categories { position: static; flex-direction: row; gap: 18px; margin: 0 0 20px; padding: 0; }
+  .library-categories .contents-heading { display: none; }
+  .category-button { width: auto; border: 0; border-bottom: 1px solid transparent; padding: 3px 0; gap: 10px; }
+  .category-button[aria-pressed="true"] { border-bottom-color: var(--accent); }
+  .library-hero { margin-bottom: 28px; }
+}
+@media(max-width:520px) {
+  :root { --body-size: 16px; }
+  .topbar { padding: 17px 18px 15px; }
+  .toolbar { gap: 15px; }
+  .brand-separator { padding: 0 8px; }
+  .resume-button { display: none; }
+  .layout { padding: 14px 11px 35px; }
+  .paper { padding: 24px 22px; }
+  .hero h1 { font-size: 32px; }
+  .subtitle { font-size: 20px; }
+  .eyebrow { font-size: 10px; margin-bottom: 13px; }
+  .section-head { display: block; }
+  .section-number { display: block; margin-bottom: 6px; }
+  .section-head h2 { font-size: 24px; }
+  .chapter { margin-top: 24px; padding-top: 22px; }
+  .article-body h3 { font-size: 18px; }
+  pre { padding: 12px 14px; font-size: 11px; }
+  table { font-size: 12px; }
+  .article-body mjx-container { font-size: 95% !important; }
+  .library-entry { grid-template-columns: 20px minmax(0,1fr); gap: 11px; }
+  .entry-date { grid-column: 2; padding-top: 0; text-align: left; }
+  .entry-title { font-size: 22px; }
+  .library-list-head input { width: 125px; }
+  .library-categories { margin-left: 8px; }
+}
+@media(prefers-reduced-motion:reduce) { html { scroll-behavior: auto; } * { transition: none !important; } }
+@media print {
+  @page { size: A4; margin: 18mm; }
+  body { background: white; font-size: 11pt; line-height: 1.75; }
+  .topbar, .contents, .mobile-menu, .contents-backdrop, .article-footer, .skip-link { display: none !important; }
+  .layout { display: block; max-width: none; margin: 0; padding: 0; }
+  .paper { padding: 0; border: 0; box-shadow: none; background: white; }
+  .hero h1 { font-size: 29pt; }
+  .subtitle { font-size: 16pt; }
+  .section-head h2 { font-size: 18pt; }
+  .article-body h3 { font-size: 13pt; }
+  .chapter { margin-top: 26pt; padding-top: 20pt; }
+  pre { white-space: pre-wrap; overflow: visible; font-size: 8pt; }
+  p { orphans: 3; widows: 3; }
+  :is(h2,h3,h4) { break-after: avoid; }
+  tr, mjx-container, blockquote { break-inside: avoid; }
+  .table-wrap { overflow: visible; }
+  table, table.wide-table { min-width: 0; font-size: 8.5pt; }
+  td, th { min-width: 0; padding: 6pt; }
+}
+</style>
+</head>
+<body data-page="article" data-article="Addy Osmani/循环工程：让智能体持续工作.md">
+  <a class="skip-link" href="#article">跳到正文</a>
+  <header class="topbar">
+    <a class="brand" href="/blog/">中文阅读<span class="brand-separator">/</span><span class="brand-context">规格、上下文与智能体</span></a>
+    <div class="toolbar">
+      <button type="button" class="quiet-button resume-button" id="resume" hidden>继续阅读</button>
+      <div class="font-controls" aria-label="正文字号">
+        <button type="button" class="quiet-button" id="font-smaller" aria-label="缩小正文字号">A−</button>
+        <button type="button" class="quiet-button" id="font-larger" aria-label="增大正文字号">A＋</button>
+      </div>
+      <button type="button" class="quiet-button" id="print">打印</button>
+    </div>
+  </header>
+  <div class="layout">
+    <aside class="contents" id="contents" aria-label="文章目录">
+      <div class="contents-heading"><span>本篇目录</span><button class="quiet-button close-contents" type="button" aria-label="关闭目录">关闭</button></div>
+      <label class="toc-filter-label"><span class="sr-only">筛选章节</span><input id="toc-filter" type="search" placeholder="筛选章节" autocomplete="off"></label>
+      <nav class="toc-scroll" aria-label="章节"><div class="toc-group"><ul class="toc-list"><li class="toc-chapter" data-section="循环里的五个组成部分"><div class="toc-row"><a href="#循环里的五个组成部分" title="循环里的五个组成部分"><span class="toc-number">·</span><span>循环里的五个组成部分</span></a></div></li><li class="toc-chapter" data-section="自动化任务负责定时唤醒"><div class="toc-row"><a href="#自动化任务负责定时唤醒" title="自动化任务负责定时唤醒"><span class="toc-number">·</span><span>自动化任务负责定时唤醒</span></a></div></li><li class="toc-chapter" data-section="用独立工作树隔开并行改动"><div class="toc-row"><a href="#用独立工作树隔开并行改动" title="用独立工作树隔开并行改动"><span class="toc-number">·</span><span>用独立工作树隔开并行改动</span></a></div></li><li class="toc-chapter" data-section="把反复解释的做法写成技能"><div class="toc-row"><a href="#把反复解释的做法写成技能" title="把反复解释的做法写成技能"><span class="toc-number">·</span><span>把反复解释的做法写成技能</span></a></div></li><li class="toc-chapter" data-section="用插件与连接器接入实际工具"><div class="toc-row"><a href="#用插件与连接器接入实际工具" title="用插件与连接器接入实际工具"><span class="toc-number">·</span><span>用插件与连接器接入实际工具</span></a></div></li><li class="toc-chapter" data-section="子智能体让执行和检查分开"><div class="toc-row"><a href="#子智能体让执行和检查分开" title="子智能体让执行和检查分开"><span class="toc-number">·</span><span>子智能体让执行和检查分开</span></a></div></li><li class="toc-chapter" data-section="把这些环节串成一次循环"><div class="toc-row"><a href="#把这些环节串成一次循环" title="把这些环节串成一次循环"><span class="toc-number">·</span><span>把这些环节串成一次循环</span></a></div></li><li class="toc-chapter" data-section="还有哪些判断要你亲自做"><div class="toc-row"><a href="#还有哪些判断要你亲自做" title="还有哪些判断要你亲自做"><span class="toc-number">·</span><span>还有哪些判断要你亲自做</span></a></div></li><li class="toc-chapter" data-section="怎样搭起自己的循环"><div class="toc-row"><a href="#怎样搭起自己的循环" title="怎样搭起自己的循环"><span class="toc-number">·</span><span>怎样搭起自己的循环</span></a></div></li></ul></div></nav>
+      <div class="reading-state"><span id="reading-label">开篇</span><div class="reading-track"><span id="reading-bar"></span></div></div>
+    </aside>
+    <main class="paper" id="article">
+      <header class="hero" id="top">
+        <p class="eyebrow">规格、上下文与智能体<span> / </span>2026.06.08</p>
+        <h1>循环工程：让智能体持续工作</h1>
+        <p class="subtitle">把反复给智能体派活的步骤写成程序</p>
+        <p class="article-byline">Addy Osmani · 2026-06-08 · 机器辅助中文译文。<a href="https://addyo.substack.com/p/loop-engineering" target="_blank" rel="noopener noreferrer">原文</a></p>
+
+      </header>
+      <div class="article-body"><blockquote>
+<p><strong>导读</strong>　谁决定下一轮做什么，谁判断已经完成？当人退出每轮提示，循环里的这些判断就得有明确去处。</p>
+</blockquote>
+<p>以前每做一步，都要你自己给智能体下下一道指令。所谓循环工程，就是写个小系统来接手这件事：给它一个目标，让它查找工作、执行、检查，再决定是否继续。这样的系统大致要用到五类基本组件，Claude Code 和 Codex 都已经具备。</p>
+<p>我觉得这可能是今后使用编程智能体的一种方式，但现在下结论还早，自己也有保留。尤其要算清 token 的花费：预算宽裕和用量吃紧时，适合的用法可能很不一样。下面谈谈它具体怎么运转。</p>
+<p>Peter Steinberger 最近表示：“你不应该再提示编程智能体。你应该设计提示你的智能体的循环。”同样，Anthropic 的 Claude Code 负责人 Boris Cherny 表示，“我不再提示 Claude。我有循环运行，提示 Claude 并弄清楚要做什么。我的工作是编写循环”。 <a href="https://x.com/steipete/status/2063697162748260627" target="_blank" rel="noopener noreferrer">〔1〕</a><a href="https://x.com/rohanpaul_ai/status/2063289804708835412" target="_blank" rel="noopener noreferrer">〔2〕</a></p>
+<p><img loading="lazy" decoding="async" src="/blog/media/08d12bc95069b25d8f.webp" alt="彼得·斯坦伯格的帖子提出，可以把“下一步该给智能体什么指令”这件事也写进循环。"></p>
+<p><em>彼得·斯坦伯格的帖子提出，可以把“下一步该给智能体什么指令”这件事也写进循环。</em></p>
+<p>好吧，那这是什么意思呢？</p>
+<p>在大约两年的时间里，你从编程智能体那里得到一些东西的方式就是写一个好的提示并分享足够的上下文。你输入一个内容，阅读返回的内容，然后输入下一个内容。智能体是一种工具，你一直拿着它，一个又一个。这部分已经结束了，或者至少有些人认为它将会结束。</p>
+<p>这个小系统会自己找活、分派、验收、记下做完了什么，再决定下一件事。以前我写过两种相关思路：给一次智能体运行搭好环境，以及搭一套能持续生产软件的系统。循环工程比单次运行高一层，它能定时启动、派出帮手，把上一次的结果带进下一轮。 <a href="https://addyosmani.com/blog/agent-harness-engineering/" target="_blank" rel="noopener noreferrer">〔3〕</a><a href="https://addyosmani.com/blog/factory-model/" target="_blank" rel="noopener noreferrer">〔4〕</a></p>
+<p>令我惊讶的是，这不再是一个真正的工具了。一年前，如果你想要一个循环，你就写了一堆 bash 并且永远维护着那堆，它是你的，也只是你的。现在这些部件只是装在产品中。 Steinberger 的列表几乎完全映射到 Codex 应用程序上，然后几乎同样映射到 Claude Code 上。一旦你注意到形状是相同的，你就不再争论使用哪种工具，你只需设计一个循环，无论你碰巧坐在哪个工具中，它仍然可以工作。</p>
+<section class="chapter" data-section="循环里的五个组成部分"><div class="section-head"><h2 id="循环里的五个组成部分">循环里的五个组成部分</h2>
+</div>
+<p>一个循环需要五件事，然后需要一个地方来记住东西。我先列出来，然后再映射。 <a href="https://x.com/reach_vb/status/2063713960495558940" target="_blank" rel="noopener noreferrer">〔5〕</a></p>
+<p>自动化按计划进行并自行发现和分类。</p>
+<p>工作树使得两个并行工作的智能体不会互相踩踏。</p>
+<p>写下智能体只能猜测的项目知识的技能。</p>
+<p>用于将智能体插入你已使用的工具的插件和连接器。</p>
+<p>子智能体中，其中一位提出想法，另一位智能体进行检查。</p>
+<p>再补上第六样：记忆。一份 Markdown 文件、一块 Linear 看板都行，只要它存在于单次对话之外，能记下已经做到哪里、接下来要做什么。听起来简单，但我研究长时间运行的智能体时，反复看到它们靠的就是这一招。模型下一次启动时会忘记上回的经历，写进仓库的记录还在。 <a href="https://addyosmani.com/blog/long-running-agents/" target="_blank" rel="noopener noreferrer">〔6〕</a></p>
+<p>现在两个产品都提供了这五个组成部分。</p>
+<p><img loading="lazy" decoding="async" src="/blog/media/035f4d575a6ff902f8.webp" alt="表格按触发方式梳理循环、工作流和子智能体在不同工具里的对应关系。"></p>
+<p><em>表格按触发方式梳理循环、工作流和子智能体在不同工具里的对应关系。</em></p>
+<p>虽然名称略有不同，但功能是相同的。让我一一介绍，因为说实话，细节决定了环要么粘在一起，要么悄然泄漏到各处。</p>
+</section>
+<section class="chapter" data-section="自动化任务负责定时唤醒"><div class="section-head"><h2 id="自动化任务负责定时唤醒">自动化任务负责定时唤醒</h2>
+</div>
+<p>自动化使循环成为真正的循环，而不仅仅是你执行过一次的运行。在 Codex 应用程序中，你可以在“自动化”选项卡中创建一个项目，然后选择项目、运行的提示、频率以及是否在本地结帐或后台工作树上运行。找到一些东西的运行会进入分类收件箱，而没有找到任何东西的运行只是存档自己，这很好。 OpenAI 在内部使用它们来处理无聊的事情，例如日常问题分类、总结 CI 失败、编写提交简报、寻找上周添加的错误。自动化可以调用一项技能，因此你可以保持重复出现的事情可维护，你可以触发 $skill-name 而不是将一堵巨大的指令墙粘贴到没人会更新的时间表中。</p>
+<p>Claude Code（Claude Code）通过调度和挂钩达到了相同的目标。你可以使用 /loop 按时间间隔运行提示或命令，你可以安排 cron 任务，你可以使用钩子在智能体生命周期中的某些点触发 shell 命令，或者如果你希望它在关闭笔记本电脑后继续运行，则可以将整个事情推送到 GitHub Actions。完全一样的想法，你定义一个自主任务，你给它一个节奏，结果就会出现在你身边，这样你就不是那个到处检查的人了。</p>
+<p>会话里还有一条命令更接近本文的主题。<code>/loop</code> 按时间间隔重复，<code>/goal</code> 则一直做到你写下的条件成立。每轮结束后，另一个小模型判断任务是否完成，写代码的智能体不用给自己打分。比如可以要求“验证目录下的测试全部通过，静态检查也不再报错”。Codex 也有 <code>/goal</code>，同样支持按可验证的条件停止，还可以暂停、恢复或清除目标。两种工具的做法很相似。</p>
+<p>这部分负责把需要处理的工作找出来，循环的其余部分才负责执行。</p>
+</section>
+<section class="chapter" data-section="用独立工作树隔开并行改动"><div class="section-head"><h2 id="用独立工作树隔开并行改动">用独立工作树隔开并行改动</h2>
+</div>
+<p>当你运行多个智能体时，文件开始发生冲突，从而导致失败。两个智能体编写相同的文件与两个工程师提交相同的代码并且没有人先互相交谈是完全相同的头痛。 git 工作树修复了这个问题，它是自己分支上的一个单独的工作目录，共享相同的仓库历史记录，因此一个智能体的编辑实际上无法触及另一个智能体的结账。</p>
+<p>Codex 构建了工作树支持，因此多个线程可以同时访问同一个仓库，并且不会相互碰撞。 Claude Code 为你提供了与 git worktree 相同的隔离，一个 --worktree 标志用于在自己的签出中打开会话，以及一个隔离：工作树设置你坚持在子智能体上，这样每个助手都会获得一个新的签出，并在之后自行清理。我在编排税中写到了这一切的人为一面，工作树消除了机械碰撞，但你仍然是天花板，你的审查带宽决定了你实际上可以运行多少，而不是工具。 <a href="https://addyosmani.com/blog/orchestration-tax/" target="_blank" rel="noopener noreferrer">〔7〕</a></p>
+</section>
+<section class="chapter" data-section="把反复解释的做法写成技能"><div class="section-head"><h2 id="把反复解释的做法写成技能">把反复解释的做法写成技能</h2>
+</div>
+<p>一项技能是如何停止像金鱼一样在每次会议中重新解释相同的项目上下文。这两个工具使用相同的格式，一个包含 SKILL.md 的文件夹，其中包含说明和元数据，然后是可选的脚本、引用、资产。当你使用 $ 或 /skills 调用技能时，Codex 会运行一项技能，或者当你的任务与技能描述相匹配时，Codex 会单独运行该技能，这就是紧凑无聊的描述胜过聪明的描述的原因。Claude Code（Claude Code）以同样的方式做到了这一点，我将这个模式写在智能体技能中。 <a href="https://addyosmani.com/blog/agent-skills/" target="_blank" rel="noopener noreferrer">〔8〕</a></p>
+<p>技能也是意图不再让你一次又一次付出代价的地方。我在意图债务中指出，智能体在每次会话时都是冷的，它将通过自信的猜测来填补你意图中的任何漏洞。一项技能是将意图写在外部、约定、构建步骤、“由于那次事件，我们不会这样做”，写一次，让智能体每次运行时都会读取它。如果没有技能，循环每个周期都会从零重新导出整个项目，而技能则可以复合。 <a href="https://addyosmani.com/blog/intent-debt/" target="_blank" rel="noopener noreferrer">〔9〕</a></p>
+<p>需要澄清的一件事是，技能是创作格式，而插件是你如何发布它。当你想要跨仓库共享一项技能或将一些技能捆绑在一起时，你可以将它们打包为插件。在 Codex 中是正确的，在 Claude Code 中也是正确的。</p>
+</section>
+<section class="chapter" data-section="用插件与连接器接入实际工具"><div class="section-head"><h2 id="用插件与连接器接入实际工具">用插件与连接器接入实际工具</h2>
+</div>
+<p>只能看到文件系统的循环是一个小循环。连接器基于 MCP 构建，可让智能体读取你的问题跟踪器、查询数据库、访问临时 API、在 Slack 中删除消息。 Codex 和 Claude Code 都使用 MCP，因此你为其中一个编写的连接器通常只能在另一个中工作。插件将连接器和技能捆绑在一起，以便你的队友一次性安装你的设置，而不是从内存中重建整个东西。</p>
+<p>这就是智能体说“这是解决办法”与提交 PR、链接线性票证并在 CI 本身变为绿色后 ping 通道的循环之间的区别。连接器是循环可以在你的实际环境中起作用的原因，而不仅仅是告诉你如果可以的话它会做什么。</p>
+</section>
+<section class="chapter" data-section="子智能体让执行和检查分开"><div class="section-head"><h2 id="子智能体让执行和检查分开">子智能体让执行和检查分开</h2>
+</div>
+<p>到目前为止，循环中最有用的结构是将写入的人和检查的人分开。编写代码的模型对自己的作业进行评分实在是太好了。第二个智能体具有不同的指令，有时甚至是不同的模型，可以捕捉到第一个智能体自己所说的内容。</p>
+<p>Codex 仅在你提出要求时生成子智能体，同时运行它们，然后将结果折叠回一个答案。你可以将自己的智能体定义为 .codex/agents/ 中的 TOML 文件，每个智能体都有名称、描述、说明以及可选模型和推理工作，因此你的安全审查员可以是高工作量的强大模型，而你的浏览器是一些快速只读的东西。 Claude Code 对 .claude/agents/ 中的子智能体以及在它们之间传递工作的智能体团队执行相同的操作。两者通常的划分是一个智能体探索，一个智能体实施，一个智能体根据规范进行验证。</p>
+<p>我已经两次提出过这个案例，一次是作为代码智能体管弦乐队，一次是作为对抗性代码审查。它在循环内特别重要的原因是循环在你不观看时运行，因此你真正信任的验证者是你可以离开的唯一原因。子智能体确实会燃烧更多的 token，因为每个子智能体都有自己的模型和工具工作，因此将它们花在值得为第二意见付费的地方。这基本上也是 Claude Code 的 /goal 在底层所做的事情，一个新的模型决定循环是否完成，而不是完成工作的模型，制造者和检查者分割应用于停止条件本身。 <a href="https://addyosmani.com/blog/code-agent-orchestra/" target="_blank" rel="noopener noreferrer">〔10〕</a><a href="https://addyosmani.com/blog/adversarial-code-review/" target="_blank" rel="noopener noreferrer">〔11〕</a></p>
+</section>
+<section class="chapter" data-section="把这些环节串成一次循环"><div class="section-head"><h2 id="把这些环节串成一次循环">把这些环节串成一次循环</h2>
+</div>
+<p>把这些环节接在一起，一个讨论串就能当小小的控制台。下面是我常用的一种写法。</p>
+<p>每天早上都会在仓库上运行自动化操作。它的提示调用了一种分类技能，可以读取昨天的 CI 失败、未解决的问题、最近的提交，并将结果写入 markdown 文件或线性板。对于每一个值得做的发现，线程都会打开一个独立的工作树，并发送一个子智能体来起草修复方案，第二个子智能体根据项目技能和现有测试来审查起草的草案。</p>
+<p>连接器让循环提交 PR 并更新票证。循环无法处理的任何内容都会出现在分类收件箱中。状态文件是整个事情的支柱，它会记住尝试过的内容、通过的内容、仍处于打开状态的内容，因此明天早上运行将从今天停止的地方继续。</p>
+<p>回头看看，整套流程你只设计了一遍。到了真正执行的时候，每一步都无须你再发一条提示。这正是斯坦伯格想说的。用 Codex 还是 Claude Code 都可以，循环依赖的那几样部件是相通的。</p>
+</section>
+<section class="chapter" data-section="还有哪些判断要你亲自做"><div class="section-head"><h2 id="还有哪些判断要你亲自做">还有哪些判断要你亲自做</h2>
+</div>
+<p>循环改变了工作，但它不会把你从工作中删除。随着循环变得更好，三个问题实际上变得更加尖锐，而不是更容易。</p>
+<p>验证仍在你身上。无人看管运行的循环也是无人看管而出错的循环。将验证者子智能体与制造者分开的全部原因是为了使循环的“完成”有意义，即使如此，“完成”也是一种声明，而不是证明。我一直在说人工智能时代代码审查中的同一句话，你的工作就是发布你确认有效的代码。 <a href="https://addyosmani.com/blog/code-review-ai/" target="_blank" rel="noopener noreferrer">〔12〕</a></p>
+<p>如果你允许的话，你的理解力仍然会腐烂。循环传送你未编写的代码的速度越快，现有代码与你实际获得的代码之间的差距就越大。这就是理解债，平滑的循环只会让它增长得更快，除非你读过循环的内容。 <a href="https://addyosmani.com/blog/comprehension-debt/" target="_blank" rel="noopener noreferrer">〔13〕</a></p>
+<p>而舒适的姿势却是危险的。当循环自行运行时，很容易停止发表意见，而只接受它所返回的任何内容。我称之为认知投降。当你通过判断来设计循环时，设计循环就是一种解药；当你避免思考、相同的行动、相反的结果时，设计循环就是促进剂。 <a href="https://addyosmani.com/blog/cognitive-surrender/" target="_blank" rel="noopener noreferrer">〔14〕</a></p>
+</section>
+<section class="chapter" data-section="怎样搭起自己的循环"><div class="section-head"><h2 id="怎样搭起自己的循环">怎样搭起自己的循环</h2>
+</div>
+<p>我认为这是我们工作将如何发展的预览。也就是说，如果我自己不检查代码或者我完全依赖自动循环来修复它，我的产品质量就会受到影响。我很可能最终会陷入恶性循环，不断地把自己挖到更深的坑里。</p>
+<p>有合适的任务就试着搭个循环。有些事当场给智能体一句指令就够了，选起来要看具体工作。</p>
+<p>循环也可能会导致不同的结果，具体取决于你。两个人可以构建完全相同的循环并得到完全相反的结果。人们用它来更快地完成他们深入理解的工作。另一个人用它来避免理解工作。循环不知道其中的区别。你做。</p>
+<p>这就是为什么循环设计比提示词工程更难，而不是更容易。切尔尼的观点并不是说工作变得更容易了。就是杠杆点移动了。</p>
+<p>构建循环。但要像一个打算继续担任工程师的人一样构建它，而不仅仅是按下去的人。</p>
+<p><img loading="lazy" decoding="async" src="/blog/media/2f8e5c42696b4a7adc.webp" alt="《循环工程》封面"></p>
+<p><a href="/blog/addy-osmani/">回到 Addy Osmani 中文阅读目录</a></p>
+</section></div>
+      <footer class="article-footer"><a href="/blog/">← 博客目录</a><a href="#top">回到开头 ↑</a></footer>
+    </main>
+  </div>
+  <button type="button" class="mobile-menu" aria-controls="contents" aria-expanded="false">目录</button>
+  <div class="contents-backdrop" hidden></div>
+  <script>(() => {
+  const $ = (selector) => document.querySelector(selector);
+  const read = (key) => { try { return JSON.parse(localStorage.getItem(key)); } catch { return null; } };
+  const save = (key, value) => { try { localStorage.setItem(key, JSON.stringify(value)); } catch {} };
+
+  const chapters = [...document.querySelectorAll('.toc-chapter')];
+  const links = new Map([...document.querySelectorAll('.toc-scroll a')].map(a => [decodeURIComponent(a.hash.slice(1)), a]));
+  const headings = [...document.querySelectorAll('.article-body h2[id], .article-body h3[id]')];
+  const scroller = $('.toc-scroll');
+  const filterInput = $('#toc-filter');
+  let positions = [], activeId = '', activeChapter = '', ticking = false;
+  let fontSize = Number(read('ai-learning-font-size')) || (innerWidth < 520 ? 16 : 17);
+  const progressKey = 'ai-learning-position:' + document.body.dataset.article;
+  const savedPosition = read(progressKey);
+
+  function expand(chapter, open) {
+    const children = chapter.querySelector('.toc-children');
+    if (!children) return;
+    children.hidden = !open;
+    chapter.querySelector('.toc-toggle').setAttribute('aria-expanded', String(open));
+  }
+  function closeMenu() {
+    document.body.classList.remove('toc-open');
+    $('.mobile-menu').setAttribute('aria-expanded', 'false');
+    $('.contents-backdrop').hidden = true;
+  }
+  $('.mobile-menu').addEventListener('click', () => {
+    document.body.classList.add('toc-open');
+    $('.mobile-menu').setAttribute('aria-expanded', 'true');
+    $('.contents-backdrop').hidden = false;
+    filterInput.focus();
+  });
+  $('.close-contents').addEventListener('click', closeMenu);
+  $('.contents-backdrop').addEventListener('click', closeMenu);
+  addEventListener('keydown', event => { if (event.key === 'Escape') closeMenu(); });
+  for (const chapter of chapters) {
+    chapter.querySelector('.toc-toggle')?.addEventListener('click', () => {
+      expand(chapter, chapter.querySelector('.toc-children').hidden);
+    });
+  }
+  scroller.addEventListener('click', event => {
+    if (event.target.closest('a')) closeMenu();
+  });
+
+  function measure() {
+    positions = headings.map(h => ({ id: h.id, y: h.getBoundingClientRect().top + scrollY, chapter: h.closest('.chapter')?.dataset.section }));
+    update();
+  }
+  function ensureVisible(link) {
+    if (!link || innerWidth <= 820) return;
+    const box = link.getBoundingClientRect(), frame = scroller.getBoundingClientRect();
+    if (box.top < frame.top + 8) scroller.scrollTop -= frame.top + 8 - box.top;
+    else if (box.bottom > frame.bottom - 12) scroller.scrollTop += box.bottom - frame.bottom + 12;
+  }
+  function update() {
+    ticking = false;
+    if (innerWidth > 820) {
+      const top = $('#contents').getBoundingClientRect().top;
+      $('#contents').style.maxHeight = Math.max(240, innerHeight - Math.max(26, top) - 24) + 'px';
+    } else {
+      $('#contents').style.removeProperty('max-height');
+    }
+    if (!positions.length) return;
+    let lo = 0, hi = positions.length - 1;
+    while (lo < hi) {
+      const mid = Math.ceil((lo + hi) / 2);
+      if (positions[mid].y <= scrollY + 100) lo = mid; else hi = mid - 1;
+    }
+    const current = positions[lo];
+    if (current.id !== activeId) {
+      links.get(activeId)?.removeAttribute('aria-current');
+      activeId = current.id;
+      links.get(activeId)?.setAttribute('aria-current', 'location');
+    }
+    if (current.chapter !== activeChapter && !filterInput.value) {
+      activeChapter = current.chapter;
+      for (const chapter of chapters) {
+        const isCurrent = chapter.dataset.section === activeChapter;
+        chapter.classList.toggle('is-current', isCurrent);
+        expand(chapter, isCurrent);
+      }
+      ensureVisible(links.get(activeId));
+    }
+    const progress = Math.min(100, Math.round(100 * scrollY / Math.max(1, document.documentElement.scrollHeight - innerHeight)));
+    $('#reading-label').textContent = progress < 1 ? '开篇' : `已读 ${progress}%`;
+    $('#reading-bar').style.width = progress + '%';
+  }
+  filterInput.addEventListener('input', () => {
+    const query = filterInput.value.trim().toLocaleLowerCase();
+    for (const chapter of chapters) {
+      const main = chapter.querySelector('.toc-row a');
+      const mainMatch = main.textContent.toLocaleLowerCase().includes(query);
+      let anyChild = false;
+      for (const child of chapter.querySelectorAll('.toc-children li')) {
+        const match = !query || mainMatch || child.textContent.toLocaleLowerCase().includes(query);
+        child.hidden = !match;
+        anyChild ||= match;
+      }
+      chapter.hidden = !!query && !mainMatch && !anyChild;
+      expand(chapter, !!query || chapter.dataset.section === activeChapter);
+    }
+    for (const group of document.querySelectorAll('.toc-group')) {
+      group.hidden = ![...group.querySelectorAll('.toc-chapter')].some(c => !c.hidden);
+    }
+  });
+
+  function setFont() {
+    fontSize = Math.max(15, Math.min(22, fontSize));
+    document.documentElement.style.setProperty('--body-size', fontSize + 'px');
+    $('#font-smaller').disabled = fontSize === 15;
+    $('#font-larger').disabled = fontSize === 22;
+    save('ai-learning-font-size', fontSize);
+    measure();
+  }
+  $('#font-smaller').addEventListener('click', () => { fontSize--; setFont(); });
+  $('#font-larger').addEventListener('click', () => { fontSize++; setFont(); });
+  setFont();
+  if (savedPosition?.id && savedPosition.progress > 1 && savedPosition.progress < 99 && document.getElementById(savedPosition.id)) {
+    $('#resume').hidden = false;
+    $('#resume').addEventListener('click', () => {
+      location.hash = savedPosition.id;
+      $('#resume').hidden = true;
+    });
+  }
+  function savePosition() {
+    if (!activeId) return;
+    save(progressKey, { id: activeId, progress: Math.round(100 * scrollY / Math.max(1, document.documentElement.scrollHeight - innerHeight)) });
+  }
+  addEventListener('scroll', () => { if (!ticking) { ticking = true; requestAnimationFrame(update); } }, { passive: true });
+  addEventListener('resize', measure);
+  addEventListener('load', measure);
+  addEventListener('pagehide', savePosition);
+  document.addEventListener('visibilitychange', () => { if (document.hidden) savePosition(); });
+  let saveTimer;
+  addEventListener('scroll', () => { clearTimeout(saveTimer); saveTimer = setTimeout(savePosition, 350); }, { passive: true });
+  for (const image of document.images) image.addEventListener('load', measure);
+  for (const details of document.querySelectorAll('details')) details.addEventListener('toggle', measure);
+  $('#print').addEventListener('click', () => window.print());
+  let printDetails = [];
+  addEventListener('beforeprint', () => { printDetails = [...document.querySelectorAll('details:not([open])')]; printDetails.forEach(d => { d.open = true; }); });
+  addEventListener('afterprint', () => { printDetails.forEach(d => { d.open = false; }); measure(); });
+})();
+</script>
+</body>
+</html>

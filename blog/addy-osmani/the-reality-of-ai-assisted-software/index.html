@@ -1,0 +1,545 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <meta name="color-scheme" content="light">
+  <meta name="generator" content="AI 学习 · 本地阅读模板">
+  <link rel="icon" href="data:,">
+  <title>AI 辅助软件工程究竟能提速多少 · AI 学习</title>
+  <style>:root {
+  --bg: #ede9e1;
+  --paper: #fcfaf5;
+  --ink: #292a28;
+  --muted: #74756e;
+  --line: #dedbd1;
+  --accent: #923c2b;
+  --link: #316886;
+  --code: #f1eee6;
+  --body-size: 17px;
+  --body: system-ui, -apple-system, "PingFang SC", "Microsoft YaHei", sans-serif;
+  --serif: "Songti SC", "STSong", Georgia, serif;
+  --mono: "SFMono-Regular", Consolas, "Liberation Mono", monospace;
+}
+* { box-sizing: border-box; }
+html { scroll-behavior: smooth; scroll-padding-top: 32px; }
+body { margin: 0; background: var(--bg); color: var(--ink); font: var(--body-size)/1.75 var(--body); -webkit-font-smoothing: antialiased; }
+a { color: var(--link); text-underline-offset: 4px; }
+a:hover { color: var(--accent); }
+button, input { font: inherit; }
+button { cursor: pointer; }
+button, a, input, summary { -webkit-tap-highlight-color: transparent; }
+:focus-visible { outline: 2px solid #8da7af; outline-offset: 4px; }
+::selection { background: #e2dfcb; }
+[hidden] { display: none !important; }
+.sr-only { position: absolute; width: 1px; height: 1px; padding: 0; overflow: hidden; clip: rect(0,0,0,0); white-space: nowrap; }
+.skip-link { position: fixed; top: -100px; left: 20px; z-index: 20; background: var(--paper); padding: 10px; }
+.skip-link:focus { top: 10px; }
+.topbar { max-width: 1280px; margin: auto; padding: 17px 32px 15px; display: flex; align-items: center; justify-content: space-between; gap: 20px; border-bottom: 1px solid #d8d4ca; font-size: 12px; }
+.brand { color: var(--ink); font-weight: 650; letter-spacing: 1px; text-decoration: none; }
+.brand-separator { color: #bab6aa; padding: 0 16px; font-weight: 400; }
+.brand-context, .library-count { color: var(--muted); font-weight: 400; letter-spacing: .5px; }
+.toolbar { display: flex; align-items: center; gap: 24px; }
+.font-controls { display: flex; gap: 13px; }
+.quiet-button { padding: 3px 0; border: 0; background: none; color: var(--muted); font-size: 12px; }
+.quiet-button:hover { color: var(--accent); }
+.layout { display: grid; grid-template-columns: 220px minmax(0,1fr); gap: 28px; max-width: 1280px; margin: auto; padding: 26px 32px 56px; align-items: start; }
+.contents { position: sticky; top: 26px; min-width: 0; max-height: calc(100dvh - 52px); display: flex; flex-direction: column; padding: 8px 0; }
+.contents-heading { font-size: 11px; color: var(--accent); letter-spacing: 2px; display: flex; justify-content: space-between; margin: 0 0 10px; }
+.toc-filter-label { margin: 0 12px 10px 0; }
+input[type="search"] { appearance: none; min-width: 0; border: 0; border-bottom: 1px solid var(--line); background: transparent; color: var(--ink); padding: 6px 0; border-radius: 0; font-size: 12px; }
+input::placeholder { color: #94938a; }
+#toc-filter { width: 100%; }
+.toc-scroll { overflow: auto; min-height: 0; padding: 0 9px 12px 0; scrollbar-width: thin; scrollbar-color: #cbc7ba transparent; overscroll-behavior: contain; }
+.toc-group-label { font-size: 10px; letter-spacing: 1px; color: #878276; margin: 16px 0 6px 11px; }
+.toc-group-label:first-child { margin-top: 0; }
+.toc-list, .toc-children { list-style: none; padding: 0; margin: 0; }
+.toc-row { display: flex; align-items: center; border-left: 1px solid var(--line); }
+.toc-row > a { min-width: 0; flex: 1; display: grid; grid-template-columns: 23px 1fr; gap: 5px; color: var(--muted); text-decoration: none; padding: 5px 0 5px 10px; font-size: 13px; line-height: 1.55; }
+.toc-number { font: 10px/2 var(--mono); color: #a49e90; padding-top: 1px; }
+.toc-row:hover > a, .toc-chapter.is-current > .toc-row > a { color: var(--accent); }
+.toc-chapter.is-current > .toc-row { border-left: 2px solid var(--accent); background: #8f493a05; }
+.toc-chapter.is-current .toc-number { color: var(--accent); }
+.toc-toggle { flex: none; width: 23px; height: 25px; border: none; background: transparent; color: #aaa394; font: 14px/1 var(--body); padding: 0; }
+.toc-toggle[aria-expanded="true"] { transform: rotate(90deg); }
+.toc-children { padding: 2px 0 6px 38px; }
+.toc-children a { display: block; color: var(--muted); padding: 4px 0 4px 8px; border-left: 1px solid #dedbd1; text-decoration: none; font-size: 12px; line-height: 1.5; }
+.toc-children a:hover, .toc-children a[aria-current] { color: var(--accent); border-left-color: var(--accent); }
+.reading-state { padding: 13px 13px 0 10px; color: #999587; font: 10px/1.7 var(--body); }
+.reading-track { height: 1px; background: #dcd7cc; margin-top: 6px; }
+#reading-bar { display: block; height: 1px; width: 0; background: var(--accent); transition: width .12s; }
+.paper { min-width: 0; padding: 36px 50px; background: var(--paper); border: 1px solid #e0dcd2; box-shadow: 0 8px 35px #37332905; }
+.hero { margin-bottom: 26px; }
+.eyebrow { margin: 0 0 13px; color: var(--accent); font-size: 11px; letter-spacing: 1.5px; font-weight: 650; }
+.eyebrow span { color: #b9ab9d; padding: 0 6px; }
+.hero h1 { font: 600 42px/1.32 var(--serif); letter-spacing: -1px; margin: 0; text-wrap: balance; }
+.subtitle { font: 22px/1.6 var(--serif); color: var(--muted); margin: 10px 0 0; }
+.article-byline { margin: 12px 0 0; color: var(--muted); font-size: 13px; }
+.article-body > blockquote:first-child { margin: 0 0 24px; padding: 2px 0 2px 16px; border-left: 3px solid #aaa493; color: #595950; }
+.article-body > blockquote:first-child strong { font-size: .9em; }
+.source-note { margin-top: 15px; font-size: 12px; color: var(--muted); }
+.source-note summary { width: fit-content; cursor: pointer; color: #93877b; }
+.source-note blockquote { margin: 12px 0 0; padding: 2px 0 2px 15px; border-left: 1px solid var(--line); font-size: 13px; }
+.source-note p { margin: 5px 0; }
+.chapter { padding-top: 24px; border-top: 1px solid var(--line); margin-top: 28px; }
+.chapter:first-child { margin-top: 0; }
+.section-head { display: flex; gap: 12px; align-items: baseline; margin-bottom: 12px; }
+.section-number { flex: none; color: var(--accent); font: 500 14px/1.3 var(--mono); white-space: nowrap; }
+.section-head h2 { min-width: 0; font: 600 27px/1.5 var(--serif); letter-spacing: -.4px; margin: 0; text-wrap: pretty; }
+.article-body h3 { font-size: 19px; font-weight: 650; line-height: 1.6; margin: 24px 0 9px; }
+.section-head + h3 { margin-top: 14px; }
+.article-body h4 { font-size: 17px; font-weight: 650; line-height: 1.65; margin: 20px 0 8px; }
+.article-body h5 { font-size: 15px; line-height: 1.65; margin: 18px 0 8px; }
+:is(h1,h2,h3,h4,h5,h6) { scroll-margin-top: 32px; }
+.article-body p { margin: 10px 0; }
+.article-body strong { font-weight: 650; }
+.article-body ul, .article-body ol { padding-left: 24px; margin: 12px 0; }
+.article-body li { margin: 3px 0; padding-left: 2px; }
+.article-body li p { margin: 4px 0; }
+.article-body blockquote { margin: 16px 0; border-left: 2px solid #b9b7a5; padding: 2px 0 2px 16px; color: #4d564f; }
+.article-body blockquote p { margin: 5px 0; }
+.article-body hr { border: 0; border-top: 1px solid var(--line); margin: 22px 0; }
+code { font: .85em/1.65 var(--mono); background: var(--code); padding: 2px 5px; border-radius: 3px; overflow-wrap: anywhere; }
+pre { background: var(--code); border: 1px solid #e5e1d7; margin: 14px 0; padding: 14px 18px; font: 13px/1.7 var(--mono); overflow: auto; tab-size: 4; }
+pre code { padding: 0; background: none; font: inherit; border-radius: 0; overflow-wrap: normal; }
+.table-wrap { overflow-x: auto; max-width: 100%; margin: 18px 0; scrollbar-width: thin; }
+table { border-collapse: collapse; width: 100%; font-size: 13px; line-height: 1.7; }
+th { text-align: left; padding: 9px 10px; background: #f1eee5; font-weight: 600; border-bottom: 1px solid #d0cbbd; white-space: nowrap; }
+td { padding: 9px 10px; border-bottom: 1px solid var(--line); vertical-align: top; min-width: 90px; }
+td code, th code { font-size: 12px; background: none; padding: 0; }
+td:first-child { color: #5c554b; }
+table.wide-table { min-width: 780px; }
+.article-body img { display: block; max-width: 100%; height: auto; margin: 18px auto; }
+.article-body mjx-container[display="true"] { display: block; overflow-x: auto; overflow-y: hidden; padding: 3px 2px; margin: 12px 0 !important; }
+.article-body mjx-container { max-width: 100%; }
+.article-footer { display: flex; justify-content: space-between; border-top: 1px solid var(--line); padding-top: 23px; margin-top: 48px; font-size: 12px; }
+.article-footer a { color: var(--muted); text-decoration: none; }
+.mobile-menu, .close-contents { display: none; }
+.library-layout { padding-top: 30px; }
+.library-paper { min-height: 420px; padding-bottom: 44px; }
+.library-hero { margin-bottom: 32px; }
+.library-hero h1 { font-size: 42px; }
+.library-categories { padding-top: 13px; }
+.category-button { text-align: left; border: 0; border-left: 1px solid var(--line); background: none; padding: 9px 15px; color: var(--muted); font-size: 13px; display: flex; justify-content: space-between; width: 100%; }
+.category-button span { font: 10px/2 var(--mono); color: #a29b8c; }
+.category-button[aria-pressed="true"] { color: var(--accent); border-left-color: var(--accent); }
+.library-list-head { display: flex; justify-content: space-between; gap: 22px; align-items: center; border-bottom: 1px solid var(--line); padding-bottom: 12px; }
+.library-list-head h2 { margin: 0; font-size: 12px; font-weight: 500; letter-spacing: 1px; color: var(--muted); }
+.library-list-head input { border-bottom: 0; width: 160px; }
+.library-entry { display: grid; grid-template-columns: 28px minmax(0,1fr) 86px; gap: 17px; padding: 20px 0; border-bottom: 1px solid var(--line); }
+.entry-number { color: #a59b8b; font: 11px/2 var(--mono); padding-top: 6px; }
+.entry-title { font: 600 24px/1.5 var(--serif); margin: 0; }
+.entry-title a { color: var(--ink); text-decoration: none; }
+.entry-title a:hover { color: var(--accent); }
+.entry-subtitle { font-size: 13px; line-height: 1.7; color: var(--muted); margin: 6px 0 0; }
+.entry-date { color: #918b7f; font: 10px/2 var(--mono); padding-top: 7px; text-align: right; }
+.empty-message { color: var(--muted); font-size: 14px; padding: 25px 0; }
+@media(min-width:1450px) {
+  .layout, .topbar { max-width: 1300px; }
+  .layout { grid-template-columns: 224px minmax(0,1fr); gap: 32px; }
+  .paper { padding: 38px 56px; }
+  .hero h1 { font-size: 44px; }
+}
+@media(max-width:1100px) {
+  .layout { grid-template-columns: 200px minmax(0,1fr); padding: 22px 24px 44px; gap: 22px; }
+  .paper { padding: 30px 32px; }
+  .topbar { padding-right: 24px; padding-left: 24px; }
+  .hero h1 { font-size: 35px; }
+  .toc-row > a { font-size: 12px; }
+  .section-head h2 { font-size: 25px; }
+}
+@media(max-width:820px) {
+  .layout { display: block; padding: 20px 22px 44px; }
+  .paper { padding: 32px; }
+  .contents:not(.library-categories) { display: none; }
+  .toc-open .contents:not(.library-categories) { display: flex; position: fixed; inset: 0 auto 0 0; width: min(320px,85vw); max-height: 100dvh; z-index: 40; background: var(--paper); padding: 26px 20px; }
+  .toc-open { overflow: hidden; }
+  .contents-backdrop { position: fixed; inset: 0; z-index: 35; background: #25271f50; }
+  .close-contents { display: block; }
+  .mobile-menu { display: block; position: fixed; bottom: 20px; right: 20px; z-index: 30; border: 1px solid #c5bcaa; background: var(--paper); color: var(--accent); border-radius: 3px; padding: 9px 17px; font-size: 13px; box-shadow: 0 3px 16px #302a1812; }
+  .library-categories { position: static; flex-direction: row; gap: 18px; margin: 0 0 20px; padding: 0; }
+  .library-categories .contents-heading { display: none; }
+  .category-button { width: auto; border: 0; border-bottom: 1px solid transparent; padding: 3px 0; gap: 10px; }
+  .category-button[aria-pressed="true"] { border-bottom-color: var(--accent); }
+  .library-hero { margin-bottom: 28px; }
+}
+@media(max-width:520px) {
+  :root { --body-size: 16px; }
+  .topbar { padding: 17px 18px 15px; }
+  .toolbar { gap: 15px; }
+  .brand-separator { padding: 0 8px; }
+  .resume-button { display: none; }
+  .layout { padding: 14px 11px 35px; }
+  .paper { padding: 24px 22px; }
+  .hero h1 { font-size: 32px; }
+  .subtitle { font-size: 20px; }
+  .eyebrow { font-size: 10px; margin-bottom: 13px; }
+  .section-head { display: block; }
+  .section-number { display: block; margin-bottom: 6px; }
+  .section-head h2 { font-size: 24px; }
+  .chapter { margin-top: 24px; padding-top: 22px; }
+  .article-body h3 { font-size: 18px; }
+  pre { padding: 12px 14px; font-size: 11px; }
+  table { font-size: 12px; }
+  .article-body mjx-container { font-size: 95% !important; }
+  .library-entry { grid-template-columns: 20px minmax(0,1fr); gap: 11px; }
+  .entry-date { grid-column: 2; padding-top: 0; text-align: left; }
+  .entry-title { font-size: 22px; }
+  .library-list-head input { width: 125px; }
+  .library-categories { margin-left: 8px; }
+}
+@media(prefers-reduced-motion:reduce) { html { scroll-behavior: auto; } * { transition: none !important; } }
+@media print {
+  @page { size: A4; margin: 18mm; }
+  body { background: white; font-size: 11pt; line-height: 1.75; }
+  .topbar, .contents, .mobile-menu, .contents-backdrop, .article-footer, .skip-link { display: none !important; }
+  .layout { display: block; max-width: none; margin: 0; padding: 0; }
+  .paper { padding: 0; border: 0; box-shadow: none; background: white; }
+  .hero h1 { font-size: 29pt; }
+  .subtitle { font-size: 16pt; }
+  .section-head h2 { font-size: 18pt; }
+  .article-body h3 { font-size: 13pt; }
+  .chapter { margin-top: 26pt; padding-top: 20pt; }
+  pre { white-space: pre-wrap; overflow: visible; font-size: 8pt; }
+  p { orphans: 3; widows: 3; }
+  :is(h2,h3,h4) { break-after: avoid; }
+  tr, mjx-container, blockquote { break-inside: avoid; }
+  .table-wrap { overflow: visible; }
+  table, table.wide-table { min-width: 0; font-size: 8.5pt; }
+  td, th { min-width: 0; padding: 6pt; }
+}
+</style>
+</head>
+<body data-page="article" data-article="Addy Osmani/AI 辅助软件工程究竟能提速多少.md">
+  <a class="skip-link" href="#article">跳到正文</a>
+  <header class="topbar">
+    <a class="brand" href="/blog/">中文阅读<span class="brand-separator">/</span><span class="brand-context">AI 编程与工程判断</span></a>
+    <div class="toolbar">
+      <button type="button" class="quiet-button resume-button" id="resume" hidden>继续阅读</button>
+      <div class="font-controls" aria-label="正文字号">
+        <button type="button" class="quiet-button" id="font-smaller" aria-label="缩小正文字号">A−</button>
+        <button type="button" class="quiet-button" id="font-larger" aria-label="增大正文字号">A＋</button>
+      </div>
+      <button type="button" class="quiet-button" id="print">打印</button>
+    </div>
+  </header>
+  <div class="layout">
+    <aside class="contents" id="contents" aria-label="文章目录">
+      <div class="contents-heading"><span>本篇目录</span><button class="quiet-button close-contents" type="button" aria-label="关闭目录">关闭</button></div>
+      <label class="toc-filter-label"><span class="sr-only">筛选章节</span><input id="toc-filter" type="search" placeholder="筛选章节" autocomplete="off"></label>
+      <nav class="toc-scroll" aria-label="章节"><div class="toc-group"><ul class="toc-list"><li class="toc-chapter" data-section="采用率飙升信任度直线下降2025-年开发者情绪"><div class="toc-row"><a href="#采用率飙升信任度直线下降2025-年开发者情绪" title="采用率飙升，信任度直线下降：2025 年开发者情绪"><span class="toc-number">·</span><span>采用率飙升，信任度直线下降</span></a></div></li><li class="toc-chapter" data-section="炒作与现实为什么10工程师仍然是独角兽"><div class="toc-row"><a href="#炒作与现实为什么10工程师仍然是独角兽" title="炒作与现实：为什么“10×工程师”仍然是独角兽"><span class="toc-number">·</span><span>炒作与现实</span></a></div></li><li class="toc-chapter" data-section="数据说明了什么研究和调查的结果好坏参半"><div class="toc-row"><a href="#数据说明了什么研究和调查的结果好坏参半" title="数据说明了什么：研究和调查的结果好坏参半"><span class="toc-number">·</span><span>数据说明了什么</span></a><button class="toc-toggle" type="button" aria-label="展开 数据说明了什么" aria-controls="toc-数据说明了什么研究和调查的结果好坏参半" aria-expanded="false">›</button></div><ul class="toc-children" id="toc-数据说明了什么研究和调查的结果好坏参半" hidden><li><a href="#对照试验企业环境中的适度加速">对照试验：企业环境中的适度加速</a></li><li><a href="#现实检验当人工智能减慢经验丰富的开发人员的速度时">现实检验：当人工智能减慢经验丰富的开发人员的速度时</a></li><li><a href="#人工智能生产力悖论更多代码更高生产力">人工智能生产力悖论：更多代码≠更高生产力</a></li></ul></li><li class="toc-chapter" data-section="人工智能在哪些方面帮助最大和最小"><div class="toc-row"><a href="#人工智能在哪些方面帮助最大和最小" title="人工智能在哪些方面帮助最大（和最小）"><span class="toc-number">·</span><span>人工智能在哪些方面帮助最大（和最小）</span></a></div></li><li class="toc-chapter" data-section="通过人工智能建议管理开发人员的注意力"><div class="toc-row"><a href="#通过人工智能建议管理开发人员的注意力" title="通过人工智能建议管理开发人员的注意力"><span class="toc-number">·</span><span>通过人工智能建议管理开发人员的注意力</span></a></div></li><li class="toc-chapter" data-section="调整工作流程开发人员如何集成人工智能"><div class="toc-row"><a href="#调整工作流程开发人员如何集成人工智能" title="调整工作流程：开发人员如何集成人工智能"><span class="toc-number">·</span><span>调整工作流程</span></a></div></li><li class="toc-chapter" data-section="用于调试和重构的主动-ai-智能体"><div class="toc-row"><a href="#用于调试和重构的主动-ai-智能体" title="用于调试和重构的主动 AI 智能体"><span class="toc-number">·</span><span>用于调试和重构的主动 AI 智能体</span></a></div></li><li class="toc-chapter" data-section="工程领导的观点是什么"><div class="toc-row"><a href="#工程领导的观点是什么" title="工程领导的观点是什么？"><span class="toc-number">·</span><span>工程领导的观点是什么？</span></a></div></li><li class="toc-chapter" data-section="结论清晰数据驱动的视角"><div class="toc-row"><a href="#结论清晰数据驱动的视角" title="结论：清晰、数据驱动的视角"><span class="toc-number">·</span><span>结论</span></a></div></li></ul></div></nav>
+      <div class="reading-state"><span id="reading-label">开篇</span><div class="reading-track"><span id="reading-bar"></span></div></div>
+    </aside>
+    <main class="paper" id="article">
+      <header class="hero" id="top">
+        <p class="eyebrow">AI 编程与工程判断<span> / </span>2025.08.16</p>
+        <h1>AI 辅助软件工程究竟能提速多少</h1>
+        <p class="subtitle">2025 年的研究和调查，到底测到了什么</p>
+        <p class="article-byline">Addy Osmani · 2025-08-16 · 机器辅助中文译文。<a href="https://addyo.substack.com/p/the-reality-of-ai-assisted-software" target="_blank" rel="noopener noreferrer">原文</a></p>
+
+      </header>
+      <div class="article-body"><blockquote>
+<p><strong>导读</strong>　开发者觉得自己更快、实验测得更快、产品变得更好，是三种度量。读文中的调查和实验时，先认清各自测了什么。</p>
+</blockquote>
+<p>AI 能给工程师提速，但幅度通常有限，也很看场景。一个人独立开发，或者从头做新项目，往往最容易感觉到快；到了整个团队的交付周期，却还没看到同样明显的提升。下面把几个容易混在一起的数字拆开看。</p>
+<p>人工智能在从零开始的项目中表现出色，但在处理复杂的遗留代码库时遇到了困难</p>
+<p>84% 的开发者在用 AI 工具，但只有 60% 对它们持积极态度。2023 年，这个比例还是 70%。</p>
+<p>研究表明生产率提高了 20-30%，远非“10 倍”的说法</p>
+<p>大多数使用基本的自动完成功能，而不是完全自主的编程智能体</p>
+<p>66% 的人认为人工智能“几乎正确”的解决方案是他们最大的时间消耗是由于调试</p>
+<section class="chapter" data-section="采用率飙升信任度直线下降2025-年开发者情绪"><div class="section-head"><h2 id="采用率飙升信任度直线下降2025-年开发者情绪">采用率飙升，信任度直线下降：2025 年开发者情绪</h2>
+</div>
+<p>AI 编程助手已迅速成为开发人员工具包的一部分，但对其输出的信心却有所下降。</p>
+<p>根据 Stack Overflow 的 2025 年开发者调查（全球 49,000 多名开发者），84% 的受访者正在或计划在开发过程中使用 AI 工具，高于一年前的 76%。现在，超过一半的专业开发人员每天都使用人工智能编码工具。这代表了一条引人注目的采用曲线——人工智能结对程序员在不到两年的时间里从新鲜事物变成了常态。 <a href="https://survey.stackoverflow.co/2025/" target="_blank" rel="noopener noreferrer">〔1〕</a></p>
+<p><img loading="lazy" decoding="async" src="/blog/media/7b3bce54a505152f27.webp" alt="调查图描述开发者在工作中使用 AI 工具的频率。"></p>
+<p><em>调查图描述开发者在工作中使用 AI 工具的频率。</em></p>
+<p>开发人员主要利用这些工具来帮助解决编码问题和繁琐的任务：调查发现人工智能的主要用途是搜索答案（54％的受访者）、生成代码或合成数据（36％）、学习新概念（33％），甚至编写文档（30％）。简而言之，人工智能正在触及开发工作流程的许多部分。</p>
+<p>矛盾的是，随着使用量的增加，积极情绪却下降了。 Stack Overflow 报告称，对人工智能工具的好评率从 2023 年的 70% 以上下降到 2025 年的约 60%。实际上，46% 的开发者表示他们不相信人工智能输出的准确性，这一比例比去年的 31% 大幅上升。数据表明，许多开发人员都亲身经历过这些工具的局限性和缺陷。</p>
+<p><img loading="lazy" decoding="async" src="/blog/media/73f9995c2713f73d0d.webp" alt="受访者对 AI 工具的态度，与他们实际上是否在用，是两个不同的问题。"></p>
+<p><em>受访者对 AI 工具的态度，与他们实际上是否在用，是两个不同的问题。</em></p>
+<p>66% 的开发人员表示，最大的挫败感是人工智能解决方案“几乎正确，但不完全正确”，这通常会导致耗时的调试。另外 45% 的人特别抱怨调试人工智能生成的代码工作量大于其价值。这种情绪在调查中清晰可见，并在开发者论坛上得到回应：人工智能助手通常会加快打字速度，但可能会注入微妙的错误或废话，从而占用时间。</p>
+<p>Stack Overflow 引述一位受访者的话：“现在最耗我时间的，就是那些差一点就对了的 AI 答案。代码乍看挺像回事，最后我得花更多时间，去修它‘帮’我写的东西。” <a href="https://stackoverflow.blog/2025/07/29/developers-remain-willing-but-reluctant-to-use-ai-the-2025-developer-survey-results-are-here/#:~:text=%2A%20The%20number,last%20year%20learning%20new%20coding" target="_blank" rel="noopener noreferrer">〔2〕</a></p>
+<p>至关重要的是，大多数开发人员（尚未）使用人工智能来完全自动化编程或“智能体”构建整个应用程序。</p>
+<p>Stack Overflow 调查对“vibe 编码”（即让人工智能根据高级提示生成整个程序）进行了调查，发现近 72% 的人表示，vibe 编码不是他们专业工作的一部分，另有 5% 的人“坚决”避免使用它。 <a href="https://stackoverflow.blog/2025/07/29/developers-remain-willing-but-reluctant-to-use-ai-the-2025-developer-survey-results-are-here/#:~:text=developers%20say%20agents%20have%20affected,a%20threat%20to%20their%20job" target="_blank" rel="noopener noreferrer">〔3〕</a><a href="https://stackoverflow.blog/2025/07/29/developers-remain-willing-but-reluctant-to-use-ai-the-2025-developer-survey-results-are-here/#:~:text=developers%20say%20agents%20have%20affected,a%20threat%20to%20their%20job" target="_blank" rel="noopener noreferrer">〔3〕</a><a href="https://stackoverflow.blog/2025/07/29/developers-remain-willing-but-reluctant-to-use-ai-the-2025-developer-survey-results-are-here/#:~:text=developers%20say%20agents%20have%20affected,a%20threat%20to%20their%20job" target="_blank" rel="noopener noreferrer">〔3〕</a></p>
+<p>换句话说，大约 77% 的开发人员在工作中没有生成整个应用程序。大多数人以增量、辅助的方式使用人工智能（例如代码完成、示例生成或问答），而不是作为自主项目构建者。</p>
+<p><img loading="lazy" decoding="async" src="/blog/media/e6279b7e3d55a14f8c.webp" alt="这张调查图单独询问受访者是否采用 vibe coding。"></p>
+<p><em>这张调查图单独询问受访者是否采用 vibe coding。</em></p>
+<p>这与调查结果一致，即虽然 52% 的人表示人工智能“智能体”影响了他们的工作方式，但提到的主要好处是个人生产力的提高（69% 的人看到自己的吞吐量有所增加），而不是对软件交付方式的根本改变。尽管媒体上充斥着“人工智能将取代程序员”的言论，但 64% 的开发者并不认为人工智能对他们的工作构成威胁（尽管这一比例比去年的 68% 略有下降，表明更加不安）。 <a href="https://stackoverflow.blog/2025/07/29/developers-remain-willing-but-reluctant-to-use-ai-the-2025-developer-survey-results-are-here/#:~:text=The%20adoption%20of%20AI%20agents,not%20a%20threat%20to%20their" target="_blank" rel="noopener noreferrer">〔4〕</a></p>
+<p><img loading="lazy" decoding="async" src="/blog/media/ef8c16d8b796ee730f.webp" alt="这张图询问 AI 智能体的使用情况，和普通自动补全的使用率需要分开看。"></p>
+<p><em>这张图询问 AI 智能体的使用情况，和普通自动补全的使用率需要分开看。</em></p>
+<p>综上所述，目前人工智能辅助编码是主流，但警惕性很高。开发人员很欣赏这种节省时间的方式，但也学会了“信任但验证”每个输出。正如 Stack Overflow 的报告所述，越来越多的开发人员正在使用人工智能工具，但他们对这些工具的信任度正在下降。基础上的裂缝奠定了基础：为什么这些工具不能实现疯狂的生产力承诺？</p>
+</section>
+<section class="chapter" data-section="炒作与现实为什么10工程师仍然是独角兽"><div class="section-head"><h2 id="炒作与现实为什么10工程师仍然是独角兽">炒作与现实：为什么“10×工程师”仍然是独角兽</h2>
+</div>
+<p>在一片繁荣之中，许多经验丰富的工程师反驳了人工智能在一夜之间让开发人员的生产力“提高 10 倍”的观点。</p>
+<p>一个著名的例子是 Colton Voege 的文章，“不，人工智能并没有让工程师的生产力提高 10 倍——治愈你的人工智能‘10 倍工程师’冒名顶替综合症。” Voege 解决了一些开发人员在看到社交媒体帖子时感到的焦虑，这些帖子声称“真正的工程师”现在使用大语言模型通过并行旋转大量智能体实例来产出 10-100 倍以上的产出。他承认，他甚至一度怀疑自己是否被抛在了后面。 <a href="https://colton.dev/blog/curing-your-ai-10x-engineer-imposter-syndrome/" target="_blank" rel="noopener noreferrer">〔5〕</a></p>
+<p>但在对各种人工智能编码方法进行深入实验后，他的结论是 10× 的说法经不起审查：</p>
+<p>“如果得知人工智能可以帮助许多工程师将某些任务的执行速度提高 20% 至 50%，我不会感到惊讶，但软件瓶颈的本质意味着这并不能转化为 20% 的生产力提升，当然也不是 10 倍的提升。”</p>
+<p>换句话说，人工智能可以加速编码任务，但整体工程成果（交付的功能、部署的系统）受到许多其他因素的限制。编写代码通常不是软件开发中最慢的部分；设计架构、澄清需求、代码审查、测试、修复错误以及与队友协调等任务并不会仅仅因为你可以更快地生成函数而神奇地压缩。</p>
+<p>Voege 进行了一个简单的现实检查：“10 倍的生产力意味着过去一个季度的上线量现在需要一周半的上线量”。这将要求每一步（产品规划、代码审查、质量保证、部署）速度提高 10 倍，这对于任何现实世界的团队来说都是难以置信的。正如他干巴巴地指出的那样，“你不能将 3 个月的来回代码审查压缩为 1.5 周……这根本不可能做到。”</p>
+<p>人类编码过程的加速速度远不及人工智能吐出代码的速度。合并请求仍然需要仔细审查（如果人工智能编写代码，则通常更是如此），测试套件仍然必须运行，并且用户仍然有不断变化的需求。 Hacker News 的一位高级工程师对此表示赞同，他说：“在大多数情况下，构建软件所涉及的所有其他内容使得 10 倍的事情变得不切实际。” <a href="https://simonwillison.net/2025/Aug/6/not-10x/#:~:text=translate%20to%20a%2020,certainly%20not%20a%2010x%20increase" target="_blank" rel="noopener noreferrer">〔6〕</a></p>
+<p>重要的是，其他人指出，最响亮的“人工智能让我们的速度提高了 10 倍”的说法往往来自有偏见的来源——科技首席执行官、投资者或顾问——而不是一线的普通开发人员。初创公司创始人有强烈的动机过度炒作生产力（以吸引资金），老板也有强烈的动机提出巨大的收益（以向员工施压或证明人工智能投资的合理性）。因此，可以形成一种脱离地面真相的回声室。与此同时，一线工程师的实际体验更加“多种多样，他们的赞扬也更加低调”——他们将人工智能视为一种有用的自动完成功能，有时甚至是一个“神奇”的助手，但也经常需要你在它偏离路线时采取后轮。 <a href="https://colton.dev/blog/curing-your-ai-10x-engineer-imposter-syndrome/#:~:text=If%20you%20are%20running%20an,and%20your%20boss%20asks%20you" target="_blank" rel="noopener noreferrer">〔7〕</a><a href="https://colton.dev/blog/curing-your-ai-10x-engineer-imposter-syndrome/#:~:text=If%20you%20are%20running%20an,and%20your%20boss%20asks%20you" target="_blank" rel="noopener noreferrer">〔7〕</a><a href="https://colton.dev/blog/curing-your-ai-10x-engineer-imposter-syndrome/#:~:text=If%20you%20are%20running%20an,and%20your%20boss%20asks%20you" target="_blank" rel="noopener noreferrer">〔7〕</a></p>
+<p>需要明确的是，开发人员看到了人工智能带来的有意义的推动——但不是一个数量级。 Voege 承认“人工智能有助于样板文件”和日常编码，估计许多工程师的某些子任务的速度可能会提高 20-50%。同样，著名开发人员和人工智能博主 Simon Willison 表示，他是“人工智能辅助开发的大力支持者”，并发现大语言模型使他的工作编码部分的工作效率提高了 2-5 倍。 <a href="https://simonwillison.net/2025/Aug/6/not-10x/#:~:text=I%27m%20a%20pretty%20huge%20proponent,do%20as%20a%20software%20engineer" target="_blank" rel="noopener noreferrer">〔8〕</a></p>
+<p>但他立即表示，编码只是他工作的一小部分，因此整体生产力的提升要小得多。这种观点很常见：使用 AI 代码编辑器或 vivi 编码工具通常可以帮助在几秒钟内编写出单元测试文件或转换某些数据格式，这非常棒，但它可能只会为因设计讨论、集成测试和生产调试而陷入瓶颈的为期一周的项目节省一个小时。 <a href="https://simonwillison.net/2025/Aug/6/not-10x/#:~:text=those%2010x%20claims%20convincing,do%20as%20a%20software%20engineer" target="_blank" rel="noopener noreferrer">〔9〕</a></p>
+<p>那么，这会给我们带来什么影响呢？炒作已被现实冲淡：人工智能编码工具最好被视为可以节省击键次数和有时想法的助手，而不是完全消除工程劳动的灵丹妙药。</p>
+<p>真正的价值可能在于防止浪费精力（通过快速检索解决方案或生成脚手架），而不是简单地更快地生成更多有问题的代码。 <a href="https://colton.dev/blog/curing-your-ai-10x-engineer-imposter-syndrome/#:~:text=Let%27s%20start%20by%20looking%20at,seen%20have%2010x%20productivity%20gains" target="_blank" rel="noopener noreferrer">〔10〕</a></p>
+</section>
+<section class="chapter" data-section="数据说明了什么研究和调查的结果好坏参半"><div class="section-head"><h2 id="数据说明了什么研究和调查的结果好坏参半">数据说明了什么：研究和调查的结果好坏参半</h2>
+</div>
+<p>除了轶事和调查之外，2024 年和 2025 年还针对人工智能对开发人员生产力的影响进行了一些严格的研究。这些范围从受控实验到大规模数据分析。但是，请记住模型质量和研究进行的时间。让我们来分析一下主要发现：</p>
+<h3 id="对照试验企业环境中的适度加速">对照试验：企业环境中的适度加速</h3>
+<p>Google 的内部 RCT（2024）——Google 对约 100 名自己的软件工程师进行了一项随机对照试验，使用多种内部 AI 编码工具（代码完成、智能粘贴和自然语言到代码助手）来衡量 AI 的影响。该任务是一项现实的“企业级”编码任务，与 Google 的构建和测试系统集成（在 10 个文件中添加新的日志记录功能，约 474 个 LOC）。结果是：使用 AI 的开发人员完成任务的速度比不使用 AI 的开发人员平均快 21%。 AI 组在约 96 分钟内完成，而对照组则为 114 分钟。因此，大约节省了五分之一的时间。值得注意的是，与早期在更简单的场景中进行的一些研究相比，这没有那么引人注目——我们将重新讨论这一点。谷歌的研究还发现，令人惊讶的是，在这次实验中，高级开发人员比初级开发人员获得的收益略大。他们推测，老年人可以更有效地利用人工智能来完成复杂的代码库任务，而初级人员可能会不知所措或不知道如何最好地使用它。然而，老年人的样本很小，因此这可能是噪音。关键要点是，即使在高上下文企业环境中，人工智能工具也能提供可衡量但适度的生产力提升（约 20%），而不是惊天动地的提升。研究人员还强调，代码质量没有得到评估——所以更快并不一定意味着更好的代码，只是测试通过得更快。 <a href="https://linearb.io/blog/gen-AI-research-software-development-productivity-at-google#:~:text=option%20to%20have%20the%20AI,assistant%20make%20recommendations" target="_blank" rel="noopener noreferrer">〔11〕</a><a href="https://linearb.io/blog/gen-AI-research-software-development-productivity-at-google#:~:text=One%20surprising%20result%20from%20Google%E2%80%99s,for%20their%20lack%20of%20experience" target="_blank" rel="noopener noreferrer">〔12〕</a><a href="https://linearb.io/blog/gen-AI-research-software-development-productivity-at-google#:~:text=Key%20Findings%3A%2021,But%20Context%20Matters" target="_blank" rel="noopener noreferrer">〔13〕</a></p>
+<p>多公司行业 RCT (2024) – 另一项大型研究（通过 SSRN 发布）涵盖三个组织（微软、埃森哲和一家财富 100 强企业）和近 5,000 名开发人员，衡量 GitHub Copilot 在实际工作环境中的效果。研究发现，拥有 Copilot 访问权限的开发人员的工作效率平均提高了 26%。实际上，作者将其定义为“将 8 小时工作日转化为 10 小时产出”。这是由完成的任务（合并合并请求）、编写的代码和构建成功率等指标决定的。重要的是，他们报告说代码质量没有下降，错误也没有增加——Copilot 用户的成功构建率实际上略高，这意味着人工智能建议通常可以防止某些错误。然而，收益分布并不均匀：“新的、经验不足的开发人员获得了最大的收益”，速度提高了 35-39%，而经验丰富的开发人员则看到了较小的改进（8-16%）。从本质上讲，Copilot 就像初级开发人员的“随时可用的导师”一样，帮助他们编写可能会遇到困难的代码，而高级开发人员则更有选择性地将其用于样板文件并获得了一定的收益。与谷歌关于老年人的发现形成鲜明对比，可能是由于任务不同，或者仅仅是因为在野外，初级开发人员更依赖人工智能。无论如何，这项研究带来的 26% 的平均提升经常被认为是人工智能在很好地集成到团队工作流程中后可以显著加速编码的证据。 （警告：这项研究在几个月的使用过程中仔细控制了许多因素，但可以想象，热情的参与者在知道自己处于试验阶段时也可能会以不同的方式工作。） <a href="https://medium.com/@sahin.samia/can-ai-really-boost-developer-productivity-new-study-reveals-a-26-increase-1f34e70b5341#:~:text=,into%2010%20hours%20of%20output" target="_blank" rel="noopener noreferrer">〔14〕</a><a href="https://medium.com/@sahin.samia/can-ai-really-boost-developer-productivity-new-study-reveals-a-26-increase-1f34e70b5341#:~:text=,into%2010%20hours%20of%20output" target="_blank" rel="noopener noreferrer">〔14〕</a><a href="https://medium.com/@sahin.samia/can-ai-really-boost-developer-productivity-new-study-reveals-a-26-increase-1f34e70b5341#:~:text=three%20major%20companies%20%E2%80%94%20Microsoft%2C,into%2010%20hours%20of%20output" target="_blank" rel="noopener noreferrer">〔15〕</a><a href="https://medium.com/@sahin.samia/can-ai-really-boost-developer-productivity-new-study-reveals-a-26-increase-1f34e70b5341#:~:text=The%20study%20also%20highlighted%20a,enhanced%20productivity%20across%20the%20board" target="_blank" rel="noopener noreferrer">〔16〕</a></p>
+<p>Upwork Freelancer 实验 (2023) – Peng 等人的一项著名的早期实验。 (2023) 在 Upwork 上雇佣了 95 名自由程序员来构建 Web 服务器，发现有权访问 Copilot 的小组完成任务的速度比对照组快 55%。另一项引用的研究甚至报告称，使用 Copilot 可以“快 2 倍”完成某些任务。这些结果虽然令人印象深刻，但都是在相对封闭的任务上完成的，而且通常是由经验不足的编码人员完成的。它们代表了最好的情况（单一的重点任务，没有遗留代码，积极的参与者）。在真实的团队中，你可能不会看到如此大的跳跃——这正是 Google 和多家公司的试验所证实的，有更多的背景和更长的持续时间（大约 20-30% 的收益，而不是 50%）。 <a href="https://www.researchgate.net/publication/368473822_The_Impact_of_AI_on_Developer_Productivity_Evidence_from_GitHub_Copilot#:~:text=," target="_blank" rel="noopener noreferrer">〔17〕</a><a href="https://www.researchgate.net/publication/368473822_The_Impact_of_AI_on_Developer_Productivity_Evidence_from_GitHub_Copilot#:~:text=significant%20productivity%20effects%20of%20generative," target="_blank" rel="noopener noreferrer">〔18〕</a><a href="https://www.researchgate.net/publication/368473822_The_Impact_of_AI_on_Developer_Productivity_Evidence_from_GitHub_Copilot#:~:text=,desarrolladores%20juniors%20muestran%20los%20mayores" target="_blank" rel="noopener noreferrer">〔19〕</a></p>
+<p>总体而言，对照实验表明，如果使用得当，人工智能可以在企业和广泛的行业环境中显著提高生产力（编码速度提高大约 20-30%）。这与我在谷歌观察到的情况一致。</p>
+<p>这没什么可嘲笑的：产量增加四分之一在大规模使用时是很重要的。但这与 10× 相差甚远，而且效果取决于具体情况。这项多公司研究的作者明确指出，新手受益更多（这具有直观意义——人工智能可以帮助填补知识空白），而经验丰富的开发人员采用它的速度较慢，并将其用于较小的情况。</p>
+<p>也许最引人注目的对照研究来自不同的角度——没有显示出增长，而是放缓：</p>
+<h3 id="现实检验当人工智能减慢经验丰富的开发人员的速度时">现实检验：当人工智能减慢经验丰富的开发人员的速度时</h3>
+<p>2025 年 7 月，一组研究人员（Becker 等人，来自 METR）发布了一项随机对照试验的结果，该试验对 16 名经验丰富的开源开发人员进行了自己的大型 OSS 项目。这些开发人员在超过 100 万行的仓库方面拥有多年经验，通过错误跟踪器解决实际问题。 <a href="https://metr.org/blog/2025-07-10-early-2025-ai-experienced-os-dev-study/#:~:text=We%20conduct%20a%20randomized%20controlled,from%20AI%20R%26D%20automation%201" target="_blank" rel="noopener noreferrer">〔20〕</a><a href="https://metr.org/blog/2025-07-10-early-2025-ai-experienced-os-dev-study/#:~:text=To%20directly%20measure%20the%20real,Developers%20complete" target="_blank" rel="noopener noreferrer">〔21〕</a></p>
+<p>不同的是：任务（每个大约 2 小时）被随机分配给每个开发人员“允许人工智能”或“不允许人工智能”的条件，他们要么使用最先进的人工智能工具（他们主要使用 Cursor Pro 和 Claude 3.5/3.7），要么完全独立解决每个问题。结果令人惊讶：使用 AI 时，这些经验丰富的开发人员完成任务的时间平均延长了 19%。换句话说，人工智能让他们变慢了。作者将其称为现实环境中“2025 年初人工智能能力”的快照，但这并不是很讨人喜欢。 <a href="https://metr.org/blog/2025-07-10-early-2025-ai-experienced-os-dev-study/#:~:text=To%20directly%20measure%20the%20real,Developers%20complete" target="_blank" rel="noopener noreferrer">〔21〕</a><a href="https://metr.org/blog/2025-07-10-early-2025-ai-experienced-os-dev-study/#:~:text=allowed%2C%20developers%20can%20use%20any,their%20participation%20in%20the%20study" target="_blank" rel="noopener noreferrer">〔22〕</a><a href="https://metr.org/blog/2025-07-10-early-2025-ai-experienced-os-dev-study/#:~:text=We%20conduct%20a%20randomized%20controlled,from%20AI%20R%26D%20automation%201" target="_blank" rel="noopener noreferrer">〔20〕</a><a href="https://metr.org/blog/2025-07-10-early-2025-ai-experienced-os-dev-study/#:~:text=Core%20Result" target="_blank" rel="noopener noreferrer">〔23〕</a><a href="https://metr.org/blog/2025-07-10-early-2025-ai-experienced-os-dev-study/#:~:text=Core%20Result" target="_blank" rel="noopener noreferrer">〔23〕</a></p>
+<p><img loading="lazy" decoding="async" src="/blog/media/1b8c654346850c8888.webp" alt="图中并列专家预测、开发者预期和 METR 实验观察值；自我感觉的提速与实测耗时可能方向相反。"></p>
+<p><em>图中并列专家预测、开发者预期和 METR 实验观察值；自我感觉的提速与实测耗时可能方向相反。</em></p>
+<p>更有趣的是感知差距：开发人员预计 AI 将使他们的速度提高约 24%，甚至在实验结束后，他们相信使用 AI 时他们的速度提高了约 20%。事实上，屏幕录像和时间日志讲述了一个不同的故事——速度显著放缓。这一发现引起了很多讨论。熟练的开发人员如何使用高级代码助手变得更慢？</p>
+<p>该论文提供了一些解释。他们分析了 20 个因素，并确定了一些可能导致经济放缓的原因。 <a href="https://metr.org/blog/2025-07-10-early-2025-ai-experienced-os-dev-study/#:~:text=Factor%20Analysis" target="_blank" rel="noopener noreferrer">〔24〕</a></p>
+<p>集成人工智能建议的开销：开发人员花费了额外的时间来验证、调试和调整人工智能的输出。人工智能可能会产生离题或不正确的代码，然后需要人工纠正。从本质上讲，“幻觉”和失误引入了额外的循环。</p>
+<p>熟悉度和使用效率低下：这些开发人员对特定的人工智能工具相对较新。只有一名参与者拥有超过 50 小时的 Cursor 经验；值得注意的是，一位经验丰富的用户确实看到了积极的加速，这表明存在学习曲线效应。其他人可能没有最佳地使用人工智能，或者陷入了错误的道路。 <a href="https://news.ycombinator.com/item?id=44739060#:~:text=EnnEmmEss%20%20%2025%20,next%20%5B%E2%80%93" target="_blank" rel="noopener noreferrer">〔25〕</a><a href="https://news.ycombinator.com/item?id=44739060#:~:text=EnnEmmEss%20%20%2025%20,next%20%5B%E2%80%93" target="_blank" rel="noopener noreferrer">〔25〕</a><a href="https://news.ycombinator.com/item?id=44739060#:~:text=EnnEmmEss%20%20%2025%20,next%20%5B%E2%80%93" target="_blank" rel="noopener noreferrer">〔25〕</a><a href="https://news.ycombinator.com/item?id=44739060#:~:text=mentioned%20in%20the%20research%20paper,is" target="_blank" rel="noopener noreferrer">〔26〕</a></p>
+<p>任务复杂性和上下文：这些问题需要对大型代码库有深入的了解。除非经过仔细指导，人工智能可能会在这种情况下挣扎。开发人员可能不得不重写或大量编辑人工智能的代码以适应项目惯例，这会浪费时间。</p>
+<p>认知中断：在自己的思维过程和人工智能的建议之间切换可能会产生“上下文切换”开销。如果人工智能输出的内容部分有用但需要修复，开发人员必须对其进行协调，这可能比直接编写正确的解决方案慢（特别是对于了解代码库的专家而言）。</p>
+<p>错误的安全感：开发人员可能太容易接受人工智能输出，然后在错误时进行更长时间的调试，而不是编写更简单的正确解决方案。该研究指出，即使在经历了经济放缓之后，开发人员仍然觉得人工智能有所帮助——这是一种认知偏差，因为人工智能让事情感觉更容易，即使它实际上并没有更快。 <a href="https://metr.org/blog/2025-07-10-early-2025-ai-experienced-os-dev-study/#:~:text=Core%20Result" target="_blank" rel="noopener noreferrer">〔23〕</a><a href="https://metr.org/blog/2025-07-10-early-2025-ai-experienced-os-dev-study/#:~:text=Core%20Result" target="_blank" rel="noopener noreferrer">〔23〕</a></p>
+<p>METR 作者谨慎地说，这并不能证明“人工智能永远不会加快开发速度”——只是在这个特定的现实场景中，当前的工具没有帮助。他们承认人工智能正在快速发展，更好的提示或更有经验的用户可能会取得积极的成果。但这项研究与乐观的实验室结果形成了有价值的对比。它强调人工智能援助的有效性随环境的不同而有很大差异。给它一个新手来完成一项明确的任务，它就会大放异彩；给它一个在混乱的代码库中的老手，它可能会减慢他们的速度。 <a href="https://metr.org/blog/2025-07-10-early-2025-ai-experienced-os-dev-study/#:~:text=Given%20both%20the%20importance%20of,evidence%20for%20in%20Table%202" target="_blank" rel="noopener noreferrer">〔27〕</a><a href="https://metr.org/blog/2025-07-10-early-2025-ai-experienced-os-dev-study/#:~:text=We%20do%20not%20provide%20evidence,the%20past%20five%20years%203" target="_blank" rel="noopener noreferrer">〔28〕</a></p>
+<p>在《黑客新闻》上，这篇报道引发了争论。一些工程师表示，这符合他们的直觉：“基于 LLM 的编码工具似乎实际上损害了程序员的生产力（在复杂的场景中）。‘幻觉’不会消失……它们只是有时碰巧生成一些可用的东西”。其他人则予以反击，与副驾驶或智能体分享他们在某些语言或更简单的任务上取得的个人成果。 <a href="https://news.ycombinator.com/item?id=44739060#:~:text=,has%20some%20connection%20to%20reality" target="_blank" rel="noopener noreferrer">〔29〕</a></p>
+<p>一位评论者写道：“无论生产力是否下降，我都会发现很难停止使用大语言模型……但我必须指出，现在对生产力进行评价可能还为时过早——它取决于新技术融入流程的程度，而这需要数年而不是数月的时间。”。 <a href="https://news.ycombinator.com/item?id=44739060#:~:text=,Pro%20user%20since%202021%2C%20still" target="_blank" rel="noopener noreferrer">〔30〕</a></p>
+<p>另一位指出，熟悉度很重要：“我们的一位拥有超过 50 小时游标经验的开发人员看到了加速 - 因此，有效使用这些工具可能存在很高的技能上限”。从本质上讲，早期采用者相信，随着我们学会与人工智能合作，情况将会有所改善，但至少在 2025 年初，“人工智能生产力繁荣”尚未普遍实现。 <a href="https://news.ycombinator.com/item?id=44739060#:~:text=EnnEmmEss%20%20%2025%20,next%20%5B%E2%80%93" target="_blank" rel="noopener noreferrer">〔25〕</a></p>
+<h3 id="人工智能生产力悖论更多代码更高生产力">人工智能生产力悖论：更多代码≠更高生产力</h3>
+<p>也许最全面地审视人工智能对工程的影响来自 2025 年 DORA/Faros 的“人工智能生产力悖论”报告。这项研究分析了来自 1,255 个团队的 10,000 多名开发人员的遥测数据（使用来自源代码控制、任务跟踪器、CI 管道等的数据），以了解人工智能的高采用率与团队和组织绩效之间的关系。研究结果揭示了个人产出和组织成果之间根本不匹配： <a href="https://www.faros.ai/blog/ai-software-engineering#:~:text=Drawing%20on%20telemetry%20from%20over,recent%20landmark%20research%20report%20confirms" target="_blank" rel="noopener noreferrer">〔31〕</a></p>
+<p><img loading="lazy" decoding="async" src="/blog/media/00a407d971358d13bd.webp" alt="三组工程指标的变化幅度对比"></p>
+<p>大量使用人工智能工具的团队完成的任务增加了 21%，合并的合并请求增加了 98%，这证实了人工智能用户倾向于编写更多的代码和工作项目。然而，他们的 PR 审核时间激增了 91%，在人工审批阶段造成了新的瓶颈。从本质上讲，人工智能让开发人员更快地将代码扔出墙外，但墙（代码审查、QA）却越积越多。该报告援引了阿姆达尔定律：管道中最慢的部分决定了整体速度。在不加快代码审查和部署过程的情况下，额外的代码只是排队等待人类。 <a href="https://www.faros.ai/blog/ai-software-engineering#:~:text=,queues%20balloon" target="_blank" rel="noopener noreferrer">〔32〕</a><a href="https://www.faros.ai/blog/ai-software-engineering#:~:text=,queues%20balloon" target="_blank" rel="noopener noreferrer">〔32〕</a><a href="https://www.faros.ai/blog/ai-software-engineering#:~:text=,queues%20balloon" target="_blank" rel="noopener noreferrer">〔32〕</a><a href="https://www.faros.ai/blog/ai-software-engineering#:~:text=Developers%20on%20teams%20with%20high,a%20critical%20bottleneck%3A%20human%20approval" target="_blank" rel="noopener noreferrer">〔33〕</a><a href="https://www.faros.ai/blog/ai-software-engineering#:~:text=bottleneck%3A%20human%20approval" target="_blank" rel="noopener noreferrer">〔34〕</a></p>
+<p>支持 AI 的开发人员确实可以实现更多并行化：高级 AI 团队发现开发人员每天处理的不同任务增加了 9%，每天的 PR 增加了 47%。这表明需要更多的上下文切换和多线程工作。该报告表明，一种新的“运营模式”正在出现，开发人员可以协调多个人工智能辅助的工作线程，而不是一次只关注一个。这并不完全是负面的——这可能意味着开发人员可以兼顾更多事情（审查一个人工智能建议的 PR，而另一个运行测试等）——但它挑战了上下文切换总是不好的传统观念。在人工智能世界中，随着开发人员监督多个半自主工作，一些增加的上下文切换可能是正常的。尽管如此，它也可能会造成精神负担。 <a href="https://www.faros.ai/blog/ai-software-engineering#:~:text=,day" target="_blank" rel="noopener noreferrer">〔35〕</a><a href="https://www.faros.ai/blog/ai-software-engineering#:~:text=Developers%20on%20teams%20with%20high,more%20pull%20requests%20per%20day" target="_blank" rel="noopener noreferrer">〔36〕</a><a href="https://www.faros.ai/blog/ai-software-engineering#:~:text=AI%20is%20shifting%20that%20benchmark%2C,generated%20contributions%20across%20multiple%20workstreams" target="_blank" rel="noopener noreferrer">〔37〕</a></p>
+<p>代码数量与质量：Faros 数据发现，人工智能可能会改善代码结构和卫生（他们观察到，在某些情况下，代码异味会稍微减少，测试覆盖率会更高），但错误率实际上有所增加。具体来说，人工智能的采用与每个开发人员的错误增加 9% 相关，并且令人惊讶的是平均 PR 大小增加了 154%！因此，当人工智能参与时，PR 会变得更大，可能是因为人工智能可以快速生成大块。较大的 PR 更难审查并且更容易出现错误。事实上，更多的错误被漏掉了。该工具可能会鼓励作者编写未完全消化的代码，从而给下游 QA 带来更多负担。 <a href="https://www.faros.ai/blog/ai-software-engineering#:~:text=,quality%20worsens" target="_blank" rel="noopener noreferrer">〔38〕</a><a href="https://www.faros.ai/blog/ai-software-engineering#:~:text=While%20we%20observe%20a%20modest,increase%20in%20average%20PR%20size" target="_blank" rel="noopener noreferrer">〔39〕</a></p>
+<p>组织层面没有整体加速：在查看宏观指标时（例如 DORA 的四个关键 DevOps 指标，即部署频率、交付时间、变更失败率和 MTTR，以及整体吞吐量），分析发现人工智能采用与公司层面的更好结果之间没有显著相关性。换句话说，一旦汇总数据，大量使用人工智能的公司的上线速度并不比没有使用人工智能的公司更快或更可靠。单个团队的提升被跨团队的依赖和瓶颈所吸收。 <a href="https://www.faros.ai/blog/ai-software-engineering#:~:text=,from%20AI" target="_blank" rel="noopener noreferrer">〔40〕</a></p>
+<p>这种脱节就是 Faros 所说的“人工智能生产力悖论”：人工智能无处不在，但影响却并非如此。到 2025 年，75% 的工程师使用人工智能工具，但大多数组织在交付方面没有看到可衡量的性能提升。该报告提供了这些成果未能实现的深刻原因，具体分为四种模式： <a href="https://www.faros.ai/blog/ai-software-engineering#:~:text=AI%20Is%20Everywhere" target="_blank" rel="noopener noreferrer">〔41〕</a></p>
+<p>采用是最近才出现的：在大多数公司中，广泛使用（60% 以上的开发人员每周使用）只是在过去 2-3 个季度才开始流行。工具和实践不成熟；团队基本上是实时“测试”人工智能。没有足够的时间围绕它重新设计流程。 <a href="https://www.faros.ai/blog/ai-software-engineering#:~:text=Even%20with%20rising%20usage%2C%20we,often%20fail%20to%20scale%2C%20namely" target="_blank" rel="noopener noreferrer">〔42〕</a></p>
+<p>不同团队的使用率不均匀：即使公司整体采用率很高，但每个团队的使用率也有所不同。有些团队可能是编写代码的“人工智能超级用户”，而其他团队则更为传统。由于软件交付通常是跨团队的，如果相邻团队或下游审阅者没有同等程度地增强，那么一个快速团队不会显著加快整个项目的速度。这又是“最薄弱环节”效应。 <a href="https://www.faros.ai/blog/ai-software-engineering#:~:text=1,Usage%20is%20highest%20among" target="_blank" rel="noopener noreferrer">〔43〕</a><a href="https://www.faros.ai/blog/ai-software-engineering#:~:text=developing,In" target="_blank" rel="noopener noreferrer">〔44〕</a></p>
+<p>采用率偏向新工程师：数据显示，新员工和任期较短的工程师使用人工智能最多，而许多高级工程师和退伍军人则较少或根本不使用人工智能。 （不要将任期与年龄或技能混淆——这特别意味着对公司来说是新人，他们通常依靠人工智能来导航不熟悉的代码库）。老年人可能更怀疑人工智能能否帮助完成复杂的任务，或者仅仅是习惯的产物。这意味着设计系统和做出重大架构决策的人员（通常是高级员工）使用人工智能的次数最少，而编写代码的初级人员使用人工智能的次数最多。因此，人工智能所做的工作类型可能更多是在外围（小功能 PR、小修复），而不是核心架构级别。这限制了对主要成果的影响，至少目前如此。 <a href="https://www.faros.ai/blog/ai-software-engineering#:~:text=organizational%20level,the%20dataset%2C%20most%20developers%20use" target="_blank" rel="noopener noreferrer">〔45〕</a><a href="https://www.faros.ai/blog/ai-software-engineering#:~:text=engineers%20who%20are%20newer%20to,system%20knowledge%20and%20organizational%20context" target="_blank" rel="noopener noreferrer">〔46〕</a></p>
+<p>使用仍然肤浅（自动完成过度）：大多数开发人员仅使用最基本的 AI 功能 - 主要是 IDE 中的代码自动完成。用于故障排除的集成 AI 聊天、AI 辅助代码审查或创建 MR 请求的自主智能体等高级用途很少见。该报告明确指出“先进能力……在很大程度上尚未开发”。因此，尽管人们都在谈论“智能体工智能”可以提交合并请求或自动修复错误，但现实是，到 2025 年，典型的开发人员只会拥有更智能的自动完成功能，偶尔会为他们编写一个函数。这很有用，但它是增量的。人工智能（如果存在的话）的全部变革潜力尚未被实现，因为这些功能的工具和采用才刚刚起步。 <a href="https://www.faros.ai/blog/ai-software-engineering#:~:text=ability%20to%20support%20more%20complex,task%20execution%20remain%20largely%20untapped" target="_blank" rel="noopener noreferrer">〔47〕</a><a href="https://www.faros.ai/blog/ai-software-engineering#:~:text=ability%20to%20support%20more%20complex,task%20execution%20remain%20largely%20untapped" target="_blank" rel="noopener noreferrer">〔47〕</a></p>
+<p>Faros 报告表明，要获得真正的价值，组织需要刻意适应：投资培训开发人员如何有效使用人工智能，更新代码审查实践（甚至可能使用人工智能来帮助审查人工智能生成的代码），提高测试自动化以捕获额外的错误，并促进成功人工智能工作流程的知识共享。</p>
+<p>少数“罕见公司”看到了切实的绩效提升，他们并不将人工智能视为即插即用的小工具，而是将其视为一项战略举措，并有“五个推动因素——工作流程设计、治理、基础设施、培训和跨职能协调”作为支持。简而言之：如果不改变开发流程并提高人员技能，将人工智能融入其中可能只会造成更快的混乱，而不是更快的交付。</p>
+</section>
+<section class="chapter" data-section="人工智能在哪些方面帮助最大和最小"><div class="section-head"><h2 id="人工智能在哪些方面帮助最大和最小">人工智能在哪些方面帮助最大（和最小）</h2>
+</div>
+<p>人工智能编码辅助的效用可能因场景而异。让我们来分解一下开发人员看到明显收益的用例和人工智能仍然挣扎甚至阻碍的领域：</p>
+<p>✅ 新建项目和原型设计：当从头开始开发新应用程序或功能时（几乎没有现有代码或遗留约束），人工智能可以成为涡轮增压器。开发人员经常报告说，“凭感觉编程”——让人工智能生成大量的初始代码库或组件——在未开发的情况或一次性原型中效果最好。人工智能不太可能与既定的模式发生冲突，因为目前还没有这样的模式，而且犯错的成本也更低。一位工程师描述了第一次在新项目中使用人工智能，比如“啜饮火箭燃料”——你会在早期获得爆发性的速度。常见框架的样板（启动 React 前端或基本 Express 服务器）只需几秒钟即可完成。在黑客马拉松或早期启动项目中，一些开发人员本质上使用人工智能作为额外的双手来快速生产出最小可行的产品。这里的好处既是心理上的，也是实际的：人工智能生成的代码可以帮助你更快地迭代，因为你可以快速搭建一些东西，运行它，然后进行优化。正如 Voege 所指出的，它擅长通用的东西（特别是在 JavaScript/React 这样的热门领域）。所以一开始你会感觉效率极高。然而，即使在从零开始的项目中，人工智能也可能无法以最佳方式构建解决方案——它对于存根和示例来说非常有用，但仍然需要人类来指导整体设计。 <a href="https://colton.dev/blog/curing-your-ai-10x-engineer-imposter-syndrome/#:~:text=And%20it%20was,leading%20to%20significant%20security%20vulnerabilities" target="_blank" rel="noopener noreferrer">〔48〕</a></p>
+<p>✅ 样板文件和重复代码：也许是最受认可的优势：人工智能擅长编写无聊的代码。这包括：遵循某种模式的单元测试、样板 CRUD 方法、将一种数据结构转换为另一种数据结构、编写序列化/反序列化代码、API 之间的粘合代码等。如果你有要模仿的示例，AI 会模仿它们。 David Cramer（Sentry 的工程主管）给出了一个实用的建议——如果你必须编写与现有测试类似的新测试，请使用 AI 生成它们以节省时间，然后“深入研究并更改你需要的内容”。这加快了编码的重复劳动。同样，常规功能（解析器、格式转换器、简单算法）可以通过提示人工智能来快速完成。关键是，作为开发人员，你确切地知道需要做什么以及大致如何做——你只需让人工智能填写语法和边缘情况即可。许多开发人员表示，无需在 Stack Overflow 中搜索一次性正则表达式，也无需手动编写枯燥的样板文件，从而节省了大量时间。这就像拥有一个随时可用的百科全书和片段库。 <a href="https://cra.mr/built-with-borrowed-hands/#:~:text=Ignore%20the%20claims%20about%20vibe,feed%20it%20the%20Issue%20URL" target="_blank" rel="noopener noreferrer">〔49〕</a><a href="https://cra.mr/built-with-borrowed-hands/#:~:text=to%20write%20code,feed%20it%20the%20Issue%20URL" target="_blank" rel="noopener noreferrer">〔50〕</a></p>
+<p>✅ 文档和学习：人工智能在开发中被低估的用途是作为学习和解释工具。去年，超过 44% 的开发人员在学习新语言或技术时使用了人工智能的帮助。像 Cursor 这样的工具可以比梳理文档更快地解释代码、将一种语言翻译成另一种语言，或者回答“我如何在框架 Y 中做 X”。当遇到新的 API 时，开发人员通常会将错误消息或函数签名粘贴到 AI 聊天中，并获得快速解释或示例用法。这加速了编码的“研究”阶段。人工智能可能会在 30 秒内告诉你要点（有时甚至有一个可运行的示例），而不是花 30 分钟搜索 Google 和浏览文档。这不是直接的“代码生产力”，但它减少了卡住或阅读手册的时间。 Stack Overflow 调查表明，寻找答案是开发人员使用人工智能工具的第一大用途——本质上是人工智能作为问答的智能助手。也就是说，人们对人工智能答案的不信任程度很高（有充分的理由——他们可能听起来很自信，但实际上是错误的），因此开发人员正在仔细检查任何重要的事情。但作为官方文档的补充，人工智能聊天可以成为一个很好的导师或橡皮鸭。 <a href="https://stackoverflow.blog/2025/07/29/developers-remain-willing-but-reluctant-to-use-ai-the-2025-developer-survey-results-are-here/#:~:text=still%20ask%20another%20person%20for,invest%20time%20in%20AI%20programming" target="_blank" rel="noopener noreferrer">〔51〕</a><a href="https://www.admin-magazine.com/News/Stack-Overflow-Survey-66-of-Developers-Frustrated-by-AI-Inaccuracy#:~:text=Overall%2C%20developers%20say%20they%E2%80%99re%20using,AI%20for%20tasks%20such%20as" target="_blank" rel="noopener noreferrer">〔52〕</a></p>
+<p>✅ 代码库入门：不熟悉大型代码库的新员工或贡献者发现人工智能助手有助于导航和理解代码。因为 AI 模型可以摄取大量上下文，所以你可以执行以下操作：询问“该模块的作用是什么？”、“总结数据如何从 A 类流到 B 类”或“代码中的何处处理 X 的逻辑？”并指出正确的方向。 Faros 报告指出，新工程师依靠人工智能来导航不熟悉的代码并加速早期贡献。这提出了一个很好的用例：缓解复杂系统的陡峭学习曲线。初级开发人员不必不断地向高级团队成员提出问题，而是可以询问人工智能并经常得到有用的答案（再次强调准确性）。甚至像“从我们的仓库生成内部库 Z 的快速示例用法”之类的内容也可以提供一个可供使用的模板。人工智能不会拥有高级开发人员真正的架构理解，但它可以快速索引代码库并显示相关位。本质上，它就像你自己的代码的交互式文档/搜索工具。这可以节省时间并帮助新团队成员更快地提高工作效率——如果缩短了入职时间，那么在团队层面上就可以合法提高工作效率。 <a href="https://www.faros.ai/blog/ai-software-engineering#:~:text=organizational%20level,the%20dataset%2C%20most%20developers%20use" target="_blank" rel="noopener noreferrer">〔45〕</a></p>
+<p>✅ “动手”调试辅助工具：我们看到开发人员以创造性的方式使用人工智能作为调试助手。例如，有些人会粘贴堆栈跟踪或错误日志，并向人工智能询问可能的原因或解决方案。其他人已经开始将人工智能集成到他们的监控中——例如，向内部AI 智能体（如 David Cramer 提到的 Sentry 的 MCP 工具）提供问题或错误描述，以分析可能出现的问题。一位 HN 用户描述了一个工作流程：“当我收到一份写得很好的错误报告或详细日志时，我的本能是将其提供给智能体，并让它在后台解决它，而我则处理其他事情”。他们声称这种并行方法通常会带来见解甚至修复。这表明人工智能的价值不仅在于编写新代码，还可以帮助理解现有的损坏代码。这些用途可以缩短调试时间，而调试时间在历史上是开发的重要组成部分。然而，这一领域仍处于新兴阶段；人工智能也可能误诊问题，因此它是工具箱中的另一个工具，而不是神奇的调试器。 <a href="https://cra.mr/built-with-borrowed-hands/#:~:text=favorite%20IDE,feed%20it%20the%20Issue%20URL" target="_blank" rel="noopener noreferrer">〔53〕</a><a href="https://news.ycombinator.com/item?id=44739060#:~:text=Any%20research%20will%20be%20limited,what%20the%20researchers%20control%20for" target="_blank" rel="noopener noreferrer">〔54〕</a></p>
+<p>另一方面，人工智能援助陷入困境或适得其反的情况：</p>
+<p>❌ 大型、复杂的遗留代码库（棕地）：在具有大量特定领域上下文、自定义模式和相互依赖组件的成熟企业代码库中，人工智能经常陷入困境。开发人员注意到，人工智能可能会编写不适合现有架构或错过微妙需求的代码，从而导致集成问题。 Colton Voege 指出，人工智能“不擅长跟上代码库的标准和实用性”，如果使用非主流库，人工智能往往会失败。它可能会调用几乎可以完成所需但不完全完成的 API，或者使用过时的方法。在这种环境中，集成人工智能生成的片段可能需要与手动编写一样长的时间，因为你必须重新编写它以匹配代码库的习惯用法。 David Cramer 在 Sentry 进行的实验，他试图 100% 依靠智能体来构建真正的服务，最终证实了这一点：“今天你不能使用这些智能体来构建软件……它们不会取代手动键盘。最重要的是，它们不会取代工程。”他发现，对于复杂系统中重要的新功能，智能体不断生成“绝对无法维护”的代码或陷入困境，他最终不得不“弹出”并以传统方式进行。人工智能可以生成大量代码，但并不是正确的代码。当智能体尝试扩展复杂的项目时，重复代码、未使用的代码和不正确的抽象很常见。这凸显出，在棕地开发中，对现有系统的深入理解至关重要，而人工智能并不能真正理解——它是根据模式进行猜测。在我们拥有能够深入摄取和推理数百万行定制代码（并且可能具有产品上下文）的人工智能之前，仍然需要人类工程师来确保大型系统的一致性和正确性。因此，棕地场景中的生产力提升要小得多——一些工程师估计在这些情况下最多只能提高 10-30% 的速度，如果人工智能建议让你误入歧途，有时甚至会减慢速度。 <a href="https://colton.dev/blog/curing-your-ai-10x-engineer-imposter-syndrome/#:~:text=And%20it%20was,leading%20to%20significant%20security%20vulnerabilities" target="_blank" rel="noopener noreferrer">〔48〕</a><a href="https://colton.dev/blog/curing-your-ai-10x-engineer-imposter-syndrome/#:~:text=And%20it%20was,leading%20to%20significant%20security%20vulnerabilities" target="_blank" rel="noopener noreferrer">〔48〕</a><a href="https://colton.dev/blog/curing-your-ai-10x-engineer-imposter-syndrome/#:~:text=And%20it%20was,leading%20to%20significant%20security%20vulnerabilities" target="_blank" rel="noopener noreferrer">〔48〕</a><a href="https://colton.dev/blog/curing-your-ai-10x-engineer-imposter-syndrome/#:~:text=standards%20and%20utilities%20of%20your,leading%20to%20significant%20security%20vulnerabilities" target="_blank" rel="noopener noreferrer">〔55〕</a><a href="https://cra.mr/built-with-borrowed-hands/#:~:text=The%20example%20I%20used%20above,importantly%2C%20they%20don%E2%80%99t%20replace%20engineering" target="_blank" rel="noopener noreferrer">〔56〕</a><a href="https://cra.mr/built-with-borrowed-hands/#:~:text=The%20problem%20you%20see%20next,is%20an%20existing%20code%20base" target="_blank" rel="noopener noreferrer">〔57〕</a><a href="https://cra.mr/built-with-borrowed-hands/#:~:text=The%20problem%20you%20see%20next,is%20an%20existing%20code%20base" target="_blank" rel="noopener noreferrer">〔57〕</a><a href="https://cra.mr/built-with-borrowed-hands/#:~:text=The%20example%20I%20used%20above,importantly%2C%20they%20don%E2%80%99t%20replace%20engineering" target="_blank" rel="noopener noreferrer">〔56〕</a><a href="https://cra.mr/built-with-borrowed-hands/#:~:text=The%20problem%20you%20see%20next,is%20an%20existing%20code%20base" target="_blank" rel="noopener noreferrer">〔57〕</a><a href="https://cra.mr/built-with-borrowed-hands/#:~:text=shot%20it%20,is%20an%20existing%20code%20base" target="_blank" rel="noopener noreferrer">〔58〕</a></p>
+<p>❌“智能体”自主编码：2025 年，人们对编程智能体进行了大量炒作——可以自行迭代的人工智能，例如编写代码、运行测试、读取结果和改进。理论上，你可以告诉智能体“为我构建 X 功能”，它会以最少的干预编写代码、编译、测试、修复错误等。在实践中，正如 Armin Ronacher 在“智能体编码不起作用”中所记录的那样，这些工作流程很脆弱，而且往往带来的麻烦超过了它们的价值。 Armin 热情地尝试了诸如用于自动执行任务的斜杠命令、后台挂钩和让人工智能在他的代码库上疯狂运行的“YOLO”模式等功能。他最终放弃了大部分复杂的设置。为什么？它们并没有始终如一地产生良好的结果，并且增加了他的工作流程的复杂性。 “我的大多数尝试都没有持续下去……我最终做了最简单的事情：与机器更多地交谈，给它更多的背景信息……这是我工作流程的 95%。”换句话说，所有花哨的自主行为都没有与人工智能直接互动聊天有用。他会详细地口述或写下他想要的内容（通常通过语音到文本的方式变得更加冗长），并逐步指导人工智能。智能体功能要么失败，要么他忘记使用它们。这种观点得到了许多人的认同：当前的编程智能体是很酷的演示，但在日常使用中它们可能会偏离轨道并需要不断的照顾。他们可能会运行错误的命令、误解测试失败或陷入循环。因此，完全不干涉的编码在 2025 年是不可靠的。它仍然是一个人在循环的游戏，由人类提供方向和判断。最有效的“自动化”仍然是部分的——例如，使用人工智能自动修复简单的 lint 错误或生成 PR 草稿，但不期望它在没有人工监督的情况下提供可交付的功能。正如克莱默在两个月的智能体实验后总结的那样，“我浪费了三天时间试图让智能体设计出一个我本可以在一个下午完成的功能……重要的是：你今天不能使用这些智能体来构建软件。”他强调，目前形式的人工智能不会取代键盘或对工程技能的需求。相反，它的价值在于增强工程师，而不是取代他们。 <a href="https://lucumr.pocoo.org/2025/7/30/things-that-didnt-work/#:~:text=But%20oddly%20enough%2C%20very%20little,from%20these%20failures%20for%20others" target="_blank" rel="noopener noreferrer">〔59〕</a><a href="https://lucumr.pocoo.org/2025/7/30/things-that-didnt-work/#:~:text=Using%20Claude%20Code%20and%20other,exploring%20everything%20on%20my%20plate" target="_blank" rel="noopener noreferrer">〔60〕</a><a href="https://lucumr.pocoo.org/2025/7/30/things-that-didnt-work/#:~:text=So%20I%20end%20up%20doing,be%20good%20use%20of%20copy%2Fpaste" target="_blank" rel="noopener noreferrer">〔61〕</a><a href="https://lucumr.pocoo.org/2025/7/30/things-that-didnt-work/#:~:text=But%20oddly%20enough%2C%20very%20little,from%20these%20failures%20for%20others" target="_blank" rel="noopener noreferrer">〔59〕</a><a href="https://lucumr.pocoo.org/2025/7/30/things-that-didnt-work/#:~:text=commands%20cluttering%20your%20workspace%20and,confusing%20others" target="_blank" rel="noopener noreferrer">〔62〕</a><a href="https://lucumr.pocoo.org/2025/7/30/things-that-didnt-work/#:~:text=So%20I%20end%20up%20doing,be%20good%20use%20of%20copy%2Fpaste" target="_blank" rel="noopener noreferrer">〔61〕</a><a href="https://cra.mr/built-with-borrowed-hands/#:~:text=went%20through%20the%20embedded%20agent,importantly%2C%20they%20don%E2%80%99t%20replace%20engineering" target="_blank" rel="noopener noreferrer">〔63〕</a></p>
+<p>❌ 未经验证的“几乎正确”代码：这与信任问题有关。当人工智能生成看起来合理的代码时，就会有接受并运行它的诱惑。但正如 66% 的开发人员指出的那样，几乎正确可能比错误更糟糕。一个明显错误的答案你会立即丢弃，但一个几乎正确的片段可能会漏掉，然后导致一个微妙的错误。这会导致开发人员因过度依赖人工智能输出而在不知不觉中引入问题或技术债务。例如，人们可能会使用一种人工智能生成的算法，该算法适用于典型情况，但在边缘情况下会失败——如果开发人员没有对其进行彻底测试（相信人工智能是正确的），那么该错误就会进入生产环境。或者人工智能可能会使用一个已弃用的函数，该函数在大多数情况下可以工作，但在未来的更新中会中断。如果不保持警惕，人工智能实际上会降低代码质量。 Faros 研究发现，人工智能密集型团队的错误密度增加强调了这一点。因此，更快地编写代码所带来的任何生产力提升都可能会因修复由此产生的错误而花费时间而消失。许多团队已经学会像对待初级开发人员的代码一样仔细地对待人工智能建议：有用，但必须逐行审查。这当然会影响生产率的提高。正如 HN 的一位高级开发人员指出的那样，“我不会用它来编写任何冗长的内容……总体而言，它提高了我的工作效率，尽管我可以看到它可能会伤害初级工程师（他们过于信任它）。”关键是需要经验来验证人工智能的输出。盲目信任人工智能的缺乏经验的开发人员可能会更快地生成代码，但可能会生成更糟糕的代码——一旦考虑到质量保证和维护，就会导致生产力净负值。这就是为什么社区中的一些人担心人工智能辅助可能会成为阻碍学习的拐杖（初级开发人员可能会在不理解人工智能代码的情况下对其进行狂热崇拜）。乐观主义者认为这类似于 Stack Overflow——你仍然需要了解足够的信息才能整合答案。无论如何，对人工智能的盲目信任会带来麻烦。成功的使用需要一定程度的怀疑和老式的测试。 <a href="https://www.admin-magazine.com/News/Stack-Overflow-Survey-66-of-Developers-Frustrated-by-AI-Inaccuracy#:~:text=%2A%2046,last%20year" target="_blank" rel="noopener noreferrer">〔64〕</a><a href="https://www.faros.ai/blog/ai-software-engineering#:~:text=,quality%20worsens" target="_blank" rel="noopener noreferrer">〔38〕</a><a href="https://news.ycombinator.com/item?id=44739060#:~:text=indoordin0saur%20%20%2030%20,%E2%80%93" target="_blank" rel="noopener noreferrer">〔65〕</a></p>
+<p><strong>需要新解法的任务。</strong> 语言模型很擅长从见过的模式出发，但眼前的问题如果没有相近先例，它常常只能提出泛泛的建议。设计一种新算法，或为全新的需求构思架构，就属于这种情况。模型可以陪人列出几条可能的路，有时一句建议足以给人启发。可做什么、为什么值得做、整套方案怎么成立，这些难题目前多半还得工程师自己拿主意。编程助手已经加快了把想法写成代码的步骤。想让整个团队的生产率再上一个台阶，还得看它能在设计和解题上帮到多少。</p>
+<p>总之，人工智能目前在定义明确、重复或隔离的任务上表现出色——编写样板、测试、简单的函数以及回答操作方法问题。在需要对大型系统进行整体理解、创造性地解决问题或严格的正确性和可维护性的情况下，它会出现问题。这种描述说明了为什么初创公司和个人项目可能会感受到更大的好处（他们有能力快速行动并用人工智能生成的代码打破事物），​​而大型成熟产品则不能轻易容忍错误，因此无法在不谨慎的情况下释放人工智能。</p>
+</section>
+<section class="chapter" data-section="通过人工智能建议管理开发人员的注意力"><div class="section-head"><h2 id="通过人工智能建议管理开发人员的注意力">通过人工智能建议管理开发人员的注意力</h2>
+</div>
+<p>一个反复出现的设计挑战是管理开发人员的注意力。当助手提出太多建议时，实用性就会饱和，开发人员就会开始忽略它们。陈等人。观察到，尽管生产力有所提高，但频率较高的建议模式导致参与者将建议复制到代码中的频率较低 - 请参阅 Chen 等人，2025 年的论文。在程序设计工作流程中，开发人员还努力跟上大语言模型发起的变更，并经历了信息过载，这凸显了需要仔细控制显示内容和时间，例如 Zamfirescu-Pereira 等人的 2025 年论文和 <a href="https://dl.acm.org/doi/10.1145/3706598.3714154" target="_blank" rel="noopener noreferrer">ACM DOI</a>。 <a href="https://arxiv.org/abs/2410.04596" target="_blank" rel="noopener noreferrer">〔66〕</a><a href="https://arxiv.org/abs/2503.06911" target="_blank" rel="noopener noreferrer">〔67〕</a></p>
+<p>在可操作性上，未来的智能体应根据开发人员关注的重点来确定干预时间和目标。这包括监视上下文，例如 IDE 中的当前活动和最近的交互，以提供适时的、上下文感知的建议，而不是持续的流。 Chen 等人，2025 建议根据用户工作流程显示上下文相关信息和时间建议。根据经验，Pu 等人在他们的论文中表明，子任务边界启发式程序执行、代码块完成和用户评论是有效的触发因素，而一些空闲和代码选择的信号会产生误报和中断。 <a href="https://arxiv.org/abs/2503.06911" target="_blank" rel="noopener noreferrer">〔67〕</a></p>
+<p>写作的底线。强调主动性在减少意图表达和解释工作时会得到回报，特别是在调试和重构方面，但必须具有注意意识。支持在子任务边界进行干预，允许用户调整频率，并在实施过程中遵循工程师的流程。</p>
+</section>
+<section class="chapter" data-section="调整工作流程开发人员如何集成人工智能"><div class="section-head"><h2 id="调整工作流程开发人员如何集成人工智能">调整工作流程：开发人员如何集成人工智能</h2>
+</div>
+<p>为了有效地利用人工智能，开发人员正在改进他们的工作流程和工具。 2025 年出现的一些值得注意的趋势和最佳实践：</p>
+<p>通过聊天进行“人工智能结对编程”：许多开发人员在工作时保持人工智能聊天窗口打开，而不是仅仅依赖内联代码完成。他们将其视为可以快速迭代的同事。例如，他们可能会粘贴一个函数并说“嘿，你可以重构它以使用方法 X”或“找到此代码中的错误”或“为此函数编写单元测试”。这种交互式方法通常会比期望人工智能自主完成所有事情产生更好的结果。正如 Armin Ronacher 指出的，使用这些工具最简单、最有效的方法就是与他们多交谈。他甚至使用语音输入来意识流地描述他想要的内容，因为说话比打字更快，并且鼓励提供更多背景信息。然后人工智能会用代码或答案进行响应。这种对话式编码风格变得越来越普遍，尤其是随着支持语音的编程助手和编辑器插件的出现。这就像一只橡皮鸭会提出建议。这样做的好处是你可以一步步指导人工智能，而不是让它猜测整个解决方案。这可以减少误解并让你实时纠正方向。 Cursor 或 VS Code Copilot Chat 等工具允许突出显示代码并提出问题或进行修改，这自然适合开发人员的流程。结论是：将人工智能视为协作者，而不是自主编码员。持续的来回比一次性提示能产生更好的结果。 <a href="https://lucumr.pocoo.org/2025/7/30/things-that-didnt-work/#:~:text=commands%20cluttering%20your%20workspace%20and,confusing%20others" target="_blank" rel="noopener noreferrer">〔62〕</a><a href="https://lucumr.pocoo.org/2025/7/30/things-that-didnt-work/#:~:text=commands%20cluttering%20your%20workspace%20and,confusing%20others" target="_blank" rel="noopener noreferrer">〔62〕</a><a href="https://lucumr.pocoo.org/2025/7/30/things-that-didnt-work/#:~:text=So%20I%20end%20up%20doing,be%20good%20use%20of%20copy%2Fpaste" target="_blank" rel="noopener noreferrer">〔61〕</a></p>
+<p>个人提示库和可重用配方：经常使用人工智能的开发人员正在构建一组能够很好地满足他们需求的“提示模式”或半结构化命令。例如，提示“解释此代码”，提示“在不更改其 API 的情况下优化此函数”，或者提示“根据这些表为 X 生成 SQL 查询”。一些 IDE 插件允许你将它们保存为快捷方式（Armin 尝试使用斜杠命令来执行常见任务）。虽然他发现其中许多命令最终都未使用，但自定义 AI 命令的想法对于某些人来说仍然很有吸引力 - 例如，当你突出显示某个函数时，它会为其生成文档注释。或者 /tests 为给定的代码片段搭建测试用例。 Armin 发现了实现中的局限性（缺乏参数化等，这让他感到沮丧），但随着工具的成熟，这个概念可能会得到改进。即使没有正式的斜杠命令，一些开发人员也会保留他们最喜欢的提示的文本片段，以便在需要时复制粘贴（例如，让人工智能以所需格式生成输出的精确措辞）。这类似于使用 shell 脚本或编辑器宏——你将学习如何使用提示对 AI 进行“编码”并重用有效的内容。 <a href="https://lucumr.pocoo.org/2025/7/30/things-that-didnt-work/#:~:text=Slash%20Commands" target="_blank" rel="noopener noreferrer">〔68〕</a><a href="https://lucumr.pocoo.org/2025/7/30/things-that-didnt-work/#:~:text=session,I%20ended%20up%20never%20using" target="_blank" rel="noopener noreferrer">〔69〕</a></p>
+<p>人工智能感知代码审查：一项有趣的发展是工程师开始在代码审查期间使用人工智能。例如，如果他们收到合并请求（可能是人工智能生成的，也可能不是），他们可能会要求人工智能总结更改或识别潜在问题。 GitHub 已开始预览“人工智能辅助代码审查”，它将突出显示有风险的代码或提出改进建议。虽然还处于早期阶段，但这可能有助于应对人工智能生成代码带来的更大 PR 的冲击。这几乎是必然的：如果人工智能将编写的代码加倍，为了避免审查成为瓶颈，也许人工智能也需要帮助审查。一些开发人员已经手动使用人工智能聊天：粘贴差异并说“检查此差异是否有任何错误或风格问题。”人工智能可能会发现问题，或者至少提供第二意见。然而，需要谨慎——人工智能代码审查者可能会错过上下文或强制执行迂腐的规则。但这一领域可能会增长，因为它直接解决了 Faros 发现的最慢的环节（人工审核）。如果人工智能可以预先过滤变更并自动批准琐碎的变更（一些公司已经自动合并 X 线以下或风险较低的 PR），那么就可以让人类专注于复杂的变更，从而提高吞吐量。 <a href="https://www.faros.ai/blog/ai-software-engineering#:~:text=,quality%20worsens" target="_blank" rel="noopener noreferrer">〔38〕</a></p>
+<p>更小的增量变化（批量大小调整）：一些团队正在调整他们的实践以更好地适应人工智能。一种策略是在使用人工智能时鼓励更小、更多增量的提交/PR。由于人工智能可以快速生成大量代码，因此很容易一次性进行巨大的更改。但这会导致 150% 的 PR 和长评论。相反，精明的开发人员正在学习将任务分解为更小的子任务，让人工智能来帮助完成每个任务，然后分段提交。这与旧的最佳实践（小批量）联系在一起，这对于人工智能输出来说变得更加重要。较小的人工智能贡献更容易验证，并且不太可能引入大错误。这是通过不让人工智能逃跑来保持人类控制的原则。例如，不要一次性“实现支付系统”，而是“实现支付API客户端”（回顾一下），然后“实现支付处理功能”等。这在心理上也有帮助；开发人员保持专注，不会忘记人工智能正在做什么。</p>
+<p>投资测试和工具：使用 AI 的团队中出现的一种模式是加倍关注自动化测试和 CI 质量关卡。由于人工智能代码可能存在未知缺陷，因此拥有强大的测试套件是你的安全网。一些公司要求任何人工智能生成的代码都必须附带测试（通常是人工智能编写的测试！）以确保其得到执行。其他人对代码运行新的静态分析或人工智能驱动的分析来发现问题。从本质上讲，如果人工智能增加了代码的数量和速度，那么验证和验证步骤也必须跟上。因此，团队正在添加更多的 linting、更多的类型（在类型化语言中）和更多的检查以避免回归。这不是光鲜亮丽的生产力问题，但有必要真正实现净收益。如果人工智能让你编写代码的速度提高 30%，但你没有进行测试，并且在生产中花费了额外 40% 的时间进行调试，那么你就输了。聪明的团队意识到了这一点并加强了他们的质量管道。在某种程度上，人工智能正在推动更好的工程纪律：如果你没有完全自己编写代码，你就不能依赖直觉来判断代码是正确的——你需要编写测试来确保代码正确。</p>
+<p>知识共享和培训：开发人员正在互相学习如何充分利用人工智能的技巧和窍门。专门用于人工智能工具的内部棕包或 Slack 渠道现在在公司中很常见。人们分享提示技巧（“像这样询问，它将正确包含导入语句”等），或警告陷阱（“不要将它用于 X，它总是会扰乱线程安全”）。将人工智能熟练程度视为一项可以教授和学习的技能非常重要。谷歌和其他人的研究指出，使用该工具的经验非常重要：经常使用人工智能的人表现更好。因此，提高每个人的人工智能“素养”可以提高团队的整体生产力。我们看到了这方面的新角色或非正式领导——例如，团队中的“人工智能冠军”，他随时了解最新功能（例如 VS Code 添加新的人工智能重构命令）并帮助队友使用它们。 <a href="https://news.ycombinator.com/item?id=44739060#:~:text=The%20report%20is%20definitely%20worth,1%5D%20is" target="_blank" rel="noopener noreferrer">〔70〕</a><a href="https://news.ycombinator.com/item?id=44739060#:~:text=The%20report%20is%20definitely%20worth,1%5D%20is" target="_blank" rel="noopener noreferrer">〔70〕</a></p>
+<p>从本质上讲，从人工智能中获得价值的团队是将其视为一种不断发展的需要管理的能力，而不是一个魔盒。他们反复讨论如何将人工智能集成到开发流程中，就像采用任何新工具一样。我们正处于一个有趣的时刻，即使是经验丰富的工程师在使用人工智能工具方面也有些“初级”——存在一个学习曲线，而那些爬上它的人会获得更多的好处。</p>
+<p>一个首要主题是：让人类负责。所有这些工作流程调整——从交互式提示到额外测试——都是为了在人类指导下发挥人工智能的优势，同时减轻其弱点。正如 David Cramer 恰当地建议其他工程师一样：</p>
+<p>“忽略关于vibe编码的说法以及你不需要知道如何编写代码的说法。而是寻找方法来增强你所做的事情。你需要为新的API路线编写那些测试？它们看起来与其他测试非常相似：所以生成它们。” <a href="https://cra.mr/built-with-borrowed-hands/" target="_blank" rel="noopener noreferrer">〔71〕</a></p>
+<p>他强调人工智能不会取代工程技术，这没关系。你仍然需要理解代码——人工智能只是帮助你更快地生成和验证它。如果使用人工智能让你感到痛苦（一些开发人员发现“凭感觉编程”很乏味，因为它剥夺了编写代码的乐趣），那么不要将其发挥到极致也没关系。 “为了让工作变得有趣，牺牲一些生产力是可以的，”Colton Voege 提醒道，并指出强迫自己以自己讨厌的方式编码（无论是手工编写所有内容还是为每一行都与人工智能争论）可能会导致倦怠和更糟糕的结果。换句话说，生产力并不是一切——开发人员的幸福感和创造力也很重要，并且需要取得平衡。 <a href="https://colton.dev/blog/curing-your-ai-10x-engineer-imposter-syndrome/#:~:text=Even%20after%20I%20got%20over,higher%20output%20path%20is%20available" target="_blank" rel="noopener noreferrer">〔72〕</a><a href="https://colton.dev/blog/curing-your-ai-10x-engineer-imposter-syndrome/#:~:text=No,codebase%20will%20benefit%20from%20it" target="_blank" rel="noopener noreferrer">〔73〕</a></p>
+</section>
+<section class="chapter" data-section="用于调试和重构的主动-ai-智能体"><div class="section-head"><h2 id="用于调试和重构的主动-ai-智能体">用于调试和重构的主动 AI 智能体</h2>
+</div>
+<p>最近的研究表明，主动的AI 智能体在调试和重构过程中特别有用。在 CHI 2025 对主动编码助理的研究中，参与者在实施过程中最常与 AI 互动，占所有 AI 交互的 38.2%，调试占 26.4%，分析、设计、组织和重构阶段的比例较低。这揭示了有利于实施和调试阶段主动干预的总体趋势。来源 Pu 等人，2025 年论文和 <a href="https://dl.acm.org/doi/10.1145/3706598.3713357" target="_blank" rel="noopener noreferrer">ACM DOI</a>。 <a href="https://arxiv.org/abs/2502.18658" target="_blank" rel="noopener noreferrer">〔74〕</a></p>
+<p>参与者还报告说，人工智能主动性的提高可以提高效率，而仅提示性的工具则需要付出更多的努力来使用。一位参与者将主动模式与仅提示基线进行了对比，称他们“必须继续提示和询问”。 Pu 等人，2025 年论文。 Chen 等人的独立工作。发现纯粹被动式聊天助手存在类似的痛点，参与者指出“我真的不确定在非主动式聊天中要问什么。” Chen 等人，2025 年论文，微软研究摘要和 <a href="https://dl.acm.org/doi/10.1145/3706598.3714002" target="_blank" rel="noopener noreferrer">ACM DOI</a>。 <a href="https://arxiv.org/abs/2502.18658" target="_blank" rel="noopener noreferrer">〔74〕</a><a href="https://arxiv.org/abs/2410.04596" target="_blank" rel="noopener noreferrer">〔66〕</a><a href="https://www.microsoft.com/en-us/research/publication/need-help-designing-proactive-ai-assistants-for-programming/" target="_blank" rel="noopener noreferrer">〔75〕</a></p>
+<p>至关重要的是，主动建议在调试和重构期间被认为破坏性最小，而在实施期间破坏性最大。在 Pu 等人的研究中，中断集中在实现中，占 32.7%，而调试中的中断占 7.27%，重构中的中断占 1.82%，这表明应深思熟虑地应用主动性：在“修复”或清理阶段受到欢迎，在埋头进行功能工作时受到限制。 Pu 等人，2025 年论文。 <a href="https://arxiv.org/abs/2502.18658" target="_blank" rel="noopener noreferrer">〔74〕</a></p>
+</section>
+<section class="chapter" data-section="工程领导的观点是什么"><div class="section-head"><h2 id="工程领导的观点是什么">工程领导的观点是什么？</h2>
+</div>
+<p>LeadDev 2025 年人工智能影响报告对美国、英国、欧洲等地区的 883 名工程领导者进行了调查，以了解人工智能工具如何改变团队和流程。 <a href="https://leaddev.com/the-ai-impact-report-2025" target="_blank" rel="noopener noreferrer">〔76〕</a></p>
+<p><img loading="lazy" decoding="async" src="/blog/media/6c50b286364443ce3d.webp" alt="调查摘要把批判性思考与架构设计列为紧缺能力"></p>
+<p>虽然 59% 的领导者表示使用人工智能工具感觉工作效率更高，但现实情况更加微妙。自动代码生成占据主导地位，占 48%，其次是摘要 (39%) 和文档 (36%)，而代码审查 (17%) 和测试 (7%) 等关键领域则明显滞后。最明显的感知收益出现在非常小的团队（少于 5 名工程师）中，其中 59% 的人认为改进超过 10%。然而，60% 的组织将缺乏明确的指标视为其与人工智能相关的最大挑战，目前只有 18% 的组织系统地衡量影响。</p>
+</section>
+<section class="chapter" data-section="结论清晰数据驱动的视角"><div class="section-head"><h2 id="结论清晰数据驱动的视角">结论：清晰、数据驱动的视角</h2>
+</div>
+<p>到目前为止，许多软件工程师（尤其是那些持怀疑态度的黑客新闻人群）达成的共识是，人工智能编码工具提供了有用的提升，但并不能创造奇迹。数据支持了这一点：</p>
+<p>采用率很高并且还在不断增长，因为这些工具确实可以帮助开发人员更快地工作或减少繁琐的工作。</p>
+<p>在受控环境和一些真实团队中观察到生产率提高了 20-30%。这很重要，但它是线性增益，而不是指数增益。 <a href="https://medium.com/@sahin.samia/can-ai-really-boost-developer-productivity-new-study-reveals-a-26-increase-1f34e70b5341#:~:text=,into%2010%20hours%20of%20output" target="_blank" rel="noopener noreferrer">〔14〕</a></p>
+<p>个人体验各不相同：新手可能会感到精力充沛，并在某些任务上达到接近高级的输出，而一些老手则发现人工智能更多的是分散注意力而不是提供帮助，因此会谨慎行事。 <a href="https://medium.com/@sahin.samia/can-ai-really-boost-developer-productivity-new-study-reveals-a-26-increase-1f34e70b5341#:~:text=The%20study%20also%20highlighted%20a,enhanced%20productivity%20across%20the%20board" target="_blank" rel="noopener noreferrer">〔16〕</a><a href="https://metr.org/blog/2025-07-10-early-2025-ai-experienced-os-dev-study/#:~:text=We%20conduct%20a%20randomized%20controlled,from%20AI%20R%26D%20automation%201" target="_blank" rel="noopener noreferrer">〔20〕</a><a href="https://news.ycombinator.com/item?id=44739060#:~:text=indoordin0saur%20%20%2030%20,%E2%80%93" target="_blank" rel="noopener noreferrer">〔65〕</a></p>
+<p>信任是一个主要问题，近一半的开发人员不信任人工智能的输出。考虑到模型容易出错，这种信任的缺乏是有道理的——但讽刺的是，正如 METR 研究所示，开发人员在使用人工智能后可能会过于自信。在过度依赖和利用不足之间进行导航是需要掌握的新技能。 <a href="https://www.admin-magazine.com/News/Stack-Overflow-Survey-66-of-Developers-Frustrated-by-AI-Inaccuracy#:~:text=URL%3A%20https%3A%2F%2Fwww.admin" target="_blank" rel="noopener noreferrer">〔77〕</a><a href="https://metr.org/blog/2025-07-10-early-2025-ai-experienced-os-dev-study/#:~:text=Core%20Result" target="_blank" rel="noopener noreferrer">〔23〕</a></p>
+<p>输出≠结果：如果不调整流程，更快的更多代码可能意味着更多的代码等待审查或更多的错误需要修复。组织正在认识到，他们必须投资于人工智能的推出方式（培训人员、更新工作流程）才能看到真正的生产力回报。 <a href="https://www.faros.ai/blog/ai-software-engineering#:~:text=,from%20AI" target="_blank" rel="noopener noreferrer">〔40〕</a></p>
+<p>那么，人工智能是否可以提高工程师的工作效率？是的，但是适度且不均匀。忘掉引人注目的“10x”头条新闻吧——现实是一个渐进改进和二阶效应的故事。很明显，所提到的最大好处通常是定性的：例如，开发人员在繁重的工作中感觉减轻了精神负担，能够在人工智能处理样板文件时专注于更高级别的问题，或者在人工智能的帮助下更快地学习新技术。这些都是对开发人员体验的真正改进，即使它们并没有完全表现为 1000% 的输出增加。</p>
+<p>从经理或首席技术官的角度来看，传达的信息是现实的。如果你的工程师报告说人工智能使生产力提高了 30%，这实际上与最好的研究一致——对此感到满意，并且在没有非凡证据的情况下对任何远远高于它的说法持怀疑态度。另外，看看这 30% 是从哪里来的：可能是多编写了 30% 的代码，正如我们所讨论的，这并不自动等于多交付了 30% 的价值。监控错误率、审核时间和开发人员满意度以及原始输出。</p>
+<p>对于工程师本身来说，建议是务实的：尝试这些工具，保留有效的，丢弃无效的。 AI 工具领域存在很多噪音和“欺诈”，因此请重点关注工作流程中的具体改进。如果使用人工智能助手可以帮助你更有效或更愉快地编写代码，那就太好了 – 使用它。如果它有时会减慢你的速度，请找出原因（你是否过于信任它？在错误的问题上使用它？花费太长时间来制作完美的提示？）并进行相应调整。这对每个人来说都是一个学习过程。</p>
+<p>至关重要的是，继续磨练核心软件工程技能。随着时间的推移，人工智能可能会改变编码的性质，但到 2025 年，很明显，了解如何设计系统、如何调试、如何测试以及如何维护代码仍然至关重要。事实上，当人工智能做简单的事情时，这些技能变得更加重要，因为人类必须处理困难的事情。正如克莱默所写，“它们不会取代工程学”——人工智能不会将一个糟糕的程序员变成一个伟大的程序员，但它可以让一个好的程序员变得更快。可以把它想象成电动工具：射钉枪可以让熟练的木匠更快地建造房屋，但使用射钉枪的不熟练的人也可以更快地制造出危险的大混乱。技能和判断力仍然至关重要。 <a href="https://cra.mr/built-with-borrowed-hands/#:~:text=it%20in%20an%20afternoon,importantly%2C%20they%20don%E2%80%99t%20replace%20engineering" target="_blank" rel="noopener noreferrer">〔78〕</a></p>
+<p>因此，每个工程师可能都会想到一个问题：人工智能会取代我的工作还是让我的角色变得过时？到目前为止的数据表明答案是否定的——但这可能会在一定程度上改变你的工作。开发人员仍然需要构思想法、分解问题、审查人工智能的工作并确保最终产品满足现实世界的要求。人工智能并没有取代那些创造性和分析性的部分；而是它只是减少了一些体力劳动。大多数开发者（64% 仍然感到放心）认为人工智能不会对他们的工作构成威胁，尽管这种信心今年略有动摇。最好的方法可能是拥抱这些工具并让它们补充你的技能。换句话说，成为一名利用人工智能将生产力提高 1.3 倍的工程师，而不是拒绝使用人工智能并落后的工程师。即使是悲观主义者也会欣赏编码中枯燥部分 30% 的加速。 <a href="https://stackoverflow.blog/2025/07/29/developers-remain-willing-but-reluctant-to-use-ai-the-2025-developer-survey-results-are-here/#:~:text=about%20,a%20threat%20to%20their%20job" target="_blank" rel="noopener noreferrer">〔79〕</a></p>
+<p>最后，关于心态的说明：人工智能编码的最初魔力逐渐消失，剩下的就是弄清楚如何可持续地整合这种能力。我们现在已经过了蜜月期，正在实地评估这些工具真正能为我们做什么。这并不是一场让程序员变得无关紧要的革命，而是程序员工作方式的逐渐演变。</p>
+<p>在这一点上，规范、全面的看法是：人工智能编码工具是有用的助手，如果使用得当，可以通过自动化一些苦差事来提高工程师的工作效率和快乐程度，但它们并不能替代人类的洞察力，而且它们带来了必须管理的新挑战（验证、协调）。</p>
+<p>简而言之：编码的未来很可能是人类+人工智能，而不是单独的人工智能。拥抱助手，但保持双手放在方向盘上并保持敏锐的工程基础知识。</p>
+<p>这样你才能真正获得生产力提升，而不会迷失在炒作中。</p>
+<p>我很高兴与大家分享我正在与 O’Reilly 一起撰写一本新的AI 辅助工程书籍。如果你喜欢我在这里写的内容，你可能有兴趣查看。 <a href="https://beyond.addy.ie" target="_blank" rel="noopener noreferrer">〔80〕</a></p>
+<p><img loading="lazy" decoding="async" src="/blog/media/7718eb496577862943.webp" alt="《AI 辅助软件工程究竟能提速多少》封面"></p>
+<p><a href="/blog/addy-osmani/">回到 Addy Osmani 中文阅读目录</a></p>
+</section></div>
+      <footer class="article-footer"><a href="/blog/">← 博客目录</a><a href="#top">回到开头 ↑</a></footer>
+    </main>
+  </div>
+  <button type="button" class="mobile-menu" aria-controls="contents" aria-expanded="false">目录</button>
+  <div class="contents-backdrop" hidden></div>
+  <script>(() => {
+  const $ = (selector) => document.querySelector(selector);
+  const read = (key) => { try { return JSON.parse(localStorage.getItem(key)); } catch { return null; } };
+  const save = (key, value) => { try { localStorage.setItem(key, JSON.stringify(value)); } catch {} };
+
+  const chapters = [...document.querySelectorAll('.toc-chapter')];
+  const links = new Map([...document.querySelectorAll('.toc-scroll a')].map(a => [decodeURIComponent(a.hash.slice(1)), a]));
+  const headings = [...document.querySelectorAll('.article-body h2[id], .article-body h3[id]')];
+  const scroller = $('.toc-scroll');
+  const filterInput = $('#toc-filter');
+  let positions = [], activeId = '', activeChapter = '', ticking = false;
+  let fontSize = Number(read('ai-learning-font-size')) || (innerWidth < 520 ? 16 : 17);
+  const progressKey = 'ai-learning-position:' + document.body.dataset.article;
+  const savedPosition = read(progressKey);
+
+  function expand(chapter, open) {
+    const children = chapter.querySelector('.toc-children');
+    if (!children) return;
+    children.hidden = !open;
+    chapter.querySelector('.toc-toggle').setAttribute('aria-expanded', String(open));
+  }
+  function closeMenu() {
+    document.body.classList.remove('toc-open');
+    $('.mobile-menu').setAttribute('aria-expanded', 'false');
+    $('.contents-backdrop').hidden = true;
+  }
+  $('.mobile-menu').addEventListener('click', () => {
+    document.body.classList.add('toc-open');
+    $('.mobile-menu').setAttribute('aria-expanded', 'true');
+    $('.contents-backdrop').hidden = false;
+    filterInput.focus();
+  });
+  $('.close-contents').addEventListener('click', closeMenu);
+  $('.contents-backdrop').addEventListener('click', closeMenu);
+  addEventListener('keydown', event => { if (event.key === 'Escape') closeMenu(); });
+  for (const chapter of chapters) {
+    chapter.querySelector('.toc-toggle')?.addEventListener('click', () => {
+      expand(chapter, chapter.querySelector('.toc-children').hidden);
+    });
+  }
+  scroller.addEventListener('click', event => {
+    if (event.target.closest('a')) closeMenu();
+  });
+
+  function measure() {
+    positions = headings.map(h => ({ id: h.id, y: h.getBoundingClientRect().top + scrollY, chapter: h.closest('.chapter')?.dataset.section }));
+    update();
+  }
+  function ensureVisible(link) {
+    if (!link || innerWidth <= 820) return;
+    const box = link.getBoundingClientRect(), frame = scroller.getBoundingClientRect();
+    if (box.top < frame.top + 8) scroller.scrollTop -= frame.top + 8 - box.top;
+    else if (box.bottom > frame.bottom - 12) scroller.scrollTop += box.bottom - frame.bottom + 12;
+  }
+  function update() {
+    ticking = false;
+    if (innerWidth > 820) {
+      const top = $('#contents').getBoundingClientRect().top;
+      $('#contents').style.maxHeight = Math.max(240, innerHeight - Math.max(26, top) - 24) + 'px';
+    } else {
+      $('#contents').style.removeProperty('max-height');
+    }
+    if (!positions.length) return;
+    let lo = 0, hi = positions.length - 1;
+    while (lo < hi) {
+      const mid = Math.ceil((lo + hi) / 2);
+      if (positions[mid].y <= scrollY + 100) lo = mid; else hi = mid - 1;
+    }
+    const current = positions[lo];
+    if (current.id !== activeId) {
+      links.get(activeId)?.removeAttribute('aria-current');
+      activeId = current.id;
+      links.get(activeId)?.setAttribute('aria-current', 'location');
+    }
+    if (current.chapter !== activeChapter && !filterInput.value) {
+      activeChapter = current.chapter;
+      for (const chapter of chapters) {
+        const isCurrent = chapter.dataset.section === activeChapter;
+        chapter.classList.toggle('is-current', isCurrent);
+        expand(chapter, isCurrent);
+      }
+      ensureVisible(links.get(activeId));
+    }
+    const progress = Math.min(100, Math.round(100 * scrollY / Math.max(1, document.documentElement.scrollHeight - innerHeight)));
+    $('#reading-label').textContent = progress < 1 ? '开篇' : `已读 ${progress}%`;
+    $('#reading-bar').style.width = progress + '%';
+  }
+  filterInput.addEventListener('input', () => {
+    const query = filterInput.value.trim().toLocaleLowerCase();
+    for (const chapter of chapters) {
+      const main = chapter.querySelector('.toc-row a');
+      const mainMatch = main.textContent.toLocaleLowerCase().includes(query);
+      let anyChild = false;
+      for (const child of chapter.querySelectorAll('.toc-children li')) {
+        const match = !query || mainMatch || child.textContent.toLocaleLowerCase().includes(query);
+        child.hidden = !match;
+        anyChild ||= match;
+      }
+      chapter.hidden = !!query && !mainMatch && !anyChild;
+      expand(chapter, !!query || chapter.dataset.section === activeChapter);
+    }
+    for (const group of document.querySelectorAll('.toc-group')) {
+      group.hidden = ![...group.querySelectorAll('.toc-chapter')].some(c => !c.hidden);
+    }
+  });
+
+  function setFont() {
+    fontSize = Math.max(15, Math.min(22, fontSize));
+    document.documentElement.style.setProperty('--body-size', fontSize + 'px');
+    $('#font-smaller').disabled = fontSize === 15;
+    $('#font-larger').disabled = fontSize === 22;
+    save('ai-learning-font-size', fontSize);
+    measure();
+  }
+  $('#font-smaller').addEventListener('click', () => { fontSize--; setFont(); });
+  $('#font-larger').addEventListener('click', () => { fontSize++; setFont(); });
+  setFont();
+  if (savedPosition?.id && savedPosition.progress > 1 && savedPosition.progress < 99 && document.getElementById(savedPosition.id)) {
+    $('#resume').hidden = false;
+    $('#resume').addEventListener('click', () => {
+      location.hash = savedPosition.id;
+      $('#resume').hidden = true;
+    });
+  }
+  function savePosition() {
+    if (!activeId) return;
+    save(progressKey, { id: activeId, progress: Math.round(100 * scrollY / Math.max(1, document.documentElement.scrollHeight - innerHeight)) });
+  }
+  addEventListener('scroll', () => { if (!ticking) { ticking = true; requestAnimationFrame(update); } }, { passive: true });
+  addEventListener('resize', measure);
+  addEventListener('load', measure);
+  addEventListener('pagehide', savePosition);
+  document.addEventListener('visibilitychange', () => { if (document.hidden) savePosition(); });
+  let saveTimer;
+  addEventListener('scroll', () => { clearTimeout(saveTimer); saveTimer = setTimeout(savePosition, 350); }, { passive: true });
+  for (const image of document.images) image.addEventListener('load', measure);
+  for (const details of document.querySelectorAll('details')) details.addEventListener('toggle', measure);
+  $('#print').addEventListener('click', () => window.print());
+  let printDetails = [];
+  addEventListener('beforeprint', () => { printDetails = [...document.querySelectorAll('details:not([open])')]; printDetails.forEach(d => { d.open = true; }); });
+  addEventListener('afterprint', () => { printDetails.forEach(d => { d.open = false; }); measure(); });
+})();
+</script>
+</body>
+</html>

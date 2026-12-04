@@ -1,0 +1,563 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <meta name="color-scheme" content="light">
+  <meta name="generator" content="AI 学习 · 本地阅读模板">
+  <link rel="icon" href="data:,">
+  <title>智能体编程的 80% 难题 · AI 学习</title>
+  <style>:root {
+  --bg: #ede9e1;
+  --paper: #fcfaf5;
+  --ink: #292a28;
+  --muted: #74756e;
+  --line: #dedbd1;
+  --accent: #923c2b;
+  --link: #316886;
+  --code: #f1eee6;
+  --body-size: 17px;
+  --body: system-ui, -apple-system, "PingFang SC", "Microsoft YaHei", sans-serif;
+  --serif: "Songti SC", "STSong", Georgia, serif;
+  --mono: "SFMono-Regular", Consolas, "Liberation Mono", monospace;
+}
+* { box-sizing: border-box; }
+html { scroll-behavior: smooth; scroll-padding-top: 32px; }
+body { margin: 0; background: var(--bg); color: var(--ink); font: var(--body-size)/1.75 var(--body); -webkit-font-smoothing: antialiased; }
+a { color: var(--link); text-underline-offset: 4px; }
+a:hover { color: var(--accent); }
+button, input { font: inherit; }
+button { cursor: pointer; }
+button, a, input, summary { -webkit-tap-highlight-color: transparent; }
+:focus-visible { outline: 2px solid #8da7af; outline-offset: 4px; }
+::selection { background: #e2dfcb; }
+[hidden] { display: none !important; }
+.sr-only { position: absolute; width: 1px; height: 1px; padding: 0; overflow: hidden; clip: rect(0,0,0,0); white-space: nowrap; }
+.skip-link { position: fixed; top: -100px; left: 20px; z-index: 20; background: var(--paper); padding: 10px; }
+.skip-link:focus { top: 10px; }
+.topbar { max-width: 1280px; margin: auto; padding: 17px 32px 15px; display: flex; align-items: center; justify-content: space-between; gap: 20px; border-bottom: 1px solid #d8d4ca; font-size: 12px; }
+.brand { color: var(--ink); font-weight: 650; letter-spacing: 1px; text-decoration: none; }
+.brand-separator { color: #bab6aa; padding: 0 16px; font-weight: 400; }
+.brand-context, .library-count { color: var(--muted); font-weight: 400; letter-spacing: .5px; }
+.toolbar { display: flex; align-items: center; gap: 24px; }
+.font-controls { display: flex; gap: 13px; }
+.quiet-button { padding: 3px 0; border: 0; background: none; color: var(--muted); font-size: 12px; }
+.quiet-button:hover { color: var(--accent); }
+.layout { display: grid; grid-template-columns: 220px minmax(0,1fr); gap: 28px; max-width: 1280px; margin: auto; padding: 26px 32px 56px; align-items: start; }
+.contents { position: sticky; top: 26px; min-width: 0; max-height: calc(100dvh - 52px); display: flex; flex-direction: column; padding: 8px 0; }
+.contents-heading { font-size: 11px; color: var(--accent); letter-spacing: 2px; display: flex; justify-content: space-between; margin: 0 0 10px; }
+.toc-filter-label { margin: 0 12px 10px 0; }
+input[type="search"] { appearance: none; min-width: 0; border: 0; border-bottom: 1px solid var(--line); background: transparent; color: var(--ink); padding: 6px 0; border-radius: 0; font-size: 12px; }
+input::placeholder { color: #94938a; }
+#toc-filter { width: 100%; }
+.toc-scroll { overflow: auto; min-height: 0; padding: 0 9px 12px 0; scrollbar-width: thin; scrollbar-color: #cbc7ba transparent; overscroll-behavior: contain; }
+.toc-group-label { font-size: 10px; letter-spacing: 1px; color: #878276; margin: 16px 0 6px 11px; }
+.toc-group-label:first-child { margin-top: 0; }
+.toc-list, .toc-children { list-style: none; padding: 0; margin: 0; }
+.toc-row { display: flex; align-items: center; border-left: 1px solid var(--line); }
+.toc-row > a { min-width: 0; flex: 1; display: grid; grid-template-columns: 23px 1fr; gap: 5px; color: var(--muted); text-decoration: none; padding: 5px 0 5px 10px; font-size: 13px; line-height: 1.55; }
+.toc-number { font: 10px/2 var(--mono); color: #a49e90; padding-top: 1px; }
+.toc-row:hover > a, .toc-chapter.is-current > .toc-row > a { color: var(--accent); }
+.toc-chapter.is-current > .toc-row { border-left: 2px solid var(--accent); background: #8f493a05; }
+.toc-chapter.is-current .toc-number { color: var(--accent); }
+.toc-toggle { flex: none; width: 23px; height: 25px; border: none; background: transparent; color: #aaa394; font: 14px/1 var(--body); padding: 0; }
+.toc-toggle[aria-expanded="true"] { transform: rotate(90deg); }
+.toc-children { padding: 2px 0 6px 38px; }
+.toc-children a { display: block; color: var(--muted); padding: 4px 0 4px 8px; border-left: 1px solid #dedbd1; text-decoration: none; font-size: 12px; line-height: 1.5; }
+.toc-children a:hover, .toc-children a[aria-current] { color: var(--accent); border-left-color: var(--accent); }
+.reading-state { padding: 13px 13px 0 10px; color: #999587; font: 10px/1.7 var(--body); }
+.reading-track { height: 1px; background: #dcd7cc; margin-top: 6px; }
+#reading-bar { display: block; height: 1px; width: 0; background: var(--accent); transition: width .12s; }
+.paper { min-width: 0; padding: 36px 50px; background: var(--paper); border: 1px solid #e0dcd2; box-shadow: 0 8px 35px #37332905; }
+.hero { margin-bottom: 26px; }
+.eyebrow { margin: 0 0 13px; color: var(--accent); font-size: 11px; letter-spacing: 1.5px; font-weight: 650; }
+.eyebrow span { color: #b9ab9d; padding: 0 6px; }
+.hero h1 { font: 600 42px/1.32 var(--serif); letter-spacing: -1px; margin: 0; text-wrap: balance; }
+.subtitle { font: 22px/1.6 var(--serif); color: var(--muted); margin: 10px 0 0; }
+.article-byline { margin: 12px 0 0; color: var(--muted); font-size: 13px; }
+.article-body > blockquote:first-child { margin: 0 0 24px; padding: 2px 0 2px 16px; border-left: 3px solid #aaa493; color: #595950; }
+.article-body > blockquote:first-child strong { font-size: .9em; }
+.source-note { margin-top: 15px; font-size: 12px; color: var(--muted); }
+.source-note summary { width: fit-content; cursor: pointer; color: #93877b; }
+.source-note blockquote { margin: 12px 0 0; padding: 2px 0 2px 15px; border-left: 1px solid var(--line); font-size: 13px; }
+.source-note p { margin: 5px 0; }
+.chapter { padding-top: 24px; border-top: 1px solid var(--line); margin-top: 28px; }
+.chapter:first-child { margin-top: 0; }
+.section-head { display: flex; gap: 12px; align-items: baseline; margin-bottom: 12px; }
+.section-number { flex: none; color: var(--accent); font: 500 14px/1.3 var(--mono); white-space: nowrap; }
+.section-head h2 { min-width: 0; font: 600 27px/1.5 var(--serif); letter-spacing: -.4px; margin: 0; text-wrap: pretty; }
+.article-body h3 { font-size: 19px; font-weight: 650; line-height: 1.6; margin: 24px 0 9px; }
+.section-head + h3 { margin-top: 14px; }
+.article-body h4 { font-size: 17px; font-weight: 650; line-height: 1.65; margin: 20px 0 8px; }
+.article-body h5 { font-size: 15px; line-height: 1.65; margin: 18px 0 8px; }
+:is(h1,h2,h3,h4,h5,h6) { scroll-margin-top: 32px; }
+.article-body p { margin: 10px 0; }
+.article-body strong { font-weight: 650; }
+.article-body ul, .article-body ol { padding-left: 24px; margin: 12px 0; }
+.article-body li { margin: 3px 0; padding-left: 2px; }
+.article-body li p { margin: 4px 0; }
+.article-body blockquote { margin: 16px 0; border-left: 2px solid #b9b7a5; padding: 2px 0 2px 16px; color: #4d564f; }
+.article-body blockquote p { margin: 5px 0; }
+.article-body hr { border: 0; border-top: 1px solid var(--line); margin: 22px 0; }
+code { font: .85em/1.65 var(--mono); background: var(--code); padding: 2px 5px; border-radius: 3px; overflow-wrap: anywhere; }
+pre { background: var(--code); border: 1px solid #e5e1d7; margin: 14px 0; padding: 14px 18px; font: 13px/1.7 var(--mono); overflow: auto; tab-size: 4; }
+pre code { padding: 0; background: none; font: inherit; border-radius: 0; overflow-wrap: normal; }
+.table-wrap { overflow-x: auto; max-width: 100%; margin: 18px 0; scrollbar-width: thin; }
+table { border-collapse: collapse; width: 100%; font-size: 13px; line-height: 1.7; }
+th { text-align: left; padding: 9px 10px; background: #f1eee5; font-weight: 600; border-bottom: 1px solid #d0cbbd; white-space: nowrap; }
+td { padding: 9px 10px; border-bottom: 1px solid var(--line); vertical-align: top; min-width: 90px; }
+td code, th code { font-size: 12px; background: none; padding: 0; }
+td:first-child { color: #5c554b; }
+table.wide-table { min-width: 780px; }
+.article-body img { display: block; max-width: 100%; height: auto; margin: 18px auto; }
+.article-body mjx-container[display="true"] { display: block; overflow-x: auto; overflow-y: hidden; padding: 3px 2px; margin: 12px 0 !important; }
+.article-body mjx-container { max-width: 100%; }
+.article-footer { display: flex; justify-content: space-between; border-top: 1px solid var(--line); padding-top: 23px; margin-top: 48px; font-size: 12px; }
+.article-footer a { color: var(--muted); text-decoration: none; }
+.mobile-menu, .close-contents { display: none; }
+.library-layout { padding-top: 30px; }
+.library-paper { min-height: 420px; padding-bottom: 44px; }
+.library-hero { margin-bottom: 32px; }
+.library-hero h1 { font-size: 42px; }
+.library-categories { padding-top: 13px; }
+.category-button { text-align: left; border: 0; border-left: 1px solid var(--line); background: none; padding: 9px 15px; color: var(--muted); font-size: 13px; display: flex; justify-content: space-between; width: 100%; }
+.category-button span { font: 10px/2 var(--mono); color: #a29b8c; }
+.category-button[aria-pressed="true"] { color: var(--accent); border-left-color: var(--accent); }
+.library-list-head { display: flex; justify-content: space-between; gap: 22px; align-items: center; border-bottom: 1px solid var(--line); padding-bottom: 12px; }
+.library-list-head h2 { margin: 0; font-size: 12px; font-weight: 500; letter-spacing: 1px; color: var(--muted); }
+.library-list-head input { border-bottom: 0; width: 160px; }
+.library-entry { display: grid; grid-template-columns: 28px minmax(0,1fr) 86px; gap: 17px; padding: 20px 0; border-bottom: 1px solid var(--line); }
+.entry-number { color: #a59b8b; font: 11px/2 var(--mono); padding-top: 6px; }
+.entry-title { font: 600 24px/1.5 var(--serif); margin: 0; }
+.entry-title a { color: var(--ink); text-decoration: none; }
+.entry-title a:hover { color: var(--accent); }
+.entry-subtitle { font-size: 13px; line-height: 1.7; color: var(--muted); margin: 6px 0 0; }
+.entry-date { color: #918b7f; font: 10px/2 var(--mono); padding-top: 7px; text-align: right; }
+.empty-message { color: var(--muted); font-size: 14px; padding: 25px 0; }
+@media(min-width:1450px) {
+  .layout, .topbar { max-width: 1300px; }
+  .layout { grid-template-columns: 224px minmax(0,1fr); gap: 32px; }
+  .paper { padding: 38px 56px; }
+  .hero h1 { font-size: 44px; }
+}
+@media(max-width:1100px) {
+  .layout { grid-template-columns: 200px minmax(0,1fr); padding: 22px 24px 44px; gap: 22px; }
+  .paper { padding: 30px 32px; }
+  .topbar { padding-right: 24px; padding-left: 24px; }
+  .hero h1 { font-size: 35px; }
+  .toc-row > a { font-size: 12px; }
+  .section-head h2 { font-size: 25px; }
+}
+@media(max-width:820px) {
+  .layout { display: block; padding: 20px 22px 44px; }
+  .paper { padding: 32px; }
+  .contents:not(.library-categories) { display: none; }
+  .toc-open .contents:not(.library-categories) { display: flex; position: fixed; inset: 0 auto 0 0; width: min(320px,85vw); max-height: 100dvh; z-index: 40; background: var(--paper); padding: 26px 20px; }
+  .toc-open { overflow: hidden; }
+  .contents-backdrop { position: fixed; inset: 0; z-index: 35; background: #25271f50; }
+  .close-contents { display: block; }
+  .mobile-menu { display: block; position: fixed; bottom: 20px; right: 20px; z-index: 30; border: 1px solid #c5bcaa; background: var(--paper); color: var(--accent); border-radius: 3px; padding: 9px 17px; font-size: 13px; box-shadow: 0 3px 16px #302a1812; }
+  .library-categories { position: static; flex-direction: row; gap: 18px; margin: 0 0 20px; padding: 0; }
+  .library-categories .contents-heading { display: none; }
+  .category-button { width: auto; border: 0; border-bottom: 1px solid transparent; padding: 3px 0; gap: 10px; }
+  .category-button[aria-pressed="true"] { border-bottom-color: var(--accent); }
+  .library-hero { margin-bottom: 28px; }
+}
+@media(max-width:520px) {
+  :root { --body-size: 16px; }
+  .topbar { padding: 17px 18px 15px; }
+  .toolbar { gap: 15px; }
+  .brand-separator { padding: 0 8px; }
+  .resume-button { display: none; }
+  .layout { padding: 14px 11px 35px; }
+  .paper { padding: 24px 22px; }
+  .hero h1 { font-size: 32px; }
+  .subtitle { font-size: 20px; }
+  .eyebrow { font-size: 10px; margin-bottom: 13px; }
+  .section-head { display: block; }
+  .section-number { display: block; margin-bottom: 6px; }
+  .section-head h2 { font-size: 24px; }
+  .chapter { margin-top: 24px; padding-top: 22px; }
+  .article-body h3 { font-size: 18px; }
+  pre { padding: 12px 14px; font-size: 11px; }
+  table { font-size: 12px; }
+  .article-body mjx-container { font-size: 95% !important; }
+  .library-entry { grid-template-columns: 20px minmax(0,1fr); gap: 11px; }
+  .entry-date { grid-column: 2; padding-top: 0; text-align: left; }
+  .entry-title { font-size: 22px; }
+  .library-list-head input { width: 125px; }
+  .library-categories { margin-left: 8px; }
+}
+@media(prefers-reduced-motion:reduce) { html { scroll-behavior: auto; } * { transition: none !important; } }
+@media print {
+  @page { size: A4; margin: 18mm; }
+  body { background: white; font-size: 11pt; line-height: 1.75; }
+  .topbar, .contents, .mobile-menu, .contents-backdrop, .article-footer, .skip-link { display: none !important; }
+  .layout { display: block; max-width: none; margin: 0; padding: 0; }
+  .paper { padding: 0; border: 0; box-shadow: none; background: white; }
+  .hero h1 { font-size: 29pt; }
+  .subtitle { font-size: 16pt; }
+  .section-head h2 { font-size: 18pt; }
+  .article-body h3 { font-size: 13pt; }
+  .chapter { margin-top: 26pt; padding-top: 20pt; }
+  pre { white-space: pre-wrap; overflow: visible; font-size: 8pt; }
+  p { orphans: 3; widows: 3; }
+  :is(h2,h3,h4) { break-after: avoid; }
+  tr, mjx-container, blockquote { break-inside: avoid; }
+  .table-wrap { overflow: visible; }
+  table, table.wide-table { min-width: 0; font-size: 8.5pt; }
+  td, th { min-width: 0; padding: 6pt; }
+}
+</style>
+</head>
+<body data-page="article" data-article="Addy Osmani/智能体编程的 80% 难题.md">
+  <a class="skip-link" href="#article">跳到正文</a>
+  <header class="topbar">
+    <a class="brand" href="/blog/">中文阅读<span class="brand-separator">/</span><span class="brand-context">AI 编程与工程判断</span></a>
+    <div class="toolbar">
+      <button type="button" class="quiet-button resume-button" id="resume" hidden>继续阅读</button>
+      <div class="font-controls" aria-label="正文字号">
+        <button type="button" class="quiet-button" id="font-smaller" aria-label="缩小正文字号">A−</button>
+        <button type="button" class="quiet-button" id="font-larger" aria-label="增大正文字号">A＋</button>
+      </div>
+      <button type="button" class="quiet-button" id="print">打印</button>
+    </div>
+  </header>
+  <div class="layout">
+    <aside class="contents" id="contents" aria-label="文章目录">
+      <div class="contents-heading"><span>本篇目录</span><button class="quiet-button close-contents" type="button" aria-label="关闭目录">关闭</button></div>
+      <label class="toc-filter-label"><span class="sr-only">筛选章节</span><input id="toc-filter" type="search" placeholder="筛选章节" autocomplete="off"></label>
+      <nav class="toc-scroll" aria-label="章节"><div class="toc-group"><ul class="toc-list"><li class="toc-chapter" data-section="错误的类型变了"><div class="toc-row"><a href="#错误的类型变了" title="错误的类型变了"><span class="toc-number">·</span><span>错误的类型变了</span></a></div></li><li class="toc-chapter" data-section="理解债务容易漏算的代价"><div class="toc-row"><a href="#理解债务容易漏算的代价" title="理解债务：容易漏算的代价"><span class="toc-number">·</span><span>理解债务</span></a></div></li><li class="toc-chapter" data-section="代码写得更多吞吐量为什么没涨"><div class="toc-row"><a href="#代码写得更多吞吐量为什么没涨" title="代码写得更多，吞吐量为什么没涨"><span class="toc-number">·</span><span>代码写得更多，吞吐量为什么没涨</span></a></div></li><li class="toc-chapter" data-section="八二分工适用的场景"><div class="toc-row"><a href="#八二分工适用的场景" title="八二分工适用的场景"><span class="toc-number">·</span><span>八二分工适用的场景</span></a></div></li><li class="toc-chapter" data-section="两类开发者面对的处境不同"><div class="toc-row"><a href="#两类开发者面对的处境不同" title="两类开发者面对的处境不同"><span class="toc-number">·</span><span>两类开发者面对的处境不同</span></a></div></li><li class="toc-chapter" data-section="从命令每一步到明确目标"><div class="toc-row"><a href="#从命令每一步到明确目标" title="从命令每一步到明确目标"><span class="toc-number">·</span><span>从命令每一步到明确目标</span></a></div></li><li class="toc-chapter" data-section="低质量代码会不会泛滥"><div class="toc-row"><a href="#低质量代码会不会泛滥" title="低质量代码会不会泛滥"><span class="toc-number">·</span><span>低质量代码会不会泛滥</span></a></div></li><li class="toc-chapter" data-section="实践中有用的几种做法"><div class="toc-row"><a href="#实践中有用的几种做法" title="实践中有用的几种做法"><span class="toc-number">·</span><span>实践中有用的几种做法</span></a></div></li><li class="toc-chapter" data-section="技能养成中难以回避的问题"><div class="toc-row"><a href="#技能养成中难以回避的问题" title="技能养成中难以回避的问题"><span class="toc-number">·</span><span>技能养成中难以回避的问题</span></a></div></li><li class="toc-chapter" data-section="这对工程师意味着什么"><div class="toc-row"><a href="#这对工程师意味着什么" title="这对工程师意味着什么"><span class="toc-number">·</span><span>这对工程师意味着什么</span></a></div></li><li class="toc-chapter" data-section="给仍然持怀疑态度的读者"><div class="toc-row"><a href="#给仍然持怀疑态度的读者" title="给仍然持怀疑态度的读者"><span class="toc-number">·</span><span>给仍然持怀疑态度的读者</span></a></div></li></ul></div></nav>
+      <div class="reading-state"><span id="reading-label">开篇</span><div class="reading-track"><span id="reading-bar"></span></div></div>
+    </aside>
+    <main class="paper" id="article">
+      <header class="hero" id="top">
+        <p class="eyebrow">AI 编程与工程判断<span> / </span>2026.01.28</p>
+        <h1>智能体编程的 80% 难题</h1>
+        <p class="subtitle">代码越写越快，怎样还清对它的理解债</p>
+        <p class="article-byline">Addy Osmani · 2026-01-28 · 机器辅助中文译文。<a href="https://addyo.substack.com/p/the-80-problem-in-agentic-coding" target="_blank" rel="noopener noreferrer">原文</a></p>
+
+      </header>
+      <div class="article-body"><blockquote>
+<p><strong>导读</strong>　当大部分代码都由智能体起草，人怎样积累对系统的理解？“80%”讨论的是代码生产方式，也是理解债务的起点。</p>
+</blockquote>
+<p>Andrej Karpathy 这周说了一句话，让我停下来想了想。</p>
+<p>“前不久，我写代码还有八成是自己敲、靠编辑器补全，另外两成交给智能体。很快这个比例就倒过来了：八成让智能体写，我用剩下两成时间修改、打磨。现在我写程序用得最多的是英语。”</p>
+<p>这种倒转发生在 2025 年末的几周内。虽然这可能更适用于新的（未开发的）或个人项目，而不是现有或遗留应用程序，但我想人工智能能带你走多远仍然比一年前更远。你可以感谢模型、规格、技能、MCP 和我们改进的工作流程。</p>
+<p>Claude Code 的创建者 Boris Cherney 最近也表达了类似的观点：</p>
+<p>“我们的代码几乎 100% 是由 Claude Code + Opus 4.5 编写的。对我个人来说，现在已经有两个多月了 100%，我什至没有手工进行小的编辑。我昨天发布了 22 个 PR，前一天发布了 27 个 PR，每个 PR 都是 100% 由 Claude 编写的。我认为大多数行业在未来几个月内都会看到类似的统计数据 - 对某些人来说，这将需要更多的时间。”</p>
+<p>不久前，我写了一篇关于“70% 问题”的文章——人工智能编码让你完成 70%，然后把最后 30% 的最后一英里留给人类。这个框架现在可能正在演变。对于某些类型的项目，该百分比可能会变为 80% 或更高，但问题的性质变化比数字显示的要大得多。 <a href="https://addyo.substack.com/p/the-70-problem-hard-truths-about" target="_blank" rel="noopener noreferrer">〔1〕</a></p>
+<p>Armin Ronacher 对 5,000 名开发人员进行的民意调查对这个故事表示赞赏：44% 的开发人员现在手动编写的代码不足 10%。另外 26% 的比例在 10-50% 之间。我们已经跨过了一个门槛。但必胜主义叙事忽略了这一点：问题并没有消失，而是发生了变化。有些变得更糟。 <a href="https://x.com/mitsuhiko/status/2010446141817844207" target="_blank" rel="noopener noreferrer">〔2〕</a></p>
+<p>我想警告一下：我确实感受到了新副项目中 80% 以上的智能体编码的转变，但是，这在大型或现有应用程序中非常不同，尤其是在团队参与的情况下。期望不同，但这就是我们前进的方向。</p>
+<section class="chapter" data-section="错误的类型变了"><div class="section-head"><h2 id="错误的类型变了">错误的类型变了</h2>
+</div>
+<p>人工智能错误从语法错误演变为概念错误——草率、草率的初级人员在时间压力下可能会犯的错误。</p>
+<p>Karpathy 列出了仍然存在问题的内容：</p>
+<p>“这些模型会代表你做出错误的假设，并且在没有检查的情况下就运行它们。它们不管理混乱，不寻求澄清，不暴露不一致，不提出权衡，在应该的时候不反击。他们还是有点太阿谀奉承了。”</p>
+<p>假设传播：模型很早就误解了某些东西，并在错误的前提下构建了整个特征。直到你有五个 PR 深度并且架构已经巩固时你才会注意到。这是一种后退两步的模式。</p>
+<p>抽象膨胀：如果给予自由支配，智能体可能会无情地变得过于复杂。他们将搭建 1,000 行脚手架，其中 100 行就足够了，在函数可以做的地方创建复杂的类层次结构。你必须主动反驳：“你就不能……吗？”得到的答复总是“当然！”随后立即进行简化。他们进行优化是为了看起来更全面，而不是为了可维护性。</p>
+<p>死代码堆积：它们通常不会自行清理。旧的实现仍然存在。评论会因为副作用而被删除。他们不完全理解的代码无论如何都会被更改，因为它与任务相邻。</p>
+<p>阿谀奉承：他们并不总是反对。不“你确定吗？”或“你考虑过……吗？”即使你的描述不完整或矛盾，也只是热情地执行你所描述的内容。</p>
+<p>如果你知道要注意什么，则可以通过技能来减轻一些影响。</p>
+<p>尽管有系统提示、CLAUDE.md 指令、计划模式，这些问题仍然存在。它们不是需要修复的错误 - 有时它们是这些系统工作方式所固有的。</p>
+<p>智能体会优化连贯的输出，而不是质疑你的前提。</p>
+<p>我在我自己的团队中看到过这种情况发生 - 代码在审查中看起来正确，但当有人接触相邻系统时会破坏三个提交。</p>
+<p>如果你注重数据，最近的调查数据表明“验证瓶颈”已经出现：只有 48% 的开发人员在提交之前始终检查人工智能辅助的代码，尽管 38% 的开发人员发现审查人工智能生成的逻辑实际上比审查人类编写的代码需要更多的努力。我们正在更快地生成正确的代码，但可能会更快地积累技术债务。 <a href="https://www.sonarsource.com/blog/ai-coding-trust-gap/" target="_blank" rel="noopener noreferrer">〔3〕</a></p>
+</section>
+<section class="chapter" data-section="理解债务容易漏算的代价"><div class="section-head"><h2 id="理解债务容易漏算的代价">理解债务：容易漏算的代价</h2>
+</div>
+<p>生成（写代码）和辨别（读代码）是不同的认知能力。即使你从头开始编写代码的能力已经衰退，你也可以胜任地审查代码。但有一个门槛，“审查”会变成“橡皮图章”。</p>
+<p><a href="https://x.com/jeremytwei/status/2015886793955229705" target="_blank" rel="noopener noreferrer">Jeremy Twei</a> 为此创造了一个完美的术语：理解债。当大语言模型一次性完成了一些似乎有效的事情时，人们肯定很想继续前进。这是阴险的部分。智能体不会累。将以坚定不移的信心，冲刺实施一次又一次的实施。该代码看起来似乎合理。测试通过（或看起来通过）。你面临上线压力。你继续前进。</p>
+<p>随着时间的推移，你可能对自己的代码库了解得越来越少。</p>
+<p>上周我发现自己这样做了。Claude实现了一项我已经推迟了好几天的功能。测试通过了。我浏览了一下，点点头，合并了。三天后我无法解释它是如何运作的。</p>
+<p>李洋子完美地捕捉到了成瘾循环： <a href="https://x.com/stuffyokodraws/status/2013373307291340870" target="_blank" rel="noopener noreferrer">〔4〕</a></p>
+<p>“智能体实现了一项令人惊叹的功能，但可能出错了 10%，你会说‘嘿，如果我再提示 5 分钟，我就能解决这个问题。’那是 5 小时前的事了。”</p>
+<p>你总是几乎就在那里。最后 10% 感觉非常接近。只需再提示一次即可。只需再进行一次迭代即可。心理上的钩子是真实的。</p>
+<p>还有人有不同的说法： <a href="https://news.ycombinator.com/user?id=vibeprofessor" target="_blank" rel="noopener noreferrer">〔5〕</a></p>
+<p>“我大部分时间都花在照顾智能体身上。通用人工智能的氛围是真实的，但微观管理税也是如此。你不再编码，你正在监督。观察。重新引导。这是一种不同的疲惫。”</p>
+<p>危险的部分是：审查代码非常容易，你无法再从头开始编写代码。如果你的“阅读”能力无法与智能体的“输出”能力相匹配，那么你就不再从事工程工作了。你希望。</p>
+</section>
+<section class="chapter" data-section="代码写得更多吞吐量为什么没涨"><div class="section-head"><h2 id="代码写得更多吞吐量为什么没涨">代码写得更多，吞吐量为什么没涨</h2>
+</div>
+<p>在高采用率团队中，个人产出激增 98%，但 PR 审核时间却增加了高达 91%。</p>
+<p><a href="https://www.faros.ai/blog/key-takeaways-from-the-dora-report-2025" target="_blank" rel="noopener noreferrer">Faros AI</a> 和 Google DORA 报告的数据很有趣： <a href="https://dora.dev/research/2025/dora-report/" target="_blank" rel="noopener noreferrer">〔6〕</a></p>
+<p>AI 采用率高的团队合并的 PR 数量增加了 98%</p>
+<p>这些团队的审核时间增加了 91%</p>
+<p>PR 大小平均增加 154%</p>
+<p>代码审查成为新的瓶颈</p>
+<p>Atlassian 的 2025 年调查发现了一个鲜明的悖论：99% 使用 AI 的开发人员表示每周节省了 10 多个小时，但大多数人表示总体工作量没有减少。编写代码所节省的时间被组织摩擦所消耗——更多的上下文切换、更多的协调开销、管理更多的变更。</p>
+<p>我们的汽车速度更快，但道路却变得更加拥堵。</p>
+<p>我们正在编写更多代码，但花费更多时间对其进行审查。瓶颈刚刚移动。当资源变得更便宜时（在本例中为代码生成），消耗的增加速度快于效率的提高速度，并且总资源使用量也会增加。</p>
+<p>我们并没有编写更少的代码。我们正在编写更多的代码，但仍然需要有人理解其中的大部分。当然，有一些开发人员认为，如果人工智能能够做到这一点，情况就不会再这样了。</p>
+</section>
+<section class="chapter" data-section="八二分工适用的场景"><div class="section-head"><h2 id="八二分工适用的场景">八二分工适用的场景</h2>
+</div>
+<p>80% 的阈值在新手环境中最容易实现，在这种环境中，你可以控制整个堆栈，并且通过小型团队规模可以控制理解债务。</p>
+<p>这实际上在某些情况下有效。</p>
+<p>你掌控一切的个人项目</p>
+<p>“足够好”实际上已经足够好的 MVP</p>
+<p>初创企业从零开发产品时不受遗留限制</p>
+<p>团队足够小，理解债务保持在可控范围内</p>
+<p>在这些环境中，智能体的弱点就不那么重要了。你可以快速构建、积极重构、丢弃代码，而无需政治摩擦。迭代的速度胜过偶尔的误导。</p>
+<p>在具有复杂不变量的成熟代码库中，微积分是相反的。智能体不知道它不知道什么。它无法凭直觉了解不成文的规则。它的置信度与上下文理解成反比。</p>
+<p>有人指出了我小心翼翼的一个明显的事情：前 90% 可能很容易，但最后 10% 可能需要很长时间。对于非关键任务来说，90% 的准确度就足够了。对于真正重要的部分来说，它还差得很远。自动驾驶汽车运行得很好，直到它们不起作用，这就是为什么 L2 无处不在，但 L4 仍然大多是蒸汽软件。</p>
+<p>对于非工程师来说，墙较低但仍然真实。 AI Studio、v0 和 Bolt 等工具可以立即将草图转化为工作原型。但强化生产原型——大规模处理真实用户数据，确保安全性和合规性——仍然需要工程基础知识。 AI 让你 80% 获得 MVP；最后 20% 需要耐心、深入学习或聘请工程师。</p>
+</section>
+<section class="chapter" data-section="两类开发者面对的处境不同"><div class="section-head"><h2 id="两类开发者面对的处境不同">两类开发者面对的处境不同</h2>
+</div>
+<p>我们没有看到一条平滑的采用曲线——我们看到那些跨过门槛的人和其他人之间存在分歧。早期采用者与其他人之间的差距正在扩大，而不是缩小。</p>
+<p>Armin 的民意调查揭示了原始采用率数据所掩盖的事实：44% 的开发人员仍然手动编写超过 90% 的代码。我们有双峰分布，而不是钟形曲线。一方面：像 Karpathy 和 Claude Code 团队这样的人，每天都会使用 100% AI 编写的代码发布数十个 PR，迭代速度比以往任何时候都快。另一方面：绝大多数人逐渐采用副驾驶式工具，但没有从根本上改变他们的工作流程。</p>
+<p>年龄差距在话语中也可见一斑。年轻的开发人员似乎更愿意从根本上调整工作流程。年长的开发人员更加持怀疑态度 - 不是因为他们不能使用这些工具，而是因为他们已经见过足够多的周期，知道暂时的生产力提升和可持续实践之间的区别。两者都可能是对的。</p>
+<p>Stack Overflow 的 2025 年调查显示，只有 16% 的人表示生产力有“巨大”提高。一半的人看到了小幅增长。最令人沮丧的是：“人工智能解决方案几乎正确，但不完全正确”（66%）和“调试人工智能代码比自己编写代码需要更长的时间”（45%）。</p>
+<p>2026 年看似蒸蒸日上的工程师不仅仅是使用了更好的工具。他们重新定义了自己的角色，从实施者转变为协调者。他们学会了声明式思考，而不是命令式思考。他们已经接受了自己的工作现在是架构监督和质量控制，而不是逐行编码。</p>
+<p>那些苦苦挣扎的人正在尝试使用人工智能作为更快的打字机。他们还没有调整他们的工作流程。他们是在对抗智能体的方法，而不是改变其目标。他们没有投资学习有效提示，而这现在与编写良好的文档或设计规范一样重要。</p>
+<p>这里有一个令人不安的事实：协调智能体感觉很像管理。委派任务。检查输出。当事情出现问题时重定向。如果你因为不想成为经理而成为一名工程师，那么这种转变可能会让人感觉像是一种背叛。你的角色发生了变化。 <a href="https://addyosmani.com/blog/coding-agents-manager/" target="_blank" rel="noopener noreferrer">〔7〕</a></p>
+<p>差距似乎正在扩大。那些弄清楚如何使用这些工具的人正在交付我几乎无法跟上的东西。其他人……仍在弄清楚。</p>
+<p>这种分裂可能会让一些人感到不舒服。我一直说我是一名建造者，但我也喜欢编程。现在，这些是不同的路径——你必须选择一条——这一想法让人感觉过于简单化。就像我们在更复杂的事情上强制使用二进制文件一样。评论里有人说得非常好：两种观点都有道理，只是思路不同而已。两者都没有错。</p>
+</section>
+<section class="chapter" data-section="从命令每一步到明确目标"><div class="section-head"><h2 id="从命令每一步到明确目标">从命令每一步到明确目标</h2>
+</div>
+<p>不要告诉人工智能该做什么——给它成功标准并观察它循环。神奇之处不在于智能体编写代码，而在于智能体不断迭代，直到满足你指定的条件。</p>
+<p>卡帕蒂对杠杆的观察切中要害：</p>
+<p>“大语言模型非常擅长循环，直到达到特定目标，这就是大多数‘感受 AGI’魔力的所在。”</p>
+<p>从命令式开发到声明式开发的转变：</p>
+<p>旧模型（势在必行）：“编写一个接受 X 并返回 Y 的函数。使用这个库。处理这些边缘情况。确保......”</p>
+<p>新模型（声明式）：“这是要求。这是必须通过的测试。这是成功标准。弄清楚如何做。”</p>
+<p>这是有效的，因为智能体永远不会士气低落。他们会尝试你没有耐心的方法。他们坚持不懈地迭代。如果你明确指定目的地，他们就会导航到那里 - 即使需要 30 次失败的尝试。</p>
+<p>有效的模式：</p>
+<p>先写测试，让智能体迭代，直到通过</p>
+<p>通过 MCP 将其连接到浏览器，让它直观地验证行为</p>
+<p>实现朴素的正确版本，然后在保持正确性的同时进行优化</p>
+<p>定义 API 合约，让它按照规范实施</p>
+<p>但这只有在你的成功标准确实正确的情况下才有效。垃圾输入、垃圾输出随能力的变化而变化。</p>
+<p>采用这种方法取得成功的开发人员将 70% 的时间花在问题定义和验证策略上，30% 的时间花在执行上。比率与传统开发相反，但总时间急剧减少。</p>
+</section>
+<section class="chapter" data-section="低质量代码会不会泛滥"><div class="section-head"><h2 id="低质量代码会不会泛滥">低质量代码会不会泛滥</h2>
+</div>
+<p>当任何人都可以在几分钟内生成数千行代码时，说“我们不需要这个”的能力就变得更有价值。</p>
+<p>卡帕蒂警告说：</p>
+<p>“我准备迎接 2026 年，因为 github、substack、arxiv、X/instagram 以及所有数字媒体都将迎来 slopacolypse 的一年。”</p>
+<p>我们的担忧很简单：当任何人都可以生成任意大量看似合理的代码、内容、论文或帖子时，我们如何保持信噪比？</p>
+<p>Boris Cherny 提出了相反的观点：“我打赌不会出现 slopcopolypse，因为模型将变得更善于编写更少马虎的代码并修复现有的代码问题。与此同时，有帮助的是让模型代码使用新的上下文窗口检查其代码。”</p>
+<p>两者可以同时成立。防污能力达到了前所未有的规模。防止这种情况发生的工具正在出现。问题是哪个扩展速度更快。</p>
+<p>那些将速度误认为生产力的人将会推动这场混乱。智能体就像马拉松运动员，没有方向感，除非你给他们方向感。如果你不在必要时审核“代码操作”，他们就会冲刺十英里撞上砖墙。</p>
+<p>我见过处理得很好的团队往往会做以下几件事：</p>
+<p>新上下文代码审查会有所帮助，尽管要求同一模型批评自己的代码感觉很奇怪。不过，它确实有效——给它一个干净的记录，它就会发现自己的错误。</p>
+<p>每一步都进行自动验证（CI/CD、linter、类型检查器、护栏测试）</p>
+<p>对智能体自主权的刻意限制（有限的任务、明确的成功标准）</p>
+<p>高度重视架构决策点的人机交互</p>
+<p>Karpathy 描述的代码质量问题——过度复杂、抽象膨胀、死代码——这些问题随着模型的改进而改善。但它们不会消失。它们是从这些系统解决问题的方式中产生的。</p>
+</section>
+<section class="chapter" data-section="实践中有用的几种做法"><div class="section-head"><h2 id="实践中有用的几种做法">实践中有用的几种做法</h2>
+</div>
+<p>未来属于那些能够在宏观上保持连贯心智模型，同时智能体处理微观战术苦差事的人。</p>
+<p>在观察了过去一年团队的适应情况后，有效的模式已经具体化：</p>
+<ol>
+<li>具有紧密迭代循环的智能体优先草稿</li>
+</ol>
+<p>不要使用人工智能来提供一次性建议。生成完整的初稿，然后进行完善。 Claude Code 团队的做法是：让模型使用新的上下文窗口检查自己的代码。这可以在人工审查之前发现问题。</p>
+<p>2.声明式沟通</p>
+<p>70%的精力花在问题定义上，30%的精力花在执行上。编写全面的规范，定义成功标准，预先提供测试用例。指导智能体的目标，而不是其方法。</p>
+<ol start="3">
+<li>自动化验证</li>
+</ol>
+<p>如果你重复修复同一类错误，请预先编写测试或 lint 规则。在你查看之前，让智能体解释其代码并标记潜在问题。</p>
+<ol start="4">
+<li>刻意学习与只专注于生产</li>
+</ol>
+<p>使用人工智能作为学习工具，而不是拐杖（你现在已经听过几次了）。当智能体写下一些你不理解的内容时，这是一个需要深入挖掘的信号。像对待导师的代码一样对待人工智能生成的代码 - 回顾它是为了学习，而不仅仅是为了交付。</p>
+<p>5.建筑卫生</p>
+<p>更加模块化，API边界更加清晰。提示中包含有详细记录的风格指南。在编码开始之前提供高级架构描述。规划阶段扩大；编码阶段被压缩；审查阶段的重点是设计而不是语法。</p>
+<p>蓬勃发展的开发人员不会是那些生成最多代码的开发人员。他们知道要生成哪些代码、何时质疑输出以及如何在手离开键盘时保持理解。</p>
+</section>
+<section class="chapter" data-section="技能养成中难以回避的问题"><div class="section-head"><h2 id="技能养成中难以回避的问题">技能养成中难以回避的问题</h2>
+</div>
+<p>如果你的“阅读”能力的扩展速度与智能体的“输出”能力的扩展速度不同，那么你就不再从事工程工作了。你只是在走形式。</p>
+<p>“这对我来说就像是温水煮青蛙。首先将更多内容复制粘贴到 ChatGPT 中。然后是更多的 IDE 提示。然后是智能体工具。突然之间，我几乎不再手写代码了。过渡是如此渐进，直到我已经到了那里，我才注意到”[<a href="https://news.ycombinator.com/user?id=shawabawa3" target="_blank" rel="noopener noreferrer">HN</a>]</p>
+<p>早期证据表明，人工智能的重度用户的技能会萎缩。凡事都依赖人工智能的初级开发人员表示，随着时间的推移，他们对解决问题的能力越来越缺乏信心。这就是应用于编码的谷歌效应——当你不断外包时，你的大脑就会停止保留。</p>
+<p>我不知道解决方案是什么，但我一直在尝试一些事情：</p>
+<p>使用 TDD：在让 AI 实施之前编写测试（或思考测试用例）</p>
+<p>与前辈结对：实时讨论AI建议，学习决策过程</p>
+<p>寻求解释：让人工智能证明其方法的合理性，而不仅仅是生成解决方案</p>
+<p>替代方案：手动编写一些特征以保持肌肉记忆</p>
+<p>风险是真实存在的：审查代码非常容易，而你无法再从头开始编写代码。当这种情况发生时，你就会变得依赖于该工具，从而限制了你的成长。</p>
+<p>能够长期发展的工程师是那些使用人工智能来加速获得经验而不是完全绕过它的人。他们在保持基本面的同时利用人工智能更快地探索更多领域。</p>
+</section>
+<section class="chapter" data-section="这对工程师意味着什么"><div class="section-head"><h2 id="这对工程师意味着什么">这对工程师意味着什么</h2>
+</div>
+<p>从 70% 到 80% 的转变不是百分比的问题，而是原型软件和生产就绪软件之间的差距。这一差距正在缩小，但尚未缩小。</p>
+<p>卡帕蒂提出了正确的问题：</p>
+<p>“‘10X 工程师’会发生什么——平均工程师与最高工程师之间的生产力比率？这个数字很可能会增长很多。有了大语言模型，通才是否会越来越胜过专家？”</p>
+<p>这些问题将定义未来几年。</p>
+<p>有一点是肯定的：到 2025 年末，人工智能为早期采用者编写了 80% 的代码。即使你的比例要低得多，但也可能比一年前要高。这过分强调了人类的角色：拥有结果、维持质量标准、确保测试真正验证行为。</p>
+<p>危险并不在于智能体失败。我认为它在错误的方向上如此自信地取得了成功，以至于你不再检查指南针。</p>
+<p>DORA 的 2025 年报告具体化了现实：人工智能是开发实践的放大器。好的流程会变得更好（高绩效团队的交付速度提高了 55-70%）。糟糕的流程会变得更糟（债务以前所未有的速度积累）。没有灵丹妙药。</p>
+<p>卡帕蒂最后的观察最能引起共鸣：</p>
+<p>“我没想到智能体编程会感觉更有趣，因为很多填空的苦差事都被消除了，剩下的就是创造性的部分。我也感觉更少的阻碍/卡住，我体验到了更多的勇气，因为几乎总有一种方法可以与之携手合作，取得一些积极的进展。”</p>
+<p>他还指出：“LLM 编码将根据主要喜欢编码的工程师和主要喜欢构建的工程师进行划分。”</p>
+<p>这可能是对未来发展方向最有洞察力的预测。</p>
+<p>如果你喜欢编写代码本身的行为——它的技巧、它的冥想——这种转变可能会让你感觉失落。如果你喜欢构建东西并且代码是必要的手段，那么这感觉就像是解放。</p>
+<p>这两种反应都没有错。但工具正在针对后者进行优化。</p>
+</section>
+<section class="chapter" data-section="给仍然持怀疑态度的读者"><div class="section-head"><h2 id="给仍然持怀疑态度的读者">给仍然持怀疑态度的读者</h2>
+</div>
+<p>生产力的说法常常被夸大了。人工智能仍然会犯一些有能力的初级人才不会犯的错误。理解债是真实存在的，但人们对其知之甚少。 slopacolypse 风险是真实存在的。</p>
+<p>但这种转变是真实的。当 Karpathy 承认他几乎不再直接编写代码时，当 Claude Code 团队每天发布 20 多个带有 100% AI 编写的代码的 PR 时，我们已经不再将其视为炒作。</p>
+<p>作为软件工程师，我们的身份从来不是“可以编写代码的人”，而是“可以用软件解决问题的人”。</p>
+<p>人工智能不会取代工程师。它正在放大它们——无论好坏。</p>
+<p>我的建议：拥抱工具，但拥有结果。使用人工智能来加速学习，而不是跳过它。专注于比以往任何时候都更重要的基础知识：健壮的架构、干净的代码、彻底的测试、深思熟虑的用户体验。这些仍然和以往一样重要 - 也许更重要，因为实施不再是瓶颈。</p>
+<p>我不知道这会去哪里。卡帕蒂可能是对的，它将人们分为喜欢编码的人和喜欢构建的人。</p>
+<p>我们都还在摸索。每审完一个 PR，就多弄明白一点。</p>
+<p><img loading="lazy" decoding="async" src="/blog/media/652c33256a6b83fa64.webp" alt="《智能体编程的 80% 难题》封面"></p>
+<p><a href="/blog/addy-osmani/">回到 Addy Osmani 中文阅读目录</a></p>
+</section></div>
+      <footer class="article-footer"><a href="/blog/">← 博客目录</a><a href="#top">回到开头 ↑</a></footer>
+    </main>
+  </div>
+  <button type="button" class="mobile-menu" aria-controls="contents" aria-expanded="false">目录</button>
+  <div class="contents-backdrop" hidden></div>
+  <script>(() => {
+  const $ = (selector) => document.querySelector(selector);
+  const read = (key) => { try { return JSON.parse(localStorage.getItem(key)); } catch { return null; } };
+  const save = (key, value) => { try { localStorage.setItem(key, JSON.stringify(value)); } catch {} };
+
+  const chapters = [...document.querySelectorAll('.toc-chapter')];
+  const links = new Map([...document.querySelectorAll('.toc-scroll a')].map(a => [decodeURIComponent(a.hash.slice(1)), a]));
+  const headings = [...document.querySelectorAll('.article-body h2[id], .article-body h3[id]')];
+  const scroller = $('.toc-scroll');
+  const filterInput = $('#toc-filter');
+  let positions = [], activeId = '', activeChapter = '', ticking = false;
+  let fontSize = Number(read('ai-learning-font-size')) || (innerWidth < 520 ? 16 : 17);
+  const progressKey = 'ai-learning-position:' + document.body.dataset.article;
+  const savedPosition = read(progressKey);
+
+  function expand(chapter, open) {
+    const children = chapter.querySelector('.toc-children');
+    if (!children) return;
+    children.hidden = !open;
+    chapter.querySelector('.toc-toggle').setAttribute('aria-expanded', String(open));
+  }
+  function closeMenu() {
+    document.body.classList.remove('toc-open');
+    $('.mobile-menu').setAttribute('aria-expanded', 'false');
+    $('.contents-backdrop').hidden = true;
+  }
+  $('.mobile-menu').addEventListener('click', () => {
+    document.body.classList.add('toc-open');
+    $('.mobile-menu').setAttribute('aria-expanded', 'true');
+    $('.contents-backdrop').hidden = false;
+    filterInput.focus();
+  });
+  $('.close-contents').addEventListener('click', closeMenu);
+  $('.contents-backdrop').addEventListener('click', closeMenu);
+  addEventListener('keydown', event => { if (event.key === 'Escape') closeMenu(); });
+  for (const chapter of chapters) {
+    chapter.querySelector('.toc-toggle')?.addEventListener('click', () => {
+      expand(chapter, chapter.querySelector('.toc-children').hidden);
+    });
+  }
+  scroller.addEventListener('click', event => {
+    if (event.target.closest('a')) closeMenu();
+  });
+
+  function measure() {
+    positions = headings.map(h => ({ id: h.id, y: h.getBoundingClientRect().top + scrollY, chapter: h.closest('.chapter')?.dataset.section }));
+    update();
+  }
+  function ensureVisible(link) {
+    if (!link || innerWidth <= 820) return;
+    const box = link.getBoundingClientRect(), frame = scroller.getBoundingClientRect();
+    if (box.top < frame.top + 8) scroller.scrollTop -= frame.top + 8 - box.top;
+    else if (box.bottom > frame.bottom - 12) scroller.scrollTop += box.bottom - frame.bottom + 12;
+  }
+  function update() {
+    ticking = false;
+    if (innerWidth > 820) {
+      const top = $('#contents').getBoundingClientRect().top;
+      $('#contents').style.maxHeight = Math.max(240, innerHeight - Math.max(26, top) - 24) + 'px';
+    } else {
+      $('#contents').style.removeProperty('max-height');
+    }
+    if (!positions.length) return;
+    let lo = 0, hi = positions.length - 1;
+    while (lo < hi) {
+      const mid = Math.ceil((lo + hi) / 2);
+      if (positions[mid].y <= scrollY + 100) lo = mid; else hi = mid - 1;
+    }
+    const current = positions[lo];
+    if (current.id !== activeId) {
+      links.get(activeId)?.removeAttribute('aria-current');
+      activeId = current.id;
+      links.get(activeId)?.setAttribute('aria-current', 'location');
+    }
+    if (current.chapter !== activeChapter && !filterInput.value) {
+      activeChapter = current.chapter;
+      for (const chapter of chapters) {
+        const isCurrent = chapter.dataset.section === activeChapter;
+        chapter.classList.toggle('is-current', isCurrent);
+        expand(chapter, isCurrent);
+      }
+      ensureVisible(links.get(activeId));
+    }
+    const progress = Math.min(100, Math.round(100 * scrollY / Math.max(1, document.documentElement.scrollHeight - innerHeight)));
+    $('#reading-label').textContent = progress < 1 ? '开篇' : `已读 ${progress}%`;
+    $('#reading-bar').style.width = progress + '%';
+  }
+  filterInput.addEventListener('input', () => {
+    const query = filterInput.value.trim().toLocaleLowerCase();
+    for (const chapter of chapters) {
+      const main = chapter.querySelector('.toc-row a');
+      const mainMatch = main.textContent.toLocaleLowerCase().includes(query);
+      let anyChild = false;
+      for (const child of chapter.querySelectorAll('.toc-children li')) {
+        const match = !query || mainMatch || child.textContent.toLocaleLowerCase().includes(query);
+        child.hidden = !match;
+        anyChild ||= match;
+      }
+      chapter.hidden = !!query && !mainMatch && !anyChild;
+      expand(chapter, !!query || chapter.dataset.section === activeChapter);
+    }
+    for (const group of document.querySelectorAll('.toc-group')) {
+      group.hidden = ![...group.querySelectorAll('.toc-chapter')].some(c => !c.hidden);
+    }
+  });
+
+  function setFont() {
+    fontSize = Math.max(15, Math.min(22, fontSize));
+    document.documentElement.style.setProperty('--body-size', fontSize + 'px');
+    $('#font-smaller').disabled = fontSize === 15;
+    $('#font-larger').disabled = fontSize === 22;
+    save('ai-learning-font-size', fontSize);
+    measure();
+  }
+  $('#font-smaller').addEventListener('click', () => { fontSize--; setFont(); });
+  $('#font-larger').addEventListener('click', () => { fontSize++; setFont(); });
+  setFont();
+  if (savedPosition?.id && savedPosition.progress > 1 && savedPosition.progress < 99 && document.getElementById(savedPosition.id)) {
+    $('#resume').hidden = false;
+    $('#resume').addEventListener('click', () => {
+      location.hash = savedPosition.id;
+      $('#resume').hidden = true;
+    });
+  }
+  function savePosition() {
+    if (!activeId) return;
+    save(progressKey, { id: activeId, progress: Math.round(100 * scrollY / Math.max(1, document.documentElement.scrollHeight - innerHeight)) });
+  }
+  addEventListener('scroll', () => { if (!ticking) { ticking = true; requestAnimationFrame(update); } }, { passive: true });
+  addEventListener('resize', measure);
+  addEventListener('load', measure);
+  addEventListener('pagehide', savePosition);
+  document.addEventListener('visibilitychange', () => { if (document.hidden) savePosition(); });
+  let saveTimer;
+  addEventListener('scroll', () => { clearTimeout(saveTimer); saveTimer = setTimeout(savePosition, 350); }, { passive: true });
+  for (const image of document.images) image.addEventListener('load', measure);
+  for (const details of document.querySelectorAll('details')) details.addEventListener('toggle', measure);
+  $('#print').addEventListener('click', () => window.print());
+  let printDetails = [];
+  addEventListener('beforeprint', () => { printDetails = [...document.querySelectorAll('details:not([open])')]; printDetails.forEach(d => { d.open = true; }); });
+  addEventListener('afterprint', () => { printDetails.forEach(d => { d.open = false; }); measure(); });
+})();
+</script>
+</body>
+</html>

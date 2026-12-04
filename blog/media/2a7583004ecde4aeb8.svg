@@ -1,0 +1,23 @@
+<svg class="art-diagram-wide" aria-hidden="true" focusable="false" id="code-review-convergence" width="651" height="253" viewBox="0 0 651 253" xmlns="http://www.w3.org/2000/svg"><style>#code-review-convergence text{font-family:'Anthropic Sans','Anthropic Sans Fallback','Anthropic Sans Fallback Roboto',system-ui,sans-serif}#code-review-convergence .mono{font-family:'Anthropic Mono','Anthropic Mono Fallback',ui-monospace,'SF Mono',Menlo,monospace}</style>
+<text x="2" y="14" font-size="13" font-weight="500" style="fill:#272724">一轮审改后通过</text>
+<rect x="2" y="26" width="234.0" height="14" style="fill:#496d83"/>
+<text x="244" y="37" font-size="13" font-weight="400" style="fill:#4c4b46">65%</text>
+<rect x="2" y="46" width="280.8" height="14" style="fill:#ac5035"/>
+<text x="290.8" y="57" font-size="13" font-weight="500" style="fill:#272724">78%</text>
+<path d="M2 76 L647 76" fill="none" stroke-width="1" stroke-linejoin="round" style="stroke:#d5d3c9"/>
+<text x="2" y="96" font-size="13" font-weight="500" style="fill:#272724">需要至少五轮</text>
+<rect x="2" y="108" width="32.0" height="14" style="fill:#496d83"/>
+<text x="42.04" y="119" font-size="13" font-weight="400" style="fill:#4c4b46">8.9%</text>
+<rect x="2" y="128" width="5.4" height="14" style="fill:#ac5035"/>
+<text x="15.4" y="139" font-size="13" font-weight="500" style="fill:#272724">1.5%</text>
+<path d="M2 158 L647 158" fill="none" stroke-width="1" stroke-linejoin="round" style="stroke:#d5d3c9"/>
+<text x="2" y="178" font-size="13" font-weight="500" style="fill:#272724">通过所需的平均轮数</text>
+<rect x="2" y="190" width="249.6" height="14" style="fill:#496d83"/>
+<text x="259.6" y="201" font-size="13" font-weight="400" style="fill:#4c4b46">2.08</text>
+<rect x="2" y="210" width="158.4" height="14" style="fill:#ac5035"/>
+<text x="168.4" y="221" font-size="13" font-weight="500" style="fill:#272724">1.32</text>
+<rect x="2" y="239" width="10" height="10" style="fill:#496d83"/>
+<text x="18" y="248" font-size="13" style="fill:#4c4b46">调整前</text>
+<rect x="84.26945755004883" y="239" width="10" height="10" style="fill:#ac5035"/>
+<text x="100.26945755004883" y="248" font-size="13" style="fill:#4c4b46">调整复审规则后</text>
+</svg>

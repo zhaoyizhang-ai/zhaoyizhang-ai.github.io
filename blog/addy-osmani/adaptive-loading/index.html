@@ -1,0 +1,569 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <meta name="color-scheme" content="light">
+  <meta name="generator" content="AI 学习 · 本地阅读模板">
+  <link rel="icon" href="data:,">
+  <title>自适应加载：让低端设备也能用好 Web 应用 · AI 学习</title>
+  <style>:root {
+  --bg: #ede9e1;
+  --paper: #fcfaf5;
+  --ink: #292a28;
+  --muted: #74756e;
+  --line: #dedbd1;
+  --accent: #923c2b;
+  --link: #316886;
+  --code: #f1eee6;
+  --body-size: 17px;
+  --body: system-ui, -apple-system, "PingFang SC", "Microsoft YaHei", sans-serif;
+  --serif: "Songti SC", "STSong", Georgia, serif;
+  --mono: "SFMono-Regular", Consolas, "Liberation Mono", monospace;
+}
+* { box-sizing: border-box; }
+html { scroll-behavior: smooth; scroll-padding-top: 32px; }
+body { margin: 0; background: var(--bg); color: var(--ink); font: var(--body-size)/1.75 var(--body); -webkit-font-smoothing: antialiased; }
+a { color: var(--link); text-underline-offset: 4px; }
+a:hover { color: var(--accent); }
+button, input { font: inherit; }
+button { cursor: pointer; }
+button, a, input, summary { -webkit-tap-highlight-color: transparent; }
+:focus-visible { outline: 2px solid #8da7af; outline-offset: 4px; }
+::selection { background: #e2dfcb; }
+[hidden] { display: none !important; }
+.sr-only { position: absolute; width: 1px; height: 1px; padding: 0; overflow: hidden; clip: rect(0,0,0,0); white-space: nowrap; }
+.skip-link { position: fixed; top: -100px; left: 20px; z-index: 20; background: var(--paper); padding: 10px; }
+.skip-link:focus { top: 10px; }
+.topbar { max-width: 1280px; margin: auto; padding: 17px 32px 15px; display: flex; align-items: center; justify-content: space-between; gap: 20px; border-bottom: 1px solid #d8d4ca; font-size: 12px; }
+.brand { color: var(--ink); font-weight: 650; letter-spacing: 1px; text-decoration: none; }
+.brand-separator { color: #bab6aa; padding: 0 16px; font-weight: 400; }
+.brand-context, .library-count { color: var(--muted); font-weight: 400; letter-spacing: .5px; }
+.toolbar { display: flex; align-items: center; gap: 24px; }
+.font-controls { display: flex; gap: 13px; }
+.quiet-button { padding: 3px 0; border: 0; background: none; color: var(--muted); font-size: 12px; }
+.quiet-button:hover { color: var(--accent); }
+.layout { display: grid; grid-template-columns: 220px minmax(0,1fr); gap: 28px; max-width: 1280px; margin: auto; padding: 26px 32px 56px; align-items: start; }
+.contents { position: sticky; top: 26px; min-width: 0; max-height: calc(100dvh - 52px); display: flex; flex-direction: column; padding: 8px 0; }
+.contents-heading { font-size: 11px; color: var(--accent); letter-spacing: 2px; display: flex; justify-content: space-between; margin: 0 0 10px; }
+.toc-filter-label { margin: 0 12px 10px 0; }
+input[type="search"] { appearance: none; min-width: 0; border: 0; border-bottom: 1px solid var(--line); background: transparent; color: var(--ink); padding: 6px 0; border-radius: 0; font-size: 12px; }
+input::placeholder { color: #94938a; }
+#toc-filter { width: 100%; }
+.toc-scroll { overflow: auto; min-height: 0; padding: 0 9px 12px 0; scrollbar-width: thin; scrollbar-color: #cbc7ba transparent; overscroll-behavior: contain; }
+.toc-group-label { font-size: 10px; letter-spacing: 1px; color: #878276; margin: 16px 0 6px 11px; }
+.toc-group-label:first-child { margin-top: 0; }
+.toc-list, .toc-children { list-style: none; padding: 0; margin: 0; }
+.toc-row { display: flex; align-items: center; border-left: 1px solid var(--line); }
+.toc-row > a { min-width: 0; flex: 1; display: grid; grid-template-columns: 23px 1fr; gap: 5px; color: var(--muted); text-decoration: none; padding: 5px 0 5px 10px; font-size: 13px; line-height: 1.55; }
+.toc-number { font: 10px/2 var(--mono); color: #a49e90; padding-top: 1px; }
+.toc-row:hover > a, .toc-chapter.is-current > .toc-row > a { color: var(--accent); }
+.toc-chapter.is-current > .toc-row { border-left: 2px solid var(--accent); background: #8f493a05; }
+.toc-chapter.is-current .toc-number { color: var(--accent); }
+.toc-toggle { flex: none; width: 23px; height: 25px; border: none; background: transparent; color: #aaa394; font: 14px/1 var(--body); padding: 0; }
+.toc-toggle[aria-expanded="true"] { transform: rotate(90deg); }
+.toc-children { padding: 2px 0 6px 38px; }
+.toc-children a { display: block; color: var(--muted); padding: 4px 0 4px 8px; border-left: 1px solid #dedbd1; text-decoration: none; font-size: 12px; line-height: 1.5; }
+.toc-children a:hover, .toc-children a[aria-current] { color: var(--accent); border-left-color: var(--accent); }
+.reading-state { padding: 13px 13px 0 10px; color: #999587; font: 10px/1.7 var(--body); }
+.reading-track { height: 1px; background: #dcd7cc; margin-top: 6px; }
+#reading-bar { display: block; height: 1px; width: 0; background: var(--accent); transition: width .12s; }
+.paper { min-width: 0; padding: 36px 50px; background: var(--paper); border: 1px solid #e0dcd2; box-shadow: 0 8px 35px #37332905; }
+.hero { margin-bottom: 26px; }
+.eyebrow { margin: 0 0 13px; color: var(--accent); font-size: 11px; letter-spacing: 1.5px; font-weight: 650; }
+.eyebrow span { color: #b9ab9d; padding: 0 6px; }
+.hero h1 { font: 600 42px/1.32 var(--serif); letter-spacing: -1px; margin: 0; text-wrap: balance; }
+.subtitle { font: 22px/1.6 var(--serif); color: var(--muted); margin: 10px 0 0; }
+.article-byline { margin: 12px 0 0; color: var(--muted); font-size: 13px; }
+.article-body > blockquote:first-child { margin: 0 0 24px; padding: 2px 0 2px 16px; border-left: 3px solid #aaa493; color: #595950; }
+.article-body > blockquote:first-child strong { font-size: .9em; }
+.source-note { margin-top: 15px; font-size: 12px; color: var(--muted); }
+.source-note summary { width: fit-content; cursor: pointer; color: #93877b; }
+.source-note blockquote { margin: 12px 0 0; padding: 2px 0 2px 15px; border-left: 1px solid var(--line); font-size: 13px; }
+.source-note p { margin: 5px 0; }
+.chapter { padding-top: 24px; border-top: 1px solid var(--line); margin-top: 28px; }
+.chapter:first-child { margin-top: 0; }
+.section-head { display: flex; gap: 12px; align-items: baseline; margin-bottom: 12px; }
+.section-number { flex: none; color: var(--accent); font: 500 14px/1.3 var(--mono); white-space: nowrap; }
+.section-head h2 { min-width: 0; font: 600 27px/1.5 var(--serif); letter-spacing: -.4px; margin: 0; text-wrap: pretty; }
+.article-body h3 { font-size: 19px; font-weight: 650; line-height: 1.6; margin: 24px 0 9px; }
+.section-head + h3 { margin-top: 14px; }
+.article-body h4 { font-size: 17px; font-weight: 650; line-height: 1.65; margin: 20px 0 8px; }
+.article-body h5 { font-size: 15px; line-height: 1.65; margin: 18px 0 8px; }
+:is(h1,h2,h3,h4,h5,h6) { scroll-margin-top: 32px; }
+.article-body p { margin: 10px 0; }
+.article-body strong { font-weight: 650; }
+.article-body ul, .article-body ol { padding-left: 24px; margin: 12px 0; }
+.article-body li { margin: 3px 0; padding-left: 2px; }
+.article-body li p { margin: 4px 0; }
+.article-body blockquote { margin: 16px 0; border-left: 2px solid #b9b7a5; padding: 2px 0 2px 16px; color: #4d564f; }
+.article-body blockquote p { margin: 5px 0; }
+.article-body hr { border: 0; border-top: 1px solid var(--line); margin: 22px 0; }
+code { font: .85em/1.65 var(--mono); background: var(--code); padding: 2px 5px; border-radius: 3px; overflow-wrap: anywhere; }
+pre { background: var(--code); border: 1px solid #e5e1d7; margin: 14px 0; padding: 14px 18px; font: 13px/1.7 var(--mono); overflow: auto; tab-size: 4; }
+pre code { padding: 0; background: none; font: inherit; border-radius: 0; overflow-wrap: normal; }
+.table-wrap { overflow-x: auto; max-width: 100%; margin: 18px 0; scrollbar-width: thin; }
+table { border-collapse: collapse; width: 100%; font-size: 13px; line-height: 1.7; }
+th { text-align: left; padding: 9px 10px; background: #f1eee5; font-weight: 600; border-bottom: 1px solid #d0cbbd; white-space: nowrap; }
+td { padding: 9px 10px; border-bottom: 1px solid var(--line); vertical-align: top; min-width: 90px; }
+td code, th code { font-size: 12px; background: none; padding: 0; }
+td:first-child { color: #5c554b; }
+table.wide-table { min-width: 780px; }
+.article-body img { display: block; max-width: 100%; height: auto; margin: 18px auto; }
+.article-body mjx-container[display="true"] { display: block; overflow-x: auto; overflow-y: hidden; padding: 3px 2px; margin: 12px 0 !important; }
+.article-body mjx-container { max-width: 100%; }
+.article-footer { display: flex; justify-content: space-between; border-top: 1px solid var(--line); padding-top: 23px; margin-top: 48px; font-size: 12px; }
+.article-footer a { color: var(--muted); text-decoration: none; }
+.mobile-menu, .close-contents { display: none; }
+.library-layout { padding-top: 30px; }
+.library-paper { min-height: 420px; padding-bottom: 44px; }
+.library-hero { margin-bottom: 32px; }
+.library-hero h1 { font-size: 42px; }
+.library-categories { padding-top: 13px; }
+.category-button { text-align: left; border: 0; border-left: 1px solid var(--line); background: none; padding: 9px 15px; color: var(--muted); font-size: 13px; display: flex; justify-content: space-between; width: 100%; }
+.category-button span { font: 10px/2 var(--mono); color: #a29b8c; }
+.category-button[aria-pressed="true"] { color: var(--accent); border-left-color: var(--accent); }
+.library-list-head { display: flex; justify-content: space-between; gap: 22px; align-items: center; border-bottom: 1px solid var(--line); padding-bottom: 12px; }
+.library-list-head h2 { margin: 0; font-size: 12px; font-weight: 500; letter-spacing: 1px; color: var(--muted); }
+.library-list-head input { border-bottom: 0; width: 160px; }
+.library-entry { display: grid; grid-template-columns: 28px minmax(0,1fr) 86px; gap: 17px; padding: 20px 0; border-bottom: 1px solid var(--line); }
+.entry-number { color: #a59b8b; font: 11px/2 var(--mono); padding-top: 6px; }
+.entry-title { font: 600 24px/1.5 var(--serif); margin: 0; }
+.entry-title a { color: var(--ink); text-decoration: none; }
+.entry-title a:hover { color: var(--accent); }
+.entry-subtitle { font-size: 13px; line-height: 1.7; color: var(--muted); margin: 6px 0 0; }
+.entry-date { color: #918b7f; font: 10px/2 var(--mono); padding-top: 7px; text-align: right; }
+.empty-message { color: var(--muted); font-size: 14px; padding: 25px 0; }
+@media(min-width:1450px) {
+  .layout, .topbar { max-width: 1300px; }
+  .layout { grid-template-columns: 224px minmax(0,1fr); gap: 32px; }
+  .paper { padding: 38px 56px; }
+  .hero h1 { font-size: 44px; }
+}
+@media(max-width:1100px) {
+  .layout { grid-template-columns: 200px minmax(0,1fr); padding: 22px 24px 44px; gap: 22px; }
+  .paper { padding: 30px 32px; }
+  .topbar { padding-right: 24px; padding-left: 24px; }
+  .hero h1 { font-size: 35px; }
+  .toc-row > a { font-size: 12px; }
+  .section-head h2 { font-size: 25px; }
+}
+@media(max-width:820px) {
+  .layout { display: block; padding: 20px 22px 44px; }
+  .paper { padding: 32px; }
+  .contents:not(.library-categories) { display: none; }
+  .toc-open .contents:not(.library-categories) { display: flex; position: fixed; inset: 0 auto 0 0; width: min(320px,85vw); max-height: 100dvh; z-index: 40; background: var(--paper); padding: 26px 20px; }
+  .toc-open { overflow: hidden; }
+  .contents-backdrop { position: fixed; inset: 0; z-index: 35; background: #25271f50; }
+  .close-contents { display: block; }
+  .mobile-menu { display: block; position: fixed; bottom: 20px; right: 20px; z-index: 30; border: 1px solid #c5bcaa; background: var(--paper); color: var(--accent); border-radius: 3px; padding: 9px 17px; font-size: 13px; box-shadow: 0 3px 16px #302a1812; }
+  .library-categories { position: static; flex-direction: row; gap: 18px; margin: 0 0 20px; padding: 0; }
+  .library-categories .contents-heading { display: none; }
+  .category-button { width: auto; border: 0; border-bottom: 1px solid transparent; padding: 3px 0; gap: 10px; }
+  .category-button[aria-pressed="true"] { border-bottom-color: var(--accent); }
+  .library-hero { margin-bottom: 28px; }
+}
+@media(max-width:520px) {
+  :root { --body-size: 16px; }
+  .topbar { padding: 17px 18px 15px; }
+  .toolbar { gap: 15px; }
+  .brand-separator { padding: 0 8px; }
+  .resume-button { display: none; }
+  .layout { padding: 14px 11px 35px; }
+  .paper { padding: 24px 22px; }
+  .hero h1 { font-size: 32px; }
+  .subtitle { font-size: 20px; }
+  .eyebrow { font-size: 10px; margin-bottom: 13px; }
+  .section-head { display: block; }
+  .section-number { display: block; margin-bottom: 6px; }
+  .section-head h2 { font-size: 24px; }
+  .chapter { margin-top: 24px; padding-top: 22px; }
+  .article-body h3 { font-size: 18px; }
+  pre { padding: 12px 14px; font-size: 11px; }
+  table { font-size: 12px; }
+  .article-body mjx-container { font-size: 95% !important; }
+  .library-entry { grid-template-columns: 20px minmax(0,1fr); gap: 11px; }
+  .entry-date { grid-column: 2; padding-top: 0; text-align: left; }
+  .entry-title { font-size: 22px; }
+  .library-list-head input { width: 125px; }
+  .library-categories { margin-left: 8px; }
+}
+@media(prefers-reduced-motion:reduce) { html { scroll-behavior: auto; } * { transition: none !important; } }
+@media print {
+  @page { size: A4; margin: 18mm; }
+  body { background: white; font-size: 11pt; line-height: 1.75; }
+  .topbar, .contents, .mobile-menu, .contents-backdrop, .article-footer, .skip-link { display: none !important; }
+  .layout { display: block; max-width: none; margin: 0; padding: 0; }
+  .paper { padding: 0; border: 0; box-shadow: none; background: white; }
+  .hero h1 { font-size: 29pt; }
+  .subtitle { font-size: 16pt; }
+  .section-head h2 { font-size: 18pt; }
+  .article-body h3 { font-size: 13pt; }
+  .chapter { margin-top: 26pt; padding-top: 20pt; }
+  pre { white-space: pre-wrap; overflow: visible; font-size: 8pt; }
+  p { orphans: 3; widows: 3; }
+  :is(h2,h3,h4) { break-after: avoid; }
+  tr, mjx-container, blockquote { break-inside: avoid; }
+  .table-wrap { overflow: visible; }
+  table, table.wide-table { min-width: 0; font-size: 8.5pt; }
+  td, th { min-width: 0; padding: 6pt; }
+}
+</style>
+</head>
+<body data-page="article" data-article="Addy Osmani/自适应加载：让低端设备也能用好 Web 应用.md">
+  <a class="skip-link" href="#article">跳到正文</a>
+  <header class="topbar">
+    <a class="brand" href="/blog/">中文阅读<span class="brand-separator">/</span><span class="brand-context">浏览器与性能</span></a>
+    <div class="toolbar">
+      <button type="button" class="quiet-button resume-button" id="resume" hidden>继续阅读</button>
+      <div class="font-controls" aria-label="正文字号">
+        <button type="button" class="quiet-button" id="font-smaller" aria-label="缩小正文字号">A−</button>
+        <button type="button" class="quiet-button" id="font-larger" aria-label="增大正文字号">A＋</button>
+      </div>
+      <button type="button" class="quiet-button" id="print">打印</button>
+    </div>
+  </header>
+  <div class="layout">
+    <aside class="contents" id="contents" aria-label="文章目录">
+      <div class="contents-heading"><span>本篇目录</span><button class="quiet-button close-contents" type="button" aria-label="关闭目录">关闭</button></div>
+      <label class="toc-filter-label"><span class="sr-only">筛选章节</span><input id="toc-filter" type="search" placeholder="筛选章节" autocomplete="off"></label>
+      <nav class="toc-scroll" aria-label="章节"><div class="toc-group"><ul class="toc-list"><li class="toc-chapter" data-section="使用案例"><div class="toc-row"><a href="#使用案例" title="使用案例"><span class="toc-number">·</span><span>使用案例</span></a></div></li><li class="toc-chapter" data-section="自适应媒体加载"><div class="toc-row"><a href="#自适应媒体加载" title="自适应媒体加载"><span class="toc-number">·</span><span>自适应媒体加载</span></a><button class="toc-toggle" type="button" aria-label="展开 自适应媒体加载" aria-controls="toc-自适应媒体加载" aria-expanded="false">›</button></div><ul class="toc-children" id="toc-自适应媒体加载" hidden><li><a href="#自适应代码分割和代码加载">自适应代码分割和代码加载</a></li><li><a href="#自适应数据获取和预取">自适应数据获取和预取。</a></li></ul></li><li class="toc-chapter" data-section="自适应服务和加载信号"><div class="toc-row"><a href="#自适应服务和加载信号" title="自适应服务和加载信号"><span class="toc-number">·</span><span>自适应服务和加载信号</span></a></div></li><li class="toc-chapter" data-section="用于自适应加载的-react-hooks"><div class="toc-row"><a href="#用于自适应加载的-react-hooks" title="用于自适应加载的 React Hooks"><span class="toc-number">·</span><span>用于自适应加载的 React Hooks</span></a></div></li><li class="toc-chapter" data-section="去尝试吧"><div class="toc-row"><a href="#去尝试吧" title="去尝试吧！"><span class="toc-number">·</span><span>去尝试吧！</span></a></div></li><li class="toc-chapter" data-section="进一步阅读"><div class="toc-row"><a href="#进一步阅读" title="进一步阅读"><span class="toc-number">·</span><span>进一步阅读</span></a></div></li></ul></div></nav>
+      <div class="reading-state"><span id="reading-label">开篇</span><div class="reading-track"><span id="reading-bar"></span></div></div>
+    </aside>
+    <main class="paper" id="article">
+      <header class="hero" id="top">
+        <p class="eyebrow">浏览器与性能<span> / </span>2019.12.29</p>
+        <h1>自适应加载：让低端设备也能用好 Web 应用</h1>
+
+        <p class="article-byline">Addy Osmani · 2019-12-29 · 机器辅助中文译文。<a href="https://addyosmani.com/blog/adaptive-loading/" target="_blank" rel="noopener noreferrer">原文</a></p>
+
+      </header>
+      <div class="article-body"><blockquote>
+<p><strong>导读</strong>　弱网、低内存和慢 CPU 会造成不同的瓶颈。图片清晰度、脚本、预取数据应该怎样分别适配？</p>
+</blockquote>
+<p>同样尺寸的屏幕，背后的处理器和内存可能差得很远。所谓自适应加载，就是让网站根据设备实际具备的硬件能力来选择加载什么，而不只根据屏幕宽度来调整布局。 <a href="https://www.youtube.com/watch?v=puUPpVrIRkc" target="_blank" rel="noopener noreferrer">〔1〕</a></p>
+<p>任何用户都可能有缓慢的体验。在设备功能千差万别的世界中，“一刀切”的体验可能并不总是有效。令高端设备用户满意的网站可能在低端设备上无法使用，特别是在中端移动和桌面硬件以及新兴市场中。如果我们能够调整页面交付方式以更好地满足用户的限制会怎么样？ <a href="https://v8.dev/blog/cost-of-javascript-2019" target="_blank" rel="noopener noreferrer">〔2〕</a></p>
+<p><img loading="lazy" decoding="async" src="/blog/media/ff8b0e706052d879fe.webp" alt="封面提醒开发者，同一个页面到了用户手中，能动用的硬件和网络条件各不相同。"></p>
+<p><em>封面提醒开发者，同一个页面到了用户手中，能动用的硬件和网络条件各不相同。</em></p>
+<p>在我们的 Chrome 开发峰会演讲中，Facebook 的 Nate Schloss 和我谈论了自适应加载 - 这种模式...... <a href="https://www.youtube.com/watch?v=puUPpVrIRkc" target="_blank" rel="noopener noreferrer">〔1〕</a></p>
+<ul>
+<li>
+<p>为所有用户（包括低端设备）提供快速的核心体验</p>
+</li>
+<li>
+<p>如果用户的网络和硬件可以处理，则逐步添加仅限高端的功能。</p>
+</li>
+</ul>
+<p>这使用户能够获得最适合其限制的体验。</p>
+<section class="chapter" data-section="使用案例"><div class="section-head"><h2 id="使用案例">使用案例</h2>
+</div>
+<p>自适应加载解锁用例的完整列表包括：</p>
+<ul>
+<li>
+<p>在慢速网络上提供低质量的图像和视频</p>
+</li>
+<li>
+<p>仅在快速 CPU 上加载非关键 JavaScript 进行交互</p>
+</li>
+<li>
+<p>限制低端设备上动画的帧速率</p>
+</li>
+<li>
+<p>让低端设备避开计算量过大的操作</p>
+</li>
+<li>
+<p>在速度较慢的设备上阻止第 3 方脚本</p>
+</li>
+</ul>
+<p><img loading="lazy" decoding="async" src="/blog/media/edcd770acf9d561c57.webp" alt="观察网络、内存、CPU 三类信号，分别判断要减少哪一类开销。"></p>
+<p><em>观察网络、内存、CPU 三类信号，分别判断要减少哪一类开销。</em></p>
+<p>放大其中一些想法......</p>
+</section>
+<section class="chapter" data-section="自适应媒体加载"><div class="section-head"><h2 id="自适应媒体加载">自适应媒体加载</h2>
+</div>
+<p>自适应媒体加载旨在提供低质量图像和视频，以减少带宽和内存消耗。</p>
+<p><img loading="lazy" decoding="async" src="/blog/media/34b7040ea0c11f1309.png" alt="连接速度不同时，同一个产品页可以交付不同尺寸的图片或视频。"></p>
+<p><em>连接速度不同时，同一个产品页可以交付不同尺寸的图片或视频。</em></p>
+<p>对于严重依赖媒体的网站来说，这可能意味着：</p>
+<ul>
+<li>
+<p>照片库应用程序可以提供较低分辨率的预览，或使用代码较少的轮播机制。</p>
+</li>
+<li>
+<p>搜索应用程序可能一次返回较少的结果，限制媒体密集型结果的数量，或减少呈现页面所需的依赖项的数量。</p>
+</li>
+<li>
+<p>以新闻为导向的网站可能会显示较少的故事，省略不太受欢迎的类别，或提供较小的媒体预览。</p>
+</li>
+</ul>
+<p>虽然根据设备功能有条件地提供不同的资源是一个很好的策略，但有时根本不提供资源可能会更好，而自适应加载解锁了这种选择。</p>
+<h3 id="自适应代码分割和代码加载">自适应代码分割和代码加载</h3>
+<p>自适应代码加载就是为所有用户提供轻量级的核心交互体验，并逐步添加高端功能……如果用户的硬件可以处理的话。正是这种设备意识使渐进式增强更进一步。</p>
+<p>在高端设备上，我们可以有条件地加载交互性更高的组件或运行计算量更大的操作，而如果你使用的设备速度较慢，则不会发送这些脚本。</p>
+<p><img loading="lazy" decoding="async" src="/blog/media/17250ea3bd6c372726.png" alt="功能能否拆开加载，决定低端设备是否也得承担增强模块的成本。"></p>
+<p><em>功能能否拆开加载，决定低端设备是否也得承担增强模块的成本。</em></p>
+<h3 id="自适应数据获取和预取">自适应数据获取和预取。</h3>
+<p>无论是在服务器还是客户端上，减少请求的数据量都有助于减少总体延迟。自适应数据获取可以使用慢速网络等信号向用户发送更少的结果。你可以使用这些相同的信号来限制预取的积极程度。</p>
+<p><img loading="lazy" decoding="async" src="/blog/media/80de505e866b0bca9f.webp" alt="按连接条件选择结果数量和预取量，减少可能白白发生的数据传输。"></p>
+<p><em>按连接条件选择结果数量和预取量，减少可能白白发生的数据传输。</em></p>
+</section>
+<section class="chapter" data-section="自适应服务和加载信号"><div class="section-head"><h2 id="自适应服务和加载信号">自适应服务和加载信号</h2>
+</div>
+<p>我们可以使用许多信号进行自适应加载，包括：</p>
+<ul>
+<li>
+<p><strong>网络。</strong> 可以读取 <code>navigator.connection.effectiveType</code>，按连接状况减少传输量。还可以读取 <code>navigator.connection.saveData</code>，尊重用户主动开启的省流量偏好。 <a href="https://developer.mozilla.org/en-US/docs/Web/API/Network_Information_API" target="_blank" rel="noopener noreferrer">〔3〕</a><a href="https://developers.google.com/web/fundamentals/performance/optimizing-content-efficiency/save-data#detecting_the_save-data_setting" target="_blank" rel="noopener noreferrer">〔4〕</a></p>
+</li>
+<li>
+<p>内存 - 用于减少低端设备上的内存消耗（通过 <a href="https://developer.mozilla.org/en-US/docs/Web/API/Navigator/deviceMemory" target="_blank" rel="noopener noreferrer">navigator.deviceMemory</a>）</p>
+</li>
+<li>
+<p>CPU 核心数量 - 当设备无法很好地处理时，用于限制昂贵的 JavaScript 执行并减少 CPU 密集型逻辑（通过 <a href="https://developer.mozilla.org/en-US/docs/Web/API/NavigatorConcurrentHardware/hardwareConcurrency" target="_blank" rel="noopener noreferrer">navigator.hardwareConcurrency</a>）。这是因为 JavaScript 的执行受 CPU 限制。 <a href="https://www.youtube.com/watch?v=puUPpVrIRkc" target="_blank" rel="noopener noreferrer">〔1〕</a></p>
+</li>
+</ul>
+<p><a href="https://www.youtube.com/embed/puUPpVrIRkc" target="_blank" rel="noopener noreferrer">原文嵌入内容（联网打开）</a></p>
+<p>在我们的演讲中，我们介绍了这些想法在 Facebook、eBay、Tinder 等网站中使用的真实示例。查看 Nate 在 24 分钟中通过设备分组介绍 Facebook 如何在生产中使用其中一些想法的内容： <a href="https://youtu.be/puUPpVrIRkc?t=1443" target="_blank" rel="noopener noreferrer">〔5〕</a></p>
+<p><img loading="lazy" decoding="async" src="/blog/media/ece9b3b523bb61e297.webp" alt="桌面设备的硬件能力同样有差距，不能只凭“这是台电脑”就选同一档资源。"></p>
+<p><em>桌面设备的硬件能力同样有差距，不能只凭“这是台电脑”就选同一档资源。</em></p>
+</section>
+<section class="chapter" data-section="用于自适应加载的-react-hooks"><div class="section-head"><h2 id="用于自适应加载的-react-hooks">用于自适应加载的 React Hooks</h2>
+</div>
+<p>我们还发布了一组新的（实验性）<a href="https://github.com/GoogleChromeLabs/react-adaptive-hooks" target="_blank" rel="noopener noreferrer">React Hooks &amp; Utilities</a>，用于向你的 React 应用程序添加自适应加载技术。</p>
+<p>我们的钩子/实用程序包括 useNetworkStatus React 钩子，用于根据网络状态（有效连接类型）进行调整：</p>
+<pre><code>import React from 'react';
+
+import { useNetworkStatus } from 'react-adaptive-hooks/network';
+
+const MyComponent = () =&gt; {
+  const { effectiveConnectionType } = useNetworkStatus();
+
+  let media;
+  switch(effectiveConnectionType) {
+    case '2g':
+      media = &lt;img src='medium-res.jpg'/&gt;;
+      break;
+    case '3g':
+      media = &lt;img src='high-res.jpg'/&gt;;
+      break;
+    case '4g':
+      media = &lt;video muted controls&gt;...&lt;/video&gt;;
+      break;
+    default:
+      media = &lt;video muted controls&gt;...&lt;/video&gt;;
+      break;
+  }
+
+  return &lt;div&gt;{media}&lt;/div&gt;;
+};
+
+</code></pre>
+<p>useSaveData 实用程序用于根据用户的浏览器数据保护程序首选项进行调整：</p>
+<pre><code>import React from 'react';
+
+import { useSaveData } from 'react-adaptive-hooks/save-data';
+
+const MyComponent = () =&gt; {
+  const { saveData } = useSaveData();
+  return (
+    &lt;div&gt;
+      { saveData ? &lt;img src='...' /&gt; : &lt;video muted controls&gt;...&lt;/video&gt; }
+    &lt;/div&gt;
+  );
+};
+
+</code></pre>
+<p>…以及 useHardwareConcurrency 实用程序，用于根据用户设备上逻辑 CPU 处理器核心的数量进行调整：</p>
+<pre><code>import React from 'react';
+
+import { useHardwareConcurrency } from 'react-adaptive-hooks/hardware-concurrency';
+
+const MyComponent = () =&gt; {
+  const { numberOfLogicalProcessors } = useHardwareConcurrency();
+  return (
+    &lt;div&gt;
+      { numberOfLogicalProcessors &lt;= 4 ? &lt;img src='...' /&gt; : &lt;video muted controls&gt;...&lt;/video&gt; }
+    &lt;/div&gt;
+  );
+};
+
+</code></pre>
+</section>
+<section class="chapter" data-section="去尝试吧"><div class="section-head"><h2 id="去尝试吧">去尝试吧！</h2>
+</div>
+<p>未来，我们希望看到更多基础设施示例，能够根据用户的网络和设备限制自动交付最佳的代码包。在客户端提示和上面使用的客户端 API 之间，构建该领域引人注目的内容的构建块可能已经存在:) <a href="https://developers.google.com/web/fundamentals/performance/optimizing-content-efficiency/client-hints" target="_blank" rel="noopener noreferrer">〔6〕</a></p>
+<p><img loading="lazy" decoding="async" src="/blog/media/57b3d2b8916d3394f2.webp" alt="服务器可以根据设备和网络线索返回不同的模块组合。"></p>
+<p><em>服务器可以根据设备和网络线索返回不同的模块组合。</em></p>
+<p>我们希望你会发现自适应加载对你的渐进增强工具箱来说是一个有趣的补充。看看我们的演讲以了解更多信息:) <a href="https://www.youtube.com/watch?v=puUPpVrIRkc" target="_blank" rel="noopener noreferrer">〔1〕</a></p>
+</section>
+<section class="chapter" data-section="进一步阅读"><div class="section-head"><h2 id="进一步阅读">进一步阅读</h2>
+</div>
+<ul>
+<li>
+<p>React 自适应加载挂钩和实用程序 <a href="https://github.com/GoogleChromeLabs/react-adaptive-hooks" target="_blank" rel="noopener noreferrer">〔7〕</a></p>
+</li>
+<li>
+<p>Tinder Web 工程的复杂自适应加载策略 <a href="https://medium.com/@roderickhsiao/sophisticated-adaptive-loading-strategies-7118341fcf91" target="_blank" rel="noopener noreferrer">〔8〕</a></p>
+</li>
+<li>
+<p>Angular 中的连接感知组件 <a href="https://netbasal.com/connection-aware-components-in-angular-3a66bb0bab6f" target="_blank" rel="noopener noreferrer">〔9〕</a></p>
+</li>
+<li>
+<p>通过 Vue 和 Web 组件使用网络信息 API 为自适应组件提供服务 <a href="https://dev.to/vorillaz/serving-adaptive-components-using-the-network-information-api-lbo" target="_blank" rel="noopener noreferrer">〔10〕</a></p>
+</li>
+<li>
+<p>基于网络质量的自适应服务 <a href="https://web.dev/adaptive-serving-based-on-network-quality/" target="_blank" rel="noopener noreferrer">〔11〕</a></p>
+</li>
+</ul>
+<p>最初发布在我的 <a href="https://dev.to/addyosmani/adaptive-loading-improving-web-performance-on-low-end-devices-1m69" target="_blank" rel="noopener noreferrer">dev.to</a> 帐户上</p>
+<p><a href="/blog/addy-osmani/">回到 Addy Osmani 中文阅读目录</a></p>
+</section></div>
+      <footer class="article-footer"><a href="/blog/">← 博客目录</a><a href="#top">回到开头 ↑</a></footer>
+    </main>
+  </div>
+  <button type="button" class="mobile-menu" aria-controls="contents" aria-expanded="false">目录</button>
+  <div class="contents-backdrop" hidden></div>
+  <script>(() => {
+  const $ = (selector) => document.querySelector(selector);
+  const read = (key) => { try { return JSON.parse(localStorage.getItem(key)); } catch { return null; } };
+  const save = (key, value) => { try { localStorage.setItem(key, JSON.stringify(value)); } catch {} };
+
+  const chapters = [...document.querySelectorAll('.toc-chapter')];
+  const links = new Map([...document.querySelectorAll('.toc-scroll a')].map(a => [decodeURIComponent(a.hash.slice(1)), a]));
+  const headings = [...document.querySelectorAll('.article-body h2[id], .article-body h3[id]')];
+  const scroller = $('.toc-scroll');
+  const filterInput = $('#toc-filter');
+  let positions = [], activeId = '', activeChapter = '', ticking = false;
+  let fontSize = Number(read('ai-learning-font-size')) || (innerWidth < 520 ? 16 : 17);
+  const progressKey = 'ai-learning-position:' + document.body.dataset.article;
+  const savedPosition = read(progressKey);
+
+  function expand(chapter, open) {
+    const children = chapter.querySelector('.toc-children');
+    if (!children) return;
+    children.hidden = !open;
+    chapter.querySelector('.toc-toggle').setAttribute('aria-expanded', String(open));
+  }
+  function closeMenu() {
+    document.body.classList.remove('toc-open');
+    $('.mobile-menu').setAttribute('aria-expanded', 'false');
+    $('.contents-backdrop').hidden = true;
+  }
+  $('.mobile-menu').addEventListener('click', () => {
+    document.body.classList.add('toc-open');
+    $('.mobile-menu').setAttribute('aria-expanded', 'true');
+    $('.contents-backdrop').hidden = false;
+    filterInput.focus();
+  });
+  $('.close-contents').addEventListener('click', closeMenu);
+  $('.contents-backdrop').addEventListener('click', closeMenu);
+  addEventListener('keydown', event => { if (event.key === 'Escape') closeMenu(); });
+  for (const chapter of chapters) {
+    chapter.querySelector('.toc-toggle')?.addEventListener('click', () => {
+      expand(chapter, chapter.querySelector('.toc-children').hidden);
+    });
+  }
+  scroller.addEventListener('click', event => {
+    if (event.target.closest('a')) closeMenu();
+  });
+
+  function measure() {
+    positions = headings.map(h => ({ id: h.id, y: h.getBoundingClientRect().top + scrollY, chapter: h.closest('.chapter')?.dataset.section }));
+    update();
+  }
+  function ensureVisible(link) {
+    if (!link || innerWidth <= 820) return;
+    const box = link.getBoundingClientRect(), frame = scroller.getBoundingClientRect();
+    if (box.top < frame.top + 8) scroller.scrollTop -= frame.top + 8 - box.top;
+    else if (box.bottom > frame.bottom - 12) scroller.scrollTop += box.bottom - frame.bottom + 12;
+  }
+  function update() {
+    ticking = false;
+    if (innerWidth > 820) {
+      const top = $('#contents').getBoundingClientRect().top;
+      $('#contents').style.maxHeight = Math.max(240, innerHeight - Math.max(26, top) - 24) + 'px';
+    } else {
+      $('#contents').style.removeProperty('max-height');
+    }
+    if (!positions.length) return;
+    let lo = 0, hi = positions.length - 1;
+    while (lo < hi) {
+      const mid = Math.ceil((lo + hi) / 2);
+      if (positions[mid].y <= scrollY + 100) lo = mid; else hi = mid - 1;
+    }
+    const current = positions[lo];
+    if (current.id !== activeId) {
+      links.get(activeId)?.removeAttribute('aria-current');
+      activeId = current.id;
+      links.get(activeId)?.setAttribute('aria-current', 'location');
+    }
+    if (current.chapter !== activeChapter && !filterInput.value) {
+      activeChapter = current.chapter;
+      for (const chapter of chapters) {
+        const isCurrent = chapter.dataset.section === activeChapter;
+        chapter.classList.toggle('is-current', isCurrent);
+        expand(chapter, isCurrent);
+      }
+      ensureVisible(links.get(activeId));
+    }
+    const progress = Math.min(100, Math.round(100 * scrollY / Math.max(1, document.documentElement.scrollHeight - innerHeight)));
+    $('#reading-label').textContent = progress < 1 ? '开篇' : `已读 ${progress}%`;
+    $('#reading-bar').style.width = progress + '%';
+  }
+  filterInput.addEventListener('input', () => {
+    const query = filterInput.value.trim().toLocaleLowerCase();
+    for (const chapter of chapters) {
+      const main = chapter.querySelector('.toc-row a');
+      const mainMatch = main.textContent.toLocaleLowerCase().includes(query);
+      let anyChild = false;
+      for (const child of chapter.querySelectorAll('.toc-children li')) {
+        const match = !query || mainMatch || child.textContent.toLocaleLowerCase().includes(query);
+        child.hidden = !match;
+        anyChild ||= match;
+      }
+      chapter.hidden = !!query && !mainMatch && !anyChild;
+      expand(chapter, !!query || chapter.dataset.section === activeChapter);
+    }
+    for (const group of document.querySelectorAll('.toc-group')) {
+      group.hidden = ![...group.querySelectorAll('.toc-chapter')].some(c => !c.hidden);
+    }
+  });
+
+  function setFont() {
+    fontSize = Math.max(15, Math.min(22, fontSize));
+    document.documentElement.style.setProperty('--body-size', fontSize + 'px');
+    $('#font-smaller').disabled = fontSize === 15;
+    $('#font-larger').disabled = fontSize === 22;
+    save('ai-learning-font-size', fontSize);
+    measure();
+  }
+  $('#font-smaller').addEventListener('click', () => { fontSize--; setFont(); });
+  $('#font-larger').addEventListener('click', () => { fontSize++; setFont(); });
+  setFont();
+  if (savedPosition?.id && savedPosition.progress > 1 && savedPosition.progress < 99 && document.getElementById(savedPosition.id)) {
+    $('#resume').hidden = false;
+    $('#resume').addEventListener('click', () => {
+      location.hash = savedPosition.id;
+      $('#resume').hidden = true;
+    });
+  }
+  function savePosition() {
+    if (!activeId) return;
+    save(progressKey, { id: activeId, progress: Math.round(100 * scrollY / Math.max(1, document.documentElement.scrollHeight - innerHeight)) });
+  }
+  addEventListener('scroll', () => { if (!ticking) { ticking = true; requestAnimationFrame(update); } }, { passive: true });
+  addEventListener('resize', measure);
+  addEventListener('load', measure);
+  addEventListener('pagehide', savePosition);
+  document.addEventListener('visibilitychange', () => { if (document.hidden) savePosition(); });
+  let saveTimer;
+  addEventListener('scroll', () => { clearTimeout(saveTimer); saveTimer = setTimeout(savePosition, 350); }, { passive: true });
+  for (const image of document.images) image.addEventListener('load', measure);
+  for (const details of document.querySelectorAll('details')) details.addEventListener('toggle', measure);
+  $('#print').addEventListener('click', () => window.print());
+  let printDetails = [];
+  addEventListener('beforeprint', () => { printDetails = [...document.querySelectorAll('details:not([open])')]; printDetails.forEach(d => { d.open = true; }); });
+  addEventListener('afterprint', () => { printDetails.forEach(d => { d.open = false; }); measure(); });
+})();
+</script>
+</body>
+</html>

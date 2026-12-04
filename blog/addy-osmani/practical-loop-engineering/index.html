@@ -1,0 +1,516 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <meta name="color-scheme" content="light">
+  <meta name="generator" content="AI 学习 · 本地阅读模板">
+  <link rel="icon" href="data:,">
+  <title>循环工程实战：触发、检查与停止条件 · AI 学习</title>
+  <style>:root {
+  --bg: #ede9e1;
+  --paper: #fcfaf5;
+  --ink: #292a28;
+  --muted: #74756e;
+  --line: #dedbd1;
+  --accent: #923c2b;
+  --link: #316886;
+  --code: #f1eee6;
+  --body-size: 17px;
+  --body: system-ui, -apple-system, "PingFang SC", "Microsoft YaHei", sans-serif;
+  --serif: "Songti SC", "STSong", Georgia, serif;
+  --mono: "SFMono-Regular", Consolas, "Liberation Mono", monospace;
+}
+* { box-sizing: border-box; }
+html { scroll-behavior: smooth; scroll-padding-top: 32px; }
+body { margin: 0; background: var(--bg); color: var(--ink); font: var(--body-size)/1.75 var(--body); -webkit-font-smoothing: antialiased; }
+a { color: var(--link); text-underline-offset: 4px; }
+a:hover { color: var(--accent); }
+button, input { font: inherit; }
+button { cursor: pointer; }
+button, a, input, summary { -webkit-tap-highlight-color: transparent; }
+:focus-visible { outline: 2px solid #8da7af; outline-offset: 4px; }
+::selection { background: #e2dfcb; }
+[hidden] { display: none !important; }
+.sr-only { position: absolute; width: 1px; height: 1px; padding: 0; overflow: hidden; clip: rect(0,0,0,0); white-space: nowrap; }
+.skip-link { position: fixed; top: -100px; left: 20px; z-index: 20; background: var(--paper); padding: 10px; }
+.skip-link:focus { top: 10px; }
+.topbar { max-width: 1280px; margin: auto; padding: 17px 32px 15px; display: flex; align-items: center; justify-content: space-between; gap: 20px; border-bottom: 1px solid #d8d4ca; font-size: 12px; }
+.brand { color: var(--ink); font-weight: 650; letter-spacing: 1px; text-decoration: none; }
+.brand-separator { color: #bab6aa; padding: 0 16px; font-weight: 400; }
+.brand-context, .library-count { color: var(--muted); font-weight: 400; letter-spacing: .5px; }
+.toolbar { display: flex; align-items: center; gap: 24px; }
+.font-controls { display: flex; gap: 13px; }
+.quiet-button { padding: 3px 0; border: 0; background: none; color: var(--muted); font-size: 12px; }
+.quiet-button:hover { color: var(--accent); }
+.layout { display: grid; grid-template-columns: 220px minmax(0,1fr); gap: 28px; max-width: 1280px; margin: auto; padding: 26px 32px 56px; align-items: start; }
+.contents { position: sticky; top: 26px; min-width: 0; max-height: calc(100dvh - 52px); display: flex; flex-direction: column; padding: 8px 0; }
+.contents-heading { font-size: 11px; color: var(--accent); letter-spacing: 2px; display: flex; justify-content: space-between; margin: 0 0 10px; }
+.toc-filter-label { margin: 0 12px 10px 0; }
+input[type="search"] { appearance: none; min-width: 0; border: 0; border-bottom: 1px solid var(--line); background: transparent; color: var(--ink); padding: 6px 0; border-radius: 0; font-size: 12px; }
+input::placeholder { color: #94938a; }
+#toc-filter { width: 100%; }
+.toc-scroll { overflow: auto; min-height: 0; padding: 0 9px 12px 0; scrollbar-width: thin; scrollbar-color: #cbc7ba transparent; overscroll-behavior: contain; }
+.toc-group-label { font-size: 10px; letter-spacing: 1px; color: #878276; margin: 16px 0 6px 11px; }
+.toc-group-label:first-child { margin-top: 0; }
+.toc-list, .toc-children { list-style: none; padding: 0; margin: 0; }
+.toc-row { display: flex; align-items: center; border-left: 1px solid var(--line); }
+.toc-row > a { min-width: 0; flex: 1; display: grid; grid-template-columns: 23px 1fr; gap: 5px; color: var(--muted); text-decoration: none; padding: 5px 0 5px 10px; font-size: 13px; line-height: 1.55; }
+.toc-number { font: 10px/2 var(--mono); color: #a49e90; padding-top: 1px; }
+.toc-row:hover > a, .toc-chapter.is-current > .toc-row > a { color: var(--accent); }
+.toc-chapter.is-current > .toc-row { border-left: 2px solid var(--accent); background: #8f493a05; }
+.toc-chapter.is-current .toc-number { color: var(--accent); }
+.toc-toggle { flex: none; width: 23px; height: 25px; border: none; background: transparent; color: #aaa394; font: 14px/1 var(--body); padding: 0; }
+.toc-toggle[aria-expanded="true"] { transform: rotate(90deg); }
+.toc-children { padding: 2px 0 6px 38px; }
+.toc-children a { display: block; color: var(--muted); padding: 4px 0 4px 8px; border-left: 1px solid #dedbd1; text-decoration: none; font-size: 12px; line-height: 1.5; }
+.toc-children a:hover, .toc-children a[aria-current] { color: var(--accent); border-left-color: var(--accent); }
+.reading-state { padding: 13px 13px 0 10px; color: #999587; font: 10px/1.7 var(--body); }
+.reading-track { height: 1px; background: #dcd7cc; margin-top: 6px; }
+#reading-bar { display: block; height: 1px; width: 0; background: var(--accent); transition: width .12s; }
+.paper { min-width: 0; padding: 36px 50px; background: var(--paper); border: 1px solid #e0dcd2; box-shadow: 0 8px 35px #37332905; }
+.hero { margin-bottom: 26px; }
+.eyebrow { margin: 0 0 13px; color: var(--accent); font-size: 11px; letter-spacing: 1.5px; font-weight: 650; }
+.eyebrow span { color: #b9ab9d; padding: 0 6px; }
+.hero h1 { font: 600 42px/1.32 var(--serif); letter-spacing: -1px; margin: 0; text-wrap: balance; }
+.subtitle { font: 22px/1.6 var(--serif); color: var(--muted); margin: 10px 0 0; }
+.article-byline { margin: 12px 0 0; color: var(--muted); font-size: 13px; }
+.article-body > blockquote:first-child { margin: 0 0 24px; padding: 2px 0 2px 16px; border-left: 3px solid #aaa493; color: #595950; }
+.article-body > blockquote:first-child strong { font-size: .9em; }
+.source-note { margin-top: 15px; font-size: 12px; color: var(--muted); }
+.source-note summary { width: fit-content; cursor: pointer; color: #93877b; }
+.source-note blockquote { margin: 12px 0 0; padding: 2px 0 2px 15px; border-left: 1px solid var(--line); font-size: 13px; }
+.source-note p { margin: 5px 0; }
+.chapter { padding-top: 24px; border-top: 1px solid var(--line); margin-top: 28px; }
+.chapter:first-child { margin-top: 0; }
+.section-head { display: flex; gap: 12px; align-items: baseline; margin-bottom: 12px; }
+.section-number { flex: none; color: var(--accent); font: 500 14px/1.3 var(--mono); white-space: nowrap; }
+.section-head h2 { min-width: 0; font: 600 27px/1.5 var(--serif); letter-spacing: -.4px; margin: 0; text-wrap: pretty; }
+.article-body h3 { font-size: 19px; font-weight: 650; line-height: 1.6; margin: 24px 0 9px; }
+.section-head + h3 { margin-top: 14px; }
+.article-body h4 { font-size: 17px; font-weight: 650; line-height: 1.65; margin: 20px 0 8px; }
+.article-body h5 { font-size: 15px; line-height: 1.65; margin: 18px 0 8px; }
+:is(h1,h2,h3,h4,h5,h6) { scroll-margin-top: 32px; }
+.article-body p { margin: 10px 0; }
+.article-body strong { font-weight: 650; }
+.article-body ul, .article-body ol { padding-left: 24px; margin: 12px 0; }
+.article-body li { margin: 3px 0; padding-left: 2px; }
+.article-body li p { margin: 4px 0; }
+.article-body blockquote { margin: 16px 0; border-left: 2px solid #b9b7a5; padding: 2px 0 2px 16px; color: #4d564f; }
+.article-body blockquote p { margin: 5px 0; }
+.article-body hr { border: 0; border-top: 1px solid var(--line); margin: 22px 0; }
+code { font: .85em/1.65 var(--mono); background: var(--code); padding: 2px 5px; border-radius: 3px; overflow-wrap: anywhere; }
+pre { background: var(--code); border: 1px solid #e5e1d7; margin: 14px 0; padding: 14px 18px; font: 13px/1.7 var(--mono); overflow: auto; tab-size: 4; }
+pre code { padding: 0; background: none; font: inherit; border-radius: 0; overflow-wrap: normal; }
+.table-wrap { overflow-x: auto; max-width: 100%; margin: 18px 0; scrollbar-width: thin; }
+table { border-collapse: collapse; width: 100%; font-size: 13px; line-height: 1.7; }
+th { text-align: left; padding: 9px 10px; background: #f1eee5; font-weight: 600; border-bottom: 1px solid #d0cbbd; white-space: nowrap; }
+td { padding: 9px 10px; border-bottom: 1px solid var(--line); vertical-align: top; min-width: 90px; }
+td code, th code { font-size: 12px; background: none; padding: 0; }
+td:first-child { color: #5c554b; }
+table.wide-table { min-width: 780px; }
+.article-body img { display: block; max-width: 100%; height: auto; margin: 18px auto; }
+.article-body mjx-container[display="true"] { display: block; overflow-x: auto; overflow-y: hidden; padding: 3px 2px; margin: 12px 0 !important; }
+.article-body mjx-container { max-width: 100%; }
+.article-footer { display: flex; justify-content: space-between; border-top: 1px solid var(--line); padding-top: 23px; margin-top: 48px; font-size: 12px; }
+.article-footer a { color: var(--muted); text-decoration: none; }
+.mobile-menu, .close-contents { display: none; }
+.library-layout { padding-top: 30px; }
+.library-paper { min-height: 420px; padding-bottom: 44px; }
+.library-hero { margin-bottom: 32px; }
+.library-hero h1 { font-size: 42px; }
+.library-categories { padding-top: 13px; }
+.category-button { text-align: left; border: 0; border-left: 1px solid var(--line); background: none; padding: 9px 15px; color: var(--muted); font-size: 13px; display: flex; justify-content: space-between; width: 100%; }
+.category-button span { font: 10px/2 var(--mono); color: #a29b8c; }
+.category-button[aria-pressed="true"] { color: var(--accent); border-left-color: var(--accent); }
+.library-list-head { display: flex; justify-content: space-between; gap: 22px; align-items: center; border-bottom: 1px solid var(--line); padding-bottom: 12px; }
+.library-list-head h2 { margin: 0; font-size: 12px; font-weight: 500; letter-spacing: 1px; color: var(--muted); }
+.library-list-head input { border-bottom: 0; width: 160px; }
+.library-entry { display: grid; grid-template-columns: 28px minmax(0,1fr) 86px; gap: 17px; padding: 20px 0; border-bottom: 1px solid var(--line); }
+.entry-number { color: #a59b8b; font: 11px/2 var(--mono); padding-top: 6px; }
+.entry-title { font: 600 24px/1.5 var(--serif); margin: 0; }
+.entry-title a { color: var(--ink); text-decoration: none; }
+.entry-title a:hover { color: var(--accent); }
+.entry-subtitle { font-size: 13px; line-height: 1.7; color: var(--muted); margin: 6px 0 0; }
+.entry-date { color: #918b7f; font: 10px/2 var(--mono); padding-top: 7px; text-align: right; }
+.empty-message { color: var(--muted); font-size: 14px; padding: 25px 0; }
+@media(min-width:1450px) {
+  .layout, .topbar { max-width: 1300px; }
+  .layout { grid-template-columns: 224px minmax(0,1fr); gap: 32px; }
+  .paper { padding: 38px 56px; }
+  .hero h1 { font-size: 44px; }
+}
+@media(max-width:1100px) {
+  .layout { grid-template-columns: 200px minmax(0,1fr); padding: 22px 24px 44px; gap: 22px; }
+  .paper { padding: 30px 32px; }
+  .topbar { padding-right: 24px; padding-left: 24px; }
+  .hero h1 { font-size: 35px; }
+  .toc-row > a { font-size: 12px; }
+  .section-head h2 { font-size: 25px; }
+}
+@media(max-width:820px) {
+  .layout { display: block; padding: 20px 22px 44px; }
+  .paper { padding: 32px; }
+  .contents:not(.library-categories) { display: none; }
+  .toc-open .contents:not(.library-categories) { display: flex; position: fixed; inset: 0 auto 0 0; width: min(320px,85vw); max-height: 100dvh; z-index: 40; background: var(--paper); padding: 26px 20px; }
+  .toc-open { overflow: hidden; }
+  .contents-backdrop { position: fixed; inset: 0; z-index: 35; background: #25271f50; }
+  .close-contents { display: block; }
+  .mobile-menu { display: block; position: fixed; bottom: 20px; right: 20px; z-index: 30; border: 1px solid #c5bcaa; background: var(--paper); color: var(--accent); border-radius: 3px; padding: 9px 17px; font-size: 13px; box-shadow: 0 3px 16px #302a1812; }
+  .library-categories { position: static; flex-direction: row; gap: 18px; margin: 0 0 20px; padding: 0; }
+  .library-categories .contents-heading { display: none; }
+  .category-button { width: auto; border: 0; border-bottom: 1px solid transparent; padding: 3px 0; gap: 10px; }
+  .category-button[aria-pressed="true"] { border-bottom-color: var(--accent); }
+  .library-hero { margin-bottom: 28px; }
+}
+@media(max-width:520px) {
+  :root { --body-size: 16px; }
+  .topbar { padding: 17px 18px 15px; }
+  .toolbar { gap: 15px; }
+  .brand-separator { padding: 0 8px; }
+  .resume-button { display: none; }
+  .layout { padding: 14px 11px 35px; }
+  .paper { padding: 24px 22px; }
+  .hero h1 { font-size: 32px; }
+  .subtitle { font-size: 20px; }
+  .eyebrow { font-size: 10px; margin-bottom: 13px; }
+  .section-head { display: block; }
+  .section-number { display: block; margin-bottom: 6px; }
+  .section-head h2 { font-size: 24px; }
+  .chapter { margin-top: 24px; padding-top: 22px; }
+  .article-body h3 { font-size: 18px; }
+  pre { padding: 12px 14px; font-size: 11px; }
+  table { font-size: 12px; }
+  .article-body mjx-container { font-size: 95% !important; }
+  .library-entry { grid-template-columns: 20px minmax(0,1fr); gap: 11px; }
+  .entry-date { grid-column: 2; padding-top: 0; text-align: left; }
+  .entry-title { font-size: 22px; }
+  .library-list-head input { width: 125px; }
+  .library-categories { margin-left: 8px; }
+}
+@media(prefers-reduced-motion:reduce) { html { scroll-behavior: auto; } * { transition: none !important; } }
+@media print {
+  @page { size: A4; margin: 18mm; }
+  body { background: white; font-size: 11pt; line-height: 1.75; }
+  .topbar, .contents, .mobile-menu, .contents-backdrop, .article-footer, .skip-link { display: none !important; }
+  .layout { display: block; max-width: none; margin: 0; padding: 0; }
+  .paper { padding: 0; border: 0; box-shadow: none; background: white; }
+  .hero h1 { font-size: 29pt; }
+  .subtitle { font-size: 16pt; }
+  .section-head h2 { font-size: 18pt; }
+  .article-body h3 { font-size: 13pt; }
+  .chapter { margin-top: 26pt; padding-top: 20pt; }
+  pre { white-space: pre-wrap; overflow: visible; font-size: 8pt; }
+  p { orphans: 3; widows: 3; }
+  :is(h2,h3,h4) { break-after: avoid; }
+  tr, mjx-container, blockquote { break-inside: avoid; }
+  .table-wrap { overflow: visible; }
+  table, table.wide-table { min-width: 0; font-size: 8.5pt; }
+  td, th { min-width: 0; padding: 6pt; }
+}
+</style>
+</head>
+<body data-page="article" data-article="Addy Osmani/循环工程实战：触发、检查与停止条件.md">
+  <a class="skip-link" href="#article">跳到正文</a>
+  <header class="topbar">
+    <a class="brand" href="/blog/">中文阅读<span class="brand-separator">/</span><span class="brand-context">规格、上下文与智能体</span></a>
+    <div class="toolbar">
+      <button type="button" class="quiet-button resume-button" id="resume" hidden>继续阅读</button>
+      <div class="font-controls" aria-label="正文字号">
+        <button type="button" class="quiet-button" id="font-smaller" aria-label="缩小正文字号">A−</button>
+        <button type="button" class="quiet-button" id="font-larger" aria-label="增大正文字号">A＋</button>
+      </div>
+      <button type="button" class="quiet-button" id="print">打印</button>
+    </div>
+  </header>
+  <div class="layout">
+    <aside class="contents" id="contents" aria-label="文章目录">
+      <div class="contents-heading"><span>本篇目录</span><button class="quiet-button close-contents" type="button" aria-label="关闭目录">关闭</button></div>
+      <label class="toc-filter-label"><span class="sr-only">筛选章节</span><input id="toc-filter" type="search" placeholder="筛选章节" autocomplete="off"></label>
+      <nav class="toc-scroll" aria-label="章节"><div class="toc-group"><ul class="toc-list"><li class="toc-chapter" data-section="在原始人成为原始人之前"><div class="toc-row"><a href="#在原始人成为原始人之前" title="在原始人成为原始人之前"><span class="toc-number">·</span><span>在原始人成为原始人之前</span></a></div></li><li class="toc-chapter" data-section="claude-code-团队如何构建循环"><div class="toc-row"><a href="#claude-code-团队如何构建循环" title="Claude Code 团队如何构建循环"><span class="toc-number">·</span><span>Claude Code 团队如何构建循环</span></a></div></li><li class="toc-chapter" data-section="目标"><div class="toc-row"><a href="#目标" title="目标"><span class="toc-number">·</span><span>目标</span></a></div></li><li class="toc-chapter" data-section="循环"><div class="toc-row"><a href="#循环" title="循环"><span class="toc-number">·</span><span>循环</span></a></div></li><li class="toc-chapter" data-section="我委托什么我看什么"><div class="toc-row"><a href="#我委托什么我看什么" title="我委托什么，我看什么"><span class="toc-number">·</span><span>我委托什么，我看什么</span></a></div></li><li class="toc-chapter" data-section="我每天运行的工作流程"><div class="toc-row"><a href="#我每天运行的工作流程" title="我每天运行的工作流程"><span class="toc-number">·</span><span>我每天运行的工作流程</span></a></div></li><li class="toc-chapter" data-section="结合循环和目标"><div class="toc-row"><a href="#结合循环和目标" title="结合循环和目标"><span class="toc-number">·</span><span>结合循环和目标</span></a></div></li><li class="toc-chapter" data-section="分诊系统实际上是做什么的"><div class="toc-row"><a href="#分诊系统实际上是做什么的" title="分诊系统实际上是做什么的"><span class="toc-number">·</span><span>分诊系统实际上是做什么的</span></a></div></li><li class="toc-chapter" data-section="哪些循环不适合你"><div class="toc-row"><a href="#哪些循环不适合你" title="哪些循环不适合你"><span class="toc-number">·</span><span>哪些循环不适合你</span></a></div></li><li class="toc-chapter" data-section="精美的印刷品"><div class="toc-row"><a href="#精美的印刷品" title="精美的印刷品"><span class="toc-number">·</span><span>精美的印刷品</span></a></div></li></ul></div></nav>
+      <div class="reading-state"><span id="reading-label">开篇</span><div class="reading-track"><span id="reading-bar"></span></div></div>
+    </aside>
+    <main class="paper" id="article">
+      <header class="hero" id="top">
+        <p class="eyebrow">规格、上下文与智能体<span> / </span>2026.08.14</p>
+        <h1>循环工程实战：触发、检查与停止条件</h1>
+        <p class="subtitle">目标、循环和不委托他人判断的纪律</p>
+        <p class="article-byline">Addy Osmani · 2026-08-14 · 机器辅助中文译文。<a href="https://addyo.substack.com/p/practical-loop-engineering" target="_blank" rel="noopener noreferrer">原文</a></p>
+
+      </header>
+      <div class="article-body"><blockquote>
+<p><strong>导读</strong>　在多个并行任务里区分目标驱动、定时触发和停止条件；顺着示意图看一次失败怎样反馈给下一轮。</p>
+</blockquote>
+<p>我平时会同时开五到十个智能体。有些任务，只要事先想清楚边界和停止条件，我就放心让它自己跑。另一些任务，我会盯得紧一点，亲自读它改过的代码。</p>
+<p>现在，你可能已经听说过循环工程。几个月前，当我写了一篇关于它的大型博客文章时，我谈到了它。</p>
+<p>循环是一个自主的、自我纠正的反馈循环，其中AI 智能体重复行动、测试其结果并调整其方法，直到满足特定目标</p>
+<p>来自我们赞助商的简短消息：</p>
+<p><img loading="lazy" decoding="async" src="/blog/media/654489c6a55b4e3010.webp" alt="示例为每段对话分配独立的执行环境，以便保存自己的任务状态。"></p>
+<p><em>示例为每段对话分配独立的执行环境，以便保存自己的任务状态。</em></p>
+<p><em>使用 <a href="https://fandf.co/4pVPWbQ" target="_blank" rel="noopener noreferrer">Trigger.dev</a> 让 AI 智能体能够与生产环境保持联系。演示聊天机器人只有几行。生产中的同一个智能体必须能够承受用户刷新、会话中途重新部署、服务器崩溃等问题，而且如果没有人在循环中，它就无法采取不可逆转的操作。本期的赞助商 Trigger.dev 刚刚推出了他们的聊天智能体来弥补这一差距。它将整个多回合对话作为一项持久任务来运行 - 因此，中流聊天可以在刷新、重新部署、空闲间隙、甚至崩溃的情况下继续存在，并从中断处继续。</em></p>
+<p>现在你基本上可以考虑两个核心原语。在Claude Code中，你有一个目标原语，它可以推动单个有界任务前进，直到你达到一个特定的目标，比如已经达到的可测量的终点线。然后循环按计时器或固定间隔重新运行，因此你可以使用它来进行计划更改。 <a href="https://code.claude.com/docs/en/goal" target="_blank" rel="noopener noreferrer">〔1〕</a><a href="https://code.claude.com/docs/en/scheduled-tasks" target="_blank" rel="noopener noreferrer">〔2〕</a></p>
+<p><img loading="lazy" decoding="async" src="/blog/media/1cc54b6ceacd06cfff.webp" alt="循环需要输入、一次动作、反馈和退出条件。留意反馈指向下一轮的箭头。"></p>
+<p><em>循环需要输入、一次动作、反馈和退出条件。留意反馈指向下一轮的箭头。</em></p>
+<section class="chapter" data-section="在原始人成为原始人之前"><div class="section-head"><h2 id="在原始人成为原始人之前">在原始人成为原始人之前</h2>
+</div>
+<p>我记得在我们将原语融入 Claude Code 和 Codex 之前，循环工程主要是建立你自己的 bash 循环，这是一个手工操作的事情。我就是这样处理的。你可能还记得今年早些时候，我们中的一些人正在玩杰夫·亨特利 (Geoff Huntley) 的拉尔夫循环 (Ralph Loop)。我们在试验，我们在分享我们的工作流程，我们在分享什么有效，什么无效，但这主要是在我们的一些个人项目上，如果我们遇到了困难，对我们来说并没有太大的成本，因为它是在个人项目上。 <a href="https://ghuntley.com/loop/" target="_blank" rel="noopener noreferrer">〔3〕</a></p>
+<p>当我们试图了解循环工程的哪些模式、哪些方面现在更加成熟时，我认为我们对如何照顾它有了更清晰的了解。我现在可以在很大程度上依赖 Claude Code 和 Codex 中原语的输出。我们已经走了一点路。但与此同时，你需要非常勤奋，因为循环工程中你将其单独放置，并且你没有真正考虑最终目标或约束是否已明确定义，可能会让你陷入有问题的状态。这就是为什么在决定将其用于没有用户的常绿代码库或与棕地银行代码库一样多的历史复杂性时存在细微差别的原因。</p>
+</section>
+<section class="chapter" data-section="claude-code-团队如何构建循环"><div class="section-head"><h2 id="claude-code-团队如何构建循环">Claude Code 团队如何构建循环</h2>
+</div>
+<p>Claude Code 团队发布了他们对四种循环的看法，它与我使用原语的方式（他们的文章）一致。在我们开始之前，这是我的快速总结： <a href="https://x.com/ClaudeDevs/article/2074208949205881033" target="_blank" rel="noopener noreferrer">〔4〕</a></p>
+<p><img loading="lazy" decoding="async" src="/blog/media/e91d3ee026ccdbd97c.webp" alt="作者按触发方式与停止条件区分多类循环。"></p>
+<p><em>作者按触发方式与停止条件区分多类循环。</em></p>
+<p>在 Claude Code 团队中，我们将循环定义为智能体重复工作循环，直到满足停止条件。我们根据以下条件对几种不同类型的循环进行分类：它们如何触发、如何停止、使用什么 Claude Code 原语、什么类型的任务最适合每种循环。并非所有任务都需要复杂的循环；从最简单的解决方案开始，并有选择地使用这些模式。</p>
+<p>每发出一条提示，你就启动了一轮由自己掌舵的循环。Claude 收集背景、采取行动、检查结果，必要时再来一次，然后才回复。比如让它做个“赞”按钮，它会先读代码，再修改、跑测试，把它觉得能用的版本交回来。这时由你验收，再决定下一句该问什么。</p>
+<p>他们的文章走的是每一级。</p>
+<p>在基于目标的循环上：</p>
+<p>复杂任务常常一轮做不完。用 <code>/goal</code> 先约定怎样才算完成，Claude 就能接着迭代。每当它打算停下，会有另一个模型核对条件；没达标就继续，直到达到目标或用完你给的轮数。成功条件越明确，这个机制越好用。比如可以要求：“把首页 Lighthouse 评分提高到 90 分以上，最多尝试五次。”</p>
+<p>基于时间的循环：</p>
+<p>有些任务要定期做，变的只是输入，比如每天早晨整理一次 Slack 消息。还有些工作要等外部有动静：一个合并请求收到了评审意见，或者 CI 失败了。这时可以在 Claude 会话里用 <code>/loop</code> 定期查看，例如每五分钟查一次我的合并请求，处理评审意见，修好失败的 CI。它在本机运行，关机就会停。要让这项例行工作在云端继续，可以用 <code>/schedule</code>。 <a href="https://code.claude.com/docs/en/routines" target="_blank" rel="noopener noreferrer">〔5〕</a></p>
+<p>在主动循环中，顶部梯级：</p>
+<p>触发因素：事件或日程安排，实时无人操作。停止标准：每个任务在达到其目标时退出。该例程本身会运行，直到你将其关闭为止。最适用于：明确定义的工作的重复流：错误报告、问题分类、迁移、依赖项升级。管理使用方式：将例程路由到更小、更快的模型，并使用最有能力的模型进行判断调用。</p>
+<p>他们的验证建议值得整体提升，因为它将手动检查转移到Claude自己应用的内容中：</p>
+<pre><code>---
+name: verify-frontend-change
+description: Verify any UI change end-to-end before declaring it done.
+---
+# Verifying frontend changes
+Never report a UI change as complete based on a successful edit alone.
+Verify it the way a human reviewer would:
+1. Start the dev server and open the edited page in the browser.
+2. Interact with the change directly. For a new control (button, input,
+   toggle): click it, confirm the expected state change, and screenshot
+   before/after.
+3. Check the browser console: zero new errors or warnings.
+4. Use the Chrome Devtools MCP, run a performance trace and audit
+   Core Web Vitals.
+If any step fails, fix the issue and rerun from step 1 - do not hand
+back partially verified work.
+
+</code></pre>
+</section>
+<section class="chapter" data-section="目标"><div class="section-head"><h2 id="目标">目标</h2>
+</div>
+<p>我使用目标的方式是用它来构建任何特定的工作，直到它被证明完成为止。例如，你可以使用一个目标来表示：确保此体验在五秒内加载，继续前进，直到完成。并将继续使用独立的评估检查来不断检查是否满足完成标准。更好的是更具体地说明正在使用的工具。</p>
+<p>至于我已经实现的实际目标，我已经做了一些事情。我使用目标来处理 GitHub 问题：审查并关闭最后 10 个问题，或者审查并向前推进最后 10 个问题，诸如此类。这是半开放式的，对吧？或者：让我们使该页面的加载速度加快 50%。有时效果很好，有时则不然，但这确实与实验有关。</p>
+<p><img loading="lazy" decoding="async" src="/blog/media/d61536063490d3cbd9.webp" alt="目标驱动的循环围绕一个可检查的完成条件持续推进。"></p>
+<p><em>目标驱动的循环围绕一个可检查的完成条件持续推进。</em></p>
+</section>
+<section class="chapter" data-section="循环"><div class="section-head"><h2 id="循环">循环</h2>
+</div>
+<p>循环更像是一个调度程序，因此它会关注某些内容或以某种节奏重复执行某个模式。所以可以把它想象成一个 cron。它最适合执行轮询日志或监视外部状态等操作。你可以使用它进行潜在的签入。如果你发现自己以某种节奏执行重复性任务，则循环非常适合。</p>
+<p><img loading="lazy" decoding="async" src="/blog/media/902b5589fb343d236d.webp" alt="定时循环规定何时唤醒，检查结果决定有没有后续工作。"></p>
+<p><em>定时循环规定何时唤醒，检查结果决定有没有后续工作。</em></p>
+</section>
+<section class="chapter" data-section="我委托什么我看什么"><div class="section-head"><h2 id="我委托什么我看什么">我委托什么，我看什么</h2>
+</div>
+<p>对我来说，我每天可能使用五到十个药剂。通常情况下，我最多会同时使用五个左右。其中一些任务可能更安全一些。所以也许是，嘿，我实现了这个功能，去为它编写文档吧。或者仔细检查我们是否有足够的测试覆盖率。或者类似的东西。如果我正在解决一个更复杂的问题，或者我知道即使我给了它一个很好的规范，或者我认为是一个很好的规范，并且我尝试给它一些停止条件，但仍然有合理的机会它可能无法让一切正确，我会尝试更仔细地观察它。如果任务涉及任何稍微敏感的事情，无论是我授予了对系统的访问权限，还是该功能碰巧涉及触摸身份验证，或者与安全或财务相关的内容，我肯定会密切关注。</p>
+<p>一般来说，我确实认为，只要人们能够通过这些明确的方法来验证他们的目标或停止条件是否得到满足，我们就会达到一个人们对授权越来越满意的地步。但你仍然需要查看代码以及正在生成的内容，以确保它符合你的要求。</p>
+<p>这里另一个重要的习惯是不要让完成工作的智能体来决定工作是好的。一名副智能体起草变更。另一人对此进行了验证。</p>
+<p>有时，智能体可以对某些事情充满信心，而验证智能体可以发现他们不一定期望的事情。就像它认为它生成的体验的基准性能实际上很好，并且它只是基于桌面评估性能，但你实际上关心的是移动设备上的体验。这可能意味着智能体对问题的一个方面非常有信心，但对另一个方面却没有信心。</p>
+<p><img loading="lazy" decoding="async" src="/blog/media/14b6da6dfb5ffc7116.webp" alt="让执行者和检查者分担不同职责，检查需要独立证据。"></p>
+<p><em>让执行者和检查者分担不同职责，检查需要独立证据。</em></p>
+<p>我经历了一番艰难才学会了这一点。我很想弄清楚：是否有一些我们遗漏的东西，我们没有从用户那里得到直接反馈，无论是在问题跟踪器还是在某个评论中？因此，我要求它去看看我们的一些竞争对手，并整理出一份清单和一些 PR（不是推送的，而是一些本地的 PR），以解决这些差距可能会是什么样子。我几乎推动了其中一些改变。但我实际上并没有足够仔细地观察它们。我通读了它的研究，但我没有足够仔细地研究其实现。所以我委托了这项任务，但我也接近委托了判断。现在，当我实际查看这些更改时，我意识到这会给我们的用户带来很多额外的复杂性，因为我个人认为，并没有那么多收益。所以我觉得你有时需要检查一下自己，确保你没有将品味和判断力委托给你的智能体。你正在委派任务，然后你实际上是在检查它是否符合你的标准。</p>
+<p>顺便说一句，坐在球门后面的评估员并不是那个检查员。它不会通过内容来判断它在任何方面、形状或形式上是好还是坏。它所做的只是检查对话记录，看看是否满足你指定的硬性规则。</p>
+<pre><code>/goal Refactor the data-fetching layer in Dashboard.tsx until Lighthouse performance score is &gt;= 92 and LCP is under 1.8s as shown by the Lighthouse CLI output. Do not change the public API of any hooks. Each turn must improve at least one reported metric; abort if two consecutive turns show no improvement. Stop after 10 turns.
+
+</code></pre>
+</section>
+<section class="chapter" data-section="我每天运行的工作流程"><div class="section-head"><h2 id="我每天运行的工作流程">我每天运行的工作流程</h2>
+</div>
+<p>我每天执行的工作流程之一：我有一个名为 <a href="https://github.com/addyosmani/agent-skills" target="_blank" rel="noopener noreferrer">Agent Skills</a> 的流行开源仓库。我们已经拥有超过 80,000 颗星，直到最近，我们每天必须审查的合并请求多达 80 或 90 个。所以每天我都会去，花一些时间检查这一点。现在有了循环，你可以做的是：好吧，每 24 小时或每 12 小时，检查 GitHub 仓库中是否有任何新的未解决问题并提供其紧急程度的摘要，或者提供首次审查，或类似的内容。</p>
+<pre><code>/loop every 1h &quot;Check the GitHub repository for any new open issues. Provide a bulleted summary of their urgency.&quot;
+</code></pre>
+<p><img loading="lazy" decoding="async" src="/blog/media/abc59a9487bc73e48e.webp" alt="每个并行运行使用自己的工作副本，防止同时改写同一份状态。"></p>
+<p><em>每个并行运行使用自己的工作副本，防止同时改写同一份状态。</em></p>
+</section>
+<section class="chapter" data-section="结合循环和目标"><div class="section-head"><h2 id="结合循环和目标">结合循环和目标</h2>
+</div>
+<p>现在你还可以将循环和目标组合起来。所以你使用循环来安排检查，然后目标解决问题。所以你可以这样说：每 24 小时循环一次，检查 GitHub 上是否有标记为 bug 的问题。如果存在，请使用目标来实施修复，直到所有本地测试通过并推送分支。</p>
+<pre><code>/loop every 24h &quot;Check GitHub for issues labeled 'bug'. If one exists, use /goal to implement a fix until all local tests pass and push the branch.&quot;
+</code></pre>
+<p>但也要记住，目标对于你可以塞进多少内容有一些限制。</p>
+<p><img loading="lazy" decoding="async" src="/blog/media/f640998a89cd4275f4.webp" alt="定时器负责发起检查，目标负责界定要解决的问题。"></p>
+<p><em>定时器负责发起检查，目标负责界定要解决的问题。</em></p>
+<p>他们的文章还有一个组合示例，显示了这一切的走向：</p>
+<p>上面的原语以及其他 Claude Code 功能（例如自动模式和动态工作流程（研究预览））可以组合成一个循环，以进行长时间运行的工作。例如，要处理传入的反馈，你可以使用：/schedule（研究预览）运行检查新报告的例程，/goal 定义完成的内容，以及记录如何验证它的技能。动态工作流程可协调智能体对每个报告进行分类、修复并审查修复情况。自动模式使例程运行而无需停下来请求许可。将其放在一起，提示可能如下所示： /schedule every hour：检查项目反馈通道以获取错误报告。 /目标：不要停止，直到对发现此运行的每个报告进行分类、采取行动并做出响应。修复错误时，使用工作流程在并行工作树中探索三个解决方案，并让法官对它们进行对抗性审查。 <a href="https://code.claude.com/docs/en/auto-mode-config" target="_blank" rel="noopener noreferrer">〔6〕</a><a href="https://code.claude.com/docs/en/workflows" target="_blank" rel="noopener noreferrer">〔7〕</a></p>
+</section>
+<section class="chapter" data-section="分诊系统实际上是做什么的"><div class="section-head"><h2 id="分诊系统实际上是做什么的">分诊系统实际上是做什么的</h2>
+</div>
+<p>在 PR 分类中，当我有循环和目标一起工作时，我最终拥有的是一个系统，它允许我真正继续接受 PR 和问题，能够掌握每天要做的事情，特别是能够交叉引用。这对我来说真的很重要。如果我想实现一个特定的目标，嘿，我们将重做系统的这一部分，我需要确保任何涉及它的问题都因这次重做而得到解决，或者我们不会踩到其他人的脚趾，我可以确保这是明确定义的。</p>
+<p>计划任务对于定期审查新的 PR 和关闭明显不合适的事情非常有用。例如，一个好的停止条件：我们有一套贡献指南，我们的贡献指南包括诸如“嘿，我们目前不接受翻译”之类的内容。</p>
+<p><img loading="lazy" decoding="async" src="/blog/media/6560e7ae76927aa078.webp" alt="分流系统先缩小需要关注的工作集合，再把异常交给相应处理流程。"></p>
+<p><em>分流系统先缩小需要关注的工作集合，再把异常交给相应处理流程。</em></p>
+<p>这并不是说我们不关心，而是它们对我们来说很难维护，因为我们不会说所有经常出现的语言。因此，如果我们告诉它，关闭任何问题或关闭任何碰巧触及我们贡献指南这一方面的 PR，那么当它在那个时间表上时，这会做得非常好。因此它减少了我们需要审查的总体批次。</p>
+<p><img loading="lazy" decoding="async" src="/blog/media/b19cdbea871ab353d1.webp" alt="对照适合交给循环的任务和需要额外判断的情况。"></p>
+<p><em>对照适合交给循环的任务和需要额外判断的情况。</em></p>
+</section>
+<section class="chapter" data-section="哪些循环不适合你"><div class="section-head"><h2 id="哪些循环不适合你">哪些循环不适合你</h2>
+</div>
+<p>我经常被问到循环工程不适合什么。一般来说，如果你不清楚最终状态/完成/良好对你的完成意味着什么，那么它可能不适合你的工作模式。例如，一个模糊的目标是“继续前进，直到这个 UI 设计良好为止”。这意味着什么？对谁好？它是如何被评估的？需要人类品味、主观设计或开放式创意探索的任务并不适合。当你对目标有一个非常清晰的想法时，我认为循环是一个不错的选择。</p>
+<p>来自我们赞助商的最后一条信息：</p>
+<p><img loading="lazy" decoding="async" src="/blog/media/a62721b272da90d6d6.webp" alt="示例展示聊天界面刷新或进程崩溃后，任务怎样接着执行。"></p>
+<p><em>示例展示聊天界面刷新或进程崩溃后，任务怎样接着执行。</em></p>
+<p><em>还在自己实现智能体任务的中断恢复？上图是 <a href="https://fandf.co/4pVPWbQ" target="_blank" rel="noopener noreferrer">Trigger.dev</a> 的聊天智能体。它把一段多轮对话作为可恢复的任务执行，重新部署或进程崩溃后也能从断点接着跑，还能停下来等人批准。这个开源 TypeScript 工具已接入 Vercel AI SDK。</em></p>
+</section>
+<section class="chapter" data-section="精美的印刷品"><div class="section-head"><h2 id="精美的印刷品">精美的印刷品</h2>
+</div>
+<p>循环旋转的一个典型标志是一遍又一遍地尝试相同的命令，结果没有任何变化。第三次发出相同的命令，与第二次相比没有任何变化，可能是时候停止了。</p>
+<p>还有个容易记错的细节：重复任务创建七天后到期。我以前告诉别人是三天，记错了，应该是七天。它也绑定在当前会话上，另起一段对话就会停。通过 <code>--resume</code> 或 <code>--continue</code> 恢复原会话，只要还在七天以内，任务也会恢复。如果你希望它独立于会话持续运行，可以用云端的 <code>/schedule</code>。</p>
+<p>想找第一个值得自动循环的任务？看看自己每天早上都要手动查一遍什么。我先选的是那堆等着处理的合并请求。</p>
+<p><img loading="lazy" decoding="async" src="/blog/media/ed7d8aa1eff5cbd3c8.webp" alt="把目标、循环、调度按适用场景、触发条件和停止方式对照阅读。"></p>
+<p><em>把目标、循环、调度按适用场景、触发条件和停止方式对照阅读。</em></p>
+<p><img loading="lazy" decoding="async" src="/blog/media/42ec8babbf23033921.webp" alt="《循环工程实战》封面"></p>
+<p><a href="/blog/addy-osmani/">回到 Addy Osmani 中文阅读目录</a></p>
+</section></div>
+      <footer class="article-footer"><a href="/blog/">← 博客目录</a><a href="#top">回到开头 ↑</a></footer>
+    </main>
+  </div>
+  <button type="button" class="mobile-menu" aria-controls="contents" aria-expanded="false">目录</button>
+  <div class="contents-backdrop" hidden></div>
+  <script>(() => {
+  const $ = (selector) => document.querySelector(selector);
+  const read = (key) => { try { return JSON.parse(localStorage.getItem(key)); } catch { return null; } };
+  const save = (key, value) => { try { localStorage.setItem(key, JSON.stringify(value)); } catch {} };
+
+  const chapters = [...document.querySelectorAll('.toc-chapter')];
+  const links = new Map([...document.querySelectorAll('.toc-scroll a')].map(a => [decodeURIComponent(a.hash.slice(1)), a]));
+  const headings = [...document.querySelectorAll('.article-body h2[id], .article-body h3[id]')];
+  const scroller = $('.toc-scroll');
+  const filterInput = $('#toc-filter');
+  let positions = [], activeId = '', activeChapter = '', ticking = false;
+  let fontSize = Number(read('ai-learning-font-size')) || (innerWidth < 520 ? 16 : 17);
+  const progressKey = 'ai-learning-position:' + document.body.dataset.article;
+  const savedPosition = read(progressKey);
+
+  function expand(chapter, open) {
+    const children = chapter.querySelector('.toc-children');
+    if (!children) return;
+    children.hidden = !open;
+    chapter.querySelector('.toc-toggle').setAttribute('aria-expanded', String(open));
+  }
+  function closeMenu() {
+    document.body.classList.remove('toc-open');
+    $('.mobile-menu').setAttribute('aria-expanded', 'false');
+    $('.contents-backdrop').hidden = true;
+  }
+  $('.mobile-menu').addEventListener('click', () => {
+    document.body.classList.add('toc-open');
+    $('.mobile-menu').setAttribute('aria-expanded', 'true');
+    $('.contents-backdrop').hidden = false;
+    filterInput.focus();
+  });
+  $('.close-contents').addEventListener('click', closeMenu);
+  $('.contents-backdrop').addEventListener('click', closeMenu);
+  addEventListener('keydown', event => { if (event.key === 'Escape') closeMenu(); });
+  for (const chapter of chapters) {
+    chapter.querySelector('.toc-toggle')?.addEventListener('click', () => {
+      expand(chapter, chapter.querySelector('.toc-children').hidden);
+    });
+  }
+  scroller.addEventListener('click', event => {
+    if (event.target.closest('a')) closeMenu();
+  });
+
+  function measure() {
+    positions = headings.map(h => ({ id: h.id, y: h.getBoundingClientRect().top + scrollY, chapter: h.closest('.chapter')?.dataset.section }));
+    update();
+  }
+  function ensureVisible(link) {
+    if (!link || innerWidth <= 820) return;
+    const box = link.getBoundingClientRect(), frame = scroller.getBoundingClientRect();
+    if (box.top < frame.top + 8) scroller.scrollTop -= frame.top + 8 - box.top;
+    else if (box.bottom > frame.bottom - 12) scroller.scrollTop += box.bottom - frame.bottom + 12;
+  }
+  function update() {
+    ticking = false;
+    if (innerWidth > 820) {
+      const top = $('#contents').getBoundingClientRect().top;
+      $('#contents').style.maxHeight = Math.max(240, innerHeight - Math.max(26, top) - 24) + 'px';
+    } else {
+      $('#contents').style.removeProperty('max-height');
+    }
+    if (!positions.length) return;
+    let lo = 0, hi = positions.length - 1;
+    while (lo < hi) {
+      const mid = Math.ceil((lo + hi) / 2);
+      if (positions[mid].y <= scrollY + 100) lo = mid; else hi = mid - 1;
+    }
+    const current = positions[lo];
+    if (current.id !== activeId) {
+      links.get(activeId)?.removeAttribute('aria-current');
+      activeId = current.id;
+      links.get(activeId)?.setAttribute('aria-current', 'location');
+    }
+    if (current.chapter !== activeChapter && !filterInput.value) {
+      activeChapter = current.chapter;
+      for (const chapter of chapters) {
+        const isCurrent = chapter.dataset.section === activeChapter;
+        chapter.classList.toggle('is-current', isCurrent);
+        expand(chapter, isCurrent);
+      }
+      ensureVisible(links.get(activeId));
+    }
+    const progress = Math.min(100, Math.round(100 * scrollY / Math.max(1, document.documentElement.scrollHeight - innerHeight)));
+    $('#reading-label').textContent = progress < 1 ? '开篇' : `已读 ${progress}%`;
+    $('#reading-bar').style.width = progress + '%';
+  }
+  filterInput.addEventListener('input', () => {
+    const query = filterInput.value.trim().toLocaleLowerCase();
+    for (const chapter of chapters) {
+      const main = chapter.querySelector('.toc-row a');
+      const mainMatch = main.textContent.toLocaleLowerCase().includes(query);
+      let anyChild = false;
+      for (const child of chapter.querySelectorAll('.toc-children li')) {
+        const match = !query || mainMatch || child.textContent.toLocaleLowerCase().includes(query);
+        child.hidden = !match;
+        anyChild ||= match;
+      }
+      chapter.hidden = !!query && !mainMatch && !anyChild;
+      expand(chapter, !!query || chapter.dataset.section === activeChapter);
+    }
+    for (const group of document.querySelectorAll('.toc-group')) {
+      group.hidden = ![...group.querySelectorAll('.toc-chapter')].some(c => !c.hidden);
+    }
+  });
+
+  function setFont() {
+    fontSize = Math.max(15, Math.min(22, fontSize));
+    document.documentElement.style.setProperty('--body-size', fontSize + 'px');
+    $('#font-smaller').disabled = fontSize === 15;
+    $('#font-larger').disabled = fontSize === 22;
+    save('ai-learning-font-size', fontSize);
+    measure();
+  }
+  $('#font-smaller').addEventListener('click', () => { fontSize--; setFont(); });
+  $('#font-larger').addEventListener('click', () => { fontSize++; setFont(); });
+  setFont();
+  if (savedPosition?.id && savedPosition.progress > 1 && savedPosition.progress < 99 && document.getElementById(savedPosition.id)) {
+    $('#resume').hidden = false;
+    $('#resume').addEventListener('click', () => {
+      location.hash = savedPosition.id;
+      $('#resume').hidden = true;
+    });
+  }
+  function savePosition() {
+    if (!activeId) return;
+    save(progressKey, { id: activeId, progress: Math.round(100 * scrollY / Math.max(1, document.documentElement.scrollHeight - innerHeight)) });
+  }
+  addEventListener('scroll', () => { if (!ticking) { ticking = true; requestAnimationFrame(update); } }, { passive: true });
+  addEventListener('resize', measure);
+  addEventListener('load', measure);
+  addEventListener('pagehide', savePosition);
+  document.addEventListener('visibilitychange', () => { if (document.hidden) savePosition(); });
+  let saveTimer;
+  addEventListener('scroll', () => { clearTimeout(saveTimer); saveTimer = setTimeout(savePosition, 350); }, { passive: true });
+  for (const image of document.images) image.addEventListener('load', measure);
+  for (const details of document.querySelectorAll('details')) details.addEventListener('toggle', measure);
+  $('#print').addEventListener('click', () => window.print());
+  let printDetails = [];
+  addEventListener('beforeprint', () => { printDetails = [...document.querySelectorAll('details:not([open])')]; printDetails.forEach(d => { d.open = true; }); });
+  addEventListener('afterprint', () => { printDetails.forEach(d => { d.open = false; }); measure(); });
+})();
+</script>
+</body>
+</html>
