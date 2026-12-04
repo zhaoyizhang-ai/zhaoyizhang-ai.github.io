@@ -243,7 +243,7 @@ table.wide-table { min-width: 780px; }
 </blockquote>
 <p>这篇文章带你走一遍浏览器的工作流程。想自己动手把里面的机制弄明白，可以读 Pavel Panchekha 和 Chris Harrelson 的《浏览器工程》（Browser Engineering）。 <a href="https://browser.engineering/" target="_blank" rel="noopener noreferrer">〔1〕</a></p>
 <p>我们把 HTML、CSS、JavaScript 交给浏览器，屏幕上就出现了能点能用的网页。中间发生了什么？Chrome、Firefox 和 Safari 各有自己的引擎，要发网络请求，解析并执行代码，借助 GPU 绘出图像，还要用沙箱把不同来源的内容隔开。 <a href="https://www.chromium.org/chromium-projects/" target="_blank" rel="noopener noreferrer">〔2〕</a><a href="https://firefox-source-docs.mozilla.org/overview/gecko.html" target="_blank" rel="noopener noreferrer">〔3〕</a><a href="https://webkit.org/" target="_blank" rel="noopener noreferrer">〔4〕</a></p>
-<p>下面主要沿 Chromium 这条线往下看：从网络栈、解析、<a href="https://www.chromium.org/blink/" target="_blank" rel="noopener noreferrer">Blink</a> 渲染，到 V8 执行 JavaScript、加载模块，再到多进程、沙箱和开发者工具。遇到不同引擎做法不一样的地方，再停下来比较。 <a href="http://v8.dev" target="_blank" rel="noopener noreferrer">〔5〕</a></p>
+<p>下面主要沿 Chromium 这条线往下看：从网络栈、解析、<a href="https://www.chromium.org/blink/" target="_blank" rel="noopener noreferrer">Blink</a> 渲染，到 V8 执行 JavaScript、加载模块，再到多进程、沙箱和开发者工具。遇到不同引擎做法不一样的地方，再停下来比较。 <a href="https://v8.dev" target="_blank" rel="noopener noreferrer">〔5〕</a></p>
 <p><img loading="lazy" decoding="async" src="/blog/media/bbec5dbf81fe2a0c3f.webp" alt="每一帧是页面加载过程中的一次观察，用来比较用户什么时候第一次看到有效内容。"></p>
 <p><em>每一帧是页面加载过程中的一次观察，用来比较用户什么时候第一次看到有效内容。</em></p>
 <p>让我们开始了解浏览器的内部结构。</p>
@@ -472,8 +472,8 @@ table.wide-table { min-width: 780px; }
 <p>注意 JS 执行：虽然 JS 引擎非常快，但长任务会阻塞主线程。分解长时间的操作（以便页面保持响应），并且在某些情况下考虑使用 Web Workers 来执行后台任务。另外，请记住，大量 JS 可能会导致 GC 暂停（现在很少会长时间暂停，但如果内存膨胀，则可能会发生）。</p>
 <p>安全功能：拥抱它们 - 例如在适当的时候使用 iframe 沙箱或 rel=noopener，因为你现在知道浏览器无论如何都会隔离它们；与它合作是好的。</p>
 <p>DevTools 是你的朋友：性能和网络面板尤其是准确了解浏览器正在做什么的金矿。如果出现缓慢或卡顿的情况，工具通常会指出原因（较长的布局、缓慢的绘制等）。</p>
-<p>对于那些渴望更深入研究的人来说，Pavel Panchekha 和 Chris Harrelson 的《浏览器工程》是一个很好的资源（可从 <a href="http://browser.engineering" target="_blank" rel="noopener noreferrer">browser.engineering</a> 获取）。</p>
-<p>它本质上是一本免费的在线书籍，指导你构建一个简单的 Web 浏览器，以易于理解的方式涵盖网络、HTML/CSS 解析、布局等内容。它可以作为我们讨论的所有内容的更深入的伴侣，通过示例巩固知识。此外，Chrome 团队的多部分系列“深入了解现代网络浏览器”提供了带有图表的可读概述。 V8 博客 (<a href="http://v8.dev" target="_blank" rel="noopener noreferrer">v8.dev</a>) 和 Mozilla 的 Hacks 博客非常适合了解引擎的进步（例如新的 JIT 编译器层或 WebRender 内部结构）。 <a href="https://developer.chrome.com/blog/inside-browser-part1" target="_blank" rel="noopener noreferrer">〔23〕</a><a href="https://hacks.mozilla.org/" target="_blank" rel="noopener noreferrer">〔24〕</a></p>
+<p>对于那些渴望更深入研究的人来说，Pavel Panchekha 和 Chris Harrelson 的《浏览器工程》是一个很好的资源（可从 <a href="https://browser.engineering" target="_blank" rel="noopener noreferrer">browser.engineering</a> 获取）。</p>
+<p>它本质上是一本免费的在线书籍，指导你构建一个简单的 Web 浏览器，以易于理解的方式涵盖网络、HTML/CSS 解析、布局等内容。它可以作为我们讨论的所有内容的更深入的伴侣，通过示例巩固知识。此外，Chrome 团队的多部分系列“深入了解现代网络浏览器”提供了带有图表的可读概述。 V8 博客 (<a href="https://v8.dev" target="_blank" rel="noopener noreferrer">v8.dev</a>) 和 Mozilla 的 Hacks 博客非常适合了解引擎的进步（例如新的 JIT 编译器层或 WebRender 内部结构）。 <a href="https://developer.chrome.com/blog/inside-browser-part1" target="_blank" rel="noopener noreferrer">〔23〕</a><a href="https://hacks.mozilla.org/" target="_blank" rel="noopener noreferrer">〔24〕</a></p>
 <p>总之，现代浏览器是软件工程的奇迹。他们成功地抽象了所有这些复杂性，因此作为开发人员，我们大多只编写 HTML/CSS/JS 并信任浏览器来处理它。然而，通过深入研究，我们获得了一些见解，可以帮助我们编写性能更高、更健壮的应用程序。我们理解为什么某些技术可以改善用户体验（例如避免阻塞主线程，或减少不必要的 DOM 复杂性），因为我们看到了浏览器如何在幕后工作。下次当你调试网页或想知道 Chrome 或 Firefox 为何以某种方式运行时，你将获得浏览器内部结构的心理模型来指导你。</p>
 <p>快乐构建，请记住，网络平台的深度会奖励那些探索它的人 - 总是有更多东西需要学习，并且有工具可以帮助你学习它。</p>
 <h3 id="进一步阅读">进一步阅读</h3>
