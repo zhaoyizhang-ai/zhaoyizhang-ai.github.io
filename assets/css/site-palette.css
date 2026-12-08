@@ -1,0 +1,26 @@
+:root {
+  --site-page: #f5f6f8;
+  --site-paper: #fff;
+  --site-ink: #171b25;
+  --site-muted: #515a6c;
+  --site-line: #dce0e8;
+  --site-accent: #2545be;
+  --site-accent-hover: #183595;
+  --site-tint: #edf1ff;
+  --site-code: #eef1f6;
+  --site-font: system-ui, -apple-system, "PingFang SC", "Microsoft YaHei", sans-serif;
+  --site-width: 1200px;
+  --site-gutter: clamp(18px, 5vw, 64px);
+}
+
+html[data-theme="dark"] {
+  --site-page: #111621;
+  --site-paper: #1a2230;
+  --site-ink: #eef1fb;
+  --site-muted: #b3bed1;
+  --site-line: #364256;
+  --site-accent: #a5b9ff;
+  --site-accent-hover: #ccd6ff;
+  --site-tint: #253354;
+  --site-code: #141c2a;
+}

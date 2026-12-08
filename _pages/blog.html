@@ -12,18 +12,19 @@ description: 张兆一关于大模型架构、生成模型和科研实践的学�
   <meta name="description" content="{{ page.description }}">
   <link rel="icon" href="data:,">
   <link rel="canonical" href="{{ page.url | absolute_url }}">
+  <link rel="stylesheet" href="{{ '/assets/css/site-palette.css' | relative_url }}">
   <title>博客 · 张兆一</title>
   <style>
     :root {
       color-scheme: light;
-      --page: #f5f6f8;
-      --card: #fff;
-      --ink: #171b25;
-      --muted: #515a6c;
-      --line: #dce0e8;
-      --accent: #2545be;
-      --gutter: clamp(1.15rem, 5vw, 4rem);
-      --width: 75rem;
+      --page: var(--site-page);
+      --card: var(--site-paper);
+      --ink: var(--site-ink);
+      --muted: var(--site-muted);
+      --line: var(--site-line);
+      --accent: var(--site-accent);
+      --gutter: var(--site-gutter);
+      --width: var(--site-width);
     }
 
     * { box-sizing: border-box; }
@@ -31,7 +32,7 @@ description: 张兆一关于大模型架构、生成模型和科研实践的学�
       margin: 0;
       background: var(--page);
       color: var(--ink);
-      font: 1rem/1.6 system-ui, -apple-system, "PingFang SC", "Microsoft YaHei", sans-serif;
+      font: 1rem/1.6 var(--site-font);
       -webkit-font-smoothing: antialiased;
     }
 
