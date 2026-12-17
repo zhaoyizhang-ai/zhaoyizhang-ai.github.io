@@ -1,0 +1,28 @@
+<ul class="reading-list" role="list">
+  {% for entry in include.entries %}
+  {% assign host = entry.redirect_to | split: '/' | slice: 2 | first %}
+  {% case host %}
+    {% when 'x.com' %}{% assign source = 'X' %}
+    {% when 'addyo.substack.com' %}{% assign source = 'Substack' %}
+    {% when 'claude.dev' %}{% assign source = 'Claude' %}
+    {% when 'addyosmani.com', 'kokolerk.github.io' %}{% assign source = '个人博客' %}
+    {% else %}{% assign source = host %}
+  {% endcase %}
+  <li>
+    <a class="bookmark" href="{{ entry.redirect_to | escape }}" target="_blank" rel="noopener noreferrer">
+      <span class="reading-title">{{ entry.title | escape }}</span>
+      <span class="reading-meta">
+        {{ entry.author | escape }}{% if include.full %}<span> · </span>{{ entry.topic | escape }}<time datetime="{{ entry.stamp }}"><span> · </span>{{ entry.stamp | replace: '-', '.' }}</time>{% endif %}
+      </span>
+      <span class="source">{{ source | escape }}<span class="go" aria-hidden="true"></span></span>
+      <span class="sr-only">（新窗口打开原文）</span>
+    </a>
+    {% if entry.alternate and include.full %}
+    <a class="alternate source" href="{{ entry.alternate | escape }}" target="_blank" rel="noopener noreferrer">
+      {% if entry.alternate contains 'https://x.com/' %}X{% else %}作者专栏{% endif %}<span class="go" aria-hidden="true"></span>
+      <span class="sr-only">（新窗口打开《{{ entry.title | escape }}》）</span>
+    </a>
+    {% endif %}
+  </li>
+  {% endfor %}
+</ul>

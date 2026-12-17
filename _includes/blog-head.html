@@ -1,0 +1,12 @@
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>{{ page.title | escape }} · 张兆一</title>
+{% assign description = page.description | default: page.subtitle | default: page.title %}
+<meta name="description" content="{{ description | escape }}">
+<link rel="icon" href="{{ '/assets/images/icons/blog.svg' | relative_url }}">
+<link rel="canonical" href="{{ page.url | absolute_url }}">
+<meta property="og:title" content="{{ page.title | escape }} · 张兆一">
+<meta property="og:description" content="{{ description | escape }}">
+{% if include.cover %}<meta property="og:image" content="{{ include.cover | absolute_url }}">{% endif %}
+<script src="{{ '/assets/js/blog.js' | relative_url }}"></script>
+<link rel="stylesheet" href="{{ '/assets/css/blog.css' | relative_url }}">

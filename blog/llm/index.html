@@ -1,271 +1,262 @@
-<!doctype html>
-<html lang="zh-CN">
-<head>
-  <meta charset="utf-8">
-  <meta name="viewport" content="width=device-width,initial-scale=1">
-  <meta name="color-scheme" content="light">
-  <meta name="generator" content="AI 学习 · 本地阅读模板">
-  <link rel="icon" href="data:,">
-  <title>现代 LLM 架构与工业实践 · 博客</title>
-  <link rel="canonical" href="https://zhaoyizhang-ai.github.io/blog/llm/">
-  <style>:root {
-  --bg: #ede9e1;
-  --paper: #fcfaf5;
-  --ink: #292a28;
-  --muted: #74756e;
-  --line: #dedbd1;
-  --accent: #923c2b;
-  --link: #316886;
-  --code: #f1eee6;
-  --body-size: 17px;
-  --body: system-ui, -apple-system, "PingFang SC", "Microsoft YaHei", sans-serif;
-  --serif: "Songti SC", "STSong", Georgia, serif;
-  --mono: "SFMono-Regular", Consolas, "Liberation Mono", monospace;
-}
-* { box-sizing: border-box; }
-html { scroll-behavior: smooth; scroll-padding-top: 32px; }
-body { margin: 0; background: var(--bg); color: var(--ink); font: var(--body-size)/1.75 var(--body); -webkit-font-smoothing: antialiased; }
-a { color: var(--link); text-underline-offset: 4px; }
-a:hover { color: var(--accent); }
-button, input { font: inherit; }
-button { cursor: pointer; }
-button, a, input, summary { -webkit-tap-highlight-color: transparent; }
-:focus-visible { outline: 2px solid #8da7af; outline-offset: 4px; }
-::selection { background: #e2dfcb; }
-[hidden] { display: none !important; }
-.sr-only { position: absolute; width: 1px; height: 1px; padding: 0; overflow: hidden; clip: rect(0,0,0,0); white-space: nowrap; }
-.skip-link { position: fixed; top: -100px; left: 20px; z-index: 20; background: var(--paper); padding: 10px; }
-.skip-link:focus { top: 10px; }
-.topbar { max-width: 1280px; margin: auto; padding: 17px 32px 15px; display: flex; align-items: center; justify-content: space-between; gap: 20px; border-bottom: 1px solid #d8d4ca; font-size: 12px; }
-.brand { color: var(--ink); font-weight: 650; letter-spacing: 1px; text-decoration: none; }
-.brand-separator { color: #bab6aa; padding: 0 16px; font-weight: 400; }
-.brand-context, .library-count { color: var(--muted); font-weight: 400; letter-spacing: .5px; }
-.toolbar { display: flex; align-items: center; gap: 24px; }
-.font-controls { display: flex; gap: 13px; }
-.quiet-button { padding: 3px 0; border: 0; background: none; color: var(--muted); font-size: 12px; }
-.quiet-button:hover { color: var(--accent); }
-.layout { display: grid; grid-template-columns: 220px minmax(0,1fr); gap: 28px; max-width: 1280px; margin: auto; padding: 26px 32px 56px; align-items: start; }
-.contents { position: sticky; top: 26px; min-width: 0; max-height: calc(100dvh - 52px); display: flex; flex-direction: column; padding: 8px 0; }
-.contents-heading { font-size: 11px; color: var(--accent); letter-spacing: 2px; display: flex; justify-content: space-between; margin: 0 0 10px; }
-.toc-filter-label { margin: 0 12px 10px 0; }
-input[type="search"] { appearance: none; min-width: 0; border: 0; border-bottom: 1px solid var(--line); background: transparent; color: var(--ink); padding: 6px 0; border-radius: 0; font-size: 12px; }
-input::placeholder { color: #94938a; }
-#toc-filter { width: 100%; }
-.toc-scroll { overflow: auto; min-height: 0; padding: 0 9px 12px 0; scrollbar-width: thin; scrollbar-color: #cbc7ba transparent; overscroll-behavior: contain; }
-.toc-group-label { font-size: 10px; letter-spacing: 1px; color: #878276; margin: 16px 0 6px 11px; }
-.toc-group-label:first-child { margin-top: 0; }
-.toc-list, .toc-children { list-style: none; padding: 0; margin: 0; }
-.toc-row { display: flex; align-items: center; border-left: 1px solid var(--line); }
-.toc-row > a { min-width: 0; flex: 1; display: grid; grid-template-columns: 23px 1fr; gap: 5px; color: var(--muted); text-decoration: none; padding: 5px 0 5px 10px; font-size: 13px; line-height: 1.55; }
-.toc-number { font: 10px/2 var(--mono); color: #a49e90; padding-top: 1px; }
-.toc-row:hover > a, .toc-chapter.is-current > .toc-row > a { color: var(--accent); }
-.toc-chapter.is-current > .toc-row { border-left: 2px solid var(--accent); background: #8f493a05; }
-.toc-chapter.is-current .toc-number { color: var(--accent); }
-.toc-toggle { flex: none; width: 23px; height: 25px; border: none; background: transparent; color: #aaa394; font: 14px/1 var(--body); padding: 0; }
-.toc-toggle[aria-expanded="true"] { transform: rotate(90deg); }
-.toc-children { padding: 2px 0 6px 38px; }
-.toc-children a { display: block; color: var(--muted); padding: 4px 0 4px 8px; border-left: 1px solid #dedbd1; text-decoration: none; font-size: 12px; line-height: 1.5; }
-.toc-children a:hover, .toc-children a[aria-current] { color: var(--accent); border-left-color: var(--accent); }
-.reading-state { padding: 13px 13px 0 10px; color: #999587; font: 10px/1.7 var(--body); }
-.reading-track { height: 1px; background: #dcd7cc; margin-top: 6px; }
-#reading-bar { display: block; height: 1px; width: 0; background: var(--accent); transition: width .12s; }
-.paper { min-width: 0; padding: 36px 50px; background: var(--paper); border: 1px solid #e0dcd2; box-shadow: 0 8px 35px #37332905; }
-.hero { margin-bottom: 26px; }
-.eyebrow { margin: 0 0 13px; color: var(--accent); font-size: 11px; letter-spacing: 1.5px; font-weight: 650; }
-.eyebrow span { color: #b9ab9d; padding: 0 6px; }
-.hero h1 { font: 600 42px/1.32 var(--serif); letter-spacing: -1px; margin: 0; text-wrap: balance; }
-.subtitle { font: 22px/1.6 var(--serif); color: var(--muted); margin: 10px 0 0; }
-.article-byline { margin: 12px 0 0; color: var(--muted); font-size: 13px; }
-.article-body > blockquote:first-child { margin: 0 0 24px; padding: 2px 0 2px 16px; border-left: 3px solid #aaa493; color: #595950; }
-.article-body > blockquote:first-child strong { font-size: .9em; }
-.source-note { margin-top: 15px; font-size: 12px; color: var(--muted); }
-.source-note summary { width: fit-content; cursor: pointer; color: #93877b; }
-.source-note blockquote { margin: 12px 0 0; padding: 2px 0 2px 15px; border-left: 1px solid var(--line); font-size: 13px; }
-.source-note p { margin: 5px 0; }
-.chapter { padding-top: 24px; border-top: 1px solid var(--line); margin-top: 28px; }
-.chapter:first-child { margin-top: 0; }
-.section-head { display: flex; gap: 12px; align-items: baseline; margin-bottom: 12px; }
-.section-number { flex: none; color: var(--accent); font: 500 14px/1.3 var(--mono); white-space: nowrap; }
-.section-head h2 { min-width: 0; font: 600 27px/1.5 var(--serif); letter-spacing: -.4px; margin: 0; text-wrap: pretty; }
-.article-body h3 { font-size: 19px; font-weight: 650; line-height: 1.6; margin: 24px 0 9px; }
-.section-head + h3 { margin-top: 14px; }
-.article-body h4 { font-size: 17px; font-weight: 650; line-height: 1.65; margin: 20px 0 8px; }
-.article-body h5 { font-size: 15px; line-height: 1.65; margin: 18px 0 8px; }
-:is(h1,h2,h3,h4,h5,h6) { scroll-margin-top: 32px; }
-.article-body p { margin: 10px 0; }
-.article-body strong { font-weight: 650; }
-.article-body ul, .article-body ol { padding-left: 24px; margin: 12px 0; }
-.article-body li { margin: 3px 0; padding-left: 2px; }
-.article-body li p { margin: 4px 0; }
-.article-body blockquote { margin: 16px 0; border-left: 2px solid #b9b7a5; padding: 2px 0 2px 16px; color: #4d564f; }
-.article-body blockquote p { margin: 5px 0; }
-.article-body hr { border: 0; border-top: 1px solid var(--line); margin: 22px 0; }
-code { font: .85em/1.65 var(--mono); background: var(--code); padding: 2px 5px; border-radius: 3px; overflow-wrap: anywhere; }
-pre { background: var(--code); border: 1px solid #e5e1d7; margin: 14px 0; padding: 14px 18px; font: 13px/1.7 var(--mono); overflow: auto; tab-size: 4; }
-pre code { padding: 0; background: none; font: inherit; border-radius: 0; overflow-wrap: normal; }
-.table-wrap { overflow-x: auto; max-width: 100%; margin: 18px 0; scrollbar-width: thin; }
-table { border-collapse: collapse; width: 100%; font-size: 13px; line-height: 1.7; }
-th { text-align: left; padding: 9px 10px; background: #f1eee5; font-weight: 600; border-bottom: 1px solid #d0cbbd; white-space: nowrap; }
-td { padding: 9px 10px; border-bottom: 1px solid var(--line); vertical-align: top; min-width: 90px; }
-td code, th code { font-size: 12px; background: none; padding: 0; }
-td:first-child { color: #5c554b; }
-table.wide-table { min-width: 780px; }
-.article-body img { display: block; max-width: 100%; height: auto; margin: 18px auto; }
-.article-body mjx-container[display="true"] { display: block; overflow-x: auto; overflow-y: hidden; padding: 3px 2px; margin: 12px 0 !important; }
-.article-body mjx-container { max-width: 100%; }
-.article-footer { display: flex; justify-content: space-between; border-top: 1px solid var(--line); padding-top: 23px; margin-top: 48px; font-size: 12px; }
-.article-footer a { color: var(--muted); text-decoration: none; }
-.mobile-menu, .close-contents { display: none; }
-.library-layout { padding-top: 30px; }
-.library-paper { min-height: 420px; padding-bottom: 44px; }
-.library-hero { margin-bottom: 32px; }
-.library-hero h1 { font-size: 42px; }
-.library-categories { padding-top: 13px; }
-.category-button { text-align: left; border: 0; border-left: 1px solid var(--line); background: none; padding: 9px 15px; color: var(--muted); font-size: 13px; display: flex; justify-content: space-between; width: 100%; }
-.category-button span { font: 10px/2 var(--mono); color: #a29b8c; }
-.category-button[aria-pressed="true"] { color: var(--accent); border-left-color: var(--accent); }
-.library-list-head { display: flex; justify-content: space-between; gap: 22px; align-items: center; border-bottom: 1px solid var(--line); padding-bottom: 12px; }
-.library-list-head h2 { margin: 0; font-size: 12px; font-weight: 500; letter-spacing: 1px; color: var(--muted); }
-.library-list-head input { border-bottom: 0; width: 160px; }
-.library-entry { display: grid; grid-template-columns: 28px minmax(0,1fr) 86px; gap: 17px; padding: 20px 0; border-bottom: 1px solid var(--line); }
-.entry-number { color: #a59b8b; font: 11px/2 var(--mono); padding-top: 6px; }
-.entry-title { font: 600 24px/1.5 var(--serif); margin: 0; }
-.entry-title a { color: var(--ink); text-decoration: none; }
-.entry-title a:hover { color: var(--accent); }
-.entry-subtitle { font-size: 13px; line-height: 1.7; color: var(--muted); margin: 6px 0 0; }
-.entry-date { color: #918b7f; font: 10px/2 var(--mono); padding-top: 7px; text-align: right; }
-.empty-message { color: var(--muted); font-size: 14px; padding: 25px 0; }
-@media(min-width:1450px) {
-  .layout, .topbar { max-width: 1300px; }
-  .layout { grid-template-columns: 224px minmax(0,1fr); gap: 32px; }
-  .paper { padding: 38px 56px; }
-  .hero h1 { font-size: 44px; }
-}
-@media(max-width:1100px) {
-  .layout { grid-template-columns: 200px minmax(0,1fr); padding: 22px 24px 44px; gap: 22px; }
-  .paper { padding: 30px 32px; }
-  .topbar { padding-right: 24px; padding-left: 24px; }
-  .hero h1 { font-size: 35px; }
-  .toc-row > a { font-size: 12px; }
-  .section-head h2 { font-size: 25px; }
-}
-@media(max-width:820px) {
-  .layout { display: block; padding: 20px 22px 44px; }
-  .paper { padding: 32px; }
-  .contents:not(.library-categories) { display: none; }
-  .toc-open .contents:not(.library-categories) { display: flex; position: fixed; inset: 0 auto 0 0; width: min(320px,85vw); max-height: 100dvh; z-index: 40; background: var(--paper); padding: 26px 20px; }
-  .toc-open { overflow: hidden; }
-  .contents-backdrop { position: fixed; inset: 0; z-index: 35; background: #25271f50; }
-  .close-contents { display: block; }
-  .mobile-menu { display: block; position: fixed; bottom: 20px; right: 20px; z-index: 30; border: 1px solid #c5bcaa; background: var(--paper); color: var(--accent); border-radius: 3px; padding: 9px 17px; font-size: 13px; box-shadow: 0 3px 16px #302a1812; }
-  .library-categories { position: static; flex-direction: row; gap: 18px; margin: 0 0 20px; padding: 0; }
-  .library-categories .contents-heading { display: none; }
-  .category-button { width: auto; border: 0; border-bottom: 1px solid transparent; padding: 3px 0; gap: 10px; }
-  .category-button[aria-pressed="true"] { border-bottom-color: var(--accent); }
-  .library-hero { margin-bottom: 28px; }
-}
-@media(max-width:520px) {
-  :root { --body-size: 16px; }
-  .topbar { padding: 17px 18px 15px; }
-  .toolbar { gap: 15px; }
-  .brand-separator { padding: 0 8px; }
-  .resume-button { display: none; }
-  .layout { padding: 14px 11px 35px; }
-  .paper { padding: 24px 22px; }
-  .hero h1 { font-size: 32px; }
-  .subtitle { font-size: 20px; }
-  .eyebrow { font-size: 10px; margin-bottom: 13px; }
-  .section-head { display: block; }
-  .section-number { display: block; margin-bottom: 6px; }
-  .section-head h2 { font-size: 24px; }
-  .chapter { margin-top: 24px; padding-top: 22px; }
-  .article-body h3 { font-size: 18px; }
-  pre { padding: 12px 14px; font-size: 11px; }
-  table { font-size: 12px; }
-  .article-body mjx-container { font-size: 95% !important; }
-  .library-entry { grid-template-columns: 20px minmax(0,1fr); gap: 11px; }
-  .entry-date { grid-column: 2; padding-top: 0; text-align: left; }
-  .entry-title { font-size: 22px; }
-  .library-list-head input { width: 125px; }
-  .library-categories { margin-left: 8px; }
-}
-@media(prefers-reduced-motion:reduce) { html { scroll-behavior: auto; } * { transition: none !important; } }
-@media print {
-  @page { size: A4; margin: 18mm; }
-  body { background: white; font-size: 11pt; line-height: 1.75; }
-  .topbar, .contents, .mobile-menu, .contents-backdrop, .article-footer, .skip-link { display: none !important; }
-  .layout { display: block; max-width: none; margin: 0; padding: 0; }
-  .paper { padding: 0; border: 0; box-shadow: none; background: white; }
-  .hero h1 { font-size: 29pt; }
-  .subtitle { font-size: 16pt; }
-  .section-head h2 { font-size: 18pt; }
-  .article-body h3 { font-size: 13pt; }
-  .chapter { margin-top: 26pt; padding-top: 20pt; }
-  pre { white-space: pre-wrap; overflow: visible; font-size: 8pt; }
-  p { orphans: 3; widows: 3; }
-  :is(h2,h3,h4) { break-after: avoid; }
-  tr, mjx-container, blockquote { break-inside: avoid; }
-  .table-wrap { overflow: visible; }
-  table, table.wide-table { min-width: 0; font-size: 8.5pt; }
-  td, th { min-width: 0; padding: 6pt; }
-}
-</style>
-<link rel="stylesheet" href="/assets/css/reading.css">
-</head>
-<body data-page="article" data-article="llm/现代LLM架构与工业实践.md">
-  <a class="skip-link" href="#article">跳到正文</a>
-  <header class="topbar">
-    <a class="brand" href="/blog/">博客<span class="brand-separator">/</span><span class="brand-context">LLM</span></a>
-    <div class="toolbar">
-      <button type="button" class="quiet-button resume-button" id="resume" hidden>继续阅读</button>
-      <div class="font-controls" aria-label="正文字号">
-        <button type="button" class="quiet-button" id="font-smaller" aria-label="缩小正文字号">A−</button>
-        <button type="button" class="quiet-button" id="font-larger" aria-label="增大正文字号">A＋</button>
-      </div>
-      <button type="button" class="quiet-button" id="print">打印</button>
-    </div>
-  </header>
-  <div class="layout">
-    <aside class="contents" id="contents" aria-label="文章目录">
-      <div class="contents-heading"><span>本篇目录</span><button class="quiet-button close-contents" type="button" aria-label="关闭目录">关闭</button></div>
-      <label class="toc-filter-label"><span class="sr-only">筛选章节</span><input id="toc-filter" type="search" placeholder="筛选章节" autocomplete="off"></label>
-      <nav class="toc-scroll" aria-label="章节"><div class="toc-group"><div class="toc-group-label">基础与接口</div><ul class="toc-list"><li class="toc-chapter" data-section="overview"><div class="toc-row"><a href="#overview" title="1. 先建立一张总图"><span class="toc-number">01</span><span>总图</span></a></div></li><li class="toc-chapter" data-section="inference"><div class="toc-row"><a href="#inference" title="2. 推理基础：Self-Attention、Prefill、Decode 与 KV Cache"><span class="toc-number">02</span><span>Self-Attention 与输出</span></a><button class="toc-toggle" type="button" aria-label="展开 Self-Attention 与输出" aria-controls="toc-inference" aria-expanded="false">›</button></div><ul class="toc-children" id="toc-inference" hidden><li><a href="#21-self-attention-一轮以后到底输出了什么">2.1 Self-Attention 一轮以后，到底“输出”了什么</a></li><li><a href="#22-causal-mask为什么未来-token-永远不会改变过去">2.2 Causal Mask：为什么未来 token 永远不会改变过去</a></li><li><a href="#23-transformer-处理完-abc到底得到了什么">2.3 “Transformer 处理完 ABC”到底得到了什么</a></li><li><a href="#24-lm-head语言模型最后到底在预测什么">2.4 LM Head：语言模型最后到底在预测什么</a></li></ul></li><li class="toc-chapter" data-section="prefill"><div class="toc-row"><a href="#prefill" title="3. Prefill：第一次为什么会单独成为一个阶段"><span class="toc-number">03</span><span>Prefill</span></a><button class="toc-toggle" type="button" aria-label="展开 Prefill" aria-controls="toc-prefill" aria-expanded="false">›</button></div><ul class="toc-children" id="toc-prefill" hidden><li><a href="#31-最快的直觉">3.1 最快的直觉</a></li><li><a href="#32-为什么-d-一输出又要重新输入-d">3.2 为什么 D 一输出，又要重新输入 D</a></li><li><a href="#33-prefill-为什么可以把整段-prompt-一次处理">3.3 Prefill 为什么可以把整段 prompt 一次处理</a></li><li><a href="#34-prefill-不一定每-token-很慢">3.4 Prefill 不一定“每 token 很慢”</a></li><li><a href="#ttfttime-to-first-token">TTFT：Time To First Token</a></li></ul></li><li class="toc-chapter" data-section="decode"><div class="toc-row"><a href="#decode" title="4. Decode：为什么每出一个 token 都真的要跑完整模型"><span class="toc-number">04</span><span>Decode</span></a><button class="toc-toggle" type="button" aria-label="展开 Decode" aria-controls="toc-decode" aria-expanded="false">›</button></div><ul class="toc-children" id="toc-decode" hidden><li><a href="#41-第一个-token-以后发生什么">4.1 第一个 token 以后发生什么</a></li><li><a href="#42-decode-的-attention-为什么从-on2-变成-on">4.2 Decode 的 attention 为什么从 $O(N^2)$ 变成 $O(N)$</a></li><li><a href="#43-只补最后一行是理解-kv-cache-最好的图">4.3 “只补最后一行”是理解 KV cache 最好的图</a></li><li><a href="#44-为什么-decode-和-prefill-在工程上像两种不同任务">4.4 为什么 Decode 和 Prefill 在工程上像两种不同任务</a></li><li><a href="#45-一秒几十-token真的就是一个个跑出来的吗">4.5 “一秒几十 token”真的就是一个个跑出来的吗</a></li></ul></li><li class="toc-chapter" data-section="kv-cache"><div class="toc-row"><a href="#kv-cache" title="5. KV Cache：到底缓存什么，为什么没有 Q"><span class="toc-number">05</span><span>KV Cache</span></a></div></li><li class="toc-chapter" data-section="prefix-cache"><div class="toc-row"><a href="#prefix-cache" title="6. Prefix Cache 与多轮对话"><span class="toc-number">06</span><span>Prefix Cache 与多轮对话</span></a></div></li><li class="toc-chapter" data-section="training-basics"><div class="toc-row"><a href="#training-basics" title="7. Batch、Padding、Packing 与 Gradient Accumulation"><span class="toc-number">07</span><span>Batch、Packing 与梯度累积</span></a><button class="toc-toggle" type="button" aria-label="展开 Batch、Packing 与梯度累积" aria-controls="toc-training-basics" aria-expanded="false">›</button></div><ul class="toc-children" id="toc-training-basics" hidden><li><a href="#71-batch-与-epoch">7.1 Batch 与 Epoch</a></li><li><a href="#72-padding为什么需要补齐mask-又到底屏蔽了什么">7.2 Padding：为什么需要“补齐”，Mask 又到底屏蔽了什么</a></li><li><a href="#73-packing不是把句子随便拼起来而是尽量让每个-token-slot-都有用">7.3 Packing：不是“把句子随便拼起来”，而是尽量让每个 Token Slot 都有用</a></li><li><a href="#74-micro-batchdata-parallel-与-global-batch">7.4 Micro Batch、Data Parallel 与 Global Batch</a></li><li><a href="#75-gradient-accumulation-为什么数学上等价">7.5 Gradient Accumulation 为什么数学上等价</a></li><li><a href="#76-gpu-变多到底为什么能加速">7.6 GPU 变多到底为什么能加速</a></li></ul></li><li class="toc-chapter" data-section="multimodal"><div class="toc-row"><a href="#multimodal" title="8. 多模态前置：Backbone、Encoder、Head 与模态融合"><span class="toc-number">08</span><span>多模态与 Backbone</span></a><button class="toc-toggle" type="button" aria-label="展开 多模态与 Backbone" aria-controls="toc-multimodal" aria-expanded="false">›</button></div><ul class="toc-children" id="toc-multimodal" hidden><li><a href="#81-最重要的视角backbone-task-interface">8.1 最重要的视角：Backbone + Task Interface</a></li><li><a href="#82-从手工特征到-cnn-vit">8.2 从手工特征到 CNN / ViT</a></li><li><a href="#83-cnn-与-vit角色相同特征提取机制不同">8.3 CNN 与 ViT：角色相同，特征提取机制不同</a></li><li><a href="#84-为什么-vlm-中通常不把图像压成一个向量">8.4 为什么 VLM 中通常不把图像压成一个向量</a></li><li><a href="#85-bert为什么叫-encoder-only">8.5 BERT：为什么叫 Encoder-only</a></li><li><a href="#86-clip为什么是视觉-语言祖先级工作">8.6 CLIP：为什么是视觉-语言祖先级工作</a></li><li><a href="#87-clip-tokenizer为什么只-tokenize-文本">8.7 “CLIP Tokenizer”为什么只 tokenize 文本</a></li><li><a href="#88-t5-是什么为什么视频模型喜欢复用-t5">8.8 T5 是什么，为什么视频模型喜欢复用 T5</a></li><li><a href="#89-复用现成-encoderprojector-到底解决了什么">8.9 复用现成 Encoder：Projector 到底解决了什么</a></li><li><a href="#810-两种多模态融合cross-attention-与-early-fusion">8.10 两种多模态融合：Cross-Attention 与 Early Fusion</a></li><li><a href="#811-native-multimodal-与-early-fusion-不是同义词">8.11 Native Multimodal 与 Early Fusion 不是同义词</a></li><li><a href="#812-从-vlm-到-vlabackbone-head-视角继续成立">8.12 从 VLM 到 VLA：Backbone + Head 视角继续成立</a></li><li><a href="#多模态前置最值得留下来的-insight">多模态前置最值得留下来的 Insight</a></li><li><a href="#813-统一成-token-interface不等于传统-cv-都会消失">8.13 “统一成 Token Interface”不等于传统 CV 都会消失</a></li></ul></li><li class="toc-chapter" data-section="architecture-map"><div class="toc-row"><a href="#architecture-map" title="9. 现代 LLM 架构改进地图"><span class="toc-number">09</span><span>架构改进地图</span></a></div></li></ul></div><div class="toc-group"><div class="toc-group-label">八个技术模块</div><ul class="toc-list"><li class="toc-chapter" data-section="moe"><div class="toc-row"><a href="#moe" title="模块 1｜MoE：参数容量越来越大，为什么每个 Token 还要使用全部 FFN 参数？"><span class="toc-number">01</span><span>MoE</span></a><button class="toc-toggle" type="button" aria-label="展开 MoE" aria-controls="toc-moe" aria-expanded="false">›</button></div><ul class="toc-children" id="toc-moe" hidden><li><a href="#11-它到底改-transformer-的哪里">1.1 它到底改 Transformer 的哪里</a></li><li><a href="#12-为什么-ffn-特别适合做-moe">1.2 为什么 FFN 特别适合做 MoE</a></li><li><a href="#13-router">1.3 Router</a></li><li><a href="#14-router-有正确答案标签吗">1.4 Router 有“正确答案标签”吗</a></li><li><a href="#15-base-llm-的主-loss-到今天还是-cross-entropy">1.5 Base LLM 的主 loss 到今天还是 Cross-Entropy</a></li><li><a href="#16-moe-的真正价值总容量与-active-compute-解耦">1.6 MoE 的真正价值：总容量与 Active Compute 解耦</a></li><li><a href="#17-为什么-moe-训练也有优势">1.7 为什么 MoE 训练也有优势</a></li><li><a href="#18-load-balancing">1.8 Load Balancing</a></li><li><a href="#19-shared-expert">1.9 Shared Expert</a></li><li><a href="#110-fine-grained-experts">1.10 Fine-grained Experts</a></li><li><a href="#111-为什么不是所有模型都做-moe">1.11 为什么不是所有模型都做 MoE</a></li><li><a href="#112-大厂怎么敢跑一次超大-pretraining">1.12 大厂怎么敢跑一次超大 Pretraining</a></li><li><a href="#113-这一块哪些已经形成共识哪些还没有">1.13 这一块哪些已经形成共识，哪些还没有</a></li><li><a href="#模块-1-最值得留下来的-insight">模块 1 最值得留下来的 Insight</a></li></ul></li><li class="toc-chapter" data-section="sparse-attention"><div class="toc-row"><a href="#sparse-attention" title="模块 2｜Sequence Mixing / Sparse Attention：当前 Query 为什么一定要看全部历史 Token？"><span class="toc-number">02</span><span>稀疏注意力与 DSA</span></a><button class="toc-toggle" type="button" aria-label="展开 稀疏注意力与 DSA" aria-controls="toc-sparse-attention" aria-expanded="false">›</button></div><ul class="toc-children" id="toc-sparse-attention" hidden><li><a href="#21-full-attention-的瓶颈">2.1 Full Attention 的瓶颈</a></li><li><a href="#22-sliding-window最朴素的-sparse">2.2 Sliding Window：最朴素的 Sparse</a></li><li><a href="#23-global-attention不是简单平均池化">2.3 Global Attention：不是简单平均池化</a></li><li><a href="#24-dynamic-sparse-真正难的不是-top-k">2.4 Dynamic Sparse 真正难的不是 Top-k</a></li><li><a href="#dsa">2.5 DSA：给 MLA 前面加一个“便宜检索器”</a></li><li><a href="#26-lightning-indexer-公式怎么读">2.6 Lightning Indexer 公式怎么读</a></li><li><a href="#27-indexer-score-与-attention-weight-是两回事">2.7 Indexer Score 与 Attention Weight 是两回事</a></li><li><a href="#28-indexer-怎么学会谁重要">2.8 Indexer 怎么学会“谁重要”</a></li><li><a href="#29-dense-warm-up-与-sparse-continued-training">2.9 Dense Warm-up 与 Sparse Continued Training</a></li><li><a href="#210-为什么-indexer-不直接吃-lm-loss">2.10 为什么 Indexer 不直接吃 LM Loss</a></li><li><a href="#211-dsa-是不是每层都选">2.11 DSA 是不是每层都选</a></li><li><a href="#212-dsa-并没有删除没被选中的-kv">2.12 DSA 并没有删除没被选中的 KV</a></li><li><a href="#213-dsa-最大的下一步问题indexer-自己还在-full-scan">2.13 DSA 最大的下一步问题：Indexer 自己还在 Full Scan</a></li><li><a href="#214-为什么-block-sparse-经常重新出现">2.14 为什么 Block Sparse 经常重新出现</a></li><li><a href="#215-后续读任何-sparse-attention都统一问五件事">2.15 后续读任何 Sparse Attention，都统一问五件事</a></li><li><a href="#模块-2-最值得留下来的-insight">模块 2 最值得留下来的 Insight</a></li></ul></li><li class="toc-chapter" data-section="kv-compression"><div class="toc-row"><a href="#kv-compression" title="模块 3｜KV / Head Compression：长上下文为什么一定要保存那么大的 KV Cache？"><span class="toc-number">03</span><span>GQA 与 MLA</span></a><button class="toc-toggle" type="button" aria-label="展开 GQA 与 MLA" aria-controls="toc-kv-compression" aria-expanded="false">›</button></div><ul class="toc-children" id="toc-kv-compression" hidden><li><a href="#31-起点multi-head-attention-不是只有一组-qkv">3.1 起点：Multi-Head Attention 不是只有一组 QKV</a></li><li><a href="#32-mqa所有-q-heads-共用一组-kv">3.2 MQA：所有 Q heads 共用一组 K/V</a></li><li><a href="#33-gqa工业上非常实用的折中">3.3 GQA：工业上非常实用的折中</a></li><li><a href="#34-为什么减少的是-kv-heads而不是把-q-heads-也一起压成-1-个">3.4 为什么减少的是 K/V Heads，而不是把 Q Heads 也一起压成 1 个</a></li><li><a href="#35-mla为什么一定要缓存最终-kv-成品">3.5 MLA：为什么一定要缓存最终 K/V 成品</a></li><li><a href="#36-low-rank-到底是什么">3.6 Low-rank 到底是什么</a></li><li><a href="#37-为什么会让人联想到-lora">3.7 为什么会让人联想到 LoRA</a></li><li><a href="#38-gqa-与-mla-到底差在哪里">3.8 GQA 与 MLA 到底差在哪里</a></li><li><a href="#39-mla-与-sparse-attention-为什么能同时存在">3.9 MLA 与 Sparse Attention 为什么能同时存在</a></li><li><a href="#模块-3-最值得留下来的-insight">模块 3 最值得留下来的 Insight</a></li></ul></li><li class="toc-chapter" data-section="mtp"><div class="toc-row"><a href="#mtp" title="模块 4｜MTP / Speculative Decoding：为什么一次昂贵 Forward 只能推进一个 Token？"><span class="toc-number">04</span><span>MTP 与推测解码</span></a><button class="toc-toggle" type="button" aria-label="展开 MTP 与推测解码" aria-controls="toc-mtp" aria-expanded="false">›</button></div><ul class="toc-children" id="toc-mtp" hidden><li><a href="#41-起点为什么标准-decode-天然串行">4.1 起点：为什么标准 Decode 天然串行</a></li><li><a href="#42-speculative-decoding便宜模型先猜">4.2 Speculative Decoding：便宜模型先猜</a></li><li><a href="#43-为什么-draft-不能直接输出最终答案">4.3 为什么 Draft 不能直接输出最终答案</a></li><li><a href="#44-medusa不要再维护一个完整-draft-model">4.4 Medusa：不要再维护一个完整 Draft Model</a></li><li><a href="#45-mtp训练时让-representation-看得更远">4.5 MTP：训练时让 Representation 看得更远</a></li><li><a href="#46-为什么同一个-hidden-预测多个未来并不等于正式输出多个-token">4.6 为什么“同一个 hidden 预测多个未来”并不等于正式输出多个 token</a></li><li><a href="#47-简单-mtp-的问题缺失-causal-chain">4.7 简单 MTP 的问题：缺失 Causal Chain</a></li><li><a href="#48-sequential-mtp">4.8 Sequential MTP</a></li><li><a href="#49-mtp-两种用途">4.9 MTP 两种用途</a></li><li><a href="#410-为什么一次-target-verify-会快">4.10 为什么一次 Target Verify 会快</a></li><li><a href="#411-acceptance-rate">4.11 Acceptance Rate</a></li><li><a href="#412-eagle为什么有人开始预测-feature而不是直接预测-token">4.12 EAGLE：为什么有人开始预测 Feature，而不是直接预测 Token</a></li><li><a href="#413-把整个-draftverify-技术族串起来">4.13 把整个 Draft–Verify 技术族串起来</a></li><li><a href="#模块-4-最值得留下来的-insight">模块 4 最值得留下来的 Insight</a></li></ul></li><li class="toc-chapter" data-section="components"><div class="toc-row"><a href="#components" title="模块 5｜Norm / Activation：Transformer 越做越深，怎样训得稳、同时让 FFN 更有效？"><span class="toc-number">05</span><span>Norm 与 Activation</span></a><button class="toc-toggle" type="button" aria-label="展开 Norm 与 Activation" aria-controls="toc-components" aria-expanded="false">›</button></div><ul class="toc-children" id="toc-components" hidden><li><a href="#51-post-norm-pre-norm">5.1 Post-Norm → Pre-Norm</a></li><li><a href="#52-layernorm-rmsnorm">5.2 LayerNorm → RMSNorm</a></li><li><a href="#53-swigluffn-也开始有-gate">5.3 SwiGLU：FFN 也开始有 Gate</a></li><li><a href="#54-qk-norm为什么-attention-内还要再-norm">5.4 QK-Norm：为什么 Attention 内还要再 Norm</a></li><li><a href="#模块-5-最值得留下来的-insight">模块 5 最值得留下来的 Insight</a></li></ul></li><li class="toc-chapter" data-section="position"><div class="toc-row"><a href="#position" title="模块 6｜Position Encoding：长上下文里，模型怎么知道顺序、距离与位置尺度？"><span class="toc-number">06</span><span>位置编码</span></a><button class="toc-toggle" type="button" aria-label="展开 位置编码" aria-controls="toc-position" aria-expanded="false">›</button></div><ul class="toc-children" id="toc-position" hidden><li><a href="#61-self-attention-本身不知道距离">6.1 Self-Attention 本身不知道距离</a></li><li><a href="#62-absolute-position">6.2 Absolute Position</a></li><li><a href="#63-alibi直接给距离一个-bias">6.3 ALiBi：直接给距离一个 Bias</a></li><li><a href="#64-rope最容易混的是位置轴和维度轴">6.4 RoPE：最容易混的是“位置轴”和“维度轴”</a></li><li><a href="#65-为什么一定两维一组">6.5 为什么一定两维一组</a></li><li><a href="#66-r-是什么为什么最后出现相对位置">6.6 $R$ 是什么，为什么最后出现相对位置</a></li><li><a href="#67-为什么不同-pair-转得不一样快">6.7 为什么不同 Pair 转得不一样快</a></li><li><a href="#68-rope-为什么不能训练-4k-直接无脑跑-1m">6.8 RoPE 为什么不能训练 4K 直接无脑跑 1M</a></li><li><a href="#69-position-interpolation">6.9 Position Interpolation</a></li><li><a href="#610-ntk-yarn-等不同频率不要一刀切">6.10 NTK / YaRN 等：不同频率不要一刀切</a></li><li><a href="#611-partial-rope">6.11 Partial RoPE</a></li><li><a href="#612-nope">6.12 NoPE</a></li><li><a href="#模块-6-最值得留下来的-insight">模块 6 最值得留下来的 Insight</a></li></ul></li><li class="toc-chapter" data-section="depth"><div class="toc-row"><a href="#depth" title="模块 7｜Residual / Depth Mixing：为什么深度方向只能一路机械相加？"><span class="toc-number">07</span><span>Residual 与深度混合</span></a><button class="toc-toggle" type="button" aria-label="展开 Residual 与深度混合" aria-controls="toc-depth" aria-expanded="false">›</button></div><ul class="toc-children" id="toc-depth" hidden><li><a href="#71-attention-解决-sequence-axisresidual-处理-depth-axis">7.1 Attention 解决 Sequence Axis，Residual 处理 Depth Axis</a></li><li><a href="#72-standard-residual-到底在累加什么">7.2 Standard Residual 到底在累加什么</a></li><li><a href="#73-简单-gated-residual-与-attnres-的差别">7.3 简单 Gated Residual 与 AttnRes 的差别</a></li><li><a href="#74-attnresdepth-wise-retrieval">7.4 AttnRes：Depth-wise Retrieval</a></li><li><a href="#75-具体怎么得到-depth-weight">7.5 具体怎么得到 Depth Weight</a></li><li><a href="#76-attnres-在-prefill-training-也发生">7.6 AttnRes 在 Prefill / Training 也发生</a></li><li><a href="#77-block-attnres">7.7 Block AttnRes</a></li><li><a href="#78-hyper-connections为什么只有一条-residual-stream">7.8 Hyper-Connections：为什么只有一条 Residual Stream</a></li><li><a href="#79-mhc为什么多条路随便混不稳定">7.9 mHC：为什么“多条路随便混”不稳定</a></li><li><a href="#710-attnres-与-mhc-不是升级关系">7.10 AttnRes 与 mHC 不是升级关系</a></li><li><a href="#模块-7-最值得留下来的-insight">模块 7 最值得留下来的 Insight</a></li></ul></li><li class="toc-chapter" data-section="numerics"><div class="toc-row"><a href="#numerics" title="模块 8｜数值精度与 Optimizer：为什么所有数都要高精度、所有矩阵都按 Scalar 来优化？"><span class="toc-number">08</span><span>低精度与 Optimizer</span></a><button class="toc-toggle" type="button" aria-label="展开 低精度与 Optimizer" aria-controls="toc-numerics" aria-expanded="false">›</button></div><ul class="toc-children" id="toc-numerics" hidden><li><a href="#81-低精度真正利用的是什么">8.1 低精度真正利用的是什么</a></li><li><a href="#82-fp16-与-bf16">8.2 FP16 与 BF16</a></li><li><a href="#83-mixed-precision">8.3 Mixed Precision</a></li><li><a href="#84-量化到底是什么">8.4 量化到底是什么</a></li><li><a href="#85-量化可以发生在哪">8.5 量化可以发生在哪</a></li><li><a href="#86-ptq-与-qat">8.6 PTQ 与 QAT</a></li><li><a href="#87-adamw经典-llm-optimizer-的直觉">8.7 AdamW：经典 LLM Optimizer 的直觉</a></li><li><a href="#88-muon为什么矩阵不应该只当一堆-scalar">8.8 Muon：为什么矩阵不应该只当一堆 Scalar</a></li><li><a href="#89-用-svd-理解-muon">8.9 用 SVD 理解 Muon</a></li><li><a href="#810-为什么不用真正-svd">8.10 为什么不用真正 SVD</a></li><li><a href="#811-muon-为什么不一定用到所有参数">8.11 Muon 为什么不一定用到所有参数</a></li><li><a href="#模块-8-最值得留下来的-insight">模块 8 最值得留下来的 Insight</a></li></ul></li></ul></div><div class="toc-group"><div class="toc-group-label">回看与延伸</div><ul class="toc-list"><li class="toc-chapter" data-section="synthesis"><div class="toc-row"><a href="#synthesis" title="把现代架构改进统一成“工业归纳偏置”"><span class="toc-number">·</span><span>回看整体</span></a></div></li><li class="toc-chapter" data-section="next-topics"><div class="toc-row"><a href="#next-topics" title="后续专项：DSA → PISA / HISA 等 Sequence-Mixing 方法"><span class="toc-number">·</span><span>后续专题</span></a></div></li></ul></div></nav>
-      <div class="reading-state"><span id="reading-label">开篇</span><div class="reading-track"><span id="reading-bar"></span></div></div>
-    </aside>
-    <main class="paper" id="article">
-      <header class="hero" id="top">
-        <p class="eyebrow">LLM<span> / </span>2026.10.05</p>
-        <h1>现代 LLM 架构与工业实践</h1>
-        <p class="subtitle">从推理基础到稀疏计算</p>
-
-        <details class="source-note"><summary>版本说明</summary><blockquote>
-<p>时效性说明：涉及具体模型版本的例子，按本次讨论时点（2026 年 10 月）记录。本文的重点不是追逐模型名，而是理解这些模型背后的架构思想。</p>
-</blockquote>
-</details>
-      <img class="reading-cover" src="/blog/media/modern-llm-cover.webp" width="1200" height="800" alt="">
-      </header>
-      <div class="article-body"><section class="chapter" data-section="overview"><div class="section-head"><span class="section-number">01</span><h2 id="overview">先建立一张总图</h2>
+---
+layout: blog-article
+title: "现代 LLM 架构与工业实践"
+group: notes
+order: 10
+cover: /blog/media/llm-layers.webp
+summary: KV Cache、MoE、MLA 与稀疏注意力
+topic: "LLM"
+reading_key: "llm/现代LLM架构与工业实践.md"
+stamp: "2026.10.05"
+subtitle: "从推理基础到稀疏计算"
+version_note: |-
+  <details class="source-note"><summary>版本说明</summary><blockquote>
+  <p>时效性说明：涉及具体模型版本的例子，按本次讨论时点（2026 年 10 月）记录。本文的重点不是追逐模型名，而是理解这些模型背后的架构思想。</p>
+  </blockquote>
+  </details>
+outline:
+  - id: "overview"
+    label: "总图"
+    title: "1. 先建立一张总图"
+    number: "01"
+    group: "基础与接口"
+  - id: "inference"
+    label: "Self-Attention 与输出"
+    title: "2. 推理基础：Self-Attention、Prefill、Decode 与 KV Cache"
+    number: "02"
+    children:
+      - {id: "21-self-attention-一轮以后到底输出了什么", label: "2.1 Self-Attention 一轮以后，到底“输出”了什么"}
+      - {id: "22-causal-mask为什么未来-token-永远不会改变过去", label: "2.2 Causal Mask：为什么未来 token 永远不会改变过去"}
+      - {id: "23-transformer-处理完-abc到底得到了什么", label: "2.3 “Transformer 处理完 ABC”到底得到了什么"}
+      - {id: "24-lm-head语言模型最后到底在预测什么", label: "2.4 LM Head：语言模型最后到底在预测什么"}
+  - id: "prefill"
+    label: "Prefill"
+    title: "3. Prefill：第一次为什么会单独成为一个阶段"
+    number: "03"
+    children:
+      - {id: "31-最快的直觉", label: "3.1 最快的直觉"}
+      - {id: "32-为什么-d-一输出又要重新输入-d", label: "3.2 为什么 D 一输出，又要重新输入 D"}
+      - {id: "33-prefill-为什么可以把整段-prompt-一次处理", label: "3.3 Prefill 为什么可以把整段 prompt 一次处理"}
+      - {id: "34-prefill-不一定每-token-很慢", label: "3.4 Prefill 不一定“每 token 很慢”"}
+      - {id: "ttfttime-to-first-token", label: "TTFT：Time To First Token"}
+  - id: "decode"
+    label: "Decode"
+    title: "4. Decode：为什么每出一个 token 都真的要跑完整模型"
+    number: "04"
+    children:
+      - {id: "41-第一个-token-以后发生什么", label: "4.1 第一个 token 以后发生什么"}
+      - {id: "42-decode-的-attention-为什么从-on2-变成-on", label: "4.2 Decode 的 attention 为什么从 O(N²) 变成 O(N)"}
+      - {id: "43-只补最后一行是理解-kv-cache-最好的图", label: "4.3 “只补最后一行”是理解 KV cache 最好的图"}
+      - {id: "44-为什么-decode-和-prefill-在工程上像两种不同任务", label: "4.4 为什么 Decode 和 Prefill 在工程上像两种不同任务"}
+      - {id: "45-一秒几十-token真的就是一个个跑出来的吗", label: "4.5 “一秒几十 token”真的就是一个个跑出来的吗"}
+  - id: "kv-cache"
+    label: "KV Cache"
+    title: "5. KV Cache：到底缓存什么，为什么没有 Q"
+    number: "05"
+  - id: "prefix-cache"
+    label: "Prefix Cache 与多轮对话"
+    title: "6. Prefix Cache 与多轮对话"
+    number: "06"
+  - id: "training-basics"
+    label: "Batch、Packing 与梯度累积"
+    title: "7. Batch、Padding、Packing 与 Gradient Accumulation"
+    number: "07"
+    children:
+      - {id: "71-batch-与-epoch", label: "7.1 Batch 与 Epoch"}
+      - {id: "72-padding为什么需要补齐mask-又到底屏蔽了什么", label: "7.2 Padding：为什么需要“补齐”，Mask 又到底屏蔽了什么"}
+      - {id: "73-packing不是把句子随便拼起来而是尽量让每个-token-slot-都有用", label: "7.3 Packing：不是“把句子随便拼起来”，而是尽量让每个 Token Slot 都有用"}
+      - {id: "74-micro-batchdata-parallel-与-global-batch", label: "7.4 Micro Batch、Data Parallel 与 Global Batch"}
+      - {id: "75-gradient-accumulation-为什么数学上等价", label: "7.5 Gradient Accumulation 为什么数学上等价"}
+      - {id: "76-gpu-变多到底为什么能加速", label: "7.6 GPU 变多到底为什么能加速"}
+  - id: "multimodal"
+    label: "多模态与 Backbone"
+    title: "8. 多模态前置：Backbone、Encoder、Head 与模态融合"
+    number: "08"
+    children:
+      - {id: "81-最重要的视角backbone-task-interface", label: "8.1 最重要的视角：Backbone + Task Interface"}
+      - {id: "82-从手工特征到-cnn-vit", label: "8.2 从手工特征到 CNN / ViT"}
+      - {id: "83-cnn-与-vit角色相同特征提取机制不同", label: "8.3 CNN 与 ViT：角色相同，特征提取机制不同"}
+      - {id: "84-为什么-vlm-中通常不把图像压成一个向量", label: "8.4 为什么 VLM 中通常不把图像压成一个向量"}
+      - {id: "85-bert为什么叫-encoder-only", label: "8.5 BERT：为什么叫 Encoder-only"}
+      - {id: "86-clip为什么是视觉-语言祖先级工作", label: "8.6 CLIP：为什么是视觉-语言祖先级工作"}
+      - {id: "87-clip-tokenizer为什么只-tokenize-文本", label: "8.7 “CLIP Tokenizer”为什么只 tokenize 文本"}
+      - {id: "88-t5-是什么为什么视频模型喜欢复用-t5", label: "8.8 T5 是什么，为什么视频模型喜欢复用 T5"}
+      - {id: "89-复用现成-encoderprojector-到底解决了什么", label: "8.9 复用现成 Encoder：Projector 到底解决了什么"}
+      - {id: "810-两种多模态融合cross-attention-与-early-fusion", label: "8.10 两种多模态融合：Cross-Attention 与 Early Fusion"}
+      - {id: "811-native-multimodal-与-early-fusion-不是同义词", label: "8.11 Native Multimodal 与 Early Fusion 不是同义词"}
+      - {id: "812-从-vlm-到-vlabackbone-head-视角继续成立", label: "8.12 从 VLM 到 VLA：Backbone + Head 视角继续成立"}
+      - {id: "多模态前置最值得留下来的-insight", label: "多模态前置最值得留下来的 Insight"}
+      - {id: "813-统一成-token-interface不等于传统-cv-都会消失", label: "8.13 “统一成 Token Interface”不等于传统 CV 都会消失"}
+  - id: "architecture-map"
+    label: "架构改进地图"
+    title: "9. 现代 LLM 架构改进地图"
+    number: "09"
+  - id: "moe"
+    label: "MoE"
+    title: "模块 1｜MoE：参数容量越来越大，为什么每个 Token 还要使用全部 FFN 参数？"
+    number: "01"
+    group: "八个技术模块"
+    children:
+      - {id: "11-它到底改-transformer-的哪里", label: "1.1 它到底改 Transformer 的哪里"}
+      - {id: "12-为什么-ffn-特别适合做-moe", label: "1.2 为什么 FFN 特别适合做 MoE"}
+      - {id: "13-router", label: "1.3 Router"}
+      - {id: "14-router-有正确答案标签吗", label: "1.4 Router 有“正确答案标签”吗"}
+      - {id: "15-base-llm-的主-loss-到今天还是-cross-entropy", label: "1.5 Base LLM 的主 loss 到今天还是 Cross-Entropy"}
+      - {id: "16-moe-的真正价值总容量与-active-compute-解耦", label: "1.6 MoE 的真正价值：总容量与 Active Compute 解耦"}
+      - {id: "17-为什么-moe-训练也有优势", label: "1.7 为什么 MoE 训练也有优势"}
+      - {id: "18-load-balancing", label: "1.8 Load Balancing"}
+      - {id: "19-shared-expert", label: "1.9 Shared Expert"}
+      - {id: "110-fine-grained-experts", label: "1.10 Fine-grained Experts"}
+      - {id: "111-为什么不是所有模型都做-moe", label: "1.11 为什么不是所有模型都做 MoE"}
+      - {id: "112-大厂怎么敢跑一次超大-pretraining", label: "1.12 大厂怎么敢跑一次超大 Pretraining"}
+      - {id: "113-这一块哪些已经形成共识哪些还没有", label: "1.13 这一块哪些已经形成共识，哪些还没有"}
+      - {id: "模块-1-最值得留下来的-insight", label: "模块 1 最值得留下来的 Insight"}
+  - id: "sparse-attention"
+    label: "稀疏注意力与 DSA"
+    title: "模块 2｜Sequence Mixing / Sparse Attention：当前 Query 为什么一定要看全部历史 Token？"
+    number: "02"
+    children:
+      - {id: "21-full-attention-的瓶颈", label: "2.1 Full Attention 的瓶颈"}
+      - {id: "22-sliding-window最朴素的-sparse", label: "2.2 Sliding Window：最朴素的 Sparse"}
+      - {id: "23-global-attention不是简单平均池化", label: "2.3 Global Attention：不是简单平均池化"}
+      - {id: "24-dynamic-sparse-真正难的不是-top-k", label: "2.4 Dynamic Sparse 真正难的不是 Top-k"}
+      - {id: "dsa", label: "2.5 DSA：给 MLA 前面加一个“便宜检索器”"}
+      - {id: "26-lightning-indexer-公式怎么读", label: "2.6 Lightning Indexer 公式怎么读"}
+      - {id: "27-indexer-score-与-attention-weight-是两回事", label: "2.7 Indexer Score 与 Attention Weight 是两回事"}
+      - {id: "28-indexer-怎么学会谁重要", label: "2.8 Indexer 怎么学会“谁重要”"}
+      - {id: "29-dense-warm-up-与-sparse-continued-training", label: "2.9 Dense Warm-up 与 Sparse Continued Training"}
+      - {id: "210-为什么-indexer-不直接吃-lm-loss", label: "2.10 为什么 Indexer 不直接吃 LM Loss"}
+      - {id: "211-dsa-是不是每层都选", label: "2.11 DSA 是不是每层都选"}
+      - {id: "212-dsa-并没有删除没被选中的-kv", label: "2.12 DSA 并没有删除没被选中的 KV"}
+      - {id: "213-dsa-最大的下一步问题indexer-自己还在-full-scan", label: "2.13 DSA 最大的下一步问题：Indexer 自己还在 Full Scan"}
+      - {id: "214-为什么-block-sparse-经常重新出现", label: "2.14 为什么 Block Sparse 经常重新出现"}
+      - {id: "215-后续读任何-sparse-attention都统一问五件事", label: "2.15 后续读任何 Sparse Attention，都统一问五件事"}
+      - {id: "模块-2-最值得留下来的-insight", label: "模块 2 最值得留下来的 Insight"}
+  - id: "kv-compression"
+    label: "GQA 与 MLA"
+    title: "模块 3｜KV / Head Compression：长上下文为什么一定要保存那么大的 KV Cache？"
+    number: "03"
+    children:
+      - {id: "31-起点multi-head-attention-不是只有一组-qkv", label: "3.1 起点：Multi-Head Attention 不是只有一组 QKV"}
+      - {id: "32-mqa所有-q-heads-共用一组-kv", label: "3.2 MQA：所有 Q heads 共用一组 K/V"}
+      - {id: "33-gqa工业上非常实用的折中", label: "3.3 GQA：工业上非常实用的折中"}
+      - {id: "34-为什么减少的是-kv-heads而不是把-q-heads-也一起压成-1-个", label: "3.4 为什么减少的是 K/V Heads，而不是把 Q Heads 也一起压成 1 个"}
+      - {id: "35-mla为什么一定要缓存最终-kv-成品", label: "3.5 MLA：为什么一定要缓存最终 K/V 成品"}
+      - {id: "36-low-rank-到底是什么", label: "3.6 Low-rank 到底是什么"}
+      - {id: "37-为什么会让人联想到-lora", label: "3.7 为什么会让人联想到 LoRA"}
+      - {id: "38-gqa-与-mla-到底差在哪里", label: "3.8 GQA 与 MLA 到底差在哪里"}
+      - {id: "39-mla-与-sparse-attention-为什么能同时存在", label: "3.9 MLA 与 Sparse Attention 为什么能同时存在"}
+      - {id: "模块-3-最值得留下来的-insight", label: "模块 3 最值得留下来的 Insight"}
+  - id: "mtp"
+    label: "MTP 与推测解码"
+    title: "模块 4｜MTP / Speculative Decoding：为什么一次昂贵 Forward 只能推进一个 Token？"
+    number: "04"
+    children:
+      - {id: "41-起点为什么标准-decode-天然串行", label: "4.1 起点：为什么标准 Decode 天然串行"}
+      - {id: "42-speculative-decoding便宜模型先猜", label: "4.2 Speculative Decoding：便宜模型先猜"}
+      - {id: "43-为什么-draft-不能直接输出最终答案", label: "4.3 为什么 Draft 不能直接输出最终答案"}
+      - {id: "44-medusa不要再维护一个完整-draft-model", label: "4.4 Medusa：不要再维护一个完整 Draft Model"}
+      - {id: "45-mtp训练时让-representation-看得更远", label: "4.5 MTP：训练时让 Representation 看得更远"}
+      - {id: "46-为什么同一个-hidden-预测多个未来并不等于正式输出多个-token", label: "4.6 为什么“同一个 hidden 预测多个未来”并不等于正式输出多个 token"}
+      - {id: "47-简单-mtp-的问题缺失-causal-chain", label: "4.7 简单 MTP 的问题：缺失 Causal Chain"}
+      - {id: "48-sequential-mtp", label: "4.8 Sequential MTP"}
+      - {id: "49-mtp-两种用途", label: "4.9 MTP 两种用途"}
+      - {id: "410-为什么一次-target-verify-会快", label: "4.10 为什么一次 Target Verify 会快"}
+      - {id: "411-acceptance-rate", label: "4.11 Acceptance Rate"}
+      - {id: "412-eagle为什么有人开始预测-feature而不是直接预测-token", label: "4.12 EAGLE：为什么有人开始预测 Feature，而不是直接预测 Token"}
+      - {id: "413-把整个-draftverify-技术族串起来", label: "4.13 把整个 Draft–Verify 技术族串起来"}
+      - {id: "模块-4-最值得留下来的-insight", label: "模块 4 最值得留下来的 Insight"}
+  - id: "components"
+    label: "Norm 与 Activation"
+    title: "模块 5｜Norm / Activation：Transformer 越做越深，怎样训得稳、同时让 FFN 更有效？"
+    number: "05"
+    children:
+      - {id: "51-post-norm-pre-norm", label: "5.1 Post-Norm → Pre-Norm"}
+      - {id: "52-layernorm-rmsnorm", label: "5.2 LayerNorm → RMSNorm"}
+      - {id: "53-swigluffn-也开始有-gate", label: "5.3 SwiGLU：FFN 也开始有 Gate"}
+      - {id: "54-qk-norm为什么-attention-内还要再-norm", label: "5.4 QK-Norm：为什么 Attention 内还要再 Norm"}
+      - {id: "模块-5-最值得留下来的-insight", label: "模块 5 最值得留下来的 Insight"}
+  - id: "position"
+    label: "位置编码"
+    title: "模块 6｜Position Encoding：长上下文里，模型怎么知道顺序、距离与位置尺度？"
+    number: "06"
+    children:
+      - {id: "61-self-attention-本身不知道距离", label: "6.1 Self-Attention 本身不知道距离"}
+      - {id: "62-absolute-position", label: "6.2 Absolute Position"}
+      - {id: "63-alibi直接给距离一个-bias", label: "6.3 ALiBi：直接给距离一个 Bias"}
+      - {id: "64-rope最容易混的是位置轴和维度轴", label: "6.4 RoPE：最容易混的是“位置轴”和“维度轴”"}
+      - {id: "65-为什么一定两维一组", label: "6.5 为什么一定两维一组"}
+      - {id: "66-r-是什么为什么最后出现相对位置", label: "6.6 R 是什么，为什么最后出现相对位置"}
+      - {id: "67-为什么不同-pair-转得不一样快", label: "6.7 为什么不同 Pair 转得不一样快"}
+      - {id: "68-rope-为什么不能训练-4k-直接无脑跑-1m", label: "6.8 RoPE 为什么不能训练 4K 直接无脑跑 1M"}
+      - {id: "69-position-interpolation", label: "6.9 Position Interpolation"}
+      - {id: "610-ntk-yarn-等不同频率不要一刀切", label: "6.10 NTK / YaRN 等：不同频率不要一刀切"}
+      - {id: "611-partial-rope", label: "6.11 Partial RoPE"}
+      - {id: "612-nope", label: "6.12 NoPE"}
+      - {id: "模块-6-最值得留下来的-insight", label: "模块 6 最值得留下来的 Insight"}
+  - id: "depth"
+    label: "Residual 与深度混合"
+    title: "模块 7｜Residual / Depth Mixing：为什么深度方向只能一路机械相加？"
+    number: "07"
+    children:
+      - {id: "71-attention-解决-sequence-axisresidual-处理-depth-axis", label: "7.1 Attention 解决 Sequence Axis，Residual 处理 Depth Axis"}
+      - {id: "72-standard-residual-到底在累加什么", label: "7.2 Standard Residual 到底在累加什么"}
+      - {id: "73-简单-gated-residual-与-attnres-的差别", label: "7.3 简单 Gated Residual 与 AttnRes 的差别"}
+      - {id: "74-attnresdepth-wise-retrieval", label: "7.4 AttnRes：Depth-wise Retrieval"}
+      - {id: "75-具体怎么得到-depth-weight", label: "7.5 具体怎么得到 Depth Weight"}
+      - {id: "76-attnres-在-prefill-training-也发生", label: "7.6 AttnRes 在 Prefill / Training 也发生"}
+      - {id: "77-block-attnres", label: "7.7 Block AttnRes"}
+      - {id: "78-hyper-connections为什么只有一条-residual-stream", label: "7.8 Hyper-Connections：为什么只有一条 Residual Stream"}
+      - {id: "79-mhc为什么多条路随便混不稳定", label: "7.9 mHC：为什么“多条路随便混”不稳定"}
+      - {id: "710-attnres-与-mhc-不是升级关系", label: "7.10 AttnRes 与 mHC 不是升级关系"}
+      - {id: "模块-7-最值得留下来的-insight", label: "模块 7 最值得留下来的 Insight"}
+  - id: "numerics"
+    label: "低精度与 Optimizer"
+    title: "模块 8｜数值精度与 Optimizer：为什么所有数都要高精度、所有矩阵都按 Scalar 来优化？"
+    number: "08"
+    children:
+      - {id: "81-低精度真正利用的是什么", label: "8.1 低精度真正利用的是什么"}
+      - {id: "82-fp16-与-bf16", label: "8.2 FP16 与 BF16"}
+      - {id: "83-mixed-precision", label: "8.3 Mixed Precision"}
+      - {id: "84-量化到底是什么", label: "8.4 量化到底是什么"}
+      - {id: "85-量化可以发生在哪", label: "8.5 量化可以发生在哪"}
+      - {id: "86-ptq-与-qat", label: "8.6 PTQ 与 QAT"}
+      - {id: "87-adamw经典-llm-optimizer-的直觉", label: "8.7 AdamW：经典 LLM Optimizer 的直觉"}
+      - {id: "88-muon为什么矩阵不应该只当一堆-scalar", label: "8.8 Muon：为什么矩阵不应该只当一堆 Scalar"}
+      - {id: "89-用-svd-理解-muon", label: "8.9 用 SVD 理解 Muon"}
+      - {id: "810-为什么不用真正-svd", label: "8.10 为什么不用真正 SVD"}
+      - {id: "811-muon-为什么不一定用到所有参数", label: "8.11 Muon 为什么不一定用到所有参数"}
+      - {id: "模块-8-最值得留下来的-insight", label: "模块 8 最值得留下来的 Insight"}
+  - id: "synthesis"
+    label: "回看整体"
+    title: "把现代架构改进统一成“工业归纳偏置”"
+    group: "回看与延伸"
+  - id: "next-topics"
+    label: "后续专题"
+    title: "后续专项：DSA → PISA / HISA 等 Sequence-Mixing 方法"
+---
+<section class="chapter" data-section="overview"><div class="section-head"><span class="section-number">01</span><h2 id="overview">先建立一张总图</h2>
 </div>
 <p>如果暂时把各种现代改造全部拿掉，一个 GPT / Llama 式 decoder-only LLM 仍然可以粗略写成：</p>
-<pre><code class="language-text">Token Representations
-        ↓
-Norm
-        ↓
-Causal Self-Attention
-        ↓
-Residual
-        ↓
-Norm
-        ↓
-FFN
-        ↓
-Residual
-        ↓
-重复很多层
-        ↓
-LM Head
-        ↓
-Next-token Distribution
+<pre class="model-flow"><code class="language-text">Token Representations
+<span class="arrow">        ↓</span>
+<span class="stage">Norm
+<span class="arrow">        ↓</span>
+<span class="op">Causal Self-Attention</span>
+<span class="arrow">        ↓</span>
+Residual</span>
+<span class="arrow">        ↓</span>
+<span class="stage">Norm
+<span class="arrow">        ↓</span>
+<span class="op">FFN</span>
+<span class="arrow">        ↓</span>
+Residual</span>
+<span class="arrow">        ↓</span>
+<span class="repeat">重复很多层</span>
+<span class="arrow">        ↓</span>
+<span class="output">LM Head
+<span class="arrow">        ↓</span>
+Next-token Distribution</span>
 </code></pre>
 <p>这套结构里，真正的基本分工很简单：</p>
 <ul>
@@ -424,7 +415,7 @@ D 可以看 A/B/C/D
 <p>softmax 后得到：</p>
 <mjx-container class="MathJax" jax="SVG" display="true" style="direction: ltr; display: block; text-align: center; margin: 1em 0; position: relative;"><svg style="overflow: visible; min-height: 1px; min-width: 1px; vertical-align: -0.566ex;" xmlns="http://www.w3.org/2000/svg" width="12.753ex" height="2.262ex" role="img" focusable="false" viewBox="0 -750 5636.9 1000" aria-hidden="true"><g stroke="currentColor" fill="currentColor" stroke-width="0" transform="scale(1,-1)"><g data-mml-node="math"><g data-mml-node="mi"><path data-c="1D443" d="M287 628Q287 635 230 637Q206 637 199 638T192 648Q192 649 194 659Q200 679 203 681T397 683Q587 682 600 680Q664 669 707 631T751 530Q751 453 685 389Q616 321 507 303Q500 302 402 301H307L277 182Q247 66 247 59Q247 55 248 54T255 50T272 48T305 46H336Q342 37 342 35Q342 19 335 5Q330 0 319 0Q316 0 282 1T182 2Q120 2 87 2T51 1Q33 1 33 11Q33 13 36 25Q40 41 44 43T67 46Q94 46 127 49Q141 52 146 61Q149 65 218 339T287 628ZM645 554Q645 567 643 575T634 597T609 619T560 635Q553 636 480 637Q463 637 445 637T416 636T404 636Q391 635 386 627Q384 621 367 550T332 412T314 344Q314 342 395 342H407H430Q542 342 590 392Q617 419 631 471T645 554Z" style="stroke-width: 3;"/></g><g data-mml-node="mo" transform="translate(751,0)"><path data-c="28" d="M94 250Q94 319 104 381T127 488T164 576T202 643T244 695T277 729T302 750H315H319Q333 750 333 741Q333 738 316 720T275 667T226 581T184 443T167 250T184 58T225 -81T274 -167T316 -220T333 -241Q333 -250 318 -250H315H302L274 -226Q180 -141 137 -14T94 250Z" style="stroke-width: 3;"/></g><g data-mml-node="msub" transform="translate(1140,0)"><g data-mml-node="mi"><path data-c="1D465" d="M52 289Q59 331 106 386T222 442Q257 442 286 424T329 379Q371 442 430 442Q467 442 494 420T522 361Q522 332 508 314T481 292T458 288Q439 288 427 299T415 328Q415 374 465 391Q454 404 425 404Q412 404 406 402Q368 386 350 336Q290 115 290 78Q290 50 306 38T341 26Q378 26 414 59T463 140Q466 150 469 151T485 153H489Q504 153 504 145Q504 144 502 134Q486 77 440 33T333 -11Q263 -11 227 52Q186 -10 133 -10H127Q78 -10 57 16T35 71Q35 103 54 123T99 143Q142 143 142 101Q142 81 130 66T107 46T94 41L91 40Q91 39 97 36T113 29T132 26Q168 26 194 71Q203 87 217 139T245 247T261 313Q266 340 266 352Q266 380 251 392T217 404Q177 404 142 372T93 290Q91 281 88 280T72 278H58Q52 284 52 289Z" style="stroke-width: 3;"/></g><g data-mml-node="TeXAtom" transform="translate(605,-150) scale(0.707)" data-mjx-texclass="ORD"><g data-mml-node="mi"><path data-c="1D461" d="M26 385Q19 392 19 395Q19 399 22 411T27 425Q29 430 36 430T87 431H140L159 511Q162 522 166 540T173 566T179 586T187 603T197 615T211 624T229 626Q247 625 254 615T261 596Q261 589 252 549T232 470L222 433Q222 431 272 431H323Q330 424 330 420Q330 398 317 385H210L174 240Q135 80 135 68Q135 26 162 26Q197 26 230 60T283 144Q285 150 288 151T303 153H307Q322 153 322 145Q322 142 319 133Q314 117 301 95T267 48T216 6T155 -11Q125 -11 98 4T59 56Q57 64 57 83V101L92 241Q127 382 128 383Q128 385 77 385H26Z" style="stroke-width: 3;"/></g><g data-mml-node="mo" transform="translate(361,0)"><path data-c="2B" d="M56 237T56 250T70 270H369V420L370 570Q380 583 389 583Q402 583 409 568V270H707Q722 262 722 250T707 230H409V-68Q401 -82 391 -82H389H387Q375 -82 369 -68V230H70Q56 237 56 250Z" style="stroke-width: 3;"/></g><g data-mml-node="mn" transform="translate(1139,0)"><path data-c="31" d="M213 578L200 573Q186 568 160 563T102 556H83V602H102Q149 604 189 617T245 641T273 663Q275 666 285 666Q294 666 302 660V361L303 61Q310 54 315 52T339 48T401 46H427V0H416Q395 3 257 3Q121 3 100 0H88V46H114Q136 46 152 46T177 47T193 50T201 52T207 57T213 61V578Z" style="stroke-width: 3;"/></g></g></g><g data-mml-node="mo" transform="translate(3231.7,0)"><path data-c="2223" d="M139 -249H137Q125 -249 119 -235V251L120 737Q130 750 139 750Q152 750 159 735V-235Q151 -249 141 -249H139Z" style="stroke-width: 3;"/></g><g data-mml-node="msub" transform="translate(3787.5,0)"><g data-mml-node="mi"><path data-c="1D465" d="M52 289Q59 331 106 386T222 442Q257 442 286 424T329 379Q371 442 430 442Q467 442 494 420T522 361Q522 332 508 314T481 292T458 288Q439 288 427 299T415 328Q415 374 465 391Q454 404 425 404Q412 404 406 402Q368 386 350 336Q290 115 290 78Q290 50 306 38T341 26Q378 26 414 59T463 140Q466 150 469 151T485 153H489Q504 153 504 145Q504 144 502 134Q486 77 440 33T333 -11Q263 -11 227 52Q186 -10 133 -10H127Q78 -10 57 16T35 71Q35 103 54 123T99 143Q142 143 142 101Q142 81 130 66T107 46T94 41L91 40Q91 39 97 36T113 29T132 26Q168 26 194 71Q203 87 217 139T245 247T261 313Q266 340 266 352Q266 380 251 392T217 404Q177 404 142 372T93 290Q91 281 88 280T72 278H58Q52 284 52 289Z" style="stroke-width: 3;"/></g><g data-mml-node="TeXAtom" transform="translate(605,-150) scale(0.707)" data-mjx-texclass="ORD"><g data-mml-node="mo"><path data-c="2264" d="M674 636Q682 636 688 630T694 615T687 601Q686 600 417 472L151 346L399 228Q687 92 691 87Q694 81 694 76Q694 58 676 56H670L382 192Q92 329 90 331Q83 336 83 348Q84 359 96 365Q104 369 382 500T665 634Q669 636 674 636ZM84 -118Q84 -108 99 -98H678Q694 -104 694 -118Q694 -130 679 -138H98Q84 -131 84 -118Z" style="stroke-width: 3;"/></g><g data-mml-node="mi" transform="translate(778,0)"><path data-c="1D461" d="M26 385Q19 392 19 395Q19 399 22 411T27 425Q29 430 36 430T87 431H140L159 511Q162 522 166 540T173 566T179 586T187 603T197 615T211 624T229 626Q247 625 254 615T261 596Q261 589 252 549T232 470L222 433Q222 431 272 431H323Q330 424 330 420Q330 398 317 385H210L174 240Q135 80 135 68Q135 26 162 26Q197 26 230 60T283 144Q285 150 288 151T303 153H307Q322 153 322 145Q322 142 319 133Q314 117 301 95T267 48T216 6T155 -11Q125 -11 98 4T59 56Q57 64 57 83V101L92 241Q127 382 128 383Q128 385 77 385H26Z" style="stroke-width: 3;"/></g></g></g><g data-mml-node="mo" transform="translate(5247.9,0)"><path data-c="29" d="M60 749L64 750Q69 750 74 750H86L114 726Q208 641 251 514T294 250Q294 182 284 119T261 12T224 -76T186 -143T145 -194T113 -227T90 -246Q87 -249 86 -250H74Q66 -250 63 -250T58 -247T55 -238Q56 -237 66 -225Q221 -64 221 250T66 725Q56 737 55 738Q55 746 60 749Z" style="stroke-width: 3;"/></g></g></g></svg><mjx-assistive-mml unselectable="on" display="block" style="top: 0px; left: 0px; clip: rect(1px, 1px, 1px, 1px); -webkit-touch-callout: none; -webkit-user-select: none; -khtml-user-select: none; -moz-user-select: none; -ms-user-select: none; user-select: none; position: absolute; padding: 1px 0px 0px 0px; border: 0px; display: block; overflow: hidden; width: 100%;"><math xmlns="http://www.w3.org/1998/Math/MathML" display="block"><mi>P</mi><mo stretchy="false">(</mo><msub><mi>x</mi><mrow data-mjx-texclass="ORD"><mi>t</mi><mo>+</mo><mn>1</mn></mrow></msub><mo>∣</mo><msub><mi>x</mi><mrow data-mjx-texclass="ORD"><mo>≤</mo><mi>t</mi></mrow></msub><mo stretchy="false">)</mo></math></mjx-assistive-mml></mjx-container><p>然后通过 greedy、temperature、top-p 等规则选择一个离散 token。</p>
 <p>因此语言生成可以记成：</p>
-<pre><code class="language-text">连续 hidden vector
+<pre class="steps"><code class="language-text">连续 hidden vector
         ↓
 连续 logits
         ↓
@@ -540,7 +531,7 @@ D 看 A B C D
 </blockquote>
 <p>假设一次输入 4000 token。</p>
 <p>不是：</p>
-<pre><code class="language-text">token1
+<pre class="steps"><code class="language-text">token1
 ↓
 token2
 ↓
@@ -798,7 +789,7 @@ new user message
 <p>假设有 10000 个样本。</p>
 <p>batch size = 100。</p>
 <p>一次：</p>
-<pre><code class="language-text">100 个样本
+<pre class="steps"><code class="language-text">100 个样本
 ↓
 forward
 ↓
@@ -1155,7 +1146,7 @@ optimizer.step()
 <p><strong>feature extractor 本身也变成了可学习的。</strong></p>
 </blockquote>
 <p>于是：</p>
-<pre><code class="language-text">image
+<pre class="steps"><code class="language-text">image
 ↓
 CNN backbone
 ↓
@@ -1185,7 +1176,7 @@ head
 <li>hierarchical receptive field。</li>
 </ul>
 <p>ViT：</p>
-<pre><code class="language-text">image
+<pre class="steps"><code class="language-text">image
 ↓
 切成 patches
 ↓
@@ -1196,7 +1187,7 @@ Transformer Encoder
 patch-level contextual features
 </code></pre>
 <p>经典 ViT 做分类时，可以：</p>
-<pre><code class="language-text">[CLS] / pooling
+<pre class="steps"><code class="language-text">[CLS] / pooling
 ↓
 classification head
 ↓
@@ -1204,7 +1195,7 @@ class logits
 </code></pre>
 <p>所以“ViT 输出 1000 类概率”并不是 ViT backbone 天生只能分类。</p>
 <p>更准确的拆法是：</p>
-<pre><code class="language-text">ViT Backbone
+<pre class="steps"><code class="language-text">ViT Backbone
 ↓
 Visual Features
 ↓
@@ -1221,7 +1212,7 @@ Classification Head
 <p>所以 VLM 更常保留：</p>
 <mjx-container class="MathJax" jax="SVG" display="true" style="direction: ltr; display: block; text-align: center; margin: 1em 0; position: relative;"><svg style="overflow: visible; min-height: 1px; min-width: 1px; vertical-align: -0.439ex;" xmlns="http://www.w3.org/2000/svg" width="12.922ex" height="1.441ex" role="img" focusable="false" viewBox="0 -443 5711.7 637" aria-hidden="true"><g stroke="currentColor" fill="currentColor" stroke-width="0" transform="scale(1,-1)"><g data-mml-node="math"><g data-mml-node="msub"><g data-mml-node="mi"><path data-c="1D463" d="M173 380Q173 405 154 405Q130 405 104 376T61 287Q60 286 59 284T58 281T56 279T53 278T49 278T41 278H27Q21 284 21 287Q21 294 29 316T53 368T97 419T160 441Q202 441 225 417T249 361Q249 344 246 335Q246 329 231 291T200 202T182 113Q182 86 187 69Q200 26 250 26Q287 26 319 60T369 139T398 222T409 277Q409 300 401 317T383 343T365 361T357 383Q357 405 376 424T417 443Q436 443 451 425T467 367Q467 340 455 284T418 159T347 40T241 -11Q177 -11 139 22Q102 54 102 117Q102 148 110 181T151 298Q173 362 173 380Z" style="stroke-width: 3;"/></g><g data-mml-node="mn" transform="translate(518,-150) scale(0.707)"><path data-c="31" d="M213 578L200 573Q186 568 160 563T102 556H83V602H102Q149 604 189 617T245 641T273 663Q275 666 285 666Q294 666 302 660V361L303 61Q310 54 315 52T339 48T401 46H427V0H416Q395 3 257 3Q121 3 100 0H88V46H114Q136 46 152 46T177 47T193 50T201 52T207 57T213 61V578Z" style="stroke-width: 3;"/></g></g><g data-mml-node="mo" transform="translate(921.6,0)"><path data-c="2C" d="M78 35T78 60T94 103T137 121Q165 121 187 96T210 8Q210 -27 201 -60T180 -117T154 -158T130 -185T117 -194Q113 -194 104 -185T95 -172Q95 -168 106 -156T131 -126T157 -76T173 -3V9L172 8Q170 7 167 6T161 3T152 1T140 0Q113 0 96 17Z" style="stroke-width: 3;"/></g><g data-mml-node="msub" transform="translate(1366.2,0)"><g data-mml-node="mi"><path data-c="1D463" d="M173 380Q173 405 154 405Q130 405 104 376T61 287Q60 286 59 284T58 281T56 279T53 278T49 278T41 278H27Q21 284 21 287Q21 294 29 316T53 368T97 419T160 441Q202 441 225 417T249 361Q249 344 246 335Q246 329 231 291T200 202T182 113Q182 86 187 69Q200 26 250 26Q287 26 319 60T369 139T398 222T409 277Q409 300 401 317T383 343T365 361T357 383Q357 405 376 424T417 443Q436 443 451 425T467 367Q467 340 455 284T418 159T347 40T241 -11Q177 -11 139 22Q102 54 102 117Q102 148 110 181T151 298Q173 362 173 380Z" style="stroke-width: 3;"/></g><g data-mml-node="mn" transform="translate(518,-150) scale(0.707)"><path data-c="32" d="M109 429Q82 429 66 447T50 491Q50 562 103 614T235 666Q326 666 387 610T449 465Q449 422 429 383T381 315T301 241Q265 210 201 149L142 93L218 92Q375 92 385 97Q392 99 409 186V189H449V186Q448 183 436 95T421 3V0H50V19V31Q50 38 56 46T86 81Q115 113 136 137Q145 147 170 174T204 211T233 244T261 278T284 308T305 340T320 369T333 401T340 431T343 464Q343 527 309 573T212 619Q179 619 154 602T119 569T109 550Q109 549 114 549Q132 549 151 535T170 489Q170 464 154 447T109 429Z" style="stroke-width: 3;"/></g></g><g data-mml-node="mo" transform="translate(2287.8,0)"><path data-c="2C" d="M78 35T78 60T94 103T137 121Q165 121 187 96T210 8Q210 -27 201 -60T180 -117T154 -158T130 -185T117 -194Q113 -194 104 -185T95 -172Q95 -168 106 -156T131 -126T157 -76T173 -3V9L172 8Q170 7 167 6T161 3T152 1T140 0Q113 0 96 17Z" style="stroke-width: 3;"/></g><g data-mml-node="mo" transform="translate(2732.4,0)"><path data-c="2026" d="M78 60Q78 84 95 102T138 120Q162 120 180 104T199 61Q199 36 182 18T139 0T96 17T78 60ZM525 60Q525 84 542 102T585 120Q609 120 627 104T646 61Q646 36 629 18T586 0T543 17T525 60ZM972 60Q972 84 989 102T1032 120Q1056 120 1074 104T1093 61Q1093 36 1076 18T1033 0T990 17T972 60Z" style="stroke-width: 3;"/></g><g data-mml-node="mo" transform="translate(4071.1,0)"><path data-c="2C" d="M78 35T78 60T94 103T137 121Q165 121 187 96T210 8Q210 -27 201 -60T180 -117T154 -158T130 -185T117 -194Q113 -194 104 -185T95 -172Q95 -168 106 -156T131 -126T157 -76T173 -3V9L172 8Q170 7 167 6T161 3T152 1T140 0Q113 0 96 17Z" style="stroke-width: 3;"/></g><g data-mml-node="msub" transform="translate(4515.8,0)"><g data-mml-node="mi"><path data-c="1D463" d="M173 380Q173 405 154 405Q130 405 104 376T61 287Q60 286 59 284T58 281T56 279T53 278T49 278T41 278H27Q21 284 21 287Q21 294 29 316T53 368T97 419T160 441Q202 441 225 417T249 361Q249 344 246 335Q246 329 231 291T200 202T182 113Q182 86 187 69Q200 26 250 26Q287 26 319 60T369 139T398 222T409 277Q409 300 401 317T383 343T365 361T357 383Q357 405 376 424T417 443Q436 443 451 425T467 367Q467 340 455 284T418 159T347 40T241 -11Q177 -11 139 22Q102 54 102 117Q102 148 110 181T151 298Q173 362 173 380Z" style="stroke-width: 3;"/></g><g data-mml-node="mi" transform="translate(518,-150) scale(0.707)"><path data-c="1D441" d="M234 637Q231 637 226 637Q201 637 196 638T191 649Q191 676 202 682Q204 683 299 683Q376 683 387 683T401 677Q612 181 616 168L670 381Q723 592 723 606Q723 633 659 637Q635 637 635 648Q635 650 637 660Q641 676 643 679T653 683Q656 683 684 682T767 680Q817 680 843 681T873 682Q888 682 888 672Q888 650 880 642Q878 637 858 637Q787 633 769 597L620 7Q618 0 599 0Q585 0 582 2Q579 5 453 305L326 604L261 344Q196 88 196 79Q201 46 268 46H278Q284 41 284 38T282 19Q278 6 272 0H259Q228 2 151 2Q123 2 100 2T63 2T46 1Q31 1 31 10Q31 14 34 26T39 40Q41 46 62 46Q130 49 150 85Q154 91 221 362L289 634Q287 635 234 637Z" style="stroke-width: 3;"/></g></g></g></g></svg><mjx-assistive-mml unselectable="on" display="block" style="top: 0px; left: 0px; clip: rect(1px, 1px, 1px, 1px); -webkit-touch-callout: none; -webkit-user-select: none; -khtml-user-select: none; -moz-user-select: none; -ms-user-select: none; user-select: none; position: absolute; padding: 1px 0px 0px 0px; border: 0px; display: block; overflow: hidden; width: 100%;"><math xmlns="http://www.w3.org/1998/Math/MathML" display="block"><msub><mi>v</mi><mn>1</mn></msub><mo>,</mo><msub><mi>v</mi><mn>2</mn></msub><mo>,</mo><mo>…</mo><mo>,</mo><msub><mi>v</mi><mi>N</mi></msub></math></mjx-assistive-mml></mjx-container><p>多个 patch-level visual features。</p>
 <p>然后：</p>
-<pre><code class="language-text">image
+<pre class="steps"><code class="language-text">image
 ↓
 ViT
 ↓
@@ -1237,7 +1228,7 @@ LLM
 <p>它们通常是连续向量，不一定是离散 tokenizer ID。</p>
 <h3 id="85-bert为什么叫-encoder-only">8.5 BERT：为什么叫 Encoder-only</h3>
 <p>BERT 的 Transformer block 也可以粗略看成：</p>
-<pre><code class="language-text">Self-Attention
+<pre class="steps"><code class="language-text">Self-Attention
 ↓
 FFN
 ↓
@@ -1317,7 +1308,7 @@ text embedding
 </blockquote>
 <h3 id="87-clip-tokenizer为什么只-tokenize-文本">8.7 “CLIP Tokenizer”为什么只 tokenize 文本</h3>
 <p>CLIP tokenizer 的作用只是：</p>
-<pre><code class="language-text">文字字符串
+<pre class="steps"><code class="language-text">文字字符串
 ↓
 离散 text token IDs
 ↓
@@ -1337,7 +1328,7 @@ Image Encoder
 <p>T5 是 Text-to-Text Transfer Transformer，本质是一个强大的文本 encoder-decoder 预训练模型。</p>
 <p>视频生成模型里经常只拿它的 text encoder。</p>
 <p>例如：</p>
-<pre><code class="language-text">&quot;A red car turns left&quot;
+<pre class="steps"><code class="language-text">&quot;A red car turns left&quot;
 ↓
 T5 / UMT5 tokenizer
 ↓
@@ -1373,7 +1364,7 @@ T5 Encoder
 <mjx-container class="MathJax" jax="SVG" display="true" style="direction: ltr; display: block; text-align: center; margin: 1em 0; position: relative;"><svg style="overflow: visible; min-height: 1px; min-width: 1px; vertical-align: -0.439ex;" xmlns="http://www.w3.org/2000/svg" width="18.61ex" height="2.456ex" role="img" focusable="false" viewBox="0 -891.7 8225.7 1085.7" aria-hidden="true"><g stroke="currentColor" fill="currentColor" stroke-width="0" transform="scale(1,-1)"><g data-mml-node="math"><g data-mml-node="msub"><g data-mml-node="mi"><path data-c="1D465" d="M52 289Q59 331 106 386T222 442Q257 442 286 424T329 379Q371 442 430 442Q467 442 494 420T522 361Q522 332 508 314T481 292T458 288Q439 288 427 299T415 328Q415 374 465 391Q454 404 425 404Q412 404 406 402Q368 386 350 336Q290 115 290 78Q290 50 306 38T341 26Q378 26 414 59T463 140Q466 150 469 151T485 153H489Q504 153 504 145Q504 144 502 134Q486 77 440 33T333 -11Q263 -11 227 52Q186 -10 133 -10H127Q78 -10 57 16T35 71Q35 103 54 123T99 143Q142 143 142 101Q142 81 130 66T107 46T94 41L91 40Q91 39 97 36T113 29T132 26Q168 26 194 71Q203 87 217 139T245 247T261 313Q266 340 266 352Q266 380 251 392T217 404Q177 404 142 372T93 290Q91 281 88 280T72 278H58Q52 284 52 289Z" style="stroke-width: 3;"/></g><g data-mml-node="TeXAtom" transform="translate(605,-150) scale(0.707)" data-mjx-texclass="ORD"><g data-mml-node="mtext"><path data-c="74" d="M27 422Q80 426 109 478T141 600V615H181V431H316V385H181V241Q182 116 182 100T189 68Q203 29 238 29Q282 29 292 100Q293 108 293 146V181H333V146V134Q333 57 291 17Q264 -10 221 -10Q187 -10 162 2T124 33T105 68T98 100Q97 107 97 248V385H18V422H27Z" style="stroke-width: 3;"/><path data-c="65" d="M28 218Q28 273 48 318T98 391T163 433T229 448Q282 448 320 430T378 380T406 316T415 245Q415 238 408 231H126V216Q126 68 226 36Q246 30 270 30Q312 30 342 62Q359 79 369 104L379 128Q382 131 395 131H398Q415 131 415 121Q415 117 412 108Q393 53 349 21T250 -11Q155 -11 92 58T28 218ZM333 275Q322 403 238 411H236Q228 411 220 410T195 402T166 381T143 340T127 274V267H333V275Z" transform="translate(389,0)" style="stroke-width: 3;"/><path data-c="78" d="M201 0Q189 3 102 3Q26 3 17 0H11V46H25Q48 47 67 52T96 61T121 78T139 96T160 122T180 150L226 210L168 288Q159 301 149 315T133 336T122 351T113 363T107 370T100 376T94 379T88 381T80 383Q74 383 44 385H16V431H23Q59 429 126 429Q219 429 229 431H237V385Q201 381 201 369Q201 367 211 353T239 315T268 274L272 270L297 304Q329 345 329 358Q329 364 327 369T322 376T317 380T310 384L307 385H302V431H309Q324 428 408 428Q487 428 493 431H499V385H492Q443 385 411 368Q394 360 377 341T312 257L296 236L358 151Q424 61 429 57T446 50Q464 46 499 46H516V0H510H502Q494 1 482 1T457 2T432 2T414 3Q403 3 377 3T327 1L304 0H295V46H298Q309 46 320 51T331 63Q331 65 291 120L250 175Q249 174 219 133T185 88Q181 83 181 74Q181 63 188 55T206 46Q208 46 208 23V0H201Z" transform="translate(833,0)" style="stroke-width: 3;"/><path data-c="74" d="M27 422Q80 426 109 478T141 600V615H181V431H316V385H181V241Q182 116 182 100T189 68Q203 29 238 29Q282 29 292 100Q293 108 293 146V181H333V146V134Q333 57 291 17Q264 -10 221 -10Q187 -10 162 2T124 33T105 68T98 100Q97 107 97 248V385H18V422H27Z" transform="translate(1361,0)" style="stroke-width: 3;"/></g></g></g><g data-mml-node="mo" transform="translate(1892.4,0)"><path data-c="2C" d="M78 35T78 60T94 103T137 121Q165 121 187 96T210 8Q210 -27 201 -60T180 -117T154 -158T130 -185T117 -194Q113 -194 104 -185T95 -172Q95 -168 106 -156T131 -126T157 -76T173 -3V9L172 8Q170 7 167 6T161 3T152 1T140 0Q113 0 96 17Z" style="stroke-width: 3;"/></g><g data-mml-node="msub" transform="translate(2337.1,0)"><g data-mml-node="mi"><path data-c="1D465" d="M52 289Q59 331 106 386T222 442Q257 442 286 424T329 379Q371 442 430 442Q467 442 494 420T522 361Q522 332 508 314T481 292T458 288Q439 288 427 299T415 328Q415 374 465 391Q454 404 425 404Q412 404 406 402Q368 386 350 336Q290 115 290 78Q290 50 306 38T341 26Q378 26 414 59T463 140Q466 150 469 151T485 153H489Q504 153 504 145Q504 144 502 134Q486 77 440 33T333 -11Q263 -11 227 52Q186 -10 133 -10H127Q78 -10 57 16T35 71Q35 103 54 123T99 143Q142 143 142 101Q142 81 130 66T107 46T94 41L91 40Q91 39 97 36T113 29T132 26Q168 26 194 71Q203 87 217 139T245 247T261 313Q266 340 266 352Q266 380 251 392T217 404Q177 404 142 372T93 290Q91 281 88 280T72 278H58Q52 284 52 289Z" style="stroke-width: 3;"/></g><g data-mml-node="TeXAtom" transform="translate(605,-150) scale(0.707)" data-mjx-texclass="ORD"><g data-mml-node="mtext"><path data-c="76" d="M338 431Q344 429 422 429Q479 429 503 431H508V385H497Q439 381 423 345Q421 341 356 172T288 -2Q283 -11 263 -11Q244 -11 239 -2Q99 359 98 364Q93 378 82 381T43 385H19V431H25L33 430Q41 430 53 430T79 430T104 429T122 428Q217 428 232 431H240V385H226Q187 384 184 370Q184 366 235 234L286 102L377 341V349Q377 363 367 372T349 383T335 385H331V431H338Z" style="stroke-width: 3;"/><path data-c="69" d="M69 609Q69 637 87 653T131 669Q154 667 171 652T188 609Q188 579 171 564T129 549Q104 549 87 564T69 609ZM247 0Q232 3 143 3Q132 3 106 3T56 1L34 0H26V46H42Q70 46 91 49Q100 53 102 60T104 102V205V293Q104 345 102 359T88 378Q74 385 41 385H30V408Q30 431 32 431L42 432Q52 433 70 434T106 436Q123 437 142 438T171 441T182 442H185V62Q190 52 197 50T232 46H255V0H247Z" transform="translate(528,0)" style="stroke-width: 3;"/><path data-c="73" d="M295 316Q295 356 268 385T190 414Q154 414 128 401Q98 382 98 349Q97 344 98 336T114 312T157 287Q175 282 201 278T245 269T277 256Q294 248 310 236T342 195T359 133Q359 71 321 31T198 -10H190Q138 -10 94 26L86 19L77 10Q71 4 65 -1L54 -11H46H42Q39 -11 33 -5V74V132Q33 153 35 157T45 162H54Q66 162 70 158T75 146T82 119T101 77Q136 26 198 26Q295 26 295 104Q295 133 277 151Q257 175 194 187T111 210Q75 227 54 256T33 318Q33 357 50 384T93 424T143 442T187 447H198Q238 447 268 432L283 424L292 431Q302 440 314 448H322H326Q329 448 335 442V310L329 304H301Q295 310 295 316Z" transform="translate(806,0)" style="stroke-width: 3;"/><path data-c="69" d="M69 609Q69 637 87 653T131 669Q154 667 171 652T188 609Q188 579 171 564T129 549Q104 549 87 564T69 609ZM247 0Q232 3 143 3Q132 3 106 3T56 1L34 0H26V46H42Q70 46 91 49Q100 53 102 60T104 102V205V293Q104 345 102 359T88 378Q74 385 41 385H30V408Q30 431 32 431L42 432Q52 433 70 434T106 436Q123 437 142 438T171 441T182 442H185V62Q190 52 197 50T232 46H255V0H247Z" transform="translate(1200,0)" style="stroke-width: 3;"/><path data-c="6F" d="M28 214Q28 309 93 378T250 448Q340 448 405 380T471 215Q471 120 407 55T250 -10Q153 -10 91 57T28 214ZM250 30Q372 30 372 193V225V250Q372 272 371 288T364 326T348 362T317 390T268 410Q263 411 252 411Q222 411 195 399Q152 377 139 338T126 246V226Q126 130 145 91Q177 30 250 30Z" transform="translate(1478,0)" style="stroke-width: 3;"/><path data-c="6E" d="M41 46H55Q94 46 102 60V68Q102 77 102 91T102 122T103 161T103 203Q103 234 103 269T102 328V351Q99 370 88 376T43 385H25V408Q25 431 27 431L37 432Q47 433 65 434T102 436Q119 437 138 438T167 441T178 442H181V402Q181 364 182 364T187 369T199 384T218 402T247 421T285 437Q305 442 336 442Q450 438 463 329Q464 322 464 190V104Q464 66 466 59T477 49Q498 46 526 46H542V0H534L510 1Q487 2 460 2T422 3Q319 3 310 0H302V46H318Q379 46 379 62Q380 64 380 200Q379 335 378 343Q372 371 358 385T334 402T308 404Q263 404 229 370Q202 343 195 315T187 232V168V108Q187 78 188 68T191 55T200 49Q221 46 249 46H265V0H257L234 1Q210 2 183 2T145 3Q42 3 33 0H25V46H41Z" transform="translate(1978,0)" style="stroke-width: 3;"/></g></g></g><g data-mml-node="mo" transform="translate(5061.7,0)"><path data-c="2208" d="M84 250Q84 372 166 450T360 539Q361 539 377 539T419 540T469 540H568Q583 532 583 520Q583 511 570 501L466 500Q355 499 329 494Q280 482 242 458T183 409T147 354T129 306T124 272V270H568Q583 262 583 250T568 230H124V228Q124 207 134 177T167 112T231 48T328 7Q355 1 466 0H570Q583 -10 583 -20Q583 -32 568 -40H471Q464 -40 446 -40T417 -41Q262 -41 172 45Q84 127 84 250Z" style="stroke-width: 3;"/></g><g data-mml-node="msup" transform="translate(6006.5,0)"><g data-mml-node="TeXAtom" data-mjx-texclass="ORD"><g data-mml-node="mi"><path data-c="211D" d="M17 665Q17 672 28 683H221Q415 681 439 677Q461 673 481 667T516 654T544 639T566 623T584 607T597 592T607 578T614 565T618 554L621 548Q626 530 626 497Q626 447 613 419Q578 348 473 326L455 321Q462 310 473 292T517 226T578 141T637 72T686 35Q705 30 705 16Q705 7 693 -1H510Q503 6 404 159L306 310H268V183Q270 67 271 59Q274 42 291 38Q295 37 319 35Q344 35 353 28Q362 17 353 3L346 -1H28Q16 5 16 16Q16 35 55 35Q96 38 101 52Q106 60 106 341T101 632Q95 645 55 648Q17 648 17 665ZM241 35Q238 42 237 45T235 78T233 163T233 337V621L237 635L244 648H133Q136 641 137 638T139 603T141 517T141 341Q141 131 140 89T134 37Q133 36 133 35H241ZM457 496Q457 540 449 570T425 615T400 634T377 643Q374 643 339 648Q300 648 281 635Q271 628 270 610T268 481V346H284Q327 346 375 352Q421 364 439 392T457 496ZM492 537T492 496T488 427T478 389T469 371T464 361Q464 360 465 360Q469 360 497 370Q593 400 593 495Q593 592 477 630L457 637L461 626Q474 611 488 561Q492 537 492 496ZM464 243Q411 317 410 317Q404 317 401 315Q384 315 370 312H346L526 35H619L606 50Q553 109 464 243Z" style="stroke-width: 3;"/></g></g><g data-mml-node="TeXAtom" transform="translate(755,413) scale(0.707)" data-mjx-texclass="ORD"><g data-mml-node="mn"><path data-c="34" d="M462 0Q444 3 333 3Q217 3 199 0H190V46H221Q241 46 248 46T265 48T279 53T286 61Q287 63 287 115V165H28V211L179 442Q332 674 334 675Q336 677 355 677H373L379 671V211H471V165H379V114Q379 73 379 66T385 54Q393 47 442 46H471V0H462ZM293 211V545L74 212L183 211H293Z" style="stroke-width: 3;"/><path data-c="30" d="M96 585Q152 666 249 666Q297 666 345 640T423 548Q460 465 460 320Q460 165 417 83Q397 41 362 16T301 -15T250 -22Q224 -22 198 -16T137 16T82 83Q39 165 39 320Q39 494 96 585ZM321 597Q291 629 250 629Q208 629 178 597Q153 571 145 525T137 333Q137 175 145 125T181 46Q209 16 250 16Q290 16 318 46Q347 76 354 130T362 333Q362 478 354 524T321 597Z" transform="translate(500,0)" style="stroke-width: 3;"/><path data-c="39" d="M352 287Q304 211 232 211Q154 211 104 270T44 396Q42 412 42 436V444Q42 537 111 606Q171 666 243 666Q245 666 249 666T257 665H261Q273 665 286 663T323 651T370 619T413 560Q456 472 456 334Q456 194 396 97Q361 41 312 10T208 -22Q147 -22 108 7T68 93T121 149Q143 149 158 135T173 96Q173 78 164 65T148 49T135 44L131 43Q131 41 138 37T164 27T206 22H212Q272 22 313 86Q352 142 352 280V287ZM244 248Q292 248 321 297T351 430Q351 508 343 542Q341 552 337 562T323 588T293 615T246 625Q208 625 181 598Q160 576 154 546T147 441Q147 358 152 329T172 282Q197 248 244 248Z" transform="translate(1000,0)" style="stroke-width: 3;"/><path data-c="36" d="M42 313Q42 476 123 571T303 666Q372 666 402 630T432 550Q432 525 418 510T379 495Q356 495 341 509T326 548Q326 592 373 601Q351 623 311 626Q240 626 194 566Q147 500 147 364L148 360Q153 366 156 373Q197 433 263 433H267Q313 433 348 414Q372 400 396 374T435 317Q456 268 456 210V192Q456 169 451 149Q440 90 387 34T253 -22Q225 -22 199 -14T143 16T92 75T56 172T42 313ZM257 397Q227 397 205 380T171 335T154 278T148 216Q148 133 160 97T198 39Q222 21 251 21Q302 21 329 59Q342 77 347 104T352 209Q352 289 347 316T329 361Q302 397 257 397Z" transform="translate(1500,0)" style="stroke-width: 3;"/></g></g></g></g></g></svg><mjx-assistive-mml unselectable="on" display="block" style="top: 0px; left: 0px; clip: rect(1px, 1px, 1px, 1px); -webkit-touch-callout: none; -webkit-user-select: none; -khtml-user-select: none; -moz-user-select: none; -ms-user-select: none; user-select: none; position: absolute; padding: 1px 0px 0px 0px; border: 0px; display: block; overflow: hidden; width: 100%;"><math xmlns="http://www.w3.org/1998/Math/MathML" display="block"><msub><mi>x</mi><mrow data-mjx-texclass="ORD"><mtext>text</mtext></mrow></msub><mo>,</mo><msub><mi>x</mi><mrow data-mjx-texclass="ORD"><mtext>vision</mtext></mrow></msub><mo>∈</mo><msup><mrow data-mjx-texclass="ORD"><mi mathvariant="double-struck">R</mi></mrow><mrow data-mjx-texclass="ORD"><mn>4096</mn></mrow></msup></math></mjx-assistive-mml></mjx-container><p>也不代表：</p>
 <mjx-container class="MathJax" jax="SVG" display="true" style="direction: ltr; display: block; text-align: center; margin: 1em 0; position: relative;"><svg style="overflow: visible; min-height: 1px; min-width: 1px; vertical-align: -0.566ex;" xmlns="http://www.w3.org/2000/svg" width="25.658ex" height="2.262ex" role="img" focusable="false" viewBox="0 -750 11340.8 1000" aria-hidden="true"><g stroke="currentColor" fill="currentColor" stroke-width="0" transform="scale(1,-1)"><g data-mml-node="math"><g data-mml-node="msub"><g data-mml-node="mi"><path data-c="1D465" d="M52 289Q59 331 106 386T222 442Q257 442 286 424T329 379Q371 442 430 442Q467 442 494 420T522 361Q522 332 508 314T481 292T458 288Q439 288 427 299T415 328Q415 374 465 391Q454 404 425 404Q412 404 406 402Q368 386 350 336Q290 115 290 78Q290 50 306 38T341 26Q378 26 414 59T463 140Q466 150 469 151T485 153H489Q504 153 504 145Q504 144 502 134Q486 77 440 33T333 -11Q263 -11 227 52Q186 -10 133 -10H127Q78 -10 57 16T35 71Q35 103 54 123T99 143Q142 143 142 101Q142 81 130 66T107 46T94 41L91 40Q91 39 97 36T113 29T132 26Q168 26 194 71Q203 87 217 139T245 247T261 313Q266 340 266 352Q266 380 251 392T217 404Q177 404 142 372T93 290Q91 281 88 280T72 278H58Q52 284 52 289Z" style="stroke-width: 3;"/></g><g data-mml-node="TeXAtom" transform="translate(605,-150) scale(0.707)" data-mjx-texclass="ORD"><g data-mml-node="mtext"><path data-c="76" d="M338 431Q344 429 422 429Q479 429 503 431H508V385H497Q439 381 423 345Q421 341 356 172T288 -2Q283 -11 263 -11Q244 -11 239 -2Q99 359 98 364Q93 378 82 381T43 385H19V431H25L33 430Q41 430 53 430T79 430T104 429T122 428Q217 428 232 431H240V385H226Q187 384 184 370Q184 366 235 234L286 102L377 341V349Q377 363 367 372T349 383T335 385H331V431H338Z" style="stroke-width: 3;"/><path data-c="69" d="M69 609Q69 637 87 653T131 669Q154 667 171 652T188 609Q188 579 171 564T129 549Q104 549 87 564T69 609ZM247 0Q232 3 143 3Q132 3 106 3T56 1L34 0H26V46H42Q70 46 91 49Q100 53 102 60T104 102V205V293Q104 345 102 359T88 378Q74 385 41 385H30V408Q30 431 32 431L42 432Q52 433 70 434T106 436Q123 437 142 438T171 441T182 442H185V62Q190 52 197 50T232 46H255V0H247Z" transform="translate(528,0)" style="stroke-width: 3;"/><path data-c="73" d="M295 316Q295 356 268 385T190 414Q154 414 128 401Q98 382 98 349Q97 344 98 336T114 312T157 287Q175 282 201 278T245 269T277 256Q294 248 310 236T342 195T359 133Q359 71 321 31T198 -10H190Q138 -10 94 26L86 19L77 10Q71 4 65 -1L54 -11H46H42Q39 -11 33 -5V74V132Q33 153 35 157T45 162H54Q66 162 70 158T75 146T82 119T101 77Q136 26 198 26Q295 26 295 104Q295 133 277 151Q257 175 194 187T111 210Q75 227 54 256T33 318Q33 357 50 384T93 424T143 442T187 447H198Q238 447 268 432L283 424L292 431Q302 440 314 448H322H326Q329 448 335 442V310L329 304H301Q295 310 295 316Z" transform="translate(806,0)" style="stroke-width: 3;"/><path data-c="69" d="M69 609Q69 637 87 653T131 669Q154 667 171 652T188 609Q188 579 171 564T129 549Q104 549 87 564T69 609ZM247 0Q232 3 143 3Q132 3 106 3T56 1L34 0H26V46H42Q70 46 91 49Q100 53 102 60T104 102V205V293Q104 345 102 359T88 378Q74 385 41 385H30V408Q30 431 32 431L42 432Q52 433 70 434T106 436Q123 437 142 438T171 441T182 442H185V62Q190 52 197 50T232 46H255V0H247Z" transform="translate(1200,0)" style="stroke-width: 3;"/><path data-c="6F" d="M28 214Q28 309 93 378T250 448Q340 448 405 380T471 215Q471 120 407 55T250 -10Q153 -10 91 57T28 214ZM250 30Q372 30 372 193V225V250Q372 272 371 288T364 326T348 362T317 390T268 410Q263 411 252 411Q222 411 195 399Q152 377 139 338T126 246V226Q126 130 145 91Q177 30 250 30Z" transform="translate(1478,0)" style="stroke-width: 3;"/><path data-c="6E" d="M41 46H55Q94 46 102 60V68Q102 77 102 91T102 122T103 161T103 203Q103 234 103 269T102 328V351Q99 370 88 376T43 385H25V408Q25 431 27 431L37 432Q47 433 65 434T102 436Q119 437 138 438T167 441T178 442H181V402Q181 364 182 364T187 369T199 384T218 402T247 421T285 437Q305 442 336 442Q450 438 463 329Q464 322 464 190V104Q464 66 466 59T477 49Q498 46 526 46H542V0H534L510 1Q487 2 460 2T422 3Q319 3 310 0H302V46H318Q379 46 379 62Q380 64 380 200Q379 335 378 343Q372 371 358 385T334 402T308 404Q263 404 229 370Q202 343 195 315T187 232V168V108Q187 78 188 68T191 55T200 49Q221 46 249 46H265V0H257L234 1Q210 2 183 2T145 3Q42 3 33 0H25V46H41Z" transform="translate(1978,0)" style="stroke-width: 3;"/></g></g></g><g data-mml-node="mo" transform="translate(2446.8,0)"><path data-c="28" d="M94 250Q94 319 104 381T127 488T164 576T202 643T244 695T277 729T302 750H315H319Q333 750 333 741Q333 738 316 720T275 667T226 581T184 443T167 250T184 58T225 -81T274 -167T316 -220T333 -241Q333 -250 318 -250H315H302L274 -226Q180 -141 137 -14T94 250Z" style="stroke-width: 3;"/></g><g data-mml-node="mtext" transform="translate(2835.8,0)"><path data-c="64" d="M376 495Q376 511 376 535T377 568Q377 613 367 624T316 637H298V660Q298 683 300 683L310 684Q320 685 339 686T376 688Q393 689 413 690T443 693T454 694H457V390Q457 84 458 81Q461 61 472 55T517 46H535V0Q533 0 459 -5T380 -11H373V44L365 37Q307 -11 235 -11Q158 -11 96 50T34 215Q34 315 97 378T244 442Q319 442 376 393V495ZM373 342Q328 405 260 405Q211 405 173 369Q146 341 139 305T131 211Q131 155 138 120T173 59Q203 26 251 26Q322 26 373 103V342Z" style="stroke-width: 3;"/><path data-c="6F" d="M28 214Q28 309 93 378T250 448Q340 448 405 380T471 215Q471 120 407 55T250 -10Q153 -10 91 57T28 214ZM250 30Q372 30 372 193V225V250Q372 272 371 288T364 326T348 362T317 390T268 410Q263 411 252 411Q222 411 195 399Q152 377 139 338T126 246V226Q126 130 145 91Q177 30 250 30Z" transform="translate(556,0)" style="stroke-width: 3;"/><path data-c="67" d="M329 409Q373 453 429 453Q459 453 472 434T485 396Q485 382 476 371T449 360Q416 360 412 390Q410 404 415 411Q415 412 416 414V415Q388 412 363 393Q355 388 355 386Q355 385 359 381T368 369T379 351T388 325T392 292Q392 230 343 187T222 143Q172 143 123 171Q112 153 112 133Q112 98 138 81Q147 75 155 75T227 73Q311 72 335 67Q396 58 431 26Q470 -13 470 -72Q470 -139 392 -175Q332 -206 250 -206Q167 -206 107 -175Q29 -140 29 -75Q29 -39 50 -15T92 18L103 24Q67 55 67 108Q67 155 96 193Q52 237 52 292Q52 355 102 398T223 442Q274 442 318 416L329 409ZM299 343Q294 371 273 387T221 404Q192 404 171 388T145 343Q142 326 142 292Q142 248 149 227T179 192Q196 182 222 182Q244 182 260 189T283 207T294 227T299 242Q302 258 302 292T299 343ZM403 -75Q403 -50 389 -34T348 -11T299 -2T245 0H218Q151 0 138 -6Q118 -15 107 -34T95 -74Q95 -84 101 -97T122 -127T170 -155T250 -167Q319 -167 361 -139T403 -75Z" transform="translate(1056,0)" style="stroke-width: 3;"/></g><g data-mml-node="mo" transform="translate(4391.8,0)"><path data-c="29" d="M60 749L64 750Q69 750 74 750H86L114 726Q208 641 251 514T294 250Q294 182 284 119T261 12T224 -76T186 -143T145 -194T113 -227T90 -246Q87 -249 86 -250H74Q66 -250 63 -250T58 -247T55 -238Q56 -237 66 -225Q221 -64 221 250T66 725Q56 737 55 738Q55 746 60 749Z" style="stroke-width: 3;"/></g><g data-mml-node="mo" transform="translate(5058.6,0)"><path data-c="2248" d="M55 319Q55 360 72 393T114 444T163 472T205 482Q207 482 213 482T223 483Q262 483 296 468T393 413L443 381Q502 346 553 346Q609 346 649 375T694 454Q694 465 698 474T708 483Q722 483 722 452Q722 386 675 338T555 289Q514 289 468 310T388 357T308 404T224 426Q164 426 125 393T83 318Q81 289 69 289Q55 289 55 319ZM55 85Q55 126 72 159T114 210T163 238T205 248Q207 248 213 248T223 249Q262 249 296 234T393 179L443 147Q502 112 553 112Q609 112 649 141T694 220Q694 249 708 249T722 217Q722 153 675 104T555 55Q514 55 468 76T388 123T308 170T224 192Q164 192 125 159T83 84Q80 55 69 55Q55 55 55 85Z" style="stroke-width: 3;"/></g><g data-mml-node="msub" transform="translate(6114.4,0)"><g data-mml-node="mi"><path data-c="1D465" d="M52 289Q59 331 106 386T222 442Q257 442 286 424T329 379Q371 442 430 442Q467 442 494 420T522 361Q522 332 508 314T481 292T458 288Q439 288 427 299T415 328Q415 374 465 391Q454 404 425 404Q412 404 406 402Q368 386 350 336Q290 115 290 78Q290 50 306 38T341 26Q378 26 414 59T463 140Q466 150 469 151T485 153H489Q504 153 504 145Q504 144 502 134Q486 77 440 33T333 -11Q263 -11 227 52Q186 -10 133 -10H127Q78 -10 57 16T35 71Q35 103 54 123T99 143Q142 143 142 101Q142 81 130 66T107 46T94 41L91 40Q91 39 97 36T113 29T132 26Q168 26 194 71Q203 87 217 139T245 247T261 313Q266 340 266 352Q266 380 251 392T217 404Q177 404 142 372T93 290Q91 281 88 280T72 278H58Q52 284 52 289Z" style="stroke-width: 3;"/></g><g data-mml-node="TeXAtom" transform="translate(605,-150) scale(0.707)" data-mjx-texclass="ORD"><g data-mml-node="mtext"><path data-c="74" d="M27 422Q80 426 109 478T141 600V615H181V431H316V385H181V241Q182 116 182 100T189 68Q203 29 238 29Q282 29 292 100Q293 108 293 146V181H333V146V134Q333 57 291 17Q264 -10 221 -10Q187 -10 162 2T124 33T105 68T98 100Q97 107 97 248V385H18V422H27Z" style="stroke-width: 3;"/><path data-c="65" d="M28 218Q28 273 48 318T98 391T163 433T229 448Q282 448 320 430T378 380T406 316T415 245Q415 238 408 231H126V216Q126 68 226 36Q246 30 270 30Q312 30 342 62Q359 79 369 104L379 128Q382 131 395 131H398Q415 131 415 121Q415 117 412 108Q393 53 349 21T250 -11Q155 -11 92 58T28 218ZM333 275Q322 403 238 411H236Q228 411 220 410T195 402T166 381T143 340T127 274V267H333V275Z" transform="translate(389,0)" style="stroke-width: 3;"/><path data-c="78" d="M201 0Q189 3 102 3Q26 3 17 0H11V46H25Q48 47 67 52T96 61T121 78T139 96T160 122T180 150L226 210L168 288Q159 301 149 315T133 336T122 351T113 363T107 370T100 376T94 379T88 381T80 383Q74 383 44 385H16V431H23Q59 429 126 429Q219 429 229 431H237V385Q201 381 201 369Q201 367 211 353T239 315T268 274L272 270L297 304Q329 345 329 358Q329 364 327 369T322 376T317 380T310 384L307 385H302V431H309Q324 428 408 428Q487 428 493 431H499V385H492Q443 385 411 368Q394 360 377 341T312 257L296 236L358 151Q424 61 429 57T446 50Q464 46 499 46H516V0H510H502Q494 1 482 1T457 2T432 2T414 3Q403 3 377 3T327 1L304 0H295V46H298Q309 46 320 51T331 63Q331 65 291 120L250 175Q249 174 219 133T185 88Q181 83 181 74Q181 63 188 55T206 46Q208 46 208 23V0H201Z" transform="translate(833,0)" style="stroke-width: 3;"/><path data-c="74" d="M27 422Q80 426 109 478T141 600V615H181V431H316V385H181V241Q182 116 182 100T189 68Q203 29 238 29Q282 29 292 100Q293 108 293 146V181H333V146V134Q333 57 291 17Q264 -10 221 -10Q187 -10 162 2T124 33T105 68T98 100Q97 107 97 248V385H18V422H27Z" transform="translate(1361,0)" style="stroke-width: 3;"/></g></g></g><g data-mml-node="mo" transform="translate(8006.8,0)"><path data-c="28" d="M94 250Q94 319 104 381T127 488T164 576T202 643T244 695T277 729T302 750H315H319Q333 750 333 741Q333 738 316 720T275 667T226 581T184 443T167 250T184 58T225 -81T274 -167T316 -220T333 -241Q333 -250 318 -250H315H302L274 -226Q180 -141 137 -14T94 250Z" style="stroke-width: 3;"/></g><g data-mml-node="mtext" transform="translate(8395.8,0)"><path data-c="22" d="M34 634Q34 659 50 676T93 694Q121 694 144 668T168 579Q168 525 146 476T101 403T73 379Q69 379 60 388T50 401Q50 404 62 417T88 448T116 500T131 572Q131 584 130 584T125 581T112 576T94 573Q69 573 52 590T34 634ZM238 634Q238 659 254 676T297 694Q325 694 348 668T372 579Q372 525 350 476T305 403T277 379Q273 379 264 388T254 401Q254 404 266 417T292 448T320 500T335 572Q335 584 334 584T329 581T316 576T298 573Q273 573 256 590T238 634Z" style="stroke-width: 3;"/><path data-c="64" d="M376 495Q376 511 376 535T377 568Q377 613 367 624T316 637H298V660Q298 683 300 683L310 684Q320 685 339 686T376 688Q393 689 413 690T443 693T454 694H457V390Q457 84 458 81Q461 61 472 55T517 46H535V0Q533 0 459 -5T380 -11H373V44L365 37Q307 -11 235 -11Q158 -11 96 50T34 215Q34 315 97 378T244 442Q319 442 376 393V495ZM373 342Q328 405 260 405Q211 405 173 369Q146 341 139 305T131 211Q131 155 138 120T173 59Q203 26 251 26Q322 26 373 103V342Z" transform="translate(500,0)" style="stroke-width: 3;"/><path data-c="6F" d="M28 214Q28 309 93 378T250 448Q340 448 405 380T471 215Q471 120 407 55T250 -10Q153 -10 91 57T28 214ZM250 30Q372 30 372 193V225V250Q372 272 371 288T364 326T348 362T317 390T268 410Q263 411 252 411Q222 411 195 399Q152 377 139 338T126 246V226Q126 130 145 91Q177 30 250 30Z" transform="translate(1056,0)" style="stroke-width: 3;"/><path data-c="67" d="M329 409Q373 453 429 453Q459 453 472 434T485 396Q485 382 476 371T449 360Q416 360 412 390Q410 404 415 411Q415 412 416 414V415Q388 412 363 393Q355 388 355 386Q355 385 359 381T368 369T379 351T388 325T392 292Q392 230 343 187T222 143Q172 143 123 171Q112 153 112 133Q112 98 138 81Q147 75 155 75T227 73Q311 72 335 67Q396 58 431 26Q470 -13 470 -72Q470 -139 392 -175Q332 -206 250 -206Q167 -206 107 -175Q29 -140 29 -75Q29 -39 50 -15T92 18L103 24Q67 55 67 108Q67 155 96 193Q52 237 52 292Q52 355 102 398T223 442Q274 442 318 416L329 409ZM299 343Q294 371 273 387T221 404Q192 404 171 388T145 343Q142 326 142 292Q142 248 149 227T179 192Q196 182 222 182Q244 182 260 189T283 207T294 227T299 242Q302 258 302 292T299 343ZM403 -75Q403 -50 389 -34T348 -11T299 -2T245 0H218Q151 0 138 -6Q118 -15 107 -34T95 -74Q95 -84 101 -97T122 -127T170 -155T250 -167Q319 -167 361 -139T403 -75Z" transform="translate(1556,0)" style="stroke-width: 3;"/><path data-c="22" d="M34 634Q34 659 50 676T93 694Q121 694 144 668T168 579Q168 525 146 476T101 403T73 379Q69 379 60 388T50 401Q50 404 62 417T88 448T116 500T131 572Q131 584 130 584T125 581T112 576T94 573Q69 573 52 590T34 634ZM238 634Q238 659 254 676T297 694Q325 694 348 668T372 579Q372 525 350 476T305 403T277 379Q273 379 264 388T254 401Q254 404 266 417T292 448T320 500T335 572Q335 584 334 584T329 581T316 576T298 573Q273 573 256 590T238 634Z" transform="translate(2056,0)" style="stroke-width: 3;"/></g><g data-mml-node="mo" transform="translate(10951.8,0)"><path data-c="29" d="M60 749L64 750Q69 750 74 750H86L114 726Q208 641 251 514T294 250Q294 182 284 119T261 12T224 -76T186 -143T145 -194T113 -227T90 -246Q87 -249 86 -250H74Q66 -250 63 -250T58 -247T55 -238Q56 -237 66 -225Q221 -64 221 250T66 725Q56 737 55 738Q55 746 60 749Z" style="stroke-width: 3;"/></g></g></g></svg><mjx-assistive-mml unselectable="on" display="block" style="top: 0px; left: 0px; clip: rect(1px, 1px, 1px, 1px); -webkit-touch-callout: none; -webkit-user-select: none; -khtml-user-select: none; -moz-user-select: none; -ms-user-select: none; user-select: none; position: absolute; padding: 1px 0px 0px 0px; border: 0px; display: block; overflow: hidden; width: 100%;"><math xmlns="http://www.w3.org/1998/Math/MathML" display="block"><msub><mi>x</mi><mrow data-mjx-texclass="ORD"><mtext>vision</mtext></mrow></msub><mo stretchy="false">(</mo><mtext>dog</mtext><mo stretchy="false">)</mo><mo>≈</mo><msub><mi>x</mi><mrow data-mjx-texclass="ORD"><mtext>text</mtext></mrow></msub><mo stretchy="false">(</mo><mtext>"dog"</mtext><mo stretchy="false">)</mo></math></mjx-assistive-mml></mjx-container><p>真正的跨模态 alignment 主要由后续 multimodal training 学出来。</p>
 <p>所以更准确的过程是：</p>
-<pre><code class="language-text">Pretrained text encoder
+<pre class="steps"><code class="language-text">Pretrained text encoder
 ↓
 已有结构化 language representation
 ↓
@@ -1389,7 +1380,7 @@ paired text-image/video training
 <h3 id="810-两种多模态融合cross-attention-与-early-fusion">8.10 两种多模态融合：Cross-Attention 与 Early Fusion</h3>
 <h4 id="cross-attention">Cross-Attention</h4>
 <p>视觉：</p>
-<pre><code class="language-text">Image / Video
+<pre class="steps"><code class="language-text">Image / Video
 ↓
 Vision Encoder
 ↓
@@ -1408,7 +1399,7 @@ Q_text
 </ul>
 <h4 id="early-fusion-unified-token-stream">Early Fusion / Unified Token Stream</h4>
 <p>视觉：</p>
-<pre><code class="language-text">image
+<pre class="steps"><code class="language-text">image
 ↓
 ViT
 ↓
@@ -1419,14 +1410,14 @@ projector / merger
 visual embeddings
 </code></pre>
 <p>文本：</p>
-<pre><code class="language-text">text
+<pre class="steps"><code class="language-text">text
 ↓
 tokenizer
 ↓
 text embeddings
 </code></pre>
 <p>然后排成：</p>
-<pre><code class="language-text">[V V V V T T T T T ...]
+<pre class="steps"><code class="language-text">[V V V V T T T T T ...]
 ↓
 一个统一 Transformer
 ↓
@@ -1448,14 +1439,14 @@ self-attention
 <p>很常见，但两者不是定义上的同一个概念。</p>
 <h3 id="812-从-vlm-到-vlabackbone-head-视角继续成立">8.12 从 VLM 到 VLA：Backbone + Head 视角继续成立</h3>
 <p>VLM：</p>
-<pre><code class="language-text">Vision + Language
+<pre class="steps"><code class="language-text">Vision + Language
 ↓
 理解 / reasoning
 ↓
 文本、坐标、tool call 等
 </code></pre>
 <p>VLA：</p>
-<pre><code class="language-text">Vision + Language + Robot State
+<pre class="steps"><code class="language-text">Vision + Language + Robot State
 ↓
 Backbone
 ↓
@@ -1469,7 +1460,7 @@ Robot Action
 </blockquote>
 <p>一类方法把 action 离散成 token，自回归生成。</p>
 <p>另一类使用 diffusion / flow matching：</p>
-<pre><code class="language-text">VLM context
+<pre class="steps"><code class="language-text">VLM context
 ↓
 Action Expert
 ↓
@@ -1680,7 +1671,7 @@ FFN
 </code></pre>
 <p>MoE 一般不替换 attention。</p>
 <p>它替换 FFN：</p>
-<pre><code class="language-text">Attention
+<pre class="steps"><code class="language-text">Attention
 ↓
 Router
 ↓
@@ -1727,7 +1718,7 @@ E4: 2.9
 <p>这种监督。</p>
 <p>router 通过最终任务 loss 间接学习。</p>
 <p>整个链条：</p>
-<pre><code class="language-text">token
+<pre class="steps"><code class="language-text">token
 ↓
 router
 ↓
@@ -1782,7 +1773,7 @@ router + experts
 <pre><code class="language-text">总参数 ≈ 每个 token 都会使用的参数
 </code></pre>
 <p>MoE：</p>
-<pre><code class="language-text">总参数可以很大
+<pre class="steps"><code class="language-text">总参数可以很大
 ↓
 每个 token 只激活少量 experts
 ↓
@@ -1900,7 +1891,7 @@ routing 复杂
 <h3 id="112-大厂怎么敢跑一次超大-pretraining">1.12 大厂怎么敢跑一次超大 Pretraining</h3>
 <p>这部分讨论的核心不是某一家公司的具体算力比例，而是训练方法论。</p>
 <p>真正的大 run 之前通常会有：</p>
-<pre><code class="language-text">小模型 proxy experiments
+<pre class="steps"><code class="language-text">小模型 proxy experiments
 ↓
 architecture ablation
 ↓
@@ -2082,7 +2073,7 @@ token 87321
 <p>这就是 dynamic sparse 的动机。</p>
 <h3 id="24-dynamic-sparse-真正难的不是-top-k">2.4 Dynamic Sparse 真正难的不是 Top-k</h3>
 <p>理想：</p>
-<pre><code class="language-text">当前 query
+<pre class="steps"><code class="language-text">当前 query
 ↓
 历史 128K
 ↓
@@ -2099,7 +2090,7 @@ token 87321
 <p>这就是 DSA 的入口。</p>
 <h3 id="dsa">2.5 DSA：给 MLA 前面加一个“便宜检索器”</h3>
 <p>DSA 可以压成：</p>
-<pre><code class="language-text">当前 query hidden state
+<pre class="steps"><code class="language-text">当前 query hidden state
         ↓
 Lightning Indexer
         ↓
@@ -2112,7 +2103,7 @@ Top-k
 真正 Sparse MLA Attention
 </code></pre>
 <p>例如：</p>
-<pre><code class="language-text">历史：128K token
+<pre class="steps"><code class="language-text">历史：128K token
 ↓
 Indexer 粗筛
 ↓
@@ -2178,7 +2169,7 @@ Lightning Indexer：
 <p>Indexer 的 ranking 尽量模仿原 Dense Attention。</p>
 </blockquote>
 <h4 id="阶段二真正切-sparse">阶段二：真正切 Sparse</h4>
-<pre><code class="language-text">Indexer
+<pre class="steps"><code class="language-text">Indexer
 ↓
 Top-k
 ↓
@@ -2705,7 +2696,7 @@ MTP Loss
 <pre><code class="language-text">D → E → F → G
 </code></pre>
 <h4 id="用途二作为-speculative-drafter">用途二：作为 Speculative Drafter</h4>
-<pre><code class="language-text">主模型正式得到 D
+<pre class="steps"><code class="language-text">主模型正式得到 D
 ↓
 MTP 猜 E' F' G'
 ↓
@@ -3314,7 +3305,7 @@ stream 4 ────────
 <p>例如：</p>
 <mjx-container class="MathJax" jax="SVG" display="true" style="direction: ltr; display: block; text-align: center; margin: 1em 0; position: relative;"><svg style="overflow: visible; min-height: 1px; min-width: 1px; vertical-align: -2.149ex;" xmlns="http://www.w3.org/2000/svg" width="15.169ex" height="5.43ex" role="img" focusable="false" viewBox="0 -1450 6704.6 2400" aria-hidden="true"><g stroke="currentColor" fill="currentColor" stroke-width="0" transform="scale(1,-1)"><g data-mml-node="math"><g data-mml-node="mi"><path data-c="1D435" d="M231 637Q204 637 199 638T194 649Q194 676 205 682Q206 683 335 683Q594 683 608 681Q671 671 713 636T756 544Q756 480 698 429T565 360L555 357Q619 348 660 311T702 219Q702 146 630 78T453 1Q446 0 242 0Q42 0 39 2Q35 5 35 10Q35 17 37 24Q42 43 47 45Q51 46 62 46H68Q95 46 128 49Q142 52 147 61Q150 65 219 339T288 628Q288 635 231 637ZM649 544Q649 574 634 600T585 634Q578 636 493 637Q473 637 451 637T416 636H403Q388 635 384 626Q382 622 352 506Q352 503 351 500L320 374H401Q482 374 494 376Q554 386 601 434T649 544ZM595 229Q595 273 572 302T512 336Q506 337 429 337Q311 337 310 336Q310 334 293 263T258 122L240 52Q240 48 252 48T333 46Q422 46 429 47Q491 54 543 105T595 229Z" style="stroke-width: 3;"/></g><g data-mml-node="mo" transform="translate(1036.8,0)"><path data-c="3D" d="M56 347Q56 360 70 367H707Q722 359 722 347Q722 336 708 328L390 327H72Q56 332 56 347ZM56 153Q56 168 72 173H708Q722 163 722 153Q722 140 707 133H70Q56 140 56 153Z" style="stroke-width: 3;"/></g><g data-mml-node="mrow" transform="translate(2092.6,0)"><g data-mml-node="mo" transform="translate(0 -0.5)"><path data-c="5B" d="M247 -949V1450H516V1388H309V-887H516V-949H247Z" style="stroke-width: 3;"/></g><g data-mml-node="mtable" transform="translate(528,0)"><g data-mml-node="mtr" transform="translate(0,700)"><g data-mml-node="mtd"><g data-mml-node="mn"><path data-c="30" d="M96 585Q152 666 249 666Q297 666 345 640T423 548Q460 465 460 320Q460 165 417 83Q397 41 362 16T301 -15T250 -22Q224 -22 198 -16T137 16T82 83Q39 165 39 320Q39 494 96 585ZM321 597Q291 629 250 629Q208 629 178 597Q153 571 145 525T137 333Q137 175 145 125T181 46Q209 16 250 16Q290 16 318 46Q347 76 354 130T362 333Q362 478 354 524T321 597Z" style="stroke-width: 3;"/><path data-c="2E" d="M78 60Q78 84 95 102T138 120Q162 120 180 104T199 61Q199 36 182 18T139 0T96 17T78 60Z" transform="translate(500,0)" style="stroke-width: 3;"/><path data-c="37" d="M55 458Q56 460 72 567L88 674Q88 676 108 676H128V672Q128 662 143 655T195 646T364 644H485V605L417 512Q408 500 387 472T360 435T339 403T319 367T305 330T292 284T284 230T278 162T275 80Q275 66 275 52T274 28V19Q270 2 255 -10T221 -22Q210 -22 200 -19T179 0T168 40Q168 198 265 368Q285 400 349 489L395 552H302Q128 552 119 546Q113 543 108 522T98 479L95 458V455H55V458Z" transform="translate(778,0)" style="stroke-width: 3;"/></g></g><g data-mml-node="mtd" transform="translate(2278,0)"><g data-mml-node="mn"><path data-c="30" d="M96 585Q152 666 249 666Q297 666 345 640T423 548Q460 465 460 320Q460 165 417 83Q397 41 362 16T301 -15T250 -22Q224 -22 198 -16T137 16T82 83Q39 165 39 320Q39 494 96 585ZM321 597Q291 629 250 629Q208 629 178 597Q153 571 145 525T137 333Q137 175 145 125T181 46Q209 16 250 16Q290 16 318 46Q347 76 354 130T362 333Q362 478 354 524T321 597Z" style="stroke-width: 3;"/><path data-c="2E" d="M78 60Q78 84 95 102T138 120Q162 120 180 104T199 61Q199 36 182 18T139 0T96 17T78 60Z" transform="translate(500,0)" style="stroke-width: 3;"/><path data-c="33" d="M127 463Q100 463 85 480T69 524Q69 579 117 622T233 665Q268 665 277 664Q351 652 390 611T430 522Q430 470 396 421T302 350L299 348Q299 347 308 345T337 336T375 315Q457 262 457 175Q457 96 395 37T238 -22Q158 -22 100 21T42 130Q42 158 60 175T105 193Q133 193 151 175T169 130Q169 119 166 110T159 94T148 82T136 74T126 70T118 67L114 66Q165 21 238 21Q293 21 321 74Q338 107 338 175V195Q338 290 274 322Q259 328 213 329L171 330L168 332Q166 335 166 348Q166 366 174 366Q202 366 232 371Q266 376 294 413T322 525V533Q322 590 287 612Q265 626 240 626Q208 626 181 615T143 592T132 580H135Q138 579 143 578T153 573T165 566T175 555T183 540T186 520Q186 498 172 481T127 463Z" transform="translate(778,0)" style="stroke-width: 3;"/></g></g></g><g data-mml-node="mtr" transform="translate(0,-700)"><g data-mml-node="mtd"><g data-mml-node="mn"><path data-c="30" d="M96 585Q152 666 249 666Q297 666 345 640T423 548Q460 465 460 320Q460 165 417 83Q397 41 362 16T301 -15T250 -22Q224 -22 198 -16T137 16T82 83Q39 165 39 320Q39 494 96 585ZM321 597Q291 629 250 629Q208 629 178 597Q153 571 145 525T137 333Q137 175 145 125T181 46Q209 16 250 16Q290 16 318 46Q347 76 354 130T362 333Q362 478 354 524T321 597Z" style="stroke-width: 3;"/><path data-c="2E" d="M78 60Q78 84 95 102T138 120Q162 120 180 104T199 61Q199 36 182 18T139 0T96 17T78 60Z" transform="translate(500,0)" style="stroke-width: 3;"/><path data-c="33" d="M127 463Q100 463 85 480T69 524Q69 579 117 622T233 665Q268 665 277 664Q351 652 390 611T430 522Q430 470 396 421T302 350L299 348Q299 347 308 345T337 336T375 315Q457 262 457 175Q457 96 395 37T238 -22Q158 -22 100 21T42 130Q42 158 60 175T105 193Q133 193 151 175T169 130Q169 119 166 110T159 94T148 82T136 74T126 70T118 67L114 66Q165 21 238 21Q293 21 321 74Q338 107 338 175V195Q338 290 274 322Q259 328 213 329L171 330L168 332Q166 335 166 348Q166 366 174 366Q202 366 232 371Q266 376 294 413T322 525V533Q322 590 287 612Q265 626 240 626Q208 626 181 615T143 592T132 580H135Q138 579 143 578T153 573T165 566T175 555T183 540T186 520Q186 498 172 481T127 463Z" transform="translate(778,0)" style="stroke-width: 3;"/></g></g><g data-mml-node="mtd" transform="translate(2278,0)"><g data-mml-node="mn"><path data-c="30" d="M96 585Q152 666 249 666Q297 666 345 640T423 548Q460 465 460 320Q460 165 417 83Q397 41 362 16T301 -15T250 -22Q224 -22 198 -16T137 16T82 83Q39 165 39 320Q39 494 96 585ZM321 597Q291 629 250 629Q208 629 178 597Q153 571 145 525T137 333Q137 175 145 125T181 46Q209 16 250 16Q290 16 318 46Q347 76 354 130T362 333Q362 478 354 524T321 597Z" style="stroke-width: 3;"/><path data-c="2E" d="M78 60Q78 84 95 102T138 120Q162 120 180 104T199 61Q199 36 182 18T139 0T96 17T78 60Z" transform="translate(500,0)" style="stroke-width: 3;"/><path data-c="37" d="M55 458Q56 460 72 567L88 674Q88 676 108 676H128V672Q128 662 143 655T195 646T364 644H485V605L417 512Q408 500 387 472T360 435T339 403T319 367T305 330T292 284T284 230T278 162T275 80Q275 66 275 52T274 28V19Q270 2 255 -10T221 -22Q210 -22 200 -19T179 0T168 40Q168 198 265 368Q285 400 349 489L395 552H302Q128 552 119 546Q113 543 108 522T98 479L95 458V455H55V458Z" transform="translate(778,0)" style="stroke-width: 3;"/></g></g></g></g><g data-mml-node="mo" transform="translate(4084,0) translate(0 -0.5)"><path data-c="5D" d="M11 1388V1450H280V-949H11V-887H218V1388H11Z" style="stroke-width: 3;"/></g></g></g></g></svg><mjx-assistive-mml unselectable="on" display="block" style="top: 0px; left: 0px; clip: rect(1px, 1px, 1px, 1px); -webkit-touch-callout: none; -webkit-user-select: none; -khtml-user-select: none; -moz-user-select: none; -ms-user-select: none; user-select: none; position: absolute; padding: 1px 0px 0px 0px; border: 0px; display: block; overflow: hidden; width: 100%;"><math xmlns="http://www.w3.org/1998/Math/MathML" display="block"><mi>B</mi><mo>=</mo><mrow data-mjx-texclass="INNER"><mo data-mjx-texclass="OPEN">[</mo><mtable columnspacing="1em" rowspacing="4pt"><mtr><mtd><mn>0.7</mn></mtd><mtd><mn>0.3</mn></mtd></mtr><mtr><mtd><mn>0.3</mn></mtd><mtd><mn>0.7</mn></mtd></mtr></mtable><mo data-mjx-texclass="CLOSE">]</mo></mrow></math></mjx-assistive-mml></mjx-container><p>它更像重新分配信息，而不是任意放大。</p>
 <p>Sinkhorn-Knopp 可以通过反复：</p>
-<pre><code class="language-text">按行归一化
+<pre class="steps"><code class="language-text">按行归一化
 ↓
 按列归一化
 ↓
@@ -3460,7 +3451,7 @@ FP4  → 4 bit
 <p>不同 tensor 对量化误差的敏感度不同，所以现代系统经常是混合方案，不是“一刀切”。</p>
 <h3 id="86-ptq-与-qat">8.6 PTQ 与 QAT</h3>
 <h4 id="ptqpost-training-quantization">PTQ：Post-Training Quantization</h4>
-<pre><code class="language-text">先训练高精度模型
+<pre class="steps"><code class="language-text">先训练高精度模型
 ↓
 模型训完
 ↓
@@ -3640,7 +3631,7 @@ Matrix-level Orthogonalization
 </div>
 <p>这一部分下一阶段需要单独扩展。</p>
 <p>目前已经建立的主线是：</p>
-<pre><code class="language-text">Full Attention
+<pre class="steps"><code class="language-text">Full Attention
 ↓
 Sliding Window / Local
 ↓
@@ -3670,154 +3661,4 @@ Hierarchical Search / PISA / HISA
 <li><strong>长上下文真正的瓶颈是在主 Attention，还是已经转移到 Indexing / Memory Movement？</strong></li>
 </ol>
 <p>这一组问题会比单纯记住“某论文 Top-k 多少、复杂度多少”更有用，因为它直接给出了整个 Sparse Attention 研究分支的设计空间。</p>
-</section></div>
-      <footer class="article-footer"><a href="/blog/">← 博客目录</a><a href="#top">回到开头 ↑</a></footer>
-    </main>
-  </div>
-  <button type="button" class="mobile-menu" aria-controls="contents" aria-expanded="false">目录</button>
-  <div class="contents-backdrop" hidden></div>
-  <script>(() => {
-  const $ = (selector) => document.querySelector(selector);
-  const read = (key) => { try { return JSON.parse(localStorage.getItem(key)); } catch { return null; } };
-  const save = (key, value) => { try { localStorage.setItem(key, JSON.stringify(value)); } catch {} };
-
-  const chapters = [...document.querySelectorAll('.toc-chapter')];
-  const links = new Map([...document.querySelectorAll('.toc-scroll a')].map(a => [decodeURIComponent(a.hash.slice(1)), a]));
-  const headings = [...document.querySelectorAll('.article-body h2[id], .article-body h3[id]')];
-  const scroller = $('.toc-scroll');
-  const filterInput = $('#toc-filter');
-  let positions = [], activeId = '', activeChapter = '', ticking = false;
-  let fontSize = Number(read('ai-learning-font-size')) || (innerWidth < 520 ? 16 : 17);
-  const progressKey = 'ai-learning-position:' + document.body.dataset.article;
-  const savedPosition = read(progressKey);
-
-  function expand(chapter, open) {
-    const children = chapter.querySelector('.toc-children');
-    if (!children) return;
-    children.hidden = !open;
-    chapter.querySelector('.toc-toggle').setAttribute('aria-expanded', String(open));
-  }
-  function closeMenu() {
-    document.body.classList.remove('toc-open');
-    $('.mobile-menu').setAttribute('aria-expanded', 'false');
-    $('.contents-backdrop').hidden = true;
-  }
-  $('.mobile-menu').addEventListener('click', () => {
-    document.body.classList.add('toc-open');
-    $('.mobile-menu').setAttribute('aria-expanded', 'true');
-    $('.contents-backdrop').hidden = false;
-    filterInput.focus();
-  });
-  $('.close-contents').addEventListener('click', closeMenu);
-  $('.contents-backdrop').addEventListener('click', closeMenu);
-  addEventListener('keydown', event => { if (event.key === 'Escape') closeMenu(); });
-  for (const chapter of chapters) {
-    chapter.querySelector('.toc-toggle')?.addEventListener('click', () => {
-      expand(chapter, chapter.querySelector('.toc-children').hidden);
-    });
-  }
-  scroller.addEventListener('click', event => {
-    if (event.target.closest('a')) closeMenu();
-  });
-
-  function measure() {
-    positions = headings.map(h => ({ id: h.id, y: h.getBoundingClientRect().top + scrollY, chapter: h.closest('.chapter')?.dataset.section }));
-    update();
-  }
-  function ensureVisible(link) {
-    if (!link || innerWidth <= 820) return;
-    const box = link.getBoundingClientRect(), frame = scroller.getBoundingClientRect();
-    if (box.top < frame.top + 8) scroller.scrollTop -= frame.top + 8 - box.top;
-    else if (box.bottom > frame.bottom - 12) scroller.scrollTop += box.bottom - frame.bottom + 12;
-  }
-  function update() {
-    ticking = false;
-    if (innerWidth > 820) {
-      const top = $('#contents').getBoundingClientRect().top;
-      $('#contents').style.maxHeight = Math.max(240, innerHeight - Math.max(26, top) - 24) + 'px';
-    } else {
-      $('#contents').style.removeProperty('max-height');
-    }
-    if (!positions.length) return;
-    let lo = 0, hi = positions.length - 1;
-    while (lo < hi) {
-      const mid = Math.ceil((lo + hi) / 2);
-      if (positions[mid].y <= scrollY + 100) lo = mid; else hi = mid - 1;
-    }
-    const current = positions[lo];
-    if (current.id !== activeId) {
-      links.get(activeId)?.removeAttribute('aria-current');
-      activeId = current.id;
-      links.get(activeId)?.setAttribute('aria-current', 'location');
-    }
-    if (current.chapter !== activeChapter && !filterInput.value) {
-      activeChapter = current.chapter;
-      for (const chapter of chapters) {
-        const isCurrent = chapter.dataset.section === activeChapter;
-        chapter.classList.toggle('is-current', isCurrent);
-        expand(chapter, isCurrent);
-      }
-      ensureVisible(links.get(activeId));
-    }
-    const progress = Math.min(100, Math.round(100 * scrollY / Math.max(1, document.documentElement.scrollHeight - innerHeight)));
-    $('#reading-label').textContent = progress < 1 ? '开篇' : `已读 ${progress}%`;
-    $('#reading-bar').style.width = progress + '%';
-  }
-  filterInput.addEventListener('input', () => {
-    const query = filterInput.value.trim().toLocaleLowerCase();
-    for (const chapter of chapters) {
-      const main = chapter.querySelector('.toc-row a');
-      const mainMatch = main.textContent.toLocaleLowerCase().includes(query);
-      let anyChild = false;
-      for (const child of chapter.querySelectorAll('.toc-children li')) {
-        const match = !query || mainMatch || child.textContent.toLocaleLowerCase().includes(query);
-        child.hidden = !match;
-        anyChild ||= match;
-      }
-      chapter.hidden = !!query && !mainMatch && !anyChild;
-      expand(chapter, !!query || chapter.dataset.section === activeChapter);
-    }
-    for (const group of document.querySelectorAll('.toc-group')) {
-      group.hidden = ![...group.querySelectorAll('.toc-chapter')].some(c => !c.hidden);
-    }
-  });
-
-  function setFont() {
-    fontSize = Math.max(15, Math.min(22, fontSize));
-    document.documentElement.style.setProperty('--body-size', fontSize + 'px');
-    $('#font-smaller').disabled = fontSize === 15;
-    $('#font-larger').disabled = fontSize === 22;
-    save('ai-learning-font-size', fontSize);
-    measure();
-  }
-  $('#font-smaller').addEventListener('click', () => { fontSize--; setFont(); });
-  $('#font-larger').addEventListener('click', () => { fontSize++; setFont(); });
-  setFont();
-  if (savedPosition?.id && savedPosition.progress > 1 && savedPosition.progress < 99 && document.getElementById(savedPosition.id)) {
-    $('#resume').hidden = false;
-    $('#resume').addEventListener('click', () => {
-      location.hash = savedPosition.id;
-      $('#resume').hidden = true;
-    });
-  }
-  function savePosition() {
-    if (!activeId) return;
-    save(progressKey, { id: activeId, progress: Math.round(100 * scrollY / Math.max(1, document.documentElement.scrollHeight - innerHeight)) });
-  }
-  addEventListener('scroll', () => { if (!ticking) { ticking = true; requestAnimationFrame(update); } }, { passive: true });
-  addEventListener('resize', measure);
-  addEventListener('load', measure);
-  addEventListener('pagehide', savePosition);
-  document.addEventListener('visibilitychange', () => { if (document.hidden) savePosition(); });
-  let saveTimer;
-  addEventListener('scroll', () => { clearTimeout(saveTimer); saveTimer = setTimeout(savePosition, 350); }, { passive: true });
-  for (const image of document.images) image.addEventListener('load', measure);
-  for (const details of document.querySelectorAll('details')) details.addEventListener('toggle', measure);
-  $('#print').addEventListener('click', () => window.print());
-  let printDetails = [];
-  addEventListener('beforeprint', () => { printDetails = [...document.querySelectorAll('details:not([open])')]; printDetails.forEach(d => { d.open = true; }); });
-  addEventListener('afterprint', () => { printDetails.forEach(d => { d.open = false; }); measure(); });
-})();
-</script>
-</body>
-</html>
+</section>

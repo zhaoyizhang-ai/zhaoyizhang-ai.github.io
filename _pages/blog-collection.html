@@ -1,0 +1,36 @@
+---
+layout: none
+permalink: /blog/collection/
+title: 好文收藏
+description: 关于模型训练、智能体和软件工程的阅读收藏，链接直达原作者。
+---
+{% assign entries = site.pages | where: 'group', 'bookmark' | sort: 'stamp' | reverse %}
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  {% include blog-head.html %}
+</head>
+<body class="blog-index catalog" id="top">
+  <a class="skip-link" href="#articles">跳到文章列表</a>
+  <header class="blog-header">
+    <nav class="blog-wrap" aria-label="博客导航">
+      <a class="signature" href="{{ '/blog/' | relative_url }}"><span class="logomark" aria-hidden="true"></span>博客</a>
+      <div class="nav-links"><a href="{{ '/blog/#notes' | relative_url }}">学习笔记</a></div>
+      <div class="utilities"></div>
+    </nav>
+  </header>
+  <main class="blog-wrap" id="articles">
+    <h1>好文收藏</h1>
+    <div class="catalog-tools">
+      <label hidden>
+        <span class="sr-only">搜索标题、作者或主题</span>
+        <input type="search" placeholder="搜索标题、作者或主题" autocomplete="off">
+      </label>
+      <span role="status">{{ entries | size }} 篇</span>
+    </div>
+    {% include bookmarks.html entries=entries full=true %}
+    <p class="no-results" hidden>没有匹配的文章，试试其他关键词。</p>
+  </main>
+  <footer class="blog-wrap end"><a href="{{ '/blog/#collection' | relative_url }}">返回博客</a><a href="#top">回到顶部 <span aria-hidden="true">↑</span></a></footer>
+</body>
+</html>

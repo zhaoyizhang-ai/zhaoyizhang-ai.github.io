@@ -1,0 +1,207 @@
+<!doctype html>
+<html lang="zh-CN">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>博客封面原稿</title>
+<style>
+  body { max-width: 1064px; margin: 8vh auto; padding: 0 6vw; color: #121620; font: 16px/1.6 system-ui,sans-serif; }
+  p { color: #5d6471; }
+  main { display: grid; grid-template-columns: repeat(auto-fit,minmax(min(100%,360px),1fr)); gap: 32px; }
+  canvas { display: block; width: 100%; height: auto; border-radius: 12px; margin-bottom: 12px; }
+  a { color: #214de0; text-underline-offset: 4px; }
+</style>
+<h1>博客封面原稿</h1>
+<p>点击封面保存 1250 × 700 的原图。使用 Chrome 可导出 WebP。</p>
+<main>
+  <a><canvas id="llm-layers"></canvas>下载层叠曲面</a>
+  <a><canvas id="diffusion-spiral"></canvas>下载扩散点云</a>
+</main>
+<script>
+"use strict";
+const W = 1000, H = 560, scale = 1.25, pi = Math.PI, tau = 2 * pi;
+
+const { sin, cos, pow, sqrt, max, min } = Math;
+
+let seed;
+
+// A fixed seed makes every export reproducible.
+function rand() {
+  seed = 1664525 * seed + 1013904223 >>> 0;
+  return seed / 4294967296;
+}
+
+function norm() {
+  return sqrt(-2 * Math.log(1 - rand())) * cos(tau * rand());
+}
+
+function mix(a, b, s) {
+  return a + (b - a) * s;
+}
+
+function sat(t) {
+  return min(max(t, 0), 1);
+}
+
+function col(a, b, t) {
+  t = sat(t);
+  return a.map((x, i) => mix(x, b[i], t));
+}
+
+function rgb(x, a = 1) {
+  return "rgba(" + x.map(n => Math.round(n)).join(",") + "," + a + ")";
+}
+
+let canvas, g;
+
+function radial(x, y, r, colors, sy = 1, ang = 0) {
+  g.save();
+  g.translate(x, y);
+  g.rotate(ang);
+  g.scale(1, sy);
+  let grad = g.createRadialGradient(0, 0, 0, 0, 0, r);
+  colors.forEach((c, i) => grad.addColorStop(i / (colors.length - 1), c));
+  g.fillStyle = grad;
+  g.fillRect(-r, -r, r * 2, r * 2);
+  g.restore();
+}
+
+function gradient(colors, x = 0, y = 0, a = W, b = H) {
+  let grad = g.createLinearGradient(x, y, a, b);
+  colors.forEach((c, i) => grad.addColorStop(i / (colors.length - 1), c));
+  return grad;
+}
+
+// Use the same noise texture on both covers.
+function grain(n) {
+  const img = g.getImageData(0, 0, canvas.width, canvas.height), arr = img.data;
+  for (let i = 0; i < arr.length; i += 4) {
+    let v = (rand() + rand() + rand() - 1.5) * n;
+    arr[i] += v;
+    arr[i + 1] += v;
+    arr[i + 2] += v;
+  }
+  g.putImageData(img, 0, 0);
+}
+
+// Stack six bent meshes. Trace lines in both surface directions for the weave.
+function sheetArt() {
+  g.fillStyle = gradient([ "#d6eaff", "#c3ddff", "#8daefd" ], 0, 0, 840, 670);
+  g.fillRect(0, 0, W, H);
+  radial(280, 415, 492, [ "#f4fbff", "#e3f4ff98", "#eaf2ff00" ], .75);
+  radial(553, 457, 362, [ "#183ad379", "#386bff40", "#002aff00" ], .206, -.1);
+  radial(523, 472, 303, [ "#003bff66", "#3167fd30", "#002aff00" ], .148, -.1);
+  for (let j = 5; j >= 0; j--) {
+    let z = j / 5;
+    function project(u, v) {
+      let phase = pi * (u * .85 + v * .18 + z * .24 - .025);
+      let bump = sin(phase) * 66 + 21 * sin(1.3 * u - v * 2.5 + z) - 10 * cos(v * pi + u);
+      return [ 496 + u * 218 - v * 121 + 8 * z + 7 * sin(pi * v + .4 * u), 273 + (j - 2.5) * 33 - (u * 24 - v * 64) - bump * .8 ];
+    }
+    function along(u0, u1, v0, v1, steps, begin = true) {
+      for (let k = 0; k <= steps; k++) {
+        let a = k / steps, [ x, y ] = project(mix(u0, u1, a), mix(v0, v1, a));
+        if (!k && begin) g.moveTo(x, y); else g.lineTo(x, y);
+      }
+    }
+    function plane() {
+      g.beginPath();
+      along(-1, 1, -1, -1, 128);
+      along(1, 1, -1, 1, 90, false);
+      along(1, -1, 1, 1, 128, false);
+      along(-1, -1, 1, -1, 90, false);
+      g.closePath();
+    }
+    plane();
+    g.fillStyle = gradient([ "#e8faffb6", "#5593ffb3", "#092ce6be", "#a5e0ffad", "#d3faff96", "#3d71face", "#0019c0e3", "#85bafa95" ], 124, 369 + j * 38, 903, 84 + j * 38);
+    g.fill();
+    g.strokeStyle = "#153fdc";
+    g.lineWidth = 1.7;
+    g.stroke();
+    let N = 72;
+    for (let k = 0; k <= N; k++) {
+      g.beginPath();
+      along(-1, 1, -1 + k * 2 / N, -1 + k * 2 / N, 125);
+      g.lineWidth = k % 6 === 0 ? 1.6 : 1.04;
+      g.strokeStyle = gradient([ "#0d6af8", "#0618ce", "#0c16df", "#022cf3", "#4a94ff", "#0018b9", "#0712ac" ], 135, 0, 864, 200);
+      g.globalAlpha = .7 + .22 * k / N;
+      g.stroke();
+    }
+    g.globalAlpha = 1;
+    for (let k = 0; k <= 104; k++) {
+      g.beginPath();
+      along(-1 + k / 52, -1 + k / 52, -1, 1, 74);
+      g.lineWidth = k % 8 === 0 ? 1.55 : .67;
+      g.strokeStyle = k % 8 === 0 ? "#bceeffcc" : "#def8ff7a";
+      g.stroke();
+    }
+    g.beginPath();
+    along(-1, 1, 1, 1, 128);
+    g.lineWidth = 2.5;
+    g.strokeStyle = "#0823e9";
+    g.stroke();
+    g.beginPath();
+    along(-1, 1, -1, -1, 128);
+    g.lineWidth = 1.9;
+    g.strokeStyle = "#e5feff";
+    g.stroke();
+  }
+  grain(10);
+}
+
+// Project a Swiss roll after adding noise to the outer end of the spiral.
+function noiseArt() {
+  g.fillStyle = gradient([ "#ffd39e", "#ffe3c2", "#ffb486" ], 20, 480, 948, 0);
+  g.fillRect(0, 0, W, H);
+  radial(374, 209, 513, [ "#fff6de", "#fff1cd80", "#fff0de00" ], .69);
+  radial(538, 469, 324, [ "#bc28036e", "#f15a0e44", "#f85a0500" ], .18, -.058);
+  radial(529, 459, 212, [ "#de420369", "#f2672220", "#fa510000" ], .11, -.038);
+  const N = 315000;
+  let points = [];
+  for (let i = 0; i < N; i++) {
+    let t = rand() ** .71, z = rand() - .5;
+    const ang = -(1 - t) * pi * 4.22 + 3.5;
+    let r = 15 + t * 223;
+    let x = r * cos(ang), y = r * sin(ang);
+    let fz = z * 112, light = cos(ang + 2.6) * .5 + .5;
+    let X = x * 1.06 + fz * .56, Y = y * .98 - x * .13 - fz * .53, Z = fz * .83 - x * .5 - y * .24;
+    let blow = pow(t, 12), fog = pow(rand(), 27);
+    let noise = 1.4 + rand() ** 6 * 5.5 + blow * 19;
+    let diff = (fog * (.15 + 1.6 * t * t) + pow(t, 19)) * (.16 + 1.15 * blow);
+    X += norm() * (noise + diff * 120) - diff * 173;
+    Y += norm() * (noise + diff * 95) - diff * 30;
+    let f = light * .97 - 1.09 * z + .16 * rand() - .043;
+    let c = f <= .5 ? col([ 197, 22, 1 ], [ 255, 83, 0 ], f * 2) : col([ 255, 83, 0 ], [ 255, 200, 52 ], (f - .5) * 1.81);
+    if (rand() < .12) c = col(c, [ 255, 248, 194 ], rand() * .84);
+    if (rand() < .055) c = col(c, [ 163, 26, 11 ], rand() * .65);
+    let size = .26 + rand() ** 3 * 1.02 + min(1, diff) * .72;
+    points.push([ 534 + X, 245 + Y, Z, c, size, .54 + rand() * .44 ]);
+  }
+  points.sort((a, b) => a[2] - b[2]);
+  for (let [ x, y, z, c, s, a ] of points) {
+    g.beginPath();
+    g.arc(x, y, s, 0, tau);
+    g.fillStyle = rgb(c, a);
+    g.fill();
+  }
+  grain(10);
+}
+
+function render(id, draw) {
+  canvas = document.getElementById(id);
+  canvas.width = W * scale;
+  canvas.height = H * scale;
+  g = canvas.getContext("2d", {
+    willReadFrequently: true
+  });
+  g.scale(scale, scale);
+  seed = 124281;
+  draw();
+  const link = canvas.closest("a");
+  link.href = canvas.toDataURL("image/webp", .81);
+  link.download = id + (link.href.startsWith("data:image/webp") ? ".webp" : ".png");
+}
+
+render("llm-layers", sheetArt);
+render("diffusion-spiral", noiseArt);
+</script>
+</html>

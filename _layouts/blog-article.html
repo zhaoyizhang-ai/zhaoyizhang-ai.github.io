@@ -1,0 +1,105 @@
+{% assign parent_url = '/blog/#notes' %}
+{% assign parent_label = '学习笔记' %}
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  {% include blog-head.html cover=page.cover %}
+  <link rel="stylesheet" href="{{ '/assets/css/reading.css' | relative_url }}">
+  <script defer src="{{ '/assets/js/reader.js' | relative_url }}"></script>
+  {% if page.tutorial == 'diffusion' %}<script defer src="{{ '/assets/js/diffusion-labs.js' | relative_url }}"></script>{% endif %}
+</head>
+<body data-page="article" data-article="{{ page.reading_key | default: page.url | escape }}" id="top">
+  <a class="skip-link" href="#article">跳到正文</a>
+  <header class="topbar">
+    <div class="blog-wrap">
+      <nav class="breadcrumbs" aria-label="返回上级">
+        <a href="{{ '/blog/' | relative_url }}" class="signature"><span class="logomark" aria-hidden="true"></span>博客</a>
+        <a class="parent-link" href="{{ parent_url | relative_url }}">{{ parent_label }}</a>
+      </nav>
+      <div class="toolbar">
+        <button type="button" class="resume-button" id="resume" hidden>继续阅读</button>
+        <div class="font-controls" role="group" aria-label="正文字号">
+          <button type="button" class="tool" id="font-smaller" aria-label="缩小正文字号">A−</button>
+          <button type="button" class="tool" id="font-larger" aria-label="增大正文字号">A+</button>
+        </div>
+        <button type="button" class="tool" id="print" aria-label="打印" title="打印">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 8V3h12v5m-12 9H4a2 2 0 0 1-2-2v-5a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v5a2 2 0 0 1-2 2h-2m-12-3h12v7H6zM17.5 11h1"/></svg>
+        </button>
+        <div class="utilities"></div>
+        <button type="button" class="mobile-menu" aria-label="目录" aria-controls="contents" aria-expanded="false" hidden>
+          <svg viewBox="0 0 20 20" aria-hidden="true"><path d="M3 5h.5M3 10h.5M3 15h.5M7 5h10M7 10h10M7 15h10"/></svg>目录
+        </button>
+      </div>
+    </div>
+    <div class="reading-track" aria-hidden="true"><span id="reading-bar"></span></div>
+  </header>
+  <div class="layout blog-wrap">
+    <aside class="contents" id="contents" aria-label="文章目录">
+      <div class="contents-heading">
+        <span>本篇目录</span>
+        <span id="reading-label"></span>
+        <button class="tool close-contents" type="button" aria-label="关闭目录" hidden>
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="m6 6 12 12m0-12L6 18"/></svg>
+        </button>
+      </div>
+      <label class="toc-filter-label" hidden>
+        <span class="sr-only">筛选章节</span>
+        <input id="toc-filter" type="search" placeholder="筛选章节" autocomplete="off">
+      </label>
+      <nav class="toc-scroll" aria-label="章节">
+        <ul class="toc-list">
+          {% for entry in page.outline %}
+          {% if entry.group %}<li class="toc-group-label">{{ entry.group | escape }}</li>{% endif %}
+          <li class="toc-chapter">
+            <div class="toc-row">
+              <a href="#{{ entry.id | escape }}"{% if entry.title %} title="{{ entry.title | escape }}"{% endif %}>
+                {% if entry.number %}<span class="toc-number">{{ entry.number }}</span>{% endif %}
+                <span>{{ entry.label | escape }}</span>
+              </a>
+              {% if entry.children %}
+              <button class="toc-toggle" type="button" aria-label="{{ entry.label | escape }}的子章节" aria-controls="sub-{{ forloop.index }}" aria-expanded="false" hidden>
+                <svg viewBox="0 0 16 16" aria-hidden="true"><path d="m6 4 4 4-4 4"/></svg>
+              </button>
+              {% endif %}
+            </div>
+            {% if entry.children %}
+            <ul class="toc-children" id="sub-{{ forloop.index }}" hidden>
+              {% for child in entry.children %}<li><a href="#{{ child.id | escape }}">{{ child.label | escape }}</a></li>{% endfor %}
+            </ul>
+            {% endif %}
+          </li>
+          {% endfor %}
+        </ul>
+        <p class="no-results" hidden>没有匹配的章节</p>
+      </nav>
+    </aside>
+    <main class="paper" id="article">
+      <header class="hero{% if page.cover %} illustrated{% endif %}">
+        <div class="heading-copy">
+          {% if page.topic or page.stamp %}
+          <p class="eyebrow">{{ page.topic | escape }}{% if page.topic and page.stamp %}<span> / </span>{% endif %}{{ page.stamp | escape }}</p>
+          {% endif %}
+          <h1{% if page.heading_anchor %} id="{{ page.heading_anchor | escape }}"{% endif %}>{{ page.title | escape }}</h1>
+          {% if page.subtitle %}<p class="subtitle">{{ page.subtitle | escape }}</p>{% endif %}
+          {% if page.byline %}<p class="article-byline">{{ page.byline }}</p>{% endif %}
+        </div>
+        {% if page.cover %}<img class="reading-cover" src="{{ page.cover | relative_url }}" width="1250" height="700" alt="">{% endif %}
+        {{ page.version_note }}
+      </header>
+      <div class="article-body">{{ content }}</div>
+      <footer class="article-footer">
+        <a href="{{ parent_url | relative_url }}">← {{ parent_label }}</a>
+        <a href="#top">回到开头 ↑</a>
+      </footer>
+    </main>
+  </div>
+  <div class="contents-backdrop" hidden></div>
+  <dialog class="viewer" aria-label="放大看图">
+    <div class="zoom-viewport"></div>
+    <footer>
+      <p></p>
+      <div class="zoom-controls"><button type="button" id="zoom-size" aria-pressed="false">原图尺寸</button><button type="button" id="zoom-close">关闭</button></div>
+    </footer>
+  </dialog>
+</body>
+</html>

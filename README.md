@@ -100,6 +100,49 @@ bundle exec htmlproofer ./_site --disable-external
 
 ## 发布 Blog
 
+### 学习笔记
+
+在 `blog/<slug>/index.md` 新建文章，在文件开头填写以下信息。
+
+```yaml
+---
+layout: blog-article
+group: notes
+title: "文章标题"
+subtitle: "文章副标题"
+order: 30
+# cover: /blog/media/cover.webp
+# summary: "仅用于首页的简介"
+---
+```
+
+`/blog/` 自动收录标记为 `group: notes` 的页面。带封面的笔记在前，无封面的在下方显示为文字列表。两组各自按 `order` 从小到大排列，未填写的排在组尾。封面建议使用 1250 × 700 的横图，首页和文章页共用。省略 `summary` 时首页沿用副标题。
+
+用 `##` 标记章节，阅读页会自动创建目录。
+
+两张封面的绘制源码在 `scripts/blog-covers.html`。用 Chrome 在本地打开，点击插画即可导出 WebP 文件。网站仅加载 `blog/media/` 中的成图。
+
+### 好文收藏
+
+在 `blog/collection/<slug>/index.html` 中只写下列文件头，不放译文、转载正文或配图。首页和 `/blog/collection/` 直接链接到原作者，旧书签通过 Jekyll 的 `redirect_to` 跳转至原文。
+
+```yaml
+---
+group: bookmark
+title: "文章标题"
+author: "原作者"
+topic: "主题"
+stamp: "2026-12-01"
+redirect_to: https://example.org/article
+# alternate: https://x.com/author/status/123
+# pin: 1
+---
+```
+
+`stamp` 使用原文的发表日期，也可以只填写年月。可选的 `pin` 决定首页展示顺序，省略时只在收藏页展示。`alternate` 用于作者在另一平台发表的版本。
+
+### 日期归档文章
+
 复制 `_posts/` 中任一示例，文件名使用 `YYYY-MM-DD-slug.md`。常用 front matter：
 
 ```yaml
